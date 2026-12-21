@@ -59,7 +59,7 @@ Para regenerar el informe: `python3 tools/check_contrast.py --markdown > design/
 | Noche · Esencial | 239 | 100 | 0 | 5,07:1 (mín. 4,5): texto del Estudio Código sobre la superficie elevada |
 
 - **Validación independiente:** Terrazzo 2.11, un analizador del formato DTCG, lee las cuatro combinaciones con 0 errores y 0 avisos.
-- **Pruebas de la herramienta:** se rompieron los tokens a propósito de seis maneras: una referencia inexistente, un `hex` que no coincide, un ciclo, un token que falta en un tema, un contraste bajo y un tipo equivocado. La herramienta detectó las seis.
+- **Pruebas de la herramienta:** `tools/test_check_contrast.py` rompe los tokens a propósito de siete maneras: una referencia inexistente, un `hex` que no coincide, un ciclo, una referencia de otro tipo, un par que apunta a un token que no existe, un contraste bajo y un token que falta en un solo tema. La herramienta detecta las siete, y además el test comprueba que los tokens publicados pasan. Se ejecuta con `python3 -m unittest discover -s tools -v`, y pasa con Python 3.9, 3.11 y 3.13.
 
 ## Reglas de uso
 
