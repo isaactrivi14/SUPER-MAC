@@ -1,0 +1,11 @@
+# Files that the image build never needs (the build context is the repository root).
+.git
+docs
+prompts
+design/aurea/preview
+design/aurea/preview.html
+**/__pycache__
+output
+*.iso
+*.qcow2
+*.raw

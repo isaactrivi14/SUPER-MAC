@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# LUCIUS system image (bootc), Phase 1 · Alba.
+#
+# Build it from the repository root, so the build can use files from the whole
+# repository (see .containerignore):
+#
+#   podman build -f image/Containerfile -t localhost/lucius .
+#
+# The base image is pinned by digest (ADR-001). Renovate proposes digest updates;
+# moving to a new Fedora release is a deliberate change.
+
+# Build context for the scripts: mounted while building, never copied into the image.
+FROM scratch AS ctx
+COPY . /
+
+FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
+
+# Set by the CI (.github/workflows/build.yml); the defaults are for local builds.
+ARG IMAGE_NAME="lucius"
+ARG IMAGE_REGISTRY="ghcr.io/isaactrivi14"
+ARG IMAGE_VERSION="dev"
+ARG IMAGE_REVISION="unknown"
+
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=cache,dst=/var/log \
+    --mount=type=tmpfs,dst=/tmp \
+    /ctx/image/build/build.sh && \
+    ostree container commit
+
+# Fails the build if the result is not a valid bootc image.
+RUN bootc container lint
