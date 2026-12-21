@@ -95,13 +95,25 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 2 | Hacer público el repositorio y renombrarlo a `lucius` | GitHub: **Settings → General** (nombre) y **Danger Zone → Change visibility** | Con el repositorio público, Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales. Antes, revisa el primer commit: muestra tu nombre y tu correo. Si quieres, reescribo ese commit antes de publicar, pero solo con tu permiso explícito. |
 | 3 | Instalar la app de Renovate (opcional) | <https://github.com/apps/renovate>, solo para este repositorio | Para que proponga los digests nuevos de la base y de las acciones. |
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
-| 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta y su memoria, RAM, discos y si tiene Secure Boot | Para decidir las variantes, preparar el hito M4 y elegir el modelo de Uriel. |
+| 5 | Decirme dónde se instala LUCIUS para las pruebas reales y si el portátil tiene Secure Boot activado | En el chat | Ver [el PC de pruebas](#el-pc-de-pruebas). |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
 | 7 | Arrancar a Gemini: pegar o adjuntar el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en una conversación nueva del agente de Antigravity | La app de Antigravity, también desde el móvil | Para que Gemini haga sus dos planes, audite el pull request #3 y hable con Claude Code por GitHub. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
 | 9 | Fusionar el pull request [#3](https://github.com/isaactrivi14/super-mac/pull/3) cuando Gemini lo haya auditado y la CI esté en verde | GitHub: el pull request #3, botón **Create a merge commit** | Para que `main` tenga el proyecto entero. Con «Squash» o «Rebase», `main` y `asistente-ia` dejarían de compartir la historia. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
+
+## El PC de pruebas
+
+Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el modelo exacto): un portátil con un procesador de bajo consumo de **2 núcleos y 2 hilos**, **8 GB de RAM**, **gráfica Intel integrada**, un disco de unos 512 GB con Windows 11 y Hyper-V activo.
+
+| Qué cambia | Decisión |
+|---|---|
+| Variante de la imagen | Solo `lucius` (AMD e Intel). Las variantes de NVIDIA no hacen falta para este equipo. |
+| Modelo de Uriel | Un modelo de 4B en CPU con 2 núcleos va a ser lento para manejar la pantalla en tiempo real. Uriel tiene que usar modelos pequeños (de 0,6B a 2B) y ver la pantalla como texto, por el árbol de accesibilidad (A2), no con un modelo de visión. `uriel bench` medirá cuáles caben en los objetivos. |
+| Laboratorio de Kaggle | Gana importancia: la prioridad es evaluar y afinar modelos de 2B o menos para las tareas de Uriel. |
+| Dónde corre el modelo | Con 8 GB no caben a la vez Windows, una VM con LUCIUS y el modelo. Lo razonable es instalar LUCIUS en el propio portátil, con Ollama dentro, y usar la VM solo para ver que arranca. |
+| Instalación real | El portátil tiene un solo disco. La opción recomendada es un SSD externo por USB de 64 GB o más, sin tocar Windows. |
 
 ## Datos comprobados
 
