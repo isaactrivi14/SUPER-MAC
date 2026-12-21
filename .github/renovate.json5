@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// Renovate (https://docs.renovatebot.com) proposes dependency updates as pull
+// requests. It needs the Renovate GitHub app installed on this repository.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "helpers:pinGitHubActionDigests"],
+  packageRules: [
+    {
+      description: "Base image: one weekly pull request with the new digest of the same Fedora release (ADR-001, rule 1).",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/ublue-os/**"],
+      matchUpdateTypes: ["digest", "pin"],
+      groupName: "imagen base",
+      schedule: ["before 6am on monday"],
+    },
+    {
+      description: "A new Fedora release is a deliberate decision, never an automatic update (ADR-001, rule 1).",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/ublue-os/**"],
+      matchUpdateTypes: ["major", "minor", "patch"],
+      enabled: false,
+    },
+    {
+      description: "GitHub Actions: pinned to commit digests, grouped in one weekly pull request.",
+      matchManagers: ["github-actions"],
+      groupName: "acciones de GitHub",
+      schedule: ["before 6am on monday"],
+    },
+  ],
+}
