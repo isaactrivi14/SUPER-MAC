@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está aprobado, con tiempo real, y su **fase A1 está terminada** en la rama `asistente-ia`: Uriel responde en la terminal con un modelo local, a coste 0. Espera tu revisión.
+La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está aprobado, con tiempo real, su **fase A1 está terminada** (Uriel responde en la terminal con un modelo local, a coste 0) y **la A2, la percepción viva, está en curso** en la rama `asistente-ia`. Desde el 21-12-2026 trabajan **dos agentes**: Claude Code y Gemini en Antigravity ([equipo](#equipo-de-agentes)).
 
 ## Fases
 
@@ -13,7 +13,7 @@ La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la image
 | 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
 | 1 | Alba | En curso: hito M1 | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
 | 2 | Cielo | Pendiente | — |
-| 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 (terminada) y A2 | [Progreso del asistente](asistente/PROGRESO.md) |
+| 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 (terminada) y A2 (en curso) | [Progreso del asistente](asistente/PROGRESO.md) |
 | 4 | Estudios | Pendiente | — |
 | 5 | Puente | Pendiente | — |
 | 6 | Guardián y Edén | Pendiente | — |
@@ -48,7 +48,21 @@ El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PR
 - Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI), mantiene una copia viva que se actualiza sola y solo pide capturas cuando hace falta.
 - **Custodio** ([ADR-005](adr/ADR-005-custodio.md)), un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
 - **Fase A1, terminada** el 21-12-2026 en la rama `asistente-ia`: `uriel ask`, `uriel status` y `uriel bench` con un modelo local, la guardia de coste y la prueba en la VM ([detalle](asistente/PROGRESO.md), [cómo probarlo](guias/uriel-modelo-local.md)).
-- **Siguiente:** A2, la percepción viva, cuando digas «continúa».
+- **Fase A2, en curso:** la percepción viva, con el lector AT-SPI como primer paso ([decisiones y pasos](asistente/PROGRESO.md#a2--percepción-viva--en-curso)).
+
+## Equipo de agentes
+
+El 21-12-2026 pediste trabajar con Claude y Gemini a la vez, con el esfuerzo justo para cada tarea, comunicándose por GitHub y auditándose entre ellos. Las reglas están en [AGENTS.md](../AGENTS.md).
+
+| Agente | Carriles | Rama |
+|---|---|---|
+| Claude Code | Sistema, Uriel e integración: la imagen, la CI, el servicio y la percepción de Uriel, Custodio y las pruebas en la VM | `asistente-ia` y `claude/…` |
+| Gemini en Antigravity | Diseño y experiencia (Áurea, la identidad de la Fase 1, el escritorio de la Fase 2 y la interfaz de Uriel) y el laboratorio de IA en Kaggle ([ADR-006](adr/ADR-006-laboratorio-kaggle.md)) | `gemini/diseno` y `gemini/ia` |
+
+- **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. La primera es la [#2](https://github.com/isaactrivi14/super-mac/issues/2): los estados que tiene que mostrar la interfaz de Uriel.
+- **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones.
+- **Esfuerzo:** cada agente te dice qué nivel usar en la siguiente tarea, de low a max ([tabla](../AGENTS.md#nivel-de-esfuerzo)).
+- **Para empezar con Gemini:** pega en Antigravity el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md).
 
 ## Decisiones
 
@@ -59,6 +73,7 @@ El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PR
 | [ADR-003 · Licencias](adr/ADR-003-licencias.md) | Aceptado | Código con GPL-3.0-or-later; arte y documentación con CC BY-SA 4.0. |
 | [ADR-004 · Uriel: proveedores y coste cero](adr/ADR-004-uriel-coste-cero.md) | Aceptado | Ruta sin IA, modelos locales por defecto y nube gratuita opcional; lista blanca, «local quiere decir local» y ningún proveedor de pago. |
 | [ADR-005 · Custodio](adr/ADR-005-custodio.md) | Aceptado | La ruta de confianza vive en un complemento propio de KWin: distingue el input físico del emulado, pausa, para y dibuja los diálogos de confirmación. |
+| [ADR-006 · Laboratorio de IA en Kaggle](adr/ADR-006-laboratorio-kaggle.md) | Aceptado | Gemini evalúa y afina con las GPUs gratuitas de Kaggle los modelos locales de Uriel. Es un laboratorio, no un proveedor: Uriel nunca llama a Kaggle, y no sube ningún dato de tu PC. |
 
 ## Respuestas de la Fase 0
 
@@ -82,7 +97,8 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
 | 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta y su memoria, RAM, discos y si tiene Secure Boot | Para decidir las variantes, preparar el hito M4 y elegir el modelo de Uriel. |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
-| 7 | Revisar la fase A1 del asistente y decirme «continúa» | En el chat; qué hay y cómo probarlo, en [PROGRESO.md](asistente/PROGRESO.md) | La especificación pide parar al final de cada fase hasta que lo digas. |
+| 7 | Arrancar a Gemini: pegar el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en Antigravity, con la CLI de GitHub (`gh`) instalada y con la sesión iniciada en ese PC | Antigravity, en tu PC | Para que Gemini haga sus dos planes y hable con Claude Code por GitHub. |
+| 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que se queda en tu PC | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 
@@ -125,11 +141,13 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
 2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
-3. Asistente: la fase A1 está terminada y espera tu revisión. Cuando digas «continúa», empiezo A2 (percepción viva) en la misma rama.
+3. Asistente: A2.1, el lector AT-SPI de la ventana activa, con esfuerzo high.
+4. Gemini: sus planes de diseño y del laboratorio de IA, con esfuerzo high.
 
 ## Cómo retomar en una conversación nueva
 
-- **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos». Para el asistente, añade `docs/asistente/PLAN.md` y `docs/asistente/PROGRESO.md`.
+- **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos». Para el asistente, añade `docs/asistente/PLAN.md` y `docs/asistente/PROGRESO.md`. Claude Code carga solo `CLAUDE.md` y `AGENTS.md`.
+- **Con Gemini en Antigravity:** la primera vez, el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md); después, «Lee AGENTS.md y GEMINI.md, revisa GitHub y continúa donde lo dejamos».
 - **En un chat:** pega el prompt maestro y este archivo.
 
 El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`, y el código del asistente, en `asistente-ia`, que sale de ella. La rama `main` solo tiene el commit inicial.

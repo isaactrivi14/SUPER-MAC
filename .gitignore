@@ -16,6 +16,9 @@ __pycache__/
 cosign.key
 *.key
 .env
+# Kaggle API token (docs/adr/ADR-006-laboratorio-kaggle.md)
+kaggle.json
+.kaggle/
 
 # Operating system files
 .DS_Store

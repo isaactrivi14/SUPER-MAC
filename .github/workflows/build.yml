@@ -10,6 +10,8 @@ on:
     branches-ignore:
       - evidencias
       - "renovate/**"
+      # Design work from Antigravity: built when it reaches a pull request (AGENTS.md).
+      - "gemini/**"
     paths-ignore:
       - "**.md"
       - "docs/**"
@@ -18,6 +20,7 @@ on:
       - "design/aurea/preview.html"
       - "design/aurea/v1/**"
       - "tools/aurea3d.py"
+      - "ia/**"
       - "LICENSES/**"
       - "REUSE.toml"
   pull_request:
@@ -29,6 +32,7 @@ on:
       - "design/aurea/preview.html"
       - "design/aurea/v1/**"
       - "tools/aurea3d.py"
+      - "ia/**"
       - "LICENSES/**"
       - "REUSE.toml"
   workflow_dispatch:
@@ -51,11 +55,12 @@ jobs:
   image:
     name: Construir y probar ${{ matrix.variant }}
     # A pull request from a branch of this repository is already built by its push;
-    # Renovate's branches only run as pull requests.
+    # Renovate's and Antigravity's (gemini/…) branches are only built as pull requests.
     if: >-
       github.event_name != 'pull_request' ||
       github.event.pull_request.head.repo.full_name != github.repository ||
-      startsWith(github.head_ref, 'renovate/')
+      startsWith(github.head_ref, 'renovate/') ||
+      startsWith(github.head_ref, 'gemini/')
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:

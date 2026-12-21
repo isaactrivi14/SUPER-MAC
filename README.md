@@ -19,6 +19,8 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 | [prompts/LUCIUS_PROMPT_MAESTRO.md](prompts/LUCIUS_PROMPT_MAESTRO.md) | La especificación completa y el acuerdo de trabajo con la IA. Se pega entero. |
 | [prompts/LUCIUS_PROMPTS_POR_FASE.md](prompts/LUCIUS_PROMPTS_POR_FASE.md) | Prompts cortos para avanzar fase a fase, más tres extras (revisión, errores, iconos). |
 | [prompts/LUCIUS_PROMPT_ASISTENTE_IA.md](prompts/LUCIUS_PROMPT_ASISTENTE_IA.md) | La especificación del asistente Uriel: ve la pantalla, actúa y funciona gratis. |
+| [AGENTS.md](AGENTS.md) | Cómo se reparten el trabajo los dos agentes de IA: Claude Code (sistema, Uriel e integración) y Gemini en Antigravity (diseño y experiencia). |
+| [prompts/LUCIUS_PROMPT_GEMINI.md](prompts/LUCIUS_PROMPT_GEMINI.md) | El prompt que se pega en Antigravity para que Gemini empiece su carril. |
 | [docs/ESTADO.md](docs/ESTADO.md) | Dónde está el proyecto, para retomarlo en cualquier conversación. |
 | [docs/VISION.md](docs/VISION.md) | La visión en diez líneas y los supuestos. |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Las capas del sistema y sus componentes, con diagramas. |
@@ -38,6 +40,8 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 **Con Claude Code, para seguir construyéndolo:** abre este repositorio y escribe:
 
 > Lee prompts/LUCIUS_PROMPT_MAESTRO.md y docs/ESTADO.md y continúa donde lo dejamos.
+
+**Con Gemini en Antigravity, para el diseño:** abre este repositorio y pega el prompt de [prompts/LUCIUS_PROMPT_GEMINI.md](prompts/LUCIUS_PROMPT_GEMINI.md). Antigravity carga solo las reglas de `AGENTS.md` y `GEMINI.md`.
 
 **Con Claude en la web o en la app:** crea un proyecto llamado LUCIUS, pega el prompt maestro en sus instrucciones (o como primer mensaje) junto con `docs/ESTADO.md`, elige el modelo más capaz que tengas disponible y avanza con los prompts por fase cuando apruebes cada entrega.
 

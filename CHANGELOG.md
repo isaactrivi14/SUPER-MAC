@@ -21,6 +21,8 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Uriel, fase A1 (rama `asistente-ia`): `uriel-core`, el servicio `urield` en el bus de sesión y la orden `uriel` (`ask`, `status` y `bench`), con la guardia de coste, el proveedor simulado, la precarga del modelo y métricas locales sin texto. Entra en la imagen y la prueba de la VM lo comprueba con un servidor de modelos de prueba (`services/`, `image/build/40-uriel.sh`, `tests/vm/uriel-checks.sh`).
 - Job «Uriel (Rust)» en las comprobaciones: rustfmt, clippy, tests, prueba de extremo a extremo en D-Bus y cargo-deny.
 - Guía para probar Uriel con un modelo local (`docs/guias/uriel-modelo-local.md`).
+- Trabajo en equipo de dos agentes: reglas comunes (`AGENTS.md`), el carril de Claude Code (`CLAUDE.md`) y el de Gemini en Antigravity (`GEMINI.md`), la comunicación por GitHub (la incidencia de coordinación #1 y una incidencia por entrega), las auditorías cruzadas en cada pull request, los niveles de esfuerzo por tipo de tarea y el prompt de arranque de Gemini (`prompts/LUCIUS_PROMPT_GEMINI.md`).
+- ADR-006 «Laboratorio de IA en Kaggle», aceptado: Gemini evalúa y afina con las GPUs gratuitas de Kaggle los modelos locales de Uriel, que nunca llama a Kaggle.
 
 #### Cambiado
 
@@ -28,6 +30,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
 - Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
+- Las ramas `gemini/…` no construyen la imagen en cada push: solo cuando llegan a un pull request.
 - Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
 - Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
 

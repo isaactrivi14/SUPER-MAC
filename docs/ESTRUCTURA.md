@@ -11,6 +11,9 @@ La columna «Desde» indica la fase en la que aparece cada carpeta. Lo marcado c
 ```text
 lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de la Fase 0)
 ├── README.md                 ✅ Qué es LUCIUS y por dónde empezar
+├── AGENTS.md                 ✅ Reglas comunes de los agentes de IA: carriles, esfuerzo, ramas, comunicación y auditorías
+├── CLAUDE.md                 ✅ El carril de Claude Code: sistema, Uriel e integración
+├── GEMINI.md                 ✅ Los carriles de Antigravity (Gemini): diseño y experiencia, y laboratorio de IA
 ├── CHANGELOG.md              ✅ Cambios por versión
 ├── .gitignore                ✅ Lo que Git no guarda: cachés, imágenes de disco y claves privadas
 ├── .containerignore          ✅ Lo que no hace falta para construir la imagen
@@ -36,8 +39,9 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── fases/                ✅ Plan detallado de cada fase
 │   ├── guias/                ✅ Guías paso a paso: hoy, la clave de firma y probar Uriel con un modelo local; después, probar en una VM, instalar y volver atrás
 │   ├── asistente/            ✅ Plan y progreso del asistente Uriel (PLAN.md y PROGRESO.md)
+│   ├── diseno/               Carril de diseño (Antigravity): plan y progreso; lo crea su primer plan
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
-├── prompts/                  ✅ Prompt maestro, prompts por fase y especificación del asistente
+├── prompts/                  ✅ Prompt maestro, prompts por fase, especificación del asistente y arranque de Gemini
 ├── design/
 │   └── aurea/
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
@@ -63,6 +67,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── apps/                     Apps Áurea: Bienvenida, Ajustes… (Fase 2 en adelante)
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
+├── ia/                       Laboratorio de IA en Kaggle (Antigravity): evaluación y afinado de los modelos locales de Uriel (ADR-006)
 ├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D (aurea3d.py) y sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
@@ -76,5 +81,5 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 - **La imagen se construye desde la raíz.** El contexto de construcción es la raíz del repositorio (`podman build -f image/Containerfile .`), para que la imagen pueda usar los tokens y las herramientas.
 - **Variantes con argumentos, no con copias.** `lucius` y `lucius-nvidia` salen del mismo Containerfile, con argumentos de construcción distintos.
 - **Nada de secretos en el repositorio.** La clave privada de firma vive solo como secreto de GitHub Actions; en el repositorio solo está `cosign.pub`.
-- **Ramas y versiones.** `main` siempre construye. El trabajo se hace en ramas y entra por pull request con la CI en verde. En `main`, cada imagen se etiqueta con la versión de Fedora, la fecha y el commit (por ejemplo, `45-20270115-abc1234`); cuando su firma se verifica, `45` y `latest` pasan a apuntar a ella. Las imágenes de otras ramas llevan la etiqueta `br-<rama>`. Los canales Estable, Beta y Nightly llegan en la Fase 6.
+- **Ramas y versiones.** `main` siempre construye. El trabajo se hace en ramas y entra por pull request con la CI en verde; qué rama es de cada agente está en [AGENTS.md](../AGENTS.md#ramas). En `main`, cada imagen se etiqueta con la versión de Fedora, la fecha y el commit (por ejemplo, `45-20270115-abc1234`); cuando su firma se verifica, `45` y `latest` pasan a apuntar a ella. Las imágenes de otras ramas llevan la etiqueta `br-<rama>`. Los canales Estable, Beta y Nightly llegan en la Fase 6.
 - **Idiomas.** Código, identificadores y comentarios en inglés. Documentación y textos de la interfaz en español, preparados para traducción.
