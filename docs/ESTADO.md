@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está escrito y espera tu aprobación.
+La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está aprobado, con tiempo real, y su fase A1 está en curso en la rama `asistente-ia`.
 
 ## Fases
 
@@ -13,7 +13,7 @@ La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la image
 | 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
 | 1 | Alba | En curso: hito M1 | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
 | 2 | Cielo | Pendiente | — |
-| 3 | Uriel | Pendiente | — |
+| 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 y A2 | [Progreso del asistente](asistente/PROGRESO.md) |
 | 4 | Estudios | Pendiente | — |
 | 5 | Puente | Pendiente | — |
 | 6 | Guardián y Edén | Pendiente | — |
@@ -42,12 +42,12 @@ Hasta que la apruebes, los tokens de Áurea v0 siguen siendo la fuente de verdad
 
 ## Asistente Uriel
 
-El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PROMPT_ASISTENTE_IA.md): un asistente que ve la pantalla y actúa, al estilo de Skydive, con modelos gratuitos. Su Fase 0, la auditoría y el plan sin código, está entregada en [docs/asistente/PLAN.md](asistente/PLAN.md); el avance se anota en [PROGRESO.md](asistente/PROGRESO.md).
+El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PROMPT_ASISTENTE_IA.md): un asistente que ve la pantalla y actúa, al estilo de Skydive, con modelos gratuitos. El mismo día aprobaste [su plan](asistente/PLAN.md) con mis recomendaciones y pediste que vea y maneje la pantalla en tiempo real, lo más rápido posible. El avance se anota en [PROGRESO.md](asistente/PROGRESO.md).
 
-- Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y solo pide capturas cuando hace falta.
-- Custodio, un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
-- Coste cero: modelos locales por defecto y nube gratuita opcional. Choca con «Claude por defecto»: es la pregunta 1 del plan.
-- No hay código todavía: la especificación pide tu aprobación antes.
+- **Coste cero** ([ADR-004](adr/ADR-004-uriel-coste-cero.md)): modelos locales por defecto y nube gratuita opcional. Claude sigue en LUCIUS como Claude Code, con tu suscripción.
+- Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI), mantiene una copia viva que se actualiza sola y solo pide capturas cuando hace falta.
+- **Custodio** ([ADR-005](adr/ADR-005-custodio.md)), un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
+- **Ahora:** la fase A1 (modelo local, `uriel ask` y `uriel bench`), en la rama `asistente-ia`.
 
 ## Decisiones
 
@@ -56,6 +56,8 @@ El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PR
 | [ADR-001 · Base del sistema](adr/ADR-001-base-del-sistema.md) | Aceptado | Fedora Atomic con KDE Plasma y bootc, a partir de `ghcr.io/ublue-os/kinoite-main:45` fijada por digest. Variantes `lucius` y `lucius-nvidia`. |
 | [ADR-002 · Firma de las imágenes](adr/ADR-002-firma-de-imagenes.md) | Aceptado | cosign con un par de claves; la CI firma con cosign 2.6.6, que guarda la firma en la etiqueta `.sig`, la única que lee el sistema instalado. La clave la crea el responsable del producto. |
 | [ADR-003 · Licencias](adr/ADR-003-licencias.md) | Aceptado | Código con GPL-3.0-or-later; arte y documentación con CC BY-SA 4.0. |
+| [ADR-004 · Uriel: proveedores y coste cero](adr/ADR-004-uriel-coste-cero.md) | Aceptado | Ruta sin IA, modelos locales por defecto y nube gratuita opcional; lista blanca, «local quiere decir local» y ningún proveedor de pago. |
+| [ADR-005 · Custodio](adr/ADR-005-custodio.md) | Aceptado | La ruta de confianza vive en un complemento propio de KWin: distingue el input físico del emulado, pausa, para y dibuja los diálogos de confirmación. |
 
 ## Respuestas de la Fase 0
 
@@ -77,9 +79,8 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 2 | Hacer público el repositorio y renombrarlo a `lucius` | GitHub: **Settings → General** (nombre) y **Danger Zone → Change visibility** | Con el repositorio público, Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales. Antes, revisa el primer commit: muestra tu nombre y tu correo. Si quieres, reescribo ese commit antes de publicar, pero solo con tu permiso explícito. |
 | 3 | Instalar la app de Renovate (opcional) | <https://github.com/apps/renovate>, solo para este repositorio | Para que proponga los digests nuevos de la base y de las acciones. |
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
-| 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta, RAM, discos y si tiene Secure Boot | Para decidir las variantes y preparar el hito M4. |
+| 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta y su memoria, RAM, discos y si tiene Secure Boot | Para decidir las variantes, preparar el hito M4 y elegir el modelo de Uriel. |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
-| 7 | Aprobar el plan del asistente y responder sus cinco preguntas | En el chat, con el [plan](asistente/PLAN.md#6-preguntas-para-ti) | La especificación no permite escribir código hasta que lo apruebes. La pregunta 2 (tu PC) es la misma que el punto 5. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 
@@ -120,11 +121,11 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
 2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
-3. Asistente: con tus respuestas al plan, el ADR-004 (proveedores y coste cero), el ADR-005 (Custodio) y la fase A1 (modelo local y `uriel ask`).
+3. Asistente: terminar la fase A1 (modelo local, `uriel ask` y `uriel bench`) en la rama `asistente-ia`, arrancarla en la VM de la CI y parar para que la revises.
 
 ## Cómo retomar en una conversación nueva
 
 - **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos». Para el asistente, añade `docs/asistente/PLAN.md` y `docs/asistente/PROGRESO.md`.
 - **En un chat:** pega el prompt maestro y este archivo.
 
-El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`. La rama `main` solo tiene el commit inicial.
+El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`, y el código del asistente, en `asistente-ia`, que sale de ella. La rama `main` solo tiene el commit inicial.

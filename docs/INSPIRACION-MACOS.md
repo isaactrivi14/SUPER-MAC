@@ -63,7 +63,7 @@ La lección de Liquid Glass es doble: el cristal da profundidad y carácter, per
 | Actualizaciones en segundo plano sobre un sistema sellado | Edén y bootc | Imagen completa y firmada ([ADR-002](adr/ADR-002-firma-de-imagenes.md)), aplicada al reiniciar y con vuelta atrás | 1 (M1 y M4) |
 | Continuidad: AirDrop, portapapeles universal y avisos del iPhone | Enlace | KDE Connect, con Android e iPhone | 2 |
 | Atajos y Automator | Misiones | Flujos de Uriel y de los Estudios | 3 · 4 |
-| Apple Intelligence y Siri | Uriel | Claude por defecto, u otro modelo, con herramientas MCP, permisos y bitácora | 3 |
+| Apple Intelligence y Siri | Uriel | Modelos locales o gratuitos ([ADR-004](adr/ADR-004-uriel-coste-cero.md)), que ven la pantalla por el árbol de accesibilidad y actúan en tiempo real, con herramientas MCP, permisos y bitácora | 1 · 3 |
 | Touch ID | Huella | fprintd, con los lectores compatibles con libfprint | 1 · 6 |
 | FileVault | Disco cifrado | LUKS2, desbloqueado con el TPM 2.0 | 6 |
 | Gatekeeper | Apps aisladas | Flatpak con portales; Edén muestra los permisos de cada app | 1 · 6 |

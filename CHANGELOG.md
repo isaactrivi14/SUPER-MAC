@@ -17,6 +17,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - «Lo mejor de macOS, en LUCIUS»: qué se toma de macOS en diseño, funciones y optimización, y cómo llega a LUCIUS (`docs/INSPIRACION-MACOS.md`).
 - Propuesta de diseño Áurea v1 «Luz y cristal»: maquetas, trece iconos y dos Cielos en 3D (`design/aurea/v1/`), y el script que genera las escenas con Blender Cycles (`tools/aurea3d.py`).
 - Especificación del asistente Uriel, que ve la pantalla y actúa con modelos gratuitos (`prompts/LUCIUS_PROMPT_ASISTENTE_IA.md`), y su plan: inventario, brechas, arquitectura con Custodio en KWin, modelos locales recomendados, fases A1 a A9 y preguntas (`docs/asistente/PLAN.md`, `docs/asistente/PROGRESO.md`).
+- ADR-004 «Uriel: proveedores y coste cero» y ADR-005 «Custodio: la ruta de confianza en KWin», aceptados.
 
 #### Cambiado
 
@@ -24,6 +25,8 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
 - Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
+- Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
+- Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
 
 #### Corregido
 

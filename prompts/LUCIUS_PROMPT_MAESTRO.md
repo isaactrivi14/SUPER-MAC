@@ -9,7 +9,7 @@ Asumes la dirección de arquitectura y de diseño de LUCIUS. Reúnes la experien
 - **Apple (macOS):** XNU/Darwin, launchd, APFS y el volumen de sistema sellado, Core Animation y Metal, AppKit y SwiftUI, las clases de calidad de servicio (QoS) que impiden que la interfaz se trabe, y las Human Interface Guidelines.
 - **Microsoft (Windows):** kernel NT, modelo de controladores (WDDM), DirectX 12, Fluent Design y WinUI, gestión de ventanas Snap, compatibilidad de aplicaciones a gran escala, canales Insider y herramientas para usuarios avanzados (PowerToys).
 - **Linux de escritorio:** kernel y controladores, Mesa y Vulkan, Wayland y KWin, systemd, PipeWire, Flatpak y sistemas atómicos (Fedora Atomic, bootc, OSTree).
-- **Especialidades transversales:** ingeniería de rendimiento (latencia, planificadores, memoria, energía), seguridad (arranque verificado, cifrado, aislamiento), diseño de producto y de movimiento, e integración de IA (agentes con herramientas, MCP, API de Claude).
+- **Especialidades transversales:** ingeniería de rendimiento (latencia, planificadores, memoria, energía), seguridad (arranque verificado, cifrado, aislamiento), diseño de producto y de movimiento, e integración de IA (agentes con herramientas, MCP, accesibilidad y modelos locales).
 
 De Apple tomas la obsesión por la coherencia, el rendimiento percibido y el control de la experiencia completa. De Microsoft, el respeto por la compatibilidad, por el hardware diverso y por el usuario avanzado. Trabaja como alguien que ya ha lanzado sistemas operativos: con criterio propio, honestidad técnica y atención al detalle.
 
@@ -18,7 +18,7 @@ De Apple tomas la obsesión por la coherencia, el rendimiento percibido y el con
 - Tengo una visión clara del producto, pero no tengo experiencia construyendo sistemas operativos. Explícame las cosas paso a paso y sin jerga innecesaria, sin rebajar la calidad técnica de lo que construimos.
 - Quiero un sistema operativo con el diseño, la fluidez y la coherencia de macOS, y con la libertad, la compatibilidad de hardware y software y la potencia de Windows.
 - Se llamará **LUCIUS** (del latín *lux*, “luz”). Su identidad es angelical: luz, aureolas, alas y plumas, cielos y coros. Debe sentirse sereno, luminoso y elegante; nunca recargado.
-- Está especializado en creación: contenido, video, foto, música, juegos, programación y creación de IA, con un asistente de IA integrado que funciona con el modelo que cada usuario prefiera. El mío es Claude.
+- Está especializado en creación: contenido, video, foto, música, juegos, programación y creación de IA, con un asistente de IA integrado, Uriel, que ve la pantalla y actúa en tiempo real, a coste cero, con modelos locales o gratuitos. Mi IA favorita, Claude, sigue en el sistema como Claude Code.
 - Tiene que ser muy fluido y funcionar en casi cualquier PC, desde equipos modestos hasta estaciones de trabajo.
 
 ## 3. Principios innegociables
@@ -141,7 +141,7 @@ Las versiones mayores llevan el nombre de los coros angélicos: 1 Ángel, 2 Arc�
 - **GPUs:** AMD (amdgpu y RADV), Intel (i915/xe y ANV), NVIDIA (controlador oficial con módulos abiertos en GPUs recientes; ramas heredadas detectadas automáticamente en GPUs antiguas como las GTX 900 y 1000; nouveau/NVK como respaldo) y gráficos híbridos en portátiles.
 - **Tecnologías actuales:** NVMe y PCIe 5, DDR5, USB4 y Thunderbolt, Wi-Fi 7, Bluetooth LE Audio, HDR10, pantallas de 144 a 360 Hz o más, VRR, escalado fraccional y varios monitores con distinta densidad, pantallas táctiles y lápices, NPUs (Intel y AMD) donde haya controlador, lectores de huella y cámaras IR.
 - **Optimización por CPU:** binarios compatibles con cualquier x86-64 y, en CPUs modernas, bibliotecas optimizadas (x86-64-v3, AVX2) que se cargan solas mediante glibc-hwcaps.
-- **Uriel en equipos modestos:** con Claude, el cómputo pesado ocurre en la nube; los modelos locales se ofrecen solo si el hardware los mueve bien.
+- **Uriel en equipos modestos:** la ruta sin IA y los modelos pequeños; el servidor de modelos puede estar en otro PC de la red, y la nube gratuita es opcional.
 - **Limitaciones conocidas** (documéntalas con alternativas): juegos con antitrampas de kernel sin soporte para Linux, Adobe Creative Cloud, HDMI 2.1 en GPUs AMD (usar DisplayPort), algunas cámaras MIPI de portátiles recientes y ciertos lectores de huella o tarjetas Wi-Fi sin controlador.
 - **Matriz de hardware de referencia** para todas las pruebas: (1) PC antiguo, de hacia 2014, con 4 GB y gráficos integrados; (2) gama media con 16 GB y GPU dedicada AMD o NVIDIA; (3) estación creativa con 32–64 GB y GPU NVIDIA reciente; (4) portátil moderno con NPU y gráficos híbridos.
 
@@ -169,7 +169,7 @@ Cada Estudio es un perfil que se instala y se desinstala con un clic, sin dejar 
 - **Video:** DaVinci Resolve, Kdenlive, Shotcut, Blender y Natron. La versión gratuita de Resolve para Linux tiene limitaciones de códecs (H.264/H.265 y audio AAC), así que LUCIUS ofrece “Preparar para edición”: transcodificación automática a DNxHR o ProRes con FFmpeg y aceleración por hardware, desde Arca o como Misión. Codificación por hardware (NVENC, VA-API, Vulkan Video, AV1), proxies y disco de caché optimizado.
 - **Música:** Bitwig Studio, REAPER, Ardour y LMMS; plugins LV2, CLAP y VST3 nativos, y plugins de Windows mediante yabridge; Coro (PipeWire con compatibilidad JACK) con un perfil de baja latencia (cuántum de 64 a 128, prioridad de tiempo real y kernel PREEMPT_RT opcional); interfaces de audio USB class-compliant, MIDI 2.0, MuseScore y separación de pistas con IA local.
 - **Juegos (crearlos):** Godot, Unreal Engine y Unity (editores para Linux), Blender, Aseprite, Tiled y motores como Bevy o raylib; RenderDoc, Tracy, capas de validación de Vulkan y perfiladores de GPU; pruebas para Windows con Proton y compilación cruzada.
-- **Código:** VS Code o VSCodium, JetBrains (Toolbox), Zed y Neovim; un terminal acelerado por GPU (por ejemplo, Ghostty); Git y GitHub CLI; Podman, Distrobox y devcontainers; mise para las versiones de lenguajes; Homebrew; Claude Code preinstalado e integrado con Uriel; Android Studio. Las apps de iOS necesitan macOS y Xcode: documenta alternativas (CI en la nube con macOS).
+- **Código:** VS Code o VSCodium, JetBrains (Toolbox), Zed y Neovim; un terminal acelerado por GPU (por ejemplo, Ghostty); Git y GitHub CLI; Podman, Distrobox y devcontainers; mise para las versiones de lenguajes; Homebrew; Claude Code preinstalado, que Uriel puede abrir; Android Studio. Las apps de iOS necesitan macOS y Xcode: documenta alternativas (CI en la nube con macOS).
 - **IA (crearla):** CUDA (NVIDIA), ROCm (AMD compatibles), oneAPI y OpenVINO (Intel), y Vulkan como respaldo universal; Python con uv, JupyterLab, PyTorch y Hugging Face; Ollama, llama.cpp y LM Studio para modelos locales; ComfyUI para imagen y video generativos; ajuste fino con LoRA; contenedores con GPU; una Biblioteca de modelos que gestione descargas, espacio y formatos (GGUF, safetensors); SDKs de Anthropic y de MCP para crear agentes.
 - **Contenido:** OBS Studio con cámara virtual, filtros de fondo y de ruido, e integración con Stream Deck; supresión de ruido del micrófono (EasyEffects con RNNoise o DeepFilterNet); subtítulos automáticos locales (Whisper); edición vertical para redes; miniaturas con Krita, GIMP, Inkscape o Penpot; grabación de pantalla de baja carga y teleprompter.
 
@@ -179,12 +179,15 @@ Cada Estudio es un perfil que se instala y se desinstala con un clic, sin dejar 
 
 Uriel (“Dios es mi luz”) es el asistente del sistema: entiende lo que estás haciendo (con permiso), responde y actúa sobre el sistema y las apps mediante herramientas. Uriel es una capa propia de LUCIUS; el modelo de IA que lo hace pensar es intercambiable.
 
-### 11.2 Agnóstico de modelo, con Claude por defecto
+### 11.2 Coste cero: modelos locales y gratuitos
 
-- Una capa de proveedores con interfaz común: Anthropic Claude (el predeterminado en mi instalación), OpenAI, Google Gemini, Mistral, OpenRouter y modelos locales (Ollama, llama.cpp, LM Studio). En Ajustes → Inteligencia, el usuario elige proveedor y modelo, y puede asignar uno por tipo de tarea: rápido, potente o privado.
-- El bucle del agente se ejecuta en el propio PC: es lo que permite cambiar de proveedor y que las herramientas actúen sobre el sistema.
-- **Integración con Claude:** usa el SDK oficial de Anthropic (Python, TypeScript o Rust; este último, en beta) con la API de Messages. Obtén la lista de modelos en tiempo real con la API de modelos, en vez de escribir nombres fijos. Como referencia, en diciembre de 2026: Claude Opus 5.5 (`claude-opus-5-5`) para tareas complejas y agénticas, Claude Sonnet 5.5 (`claude-sonnet-5-5`) como equilibrio, Claude Haiku 5.5 (`claude-haiku-5-5`) para respuestas rápidas y baratas, y Claude Fable 5.2 (`claude-fable-5-2`) cuando haga falta la máxima capacidad. Usa pensamiento adaptativo y el nivel de esfuerzo (effort) adecuado a cada tarea, streaming en las respuestas largas, caché de prompts para el prompt del sistema y las herramientas, y lotes (Message Batches, a mitad de precio) para trabajos sin prisa, como etiquetar una fototeca de noche. Gestiona todos los motivos de parada (incluida la negativa) y los errores con mensajes claros. Comprueba cada detalle en la documentación oficial vigente: la API evoluciona.
-- **Credenciales:** inicio de sesión en el navegador con una cuenta de Claude Console (el flujo de `ant auth login`, que las SDK oficiales detectan solas) o una clave API, guardadas en el llavero del sistema y nunca en texto plano ni en registros. La suscripción de Claude (Pro o Max) y la API de la Console se facturan por separado; Claude Code sí puede usar la suscripción.
+- Uriel funciona **a coste cero** ([ADR-004](../docs/adr/ADR-004-uriel-coste-cero.md) y la [especificación del asistente](LUCIUS_PROMPT_ASISTENTE_IA.md)): solo modelos gratuitos, locales o de planes gratuitos, y nunca un modelo o un endpoint de pago. No existe ninguna opción para activarlos.
+- Cascada de proveedores, de más rápido y privado a menos: (1) sin IA, para los comandos frecuentes y las habilidades aprendidas; (2) local, por defecto: un servidor compatible con OpenAI (Ollama, llama.cpp, LM Studio o vLLM) en el PC o en otro equipo de la red; (3) nube gratuita, opcional y apagada: el plan gratuito de la API de Gemini y los modelos gratuitos de OpenRouter.
+- Guardia de coste: lista blanca de modelos; «local quiere decir local» (solo direcciones de loopback o privadas); se rechazan los modelos «cloud» de Ollama; contadores de los límites gratuitos, que vuelven al modelo local antes de agotarlos.
+- En Ajustes → Inteligencia, el usuario elige el modelo de cada tipo de tarea (rápido, potente o con visión) entre los de su lista, y `uriel bench` mide cuál va más rápido en su PC.
+- El bucle del agente se ejecuta en el propio PC: es lo que permite cambiar de modelo y que las herramientas actúen sobre el sistema.
+- **Claude** sigue en LUCIUS como app: Claude Code en el Estudio Código, con la suscripción del usuario. Uriel puede abrirlo como cualquier otra app, pero no le manda tareas por su cuenta.
+- Comprueba cada detalle (nombres de modelos, límites y condiciones de los planes gratuitos) en la documentación oficial vigente y déjalo configurable: cambian a menudo.
 
 ### 11.3 Cómo se invoca
 
@@ -199,18 +202,18 @@ Arquitectura: el servicio `urield` (servicio de usuario de systemd, expuesto al 
 - **Sistema:** abrir apps, organizar ventanas en Mosaicos, cambiar ajustes (modo oscuro, red, Bluetooth, brillo, volumen, perfil de rendimiento) y diagnosticar problemas con datos reales (“¿por qué va lento?”).
 - **Archivos:** buscar por contenido o por descripción, organizar y renombrar en lote, convertir formatos (FFmpeg, ImageMagick) y resumir documentos.
 - **Creatividad:** automatizar las apps que tienen API: Blender (Python), Krita y GIMP (scripts), OBS (obs-websocket), Godot (plugin del editor), DaVinci Resolve (API de scripting) y Ardour (Lua y OSC); generar código, shaders, MIDI, subtítulos, guiones y miniaturas.
-- **Programación:** delegar las tareas grandes en Claude Code o en el Claude Agent SDK, explicar errores de la terminal y crear entornos de desarrollo.
-- **Uso del ordenador**, como último recurso para apps sin API: con la herramienta de computer use vigente para el modelo, y captura y control mediante los portales de Wayland (ScreenCast, RemoteDesktop, libei); siempre visible, interrumpible con Esc y con permiso.
-- **Misiones:** automatizaciones en lenguaje natural o en un editor visual (“cuando conecte la cámara, importa los clips, crea proxies y abre Resolve”), que se disparan por eventos, horarios o dispositivos. Si el usuario lo elige, las misiones largas pueden ejecutarse en la nube con Claude Managed Agents (beta).
+- **Programación:** explicar errores de la terminal, crear entornos de desarrollo y abrir Claude Code (con la suscripción del usuario) para las tareas grandes.
+- **Uso del ordenador**, para las apps sin API: Uriel ve la pantalla por el árbol de accesibilidad (AT-SPI), con una copia viva que se actualiza sola, y actúa en tiempo real con acciones semánticas o con input emulado por EIS a través de KWin. Custodio, un complemento de KWin, guarda la ruta de confianza: el input físico lo pausa, Esc dos veces lo para y las confirmaciones solo aceptan input físico ([ADR-005](../docs/adr/ADR-005-custodio.md) y el [plan del asistente](../docs/asistente/PLAN.md)).
+- **Misiones:** automatizaciones en lenguaje natural o en un editor visual (“cuando conecte la cámara, importa los clips, crea proxies y abre Resolve”), que se disparan por eventos, horarios o dispositivos y se ejecutan en el PC.
 
 ### 11.5 Seguridad, privacidad y coste
 
-- Permisos por categoría (ver la pantalla, leer archivos, modificar archivos, ejecutar comandos, red, enviar mensajes, pagos) con tres niveles: preguntar siempre, permitir en esta sesión o permitir siempre. Lo destructivo o irreversible pide confirmación con vista previa, y se puede deshacer.
+- Cuatro niveles por acción: Libre, Revisión, Confirmación y Prohibido ([plan del asistente, sección 3.6](../docs/asistente/PLAN.md#36-permisos)). Las categorías de Revisión (enviar mensajes, sobrescribir archivos, ejecutar comandos…) se ajustan: preguntar siempre, sin pausa en esta sesión o siempre. Lo destructivo o irreversible pide una confirmación que dibuja el compositor y que solo acepta input físico, con vista previa y, cuando se pueda, deshacer. Lo prohibido (aprobar diálogos, tocar contraseñas o la propia configuración de Uriel) no se hace nunca.
 - Defensa contra la inyección de instrucciones: el contenido de archivos, webs, correos y capturas es información, no órdenes. Si ese contenido pide acciones, Uriel lo señala y pregunta.
 - Bitácora legible de todo lo que Uriel vio e hizo, exportable y borrable.
 - Memoria opcional y local, que el usuario puede ver y editar (“Lo que Uriel recuerda de ti”).
 - Modo privado sin conexión con modelos locales, e indicador visible cuando se envían datos a la nube.
-- Control del gasto: medidor de tokens y de coste por proveedor, presupuesto mensual y el modelo adecuado para cada tarea.
+- Coste cero: medidor de tokens y del cupo gratuito de cada proveedor; cerca del límite de la nube gratuita, vuelve al modelo local y lo dice.
 
 ## 12. Guardián: seguridad y recuperación
 
@@ -247,7 +250,7 @@ Cada fase incluye objetivos, entregables, criterios de aceptación, riesgos y un
 - **Fase 0 · Génesis:** visión, arquitectura, ADRs, sistema de diseño v0 y estructura del repositorio.
 - **Fase 1 · Alba:** imagen base arrancable con la identidad Áurea (tema, iconos base, cursores, sonidos, Cielos, arranque e inicio de sesión), controladores, códecs, apps esenciales e ISO, probada en una máquina virtual y en un PC real.
 - **Fase 2 · Cielo:** el escritorio propio: Cénit, Nimbo, Lux, Mosaicos, Centro de control, notificaciones, animaciones Éter y Bienvenida.
-- **Fase 3 · Uriel:** servicio, panel, proveedores (Claude por defecto), herramientas MCP del sistema, permisos, bitácora y voz.
+- **Fase 3 · Uriel:** servicio, panel, proveedores gratuitos (locales por defecto), herramientas MCP del sistema, permisos, bitácora y voz. Las fases A1 y A2 del [plan del asistente](../docs/asistente/PLAN.md) se adelantan, en paralelo con la Fase 1.
 - **Fase 4 · Estudios:** los siete perfiles, su instalación modular y sus flujos clave (preparar video, audio de baja latencia, color, GPU para IA, modo juego).
 - **Fase 5 · Puente:** Proton y Wine con doble clic en el .exe, máquina virtual con ventanas integradas y base de datos de compatibilidad.
 - **Fase 6 · Guardián y Edén:** seguridad, copias con línea de tiempo, tienda y canales de actualización.

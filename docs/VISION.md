@@ -11,7 +11,7 @@
 5. Su escritorio propio (Cénit, Nimbo, Lux y Arca) nace de KDE Plasma y KWin, el cimiento más maduro para Wayland, HDR y VRR.
 6. Es ligero por diseño: el sistema base es pequeño y lo pesado llega solo con los Estudios que cada persona elige.
 7. Siete Estudios (Foto, Video, Música, Juegos, Código, IA y Contenido) instalan con un clic las apps, los ajustes y los flujos de cada oficio.
-8. Uriel, su asistente, entiende y actúa sobre el sistema con herramientas, con el modelo de IA que prefiera cada persona (Claude por defecto) y siempre con permiso.
+8. Uriel, su asistente, ve la pantalla y actúa sobre el sistema con herramientas, en tiempo real, a coste cero (con modelos locales o gratuitos) y siempre con permiso.
 9. Puente abre programas y juegos de Windows con Proton y Wine, y recurre a una máquina virtual integrada cuando no queda otra opción.
 10. Privado por defecto, accesible, en español de primera clase y medible: cada promesa de fluidez tiene su métrica.
 
@@ -31,7 +31,7 @@ Estos son los supuestos con los que trabajo. Los que dependían de las preguntas
 | S8 | Licencias: el código, GPL-3.0-or-later; el arte y la documentación, CC BY-SA 4.0. | Compatible con KDE y con lo que heredamos. | Confirmado ([ADR-003](adr/ADR-003-licencias.md)) |
 | S9 | «LUCIUS» es un nombre de trabajo: la marca se comprueba antes de cualquier lanzamiento público. | Sección 15 del prompt maestro. | Asumido |
 | S10 | La interfaz se escribe en español neutro; es-ES, es-MX y es-419 se afinan en la Fase 7. | Evita reescribir textos dos veces. | Asumido |
-| S11 | Para la Fase 3 tendrás una cuenta de Claude Console; se factura aparte de Claude Pro o Max. | Sin ella, Uriel solo podría usar modelos locales. | Asumido |
+| S11 | Para la Fase 3 tendrás una cuenta de Claude Console; se factura aparte de Claude Pro o Max. | Sin ella, Uriel solo podría usar modelos locales. | Descartado el 21-12-2026: Uriel funciona a coste cero ([ADR-004](adr/ADR-004-uriel-coste-cero.md)) y Claude sigue como Claude Code, con tu suscripción |
 | S12 | No hay lanzamiento público hasta la Fase 7; las imágenes intermedias son para pruebas. | Reduce el compromiso de soporte mientras el sistema cambia. | Asumido |
 
 ## Fuera del alcance de LUCIUS 1 «Ángel»

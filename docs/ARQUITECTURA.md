@@ -62,7 +62,7 @@ flowchart BT
     subgraph UR["7 · Uriel"]
         u_panel["Panel y voz"]
         u_d["urield<br/>host MCP"]
-        u_prov["Proveedores<br/>Claude · otros · locales"]
+        u_prov["Proveedores<br/>locales · nube gratuita"]
     end
 
     HW --> KR --> SV --> ET --> DS --> AP --> UR
@@ -80,8 +80,8 @@ flowchart LR
     tu(["Tú"]) -->|"texto o voz"| panel["Panel de Uriel"]
     panel <-->|"D-Bus"| urield["urield<br/>bucle del agente<br/>host MCP"]
     urield <--> permisos["Permisos<br/>y bitácora"]
-    urield <-->|"HTTPS"| nube["Claude<br/>u otro proveedor"]
-    urield <-->|"en el PC"| local["Modelos locales<br/>Ollama · llama.cpp"]
+    urield <-->|"en tu red"| local["Modelos locales<br/>Ollama · llama.cpp"]
+    urield -.->|"HTTPS, opcional"| nube["Nube gratuita<br/>Gemini · OpenRouter"]
     urield -->|"MCP"| m_win["Ventanas<br/>y escritorios"]
     urield -->|"MCP"| m_apps["Apps<br/>y Estudios"]
     urield -->|"MCP"| m_cfg["Ajustes, red<br/>y energía"]
@@ -164,10 +164,11 @@ El bucle del agente se ejecuta en el PC. Por eso Uriel puede cambiar de proveedo
 | Componente | Qué hace | Origen | Fase |
 |---|---|---|---|
 | Panel y voz | Interfaz de cristal con respuestas en streaming, tarjetas de acción y voz local. | Propio | 3 |
-| urield | Servicio de usuario que ejecuta el bucle del agente y aloja los servidores MCP del sistema. | Propio | 3 |
-| Proveedores | Capa común para Claude (predeterminado), otros proveedores y modelos locales. | Propio | 3 |
+| urield | Servicio de usuario que ejecuta el bucle del agente y aloja los servidores MCP del sistema. | Propio | 1 · 3 |
+| Proveedores | Capa común para los modelos locales (por defecto) y la nube gratuita opcional, con la guardia de coste ([ADR-004](adr/ADR-004-uriel-coste-cero.md)). | Propio | 1 · 3 |
+| Custodio | Complemento de KWin con la ruta de confianza: input físico frente a emulado, pausa, Stop, indicador y diálogos de confirmación ([ADR-005](adr/ADR-005-custodio.md)). | Propio sobre KWin | 2 |
 
-> **Propuesta pendiente:** el [plan del asistente](asistente/PLAN.md) concreta esta capa. Uriel lee la pantalla por el árbol de accesibilidad, Custodio (un complemento de KWin) guarda la ruta de confianza, y la [especificación del asistente](../prompts/LUCIUS_PROMPT_ASISTENTE_IA.md) pide coste cero: solo modelos locales y gratuitos. Si lo apruebas, esta tabla y el diagrama de Uriel cambian con el ADR-004.
+El [plan del asistente](asistente/PLAN.md), aprobado el 21-12-2026, concreta esta capa: Uriel lee la pantalla por el árbol de accesibilidad, mantiene una copia viva que se actualiza sola, actúa en tiempo real y funciona a coste cero. Sus fases A1 y A2 avanzan en paralelo con la Fase 1.
 
 ## Principios que esta arquitectura protege
 

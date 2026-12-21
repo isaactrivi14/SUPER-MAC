@@ -39,13 +39,14 @@ menos un equipo modesto y uno potente.
 ```text
 Aprobado. Empieza la Fase 3 · Uriel.
 
-Diseña e implementa urield (servicio de usuario), el panel de Uriel en el escritorio, la capa de
-proveedores (Claude por defecto con la lista de modelos obtenida en tiempo real, Ollama como
-opción local y una interfaz común para los demás), el servidor MCP del sistema con sus primeras
-15 herramientas, los permisos por categoría, la bitácora, la voz local y el medidor de gasto.
+Sigue el plan del asistente (docs/asistente/PLAN.md) y su progreso (docs/asistente/PROGRESO.md):
+urield (servicio de usuario), el panel de Uriel en el escritorio, la capa de proveedores a coste
+cero (ruta sin IA, modelos locales por defecto y nube gratuita opcional, con la guardia de coste
+del ADR-004), el servidor MCP del sistema con sus primeras 15 herramientas, los permisos por
+niveles, la bitácora, la voz local y el medidor de tokens y de cupo gratuito.
 
-Incluye pruebas contra la inyección de instrucciones y explícame paso a paso cómo conectar mi
-cuenta de Claude.
+Incluye pruebas contra la inyección de instrucciones y explícame paso a paso cómo instalar y
+elegir el modelo local en mi PC.
 ```
 
 ## Fase 4 · Estudios — las especializaciones

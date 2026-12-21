@@ -1,6 +1,6 @@
 # LUCIUS
 
-Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y la compatibilidad de Windows, y **Uriel**, un asistente de IA que funciona con el modelo que elijas (Claude por defecto). Su nombre viene del latín *lux*, “luz”, y su identidad es angelical.
+Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y la compatibilidad de Windows, y **Uriel**, un asistente de IA que ve la pantalla y actúa en tiempo real, gratis, con modelos locales o gratuitos. Su nombre viene del latín *lux*, “luz”, y su identidad es angelical.
 
 Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo con ayuda de IA, y el trabajo de cada fase.
 
