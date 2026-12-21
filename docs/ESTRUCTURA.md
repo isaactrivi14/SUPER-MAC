@@ -34,7 +34,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── ESTADO.md             ✅ Dónde estamos, para retomar en cualquier conversación
 │   ├── adr/                  ✅ Decisiones de arquitectura (ADR)
 │   ├── fases/                ✅ Plan detallado de cada fase
-│   ├── guias/                ✅ Guías paso a paso: hoy, la clave de firma; después, probar en una VM, instalar y volver atrás
+│   ├── guias/                ✅ Guías paso a paso: hoy, la clave de firma y probar Uriel con un modelo local; después, probar en una VM, instalar y volver atrás
 │   ├── asistente/            ✅ Plan y progreso del asistente Uriel (PLAN.md y PROGRESO.md)
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
 ├── prompts/                  ✅ Prompt maestro, prompts por fase y especificación del asistente
@@ -48,7 +48,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │       └── assets/           Fuentes editables: logotipo, iconos, cursores, Cielos y sonidos (Fase 1)
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
-│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen y ajustes de hardware
+│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, ajustes de hardware y Uriel
 │   ├── system_files/         Archivos que se copian tal cual a / (/usr y /etc) (Fase 1)
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    Plantillas del tema que se rellenan con los tokens (Fase 1)
@@ -59,14 +59,14 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)
 ├── shell/                    Shell propio: Cénit, Nimbo, Lux, Mosaicos (Fase 2)
 ├── eter/                     Efectos y animaciones sobre KWin, en C++ y QML (Fase 2)
-├── services/                 Servicios en Rust (workspace de Cargo): urield… (Fase 3)
+├── services/                 ✅ Servicios en Rust (workspace de Cargo): uriel-core, el servicio urield y la orden uriel (fase A1 del asistente)
 ├── apps/                     Apps Áurea: Bienvenida, Ajustes… (Fase 2 en adelante)
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
 ├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D (aurea3d.py) y sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
-    ├── vm/                   ✅ Arranque automático en QEMU, con informe y captura
+    ├── vm/                   ✅ Arranque automático en QEMU, con informe, captura y las comprobaciones de Uriel
     └── visual/               Capturas de referencia para detectar cambios visuales (Fase 2)
 ```
 

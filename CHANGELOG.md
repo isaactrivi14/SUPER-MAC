@@ -18,6 +18,9 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Propuesta de diseño Áurea v1 «Luz y cristal»: maquetas, trece iconos y dos Cielos en 3D (`design/aurea/v1/`), y el script que genera las escenas con Blender Cycles (`tools/aurea3d.py`).
 - Especificación del asistente Uriel, que ve la pantalla y actúa con modelos gratuitos (`prompts/LUCIUS_PROMPT_ASISTENTE_IA.md`), y su plan: inventario, brechas, arquitectura con Custodio en KWin, modelos locales recomendados, fases A1 a A9 y preguntas (`docs/asistente/PLAN.md`, `docs/asistente/PROGRESO.md`).
 - ADR-004 «Uriel: proveedores y coste cero» y ADR-005 «Custodio: la ruta de confianza en KWin», aceptados.
+- Uriel, fase A1 (rama `asistente-ia`): `uriel-core`, el servicio `urield` en el bus de sesión y la orden `uriel` (`ask`, `status` y `bench`), con la guardia de coste, el proveedor simulado, la precarga del modelo y métricas locales sin texto. Entra en la imagen y la prueba de la VM lo comprueba con un servidor de modelos de prueba (`services/`, `image/build/40-uriel.sh`, `tests/vm/uriel-checks.sh`).
+- Job «Uriel (Rust)» en las comprobaciones: rustfmt, clippy, tests, prueba de extremo a extremo en D-Bus y cargo-deny.
+- Guía para probar Uriel con un modelo local (`docs/guias/uriel-modelo-local.md`).
 
 #### Cambiado
 

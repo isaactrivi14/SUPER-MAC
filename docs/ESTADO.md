@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está aprobado, con tiempo real, y su fase A1 está en curso en la rama `asistente-ia`.
+La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está aprobado, con tiempo real, y su **fase A1 está terminada** en la rama `asistente-ia`: Uriel responde en la terminal con un modelo local, a coste 0. Espera tu revisión.
 
 ## Fases
 
@@ -13,7 +13,7 @@ La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la image
 | 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
 | 1 | Alba | En curso: hito M1 | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
 | 2 | Cielo | Pendiente | — |
-| 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 y A2 | [Progreso del asistente](asistente/PROGRESO.md) |
+| 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 (terminada) y A2 | [Progreso del asistente](asistente/PROGRESO.md) |
 | 4 | Estudios | Pendiente | — |
 | 5 | Puente | Pendiente | — |
 | 6 | Guardián y Edén | Pendiente | — |
@@ -47,7 +47,8 @@ El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PR
 - **Coste cero** ([ADR-004](adr/ADR-004-uriel-coste-cero.md)): modelos locales por defecto y nube gratuita opcional. Claude sigue en LUCIUS como Claude Code, con tu suscripción.
 - Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI), mantiene una copia viva que se actualiza sola y solo pide capturas cuando hace falta.
 - **Custodio** ([ADR-005](adr/ADR-005-custodio.md)), un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
-- **Ahora:** la fase A1 (modelo local, `uriel ask` y `uriel bench`), en la rama `asistente-ia`.
+- **Fase A1, terminada** el 21-12-2026 en la rama `asistente-ia`: `uriel ask`, `uriel status` y `uriel bench` con un modelo local, la guardia de coste y la prueba en la VM ([detalle](asistente/PROGRESO.md), [cómo probarlo](guias/uriel-modelo-local.md)).
+- **Siguiente:** A2, la percepción viva, cuando digas «continúa».
 
 ## Decisiones
 
@@ -81,6 +82,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
 | 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta y su memoria, RAM, discos y si tiene Secure Boot | Para decidir las variantes, preparar el hito M4 y elegir el modelo de Uriel. |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
+| 7 | Revisar la fase A1 del asistente y decirme «continúa» | En el chat; qué hay y cómo probarlo, en [PROGRESO.md](asistente/PROGRESO.md) | La especificación pide parar al final de cada fase hasta que lo digas. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 
@@ -93,6 +95,7 @@ Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHu
 | Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
 | Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
 | Arranque en la VM de la CI | Entre 50,7 y 73,4 s hasta `graphical.target` en las dos primeras pruebas (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763); unos 2 GB de RAM en uso | Pruebas de arranque, 21-12-2026 |
+| Uriel en la VM de la CI | 12 de 12 comprobaciones; `urield` arranca con la sesión a los 38 s del encendido; el Rust de Fedora 45 (1.100.1) compila Uriel en 1 min 46 s, y la imagen sigue en 8,5 GB | Ejecución 50911197010 del workflow «Imagen», 21-12-2026 |
 | Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
 | Repositorio | Privado | API de GitHub, 21-12-2026 |
 
@@ -111,17 +114,18 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 |---|---|---|
 | Estructura y contraste de los tokens | 4 combinaciones (Día y Noche, Estándar y Esencial), 100 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: cuatro líneas con «0 failed» y `Theme parity: ok` |
 | Tests del comprobador de tokens | 8 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 8 tests» y «OK» |
-| Tests de los scripts de la imagen | 8 tests, OK | `python3 -m unittest discover -s tests/image -v`: «Ran 8 tests» y «OK» |
+| Tests de los scripts de la imagen | 12 tests, OK | `python3 -m unittest discover -s tests/image -v`: «Ran 12 tests» y «OK» |
+| Uriel (Rust) | 50 tests y 23 comprobaciones de extremo a extremo, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok») y `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien»); job «Uriel (Rust)» de la CI |
 | Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
 | Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |
 | Scripts y workflows | Sin avisos | `shellcheck` y `actionlint` (job «Scripts y workflows» de la CI) |
-| Imagen | Construcción, lint y prueba de arranque en verde | Workflow «Imagen» de GitHub Actions |
+| Imagen | Construcción, lint y prueba de arranque en verde; en la rama `asistente-ia`, con Uriel: 12 de 12 comprobaciones en la VM | Workflow «Imagen» de GitHub Actions |
 
 ## Próximo paso
 
 1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
 2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
-3. Asistente: terminar la fase A1 (modelo local, `uriel ask` y `uriel bench`) en la rama `asistente-ia`, arrancarla en la VM de la CI y parar para que la revises.
+3. Asistente: la fase A1 está terminada y espera tu revisión. Cuando digas «continúa», empiezo A2 (percepción viva) en la misma rama.
 
 ## Cómo retomar en una conversación nueva
 
