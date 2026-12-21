@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Test-only layer for tests/vm/boot-test.sh. It is never published: it enables
+# SSH and passwordless sudo for the throwaway "tester" user of the test VM.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+RUN systemctl enable sshd.service && \
+    printf 'tester ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-boot-test && \
+    chmod 0440 /etc/sudoers.d/90-boot-test

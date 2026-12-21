@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Boot test for a LUCIUS image (Phase 1, acceptance criterion CA2).
+#
+# 1. Adds a test-only layer to the image (SSH and sudo for a throwaway user).
+# 2. Builds a qcow2 disk with bootc-image-builder.
+# 3. Boots it in QEMU with UEFI firmware, with KVM when available.
+# 4. Logs in over SSH with a throwaway key and checks that systemd finishes
+#    booting, that there are no failed units and that graphical.target is active.
+# 5. Saves report.txt, serial.log and screenshot.png in OUTPUT_DIR.
+#
+# Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3.
+# Usage: sudo tests/vm/boot-test.sh IMAGE OUTPUT_DIR
+#   IMAGE       a bootc image in root's container storage, e.g. localhost/lucius:ci
+#   OUTPUT_DIR  where the results are written
+# Optional environment: WORK_DIR, BIB_IMAGE, VM_CPUS, VM_MEMORY_MB, SSH_PORT.
+set -euo pipefail
+
+image="${1:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
+out="${2:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+work="$(mktemp -d "${WORK_DIR:-/var/tmp}/boot-test.XXXXXX")"
+bib_image="${BIB_IMAGE:-quay.io/centos-bootc/bootc-image-builder:latest}"
+# By default the VM gets all CPUs but one (2 to 4) and 4 GB of RAM, or less
+# on small hosts, so that the host keeps about 2.5 GB.
+host_cpus="$(nproc)"
+host_memory_mb="$(awk '/^MemTotal:/ { print int($2 / 1024) }' /proc/meminfo)"
+default_cpus=$(( host_cpus > 5 ? 4 : (host_cpus > 2 ? host_cpus - 1 : 2) ))
+default_memory_mb=$(( host_memory_mb - 2560 ))
+(( default_memory_mb <= 4096 )) || default_memory_mb=4096
+(( default_memory_mb >= 2048 )) || default_memory_mb=2048
+cpus="${VM_CPUS:-$default_cpus}"
+memory_mb="${VM_MEMORY_MB:-$default_memory_mb}"
+ssh_port="${SSH_PORT:-2222}"
+user=tester
+test_image=localhost/lucius-boot-test:latest
+
+mkdir -p "$out"
+report="$out/report.txt"
+: > "$report"
+qemu_pid=""
+
+log() { printf '%s\n' "$*" | tee -a "$report"; }
+section() { printf '\n== %s\n' "$*" >> "$report"; }
+elapsed() { echo $(( $(date +%s) - $1 )); }
+
+cleanup() {
+    if [[ -n "$qemu_pid" ]] && kill -0 "$qemu_pid" 2> /dev/null; then
+        kill "$qemu_pid" 2> /dev/null || true
+    fi
+    rm -rf "$work"
+    chmod -R a+rX "$out" 2> /dev/null || true
+}
+trap cleanup EXIT
+
+find_file() {
+    local candidate
+    for candidate in "$@"; do
+        if [[ -f "$candidate" ]]; then
+            echo "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
+# ------------------------------------------------------------------ disk image
+log "Imagen: $image"
+start=$(date +%s)
+ssh-keygen -q -t ed25519 -N '' -C boot-test -f "$work/id_ed25519"
+podman build --quiet --build-arg BASE_IMAGE="$image" --tag "$test_image" \
+    --file "$here/Containerfile" "$here" > /dev/null
+
+cat > "$work/config.toml" <<EOF
+[[customizations.user]]
+name = "$user"
+key = "$(cat "$work/id_ed25519.pub")"
+groups = ["wheel"]
+
+[customizations.kernel]
+append = "console=tty0 console=ttyS0,115200n8"
+EOF
+
+mkdir -p "$work/output"
+podman run --rm --privileged --pull=newer \
+    --security-opt label=type:unconfined_t \
+    -v "$work/config.toml:/config.toml:ro" \
+    -v "$work/output:/output" \
+    -v /var/lib/containers/storage:/var/lib/containers/storage \
+    "$bib_image" --type qcow2 --rootfs btrfs "$test_image"
+disk="$work/output/qcow2/disk.qcow2"
+[[ -f "$disk" ]] || { log "ERROR: bootc-image-builder no generó $disk"; exit 1; }
+log "Disco qcow2 creado en $(elapsed "$start") s ($(du -h "$disk" | cut -f1) en disco)"
+
+# -------------------------------------------------------------------- boot VM
+ovmf_code="$(find_file /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd \
+    /usr/share/edk2/ovmf/OVMF_CODE.fd)" || { log "ERROR: no se encuentra OVMF"; exit 1; }
+ovmf_vars="$(find_file /usr/share/OVMF/OVMF_VARS_4M.fd /usr/share/OVMF/OVMF_VARS.fd \
+    /usr/share/edk2/ovmf/OVMF_VARS.fd)" || { log "ERROR: no se encuentra OVMF_VARS"; exit 1; }
+cp "$ovmf_vars" "$work/OVMF_VARS.fd"
+
+if [[ -r /dev/kvm && -w /dev/kvm ]]; then
+    accel=kvm cpu=host wait_minutes=20
+else
+    accel=tcg cpu=max wait_minutes=60
+fi
+log "Máquina virtual: UEFI, aceleración $accel, $cpus CPU, $memory_mb MB de RAM"
+
+start=$(date +%s)
+qemu-system-x86_64 \
+    -name lucius-boot-test \
+    -machine q35,accel="$accel" -cpu "$cpu" -smp "$cpus" -m "$memory_mb" \
+    -drive if=pflash,format=raw,readonly=on,file="$ovmf_code" \
+    -drive if=pflash,format=raw,file="$work/OVMF_VARS.fd" \
+    -drive file="$disk",if=virtio,format=qcow2 \
+    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:"$ssh_port"-:22 \
+    -device virtio-net-pci,netdev=net0 \
+    -device virtio-vga \
+    -display none \
+    -serial file:"$out/serial.log" \
+    -qmp unix:"$work/qmp.sock",server=on,wait=off \
+    -pidfile "$work/qemu.pid" -daemonize
+qemu_pid="$(cat "$work/qemu.pid")"
+
+ssh_opts=(-i "$work/id_ed25519" -p "$ssh_port" -o BatchMode=yes -o ConnectTimeout=10
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+# Runs a command line inside the VM; it is expanded there, not here.
+# shellcheck disable=SC2029
+vm() { ssh "${ssh_opts[@]}" "$user@127.0.0.1" "$@"; }
+
+deadline=$(( start + wait_minutes * 60 ))
+until vm true 2> /dev/null; do
+    if ! kill -0 "$qemu_pid" 2> /dev/null; then
+        log "ERROR: QEMU se cerró antes de que la máquina virtual respondiera"
+        exit 1
+    fi
+    if (( $(date +%s) > deadline )); then
+        log "ERROR: la máquina virtual no respondió por SSH en $wait_minutes minutos"
+        tail -n 40 "$out/serial.log" | tee -a "$report" || true
+        exit 1
+    fi
+    sleep 10
+done
+log "SSH disponible a los $(elapsed "$start") s del encendido"
+
+# --------------------------------------------------------------------- checks
+state="$(vm 'timeout 900 systemctl is-system-running --wait' 2> /dev/null || true)"
+failed="$(vm 'systemctl --failed --no-legend --plain' 2> /dev/null || true)"
+graphical="$(vm 'systemctl is-active graphical.target' 2> /dev/null || true)"
+display_manager="$(vm 'systemctl show --property=Id --value display-manager.service' 2> /dev/null || true)"
+log "Arranque terminado a los $(elapsed "$start") s: estado «$state», graphical.target «$graphical»"
+log "Gestor de inicio de sesión: ${display_manager:-ninguno}"
+
+section "Unidades fallidas"
+echo "${failed:-ninguna}" >> "$report"
+
+section "Sistema"
+# shellcheck disable=SC2016  # $PRETTY_NAME is expanded inside the VM
+vm 'cat /usr/share/lucius/image-info.json; . /etc/os-release; echo "$PRETTY_NAME"; uname -r' \
+    >> "$report" 2>&1 || true
+
+section "Paquetes"
+vm "rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' kernel plasma-workspace kwin sddm \
+    plasma-login-manager mesa-dri-drivers bootc podman" >> "$report" 2>&1 || true
+
+section "bootc status"
+vm 'sudo bootc status' >> "$report" 2>&1 || true
+
+section "Tiempo de arranque"
+vm 'systemd-analyze; systemd-analyze blame | head -n 15' >> "$report" 2>&1 || true
+
+section "Memoria (MB)"
+vm 'free -m' >> "$report" 2>&1 || true
+
+# The login screen needs a few seconds to draw after graphical.target.
+sleep 30
+if python3 "$here/qmp_screendump.py" "$work/qmp.sock" "$out/screenshot.png"; then
+    log "Captura de pantalla: screenshot.png"
+else
+    log "AVISO: no se pudo hacer la captura de pantalla"
+fi
+
+vm 'sudo systemctl poweroff' > /dev/null 2>&1 || true
+for _ in $(seq 1 30); do
+    kill -0 "$qemu_pid" 2> /dev/null || break
+    sleep 2
+done
+
+# -------------------------------------------------------------------- verdict
+ok=true
+[[ "$state" == "running" ]] || ok=false
+[[ -z "$failed" ]] || ok=false
+[[ "$graphical" == "active" ]] || ok=false
+
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    {
+        echo "### Prueba de arranque en máquina virtual"
+        echo
+        echo "| Comprobación | Resultado |"
+        echo "|---|---|"
+        echo "| Aceleración | $accel |"
+        echo "| Estado de systemd | ${state:-sin respuesta} |"
+        echo "| graphical.target | ${graphical:-sin respuesta} |"
+        echo "| Unidades fallidas | $(if [[ -z "$failed" ]]; then echo ninguna; else echo "$failed" | wc -l; fi) |"
+        echo "| Gestor de inicio de sesión | ${display_manager:-ninguno} |"
+        echo
+    } >> "$GITHUB_STEP_SUMMARY"
+fi
+
+if $ok; then
+    log "RESULTADO: la imagen arranca hasta la sesión gráfica sin unidades fallidas"
+else
+    log "RESULTADO: FALLO"
+    [[ -z "$failed" ]] || log "Unidades fallidas: $failed"
+    exit 1
+fi

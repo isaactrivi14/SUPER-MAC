@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Fast checks that run on every change: design tokens, tool tests, generated files
-# and documentation links. The image itself is built by build.yml.
+# Fast checks that run on every change: design tokens, tests, generated files,
+# documentation links, scripts, workflows and licences. The image itself is
+# built by build.yml.
 name: Comprobaciones
 
 on:
@@ -40,6 +41,9 @@ jobs:
       - name: Tests de las herramientas
         run: python -m unittest discover -s tools -v
 
+      - name: Tests de los scripts de la imagen
+        run: python -m unittest discover -s tests/image -v
+
       - name: Enlaces internos de la documentación
         run: python tools/check_links.py
 
@@ -62,6 +66,26 @@ jobs:
 
       - name: Validar las cuatro combinaciones de tokens
         run: tools/check_dtcg.sh
+
+  scripts:
+    name: Scripts y workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: v1.7.12
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scripts de shell (ShellCheck)
+        run: |
+          shellcheck --version | head -n 2
+          shellcheck .github/scripts/*.sh image/build/*.sh tests/vm/*.sh tools/*.sh
+
+      - name: Workflows (actionlint)
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" GOTOOLCHAIN=auto \
+            go install "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}"
+          "$RUNNER_TEMP/bin/actionlint" -color
 
   licenses:
     name: Licencias (REUSE)
