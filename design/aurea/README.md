@@ -14,6 +14,17 @@
 | [`tokens/esencial.tokens.json`](tokens/esencial.tokens.json) | Perfil **Esencial**, que también aplica «Reducir transparencia»: cristal opaco, sin desenfoque y movimiento más simple. |
 | [`contrast.json`](contrast.json) | Los 100 pares de colores cuyo contraste se comprueba. |
 | [`CONTRASTE.md`](CONTRASTE.md) | Informe de contraste, generado por la herramienta. |
+| [`preview.html`](preview.html) y [`preview/`](preview/) | Vista previa visual, generada a partir de los tokens, y sus capturas. |
+
+## Vista previa
+
+Estos escritorios de muestra se construyen solo con los tokens. Son maquetas: los cielos del fondo y los iconos son provisionales, y Cénit, Nimbo y Lux aún no son el software final.
+
+![Áurea Día: Cénit, un menú de cristal, una ventana de Arca, una notificación de Uriel y Nimbo](preview/dia.png)
+
+![Áurea Noche: la misma escena en oscuro, con Lux abierto sobre la ventana](preview/noche.png)
+
+Para regenerar la página, ejecuta `python3 tools/preview_tokens.py` desde la raíz del repositorio y abre `design/aurea/preview.html` en un navegador. Las capturas de `preview/` son del 21-12-2026 y se tomaron con Chromium a partir de esa página.
 
 ## Cómo está organizado
 

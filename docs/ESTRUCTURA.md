@@ -37,6 +37,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
 │       ├── contrast.json     ✅ Pares de contraste que se comprueban
 │       ├── CONTRASTE.md      ✅ Informe generado
+│       ├── preview.html      ✅ Vista previa generada desde los tokens (y sus capturas en preview/)
 │       └── assets/           Fuentes editables: logotipo, iconos, cursores, Cielos y sonidos (Fase 1)
 ├── image/                    Todo lo que entra en la imagen del sistema (Fase 1)
 │   ├── Containerfile         Receta de la imagen; las variantes se eligen con argumentos
