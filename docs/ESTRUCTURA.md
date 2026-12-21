@@ -12,6 +12,7 @@ La columna «Desde» indica la fase en la que aparece cada carpeta. Lo marcado c
 lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de la Fase 0)
 ├── README.md                 ✅ Qué es LUCIUS y por dónde empezar
 ├── CHANGELOG.md              ✅ Cambios por versión
+├── .gitignore                ✅ Lo que Git no guarda: cachés, imágenes de disco y claves privadas
 ├── LICENSE                   Licencia del código (Fase 1, tras la pregunta 3)
 ├── LICENSES/                 Licencias de terceros: fuentes, NVIDIA, códecs (Fase 1)
 ├── Justfile                  Recetas: just build, just vm, just iso, just check (Fase 1)
@@ -56,7 +57,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── apps/                     Apps Áurea: Bienvenida, Ajustes… (Fase 2 en adelante)
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
-├── tools/                    ✅ Herramientas de desarrollo: check_contrast.py y generadores
+├── tools/                    ✅ Herramientas de desarrollo: comprobador de tokens, generadores y sus tests
 └── tests/
     ├── vm/                   Arranque automático en QEMU con capturas (Fase 1)
     └── visual/               Capturas de referencia para detectar cambios visuales (Fase 2)
