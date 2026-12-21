@@ -6,7 +6,9 @@ Un ADR guarda una decisión importante: el problema, las opciones, la elegida y 
 
 | Nº | Título | Estado | Fecha |
 |---|---|---|---|
-| [ADR-001](ADR-001-base-del-sistema.md) | Base del sistema | Propuesto | 21-12-2026 |
+| [ADR-001](ADR-001-base-del-sistema.md) | Base del sistema | Aceptado | 21-12-2026 |
+| [ADR-002](ADR-002-firma-de-imagenes.md) | Firma y verificación de las imágenes | Aceptado | 21-12-2026 |
+| [ADR-003](ADR-003-licencias.md) | Licencias | Aceptado | 21-12-2026 |
 
 **Estados posibles:** Propuesto → Aceptado o Rechazado. Más adelante, un ADR aceptado puede pasar a «Sustituido por ADR-NNN» u «Obsoleto». Un ADR aceptado no se reescribe: si la decisión cambia, se crea uno nuevo que lo sustituye.
 

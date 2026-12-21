@@ -17,18 +17,18 @@
 
 ## Supuestos
 
-Estos son los supuestos con los que trabajo. Los marcados «por confirmar» dependen de las preguntas de la Fase 0; el resto los doy por buenos salvo que me digas lo contrario.
+Estos son los supuestos con los que trabajo. Los que dependían de las preguntas de la Fase 0 quedaron confirmados el 21-12-2026, al aceptarse las recomendaciones; el resto los doy por buenos salvo que me digas lo contrario.
 
 | # | Supuesto | Por qué importa | Estado |
 |---|---|---|---|
 | S1 | Una persona desarrolla a tiempo parcial (10–15 h por semana) con ayuda de Claude Code; tú decides el producto. | Todas las estimaciones de esfuerzo parten de aquí. | Asumido |
 | S2 | Toda la infraestructura vive en GitHub (este repositorio, Actions y ghcr.io), sin servidores propios. | Coste cero si el repositorio es público. | Asumido |
-| S3 | El repositorio es privado hoy. | En privado, el plan gratuito de GitHub no alcanza para imágenes de sistema de varios GB. | Comprobado (API de GitHub, 21-12-2026) · pregunta 3 |
-| S4 | La base es la imagen `kinoite-main` de Universal Blue sobre Fedora 45 (kernel 7.3.9 en la imagen del 21-12-2026). | Es la recomendación del [ADR-001](adr/ADR-001-base-del-sistema.md). | Comprobado en ghcr.io · falta tu aprobación |
+| S3 | El repositorio es privado hoy. | En privado, el plan gratuito de GitHub no alcanza para imágenes de sistema de varios GB. | Comprobado (API de GitHub, 21-12-2026). Decidido: pasa a público (pregunta 3); el cambio lo haces tú en GitHub |
+| S4 | La base es la imagen `kinoite-main` de Universal Blue sobre Fedora 45 (kernel 7.3.9 en la imagen del 21-12-2026). | Es la recomendación del [ADR-001](adr/ADR-001-base-del-sistema.md). | Comprobado en ghcr.io · aceptado (ADR-001) |
 | S5 | El objetivo es x86-64 con UEFI; ARM64 queda fuera de la versión 1. | Simplifica la CI, las pruebas y los controladores. | Asumido (sección 8 del prompt maestro) |
-| S6 | Todo se prueba primero en QEMU/KVM y después en tu PC, en un disco aparte y nunca sobre tu Windows. | Protege tus datos. | Por confirmar · preguntas 1 y 2 |
+| S6 | Todo se prueba primero en QEMU/KVM y después en tu PC, en un disco aparte y nunca sobre tu Windows. | Protege tus datos. | Confirmado (preguntas 1 y 2); falta conocer el hardware de tu PC |
 | S7 | La sesión es solo Wayland; las apps X11 funcionan mediante Xwayland. | KDE y Fedora ya van en esa dirección; menos superficie que mantener. | Asumido |
-| S8 | Licencias: el código, GPL-3.0-or-later; el arte y la documentación, CC BY-SA 4.0. | Compatible con KDE y con lo que heredamos. | Por confirmar · pregunta 3 |
+| S8 | Licencias: el código, GPL-3.0-or-later; el arte y la documentación, CC BY-SA 4.0. | Compatible con KDE y con lo que heredamos. | Confirmado ([ADR-003](adr/ADR-003-licencias.md)) |
 | S9 | «LUCIUS» es un nombre de trabajo: la marca se comprueba antes de cualquier lanzamiento público. | Sección 15 del prompt maestro. | Asumido |
 | S10 | La interfaz se escribe en español neutro; es-ES, es-MX y es-419 se afinan en la Fase 7. | Evita reescribir textos dos veces. | Asumido |
 | S11 | Para la Fase 3 tendrás una cuenta de Claude Console; se factura aparte de Claude Pro o Max. | Sin ella, Uriel solo podría usar modelos locales. | Asumido |

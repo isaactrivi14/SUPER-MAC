@@ -1,8 +1,8 @@
 # ADR-001 · Base del sistema
 
-- **Estado:** Propuesto (pendiente de tu aprobación)
+- **Estado:** Aceptado el 21-12-2026
 - **Fecha:** 21-12-2026
-- **Decide:** tú, como responsable del producto, con esta recomendación técnica
+- **Decide:** el responsable del producto, que aceptó la recomendación técnica al aprobar la Fase 0
 
 ## Contexto
 
@@ -118,7 +118,7 @@ Escala de 1 (muy malo) a 5 (excelente). Los pesos reflejan lo que más condicion
 
 ## Decisión
 
-**Recomiendo la opción (a):** LUCIUS se construye como imagen bootc a partir de `ghcr.io/ublue-os/kinoite-main`, con estas reglas:
+**Se elige la opción (a):** LUCIUS se construye como imagen bootc a partir de `ghcr.io/ublue-os/kinoite-main`, con estas reglas:
 
 1. **Base fijada.** Se fija la versión mayor de Fedora (hoy `:45`) y, en cada construcción, el digest exacto. Un trabajo automático (Renovate o una tarea programada) propone las actualizaciones de digest. Pasar a Fedora 46 es una decisión explícita: se toma después de probarla, cuando Universal Blue la publique como estable.
 2. **Variantes de imagen.**
