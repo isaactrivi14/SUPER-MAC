@@ -4,13 +4,13 @@ Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y 
 
 Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo con ayuda de IA, y el trabajo de cada fase.
 
-![Maqueta de Áurea Día: barra Cénit, menú de cristal, una ventana, una notificación de Uriel y el dock Nimbo](design/aurea/preview/dia.png)
+![Maqueta de Áurea v1: Cénit arriba, widgets de cristal, una notificación de Uriel, la ventana de Arca e iconos 3D en el dock Nimbo](design/aurea/v1/capturas/escritorio-dia.webp)
 
-*Maqueta generada a partir de los tokens de diseño Áurea v0. Todavía no es el sistema real.*
+*Maqueta de la propuesta de diseño Áurea v1 «Luz y cristal». Todavía no es el sistema real.*
 
 ## Estado
 
-**Fase 0 · Génesis entregada, pendiente de aprobación.** La Fase 1 · Alba, la primera imagen arrancable, está planificada. Dónde estamos, qué falta y las preguntas abiertas: [docs/ESTADO.md](docs/ESTADO.md).
+**Fase 1 · Alba en curso** (la Fase 0 se aprobó el 21-12-2026). La CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual; falta publicarla y firmarla. Dónde estamos, qué falta y qué necesito de ti: [docs/ESTADO.md](docs/ESTADO.md).
 
 ## Archivos
 
@@ -21,10 +21,14 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 | [docs/ESTADO.md](docs/ESTADO.md) | Dónde está el proyecto, para retomarlo en cualquier conversación. |
 | [docs/VISION.md](docs/VISION.md) | La visión en diez líneas y los supuestos. |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Las capas del sistema y sus componentes, con diagramas. |
+| [docs/INSPIRACION-MACOS.md](docs/INSPIRACION-MACOS.md) | Lo mejor de macOS (diseño, funciones y optimización) y cómo llega a LUCIUS. |
 | [docs/adr/](docs/adr/README.md) | Las decisiones de arquitectura, empezando por la base del sistema (ADR-001). |
 | [design/aurea/](design/aurea/README.md) | El lenguaje de diseño Áurea: tokens Día y Noche, contraste y vista previa. |
+| [design/aurea/v1/](design/aurea/v1/README.md) | La propuesta Áurea v1 «Luz y cristal»: maquetas, iconos y Cielos en 3D. |
 | [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md) | Cómo se organiza el repositorio y en qué fase aparece cada parte. |
-| [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación. |
+| [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación y el progreso. |
+| [docs/guias/clave-de-firma.md](docs/guias/clave-de-firma.md) | Cómo crear la clave que firma las imágenes (una sola vez, en tu PC). |
+| [image/](image/Containerfile) | La receta de la imagen del sistema y los scripts que corren al construirla. |
 | [CHANGELOG.md](CHANGELOG.md) | Los cambios de cada fase y, más adelante, de cada versión. |
 
 ## Cómo usarlo
@@ -47,9 +51,10 @@ Si todo va bien, el primero termina con `Theme parity: ok` y el segundo con `OK`
 ## Decisiones clave
 
 - **Kernel Linux:** el único camino realista para soportar el hardware actual; es lo que hacen SteamOS, ChromeOS y Android.
-- **Fedora Atomic + KDE Plasma con bootc:** sistema inmutable con actualizaciones atómicas y vuelta atrás, y el escritorio más personalizable, transformado en el escritorio propio de LUCIUS. Detalle y alternativas en el [ADR-001](docs/adr/ADR-001-base-del-sistema.md) (propuesto).
+- **Fedora Atomic + KDE Plasma con bootc:** sistema inmutable con actualizaciones atómicas y vuelta atrás, y el escritorio más personalizable, transformado en el escritorio propio de LUCIUS. Detalle y alternativas en el [ADR-001](docs/adr/ADR-001-base-del-sistema.md) (aceptado).
 - **Windows:** juegos y apps con Proton y Wine; lo que no funcione (Adobe, juegos con antitrampas de kernel) mediante una máquina virtual integrada o doble arranque.
-- **Diseño propio (lenguaje Áurea):** inspirado en macOS, sin copiar recursos ni marcas de Apple o Microsoft.
+- **Imágenes firmadas:** cada imagen se firma con cosign y el sistema instalado comprueba la firma antes de actualizarse ([ADR-002](docs/adr/ADR-002-firma-de-imagenes.md)).
+- **Diseño propio (lenguaje Áurea):** macOS es la inspiración principal, sin copiar recursos ni marcas de Apple o Microsoft ([qué se toma de macOS](docs/INSPIRACION-MACOS.md)).
 
 ## Nota para la fase de Uriel
 

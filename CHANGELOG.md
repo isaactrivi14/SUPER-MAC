@@ -4,6 +4,30 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 
 ## [Sin publicar]
 
+### Fase 1 · Alba — en curso desde el 21-12-2026
+
+#### Añadido
+
+- Imagen mínima de LUCIUS: `image/Containerfile` sobre `kinoite-main:45` fijada por digest, con scripts de construcción numerados (política de firmas, información de la imagen y ajustes de hardware) y sus tests (`image/build/`, `tests/image/`).
+- CI de la imagen (`.github/workflows/build.yml`): construye, pasa `bootc container lint`, arranca la imagen en QEMU/KVM, guarda el informe y una captura y, cuando existe la clave, publica en ghcr.io, firma con cosign y verifica la firma como lo hará el sistema instalado.
+- Comprobaciones en cada cambio (`.github/workflows/checks.yml`): tokens, tests, enlaces, archivos generados, formato DTCG con Terrazzo, ShellCheck, actionlint y licencias con REUSE.
+- Renovate: propone cada lunes el digest nuevo de la imagen base y fija las acciones de GitHub por su digest.
+- ADR-002 «Firma y verificación de las imágenes» y ADR-003 «Licencias», aceptados; `LICENSE`, `LICENSES/` y `REUSE.toml`.
+- Guía para crear la clave de firma (`docs/guias/clave-de-firma.md`).
+- «Lo mejor de macOS, en LUCIUS»: qué se toma de macOS en diseño, funciones y optimización, y cómo llega a LUCIUS (`docs/INSPIRACION-MACOS.md`).
+- Propuesta de diseño Áurea v1 «Luz y cristal»: maquetas, trece iconos y dos Cielos en 3D (`design/aurea/v1/`), y el script que genera las escenas con Blender Cycles (`tools/aurea3d.py`).
+
+#### Cambiado
+
+- ADR-001 «Base del sistema», aceptado.
+- Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
+- ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
+- Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
+
+#### Corregido
+
+- `mcelog.service` fallaba en la máquina virtual de la CI. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual.
+
 ### Fase 0 · Génesis — 21-12-2026
 
 #### Añadido

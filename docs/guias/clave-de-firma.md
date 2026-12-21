@@ -16,6 +16,8 @@ cosign es la herramienta de firma del proyecto Sigstore.
 
 Windows puede avisarte de que el archivo viene de internet. Es normal: es la herramienta oficial de Sigstore.
 
+Sirve la última versión (la 3.1.7 el 21-12-2026). La CI firma con cosign 2.6.6, y una clave creada con cosign 3 funciona igual con ella: se comprobó el 21-12-2026 ([ADR-002 · Evidencias](../adr/ADR-002-firma-de-imagenes.md#evidencias)).
+
 ## 2. Crea el par de claves
 
 1. Abre la carpeta `C:\lucius-clave` en el Explorador, escribe `powershell` en la barra de direcciones y pulsa Intro. Se abre PowerShell en esa carpeta.
@@ -51,7 +53,15 @@ Abre `cosign.pub` con `notepad cosign.pub` y copia su contenido. Empieza por `--
 
 ## Qué pasa después
 
-Con los dos secretos y `cosign.pub` en el repositorio, la siguiente construcción publica la imagen y la firma. En GitHub, en **Actions → Imagen**, la ejecución más reciente tendrá en verde los pasos «Firmar la imagen» y «Verificar la firma».
+Con los dos secretos y `cosign.pub` en el repositorio, la siguiente construcción publica la imagen y la firma. En GitHub, en **Actions → Imagen**, abre la ejecución más reciente y después el trabajo «Construir y probar lucius». Estos pasos, que hasta ahora aparecían como omitidos, deberían salir en verde:
+
+1. «Instalar cosign»
+2. «Publicar en ghcr.io»
+3. «Firmar la imagen»
+4. «Verificar la firma como lo hará el sistema instalado»
+5. «Mover las etiquetas a la imagen verificada»
+
+Al final del resumen de la ejecución aparece el comando para comprobar la firma tú mismo con `cosign verify`.
 
 ## Si algo sale mal
 

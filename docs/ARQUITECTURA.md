@@ -146,7 +146,7 @@ El bucle del agente se ejecuta en el PC. Por eso Uriel puede cambiar de proveedo
 | Lux | Búsqueda universal y paleta de comandos (Super + Espacio). | Propio sobre KRunner | 2 |
 | Mosaicos | Distribuye las ventanas en rejillas al pasar el cursor sobre «maximizar». | Propio sobre KWin | 2 |
 | Centro de control y notificaciones | Interruptores rápidos, brillo, volumen, concentración y avisos agrupados. | Propio sobre Plasma | 2 |
-| Inicio de sesión y bloqueo | Pantalla de acceso y de bloqueo con la hora grande sobre el cielo desenfocado. | Propio sobre SDDM o Plasma Login Manager | 1 |
+| Inicio de sesión y bloqueo | Pantalla de acceso y de bloqueo con la hora grande sobre el cielo desenfocado. | Propio sobre Plasma Login Manager, el gestor de Fedora 45 | 1 |
 | Bienvenida | Asistente del primer arranque: idioma, red, «¿vienes de Mac o de Windows?», Estudios e IA. | Propio | 2 |
 
 ### 6 · Apps y Estudios

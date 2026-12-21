@@ -4,14 +4,14 @@
 
 ## En una frase
 
-La **Fase 0 · Génesis está entregada y espera tu aprobación**. La Fase 1 · Alba está planificada y no ha empezado.
+La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú.
 
 ## Fases
 
 | Fase | Nombre | Estado | Plan |
 |---|---|---|---|
-| 0 | Génesis | Entregada; pendiente de aprobación | Este archivo |
-| 1 | Alba | Planificada; empieza cuando apruebes la Fase 0 | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md) |
+| 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
+| 1 | Alba | En curso: hito M1 | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
 | 2 | Cielo | Pendiente | — |
 | 3 | Uriel | Pendiente | — |
 | 4 | Estudios | Pendiente | — |
@@ -21,76 +21,99 @@ La **Fase 0 · Génesis está entregada y espera tu aprobación**. La Fase 1 · 
 
 El contenido de cada fase está en la sección 16 del [prompt maestro](../prompts/LUCIUS_PROMPT_MAESTRO.md).
 
-## Entregables de la Fase 0
+## Hito M1 · Imagen mínima
 
-| # | Entregable (sección 18 del prompt maestro) | Dónde está |
+Objetivo: la CI construye, firma y publica `lucius`, y la imagen arranca en QEMU (criterios CA1 y CA2, en parte).
+
+| Paso | Estado | Evidencia |
 |---|---|---|
-| 1 | Visión en diez líneas y supuestos | [VISION.md](VISION.md) |
-| 2 | Preguntas críticas, cada una con su recomendación | [Preguntas abiertas](#preguntas-abiertas), en este archivo |
-| 3 | Arquitectura por capas en Mermaid | [ARQUITECTURA.md](ARQUITECTURA.md) |
-| 4 | ADR-001 «Base del sistema» | [ADR-001](adr/ADR-001-base-del-sistema.md) |
-| 5 | Sistema de diseño Áurea v0 (tokens Día y Noche) | [design/aurea/](../design/aurea/README.md) |
-| 6 | Estructura del repositorio y plan de la Fase 1 | [ESTRUCTURA.md](ESTRUCTURA.md) y [FASE-1-ALBA.md](fases/FASE-1-ALBA.md) |
+| Construir la imagen y pasar `bootc container lint` | ✅ | Workflow «Imagen», paso «Construir la imagen» |
+| Arrancarla en QEMU/KVM hasta `graphical.target`, sin unidades fallidas | ✅ desde el commit `2e8fbea` | Paso «Prueba de arranque en máquina virtual» de la ejecución 50852821229; informe y captura en el artefacto `prueba-de-arranque-lucius` |
+| Publicar en ghcr.io y firmar con cosign | ⏳ Espera la clave | Los pasos aparecen como omitidos hasta que existan los secretos y `cosign.pub` |
+| Verificar la firma como lo hará el sistema instalado | ⏳ Espera la clave | Ensayado en local con una clave desechable ([ADR-002 · Evidencias](adr/ADR-002-firma-de-imagenes.md#evidencias)) |
+
+Lo que mostró la prueba de arranque está en el [plan de la Fase 1](fases/FASE-1-ALBA.md#progreso).
+
+## Diseño
+
+**Áurea v1 «Luz y cristal»** es la propuesta de diseño actual: cristal en todo el sistema, con tres materiales (Cristal, Velo y Sólido), iconos y Cielos en 3D, cuatro acentos y macOS como inspiración principal. Está en [design/aurea/v1](../design/aurea/v1/README.md), y lo que se toma de macOS, en [INSPIRACION-MACOS.md](INSPIRACION-MACOS.md). El lienzo editable, con las cinco maquetas y los controles de material y acento, está en Claude: <https://claude.ai/artifact/3uooY4G4doq5WEvibQ5uhe> (privado).
+
+Hasta que la apruebes, los tokens de Áurea v0 siguen siendo la fuente de verdad.
 
 ## Decisiones
 
 | Decisión | Estado | Resumen |
 |---|---|---|
-| [ADR-001 · Base del sistema](adr/ADR-001-base-del-sistema.md) | Propuesto | Fedora Atomic con KDE Plasma y bootc, a partir de `ghcr.io/ublue-os/kinoite-main:45` fijada por digest. Variantes `lucius` y `lucius-nvidia`. Puntuación ponderada: 41,5 sobre 47,5, frente a 36 de Arch, 27,5 de Debian/Ubuntu y 13,5 de un kernel propio. |
+| [ADR-001 · Base del sistema](adr/ADR-001-base-del-sistema.md) | Aceptado | Fedora Atomic con KDE Plasma y bootc, a partir de `ghcr.io/ublue-os/kinoite-main:45` fijada por digest. Variantes `lucius` y `lucius-nvidia`. |
+| [ADR-002 · Firma de las imágenes](adr/ADR-002-firma-de-imagenes.md) | Aceptado | cosign con un par de claves; la CI firma con cosign 2.6.6, que guarda la firma en la etiqueta `.sig`, la única que lee el sistema instalado. La clave la crea el responsable del producto. |
+| [ADR-003 · Licencias](adr/ADR-003-licencias.md) | Aceptado | Código con GPL-3.0-or-later; arte y documentación con CC BY-SA 4.0. |
+
+## Respuestas de la Fase 0
+
+El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
+
+| # | Pregunta | Respuesta |
+|---|---|---|
+| 1 | ¿Qué PC usarás para las pruebas? | Se construyen `lucius` (AMD e Intel) y `lucius-nvidia` (GTX 16 y RTX 20 o posteriores); `lucius-nvidia-legacy` solo si tu tarjeta es una GTX 900 o 1000. **Faltan los datos de tu PC.** |
+| 2 | ¿Dónde se instala para las pruebas reales? | Primero en una máquina virtual; después, en un disco aparte de 64 GB o más, nunca encima de Windows. |
+| 3 | ¿Se hace público el repositorio y se renombra? | Sí: nombre `lucius`. El cambio lo haces tú en GitHub. |
+| 4 | ¿Cuánto pesan los juegos? | Una especialidad más: Estudio Juegos en la Fase 4, sobre una base limpia. |
+| 5 | ¿Quién genera la clave de firma? | Tú, en tu PC, con la [guía](guias/clave-de-firma.md). El entorno de Claude Code no puede guardar secretos en GitHub, y así tienes copia de seguridad desde el primer día ([ADR-002](adr/ADR-002-firma-de-imagenes.md), regla 2). |
+
+## Lo que necesito de ti
+
+| # | Qué | Dónde | Por qué |
+|---|---|---|---|
+| 1 | Crear la clave de firma, guardar los dos secretos y pasarme `cosign.pub` | Tu PC con Windows y GitHub, con la [guía](guias/clave-de-firma.md) (unos 10 minutos) | Sin clave, la CI no publica la imagen (ADR-002, regla 7). |
+| 2 | Hacer público el repositorio y renombrarlo a `lucius` | GitHub: **Settings → General** (nombre) y **Danger Zone → Change visibility** | Con el repositorio público, Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales. Antes, revisa el primer commit: muestra tu nombre y tu correo. Si quieres, reescribo ese commit antes de publicar, pero solo con tu permiso explícito. |
+| 3 | Instalar la app de Renovate (opcional) | <https://github.com/apps/renovate>, solo para este repositorio | Para que proponga los digests nuevos de la base y de las acciones. |
+| 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
+| 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta, RAM, discos y si tiene Secure Boot | Para decidir las variantes y preparar el hito M4. |
+| 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
+
+Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 
 ## Datos comprobados
 
-Consultados el 21-12-2026 desde el contenedor de Claude Code. Las fuentes y el comando para repetir la consulta están en [ADR-001 · Evidencias](adr/ADR-001-base-del-sistema.md#evidencias).
-
-- `kinoite-main:45` es Fedora 45 (versión 45.20261221.0) con el kernel 7.3.9 y es compatible con bootc. Su firma de cosign está publicada.
-- `kinoite-main:44` (etiqueta `gts`) es Fedora 44 con el kernel 7.3.6. Es el plan B.
-- `akmods-nvidia-open` y `akmods-nvidia-lts` tienen módulos para Fedora 45 del 19-12-2026.
-- `kinoite-nvidia:45` no se actualiza desde el 07-11-2026. Por eso los módulos de NVIDIA se añaden aparte en lugar de heredarlos.
-- El repositorio es privado (API de GitHub).
-
-## Comprobaciones hechas
-
-Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de Claude Code.
-
-| Qué | Resultado del 21-12-2026 | Cómo repetirlo y qué deberías ver |
+| Dato | Valor | Fuente y fecha |
 |---|---|---|
-| Estructura y contraste de los tokens | 4 combinaciones (Día y Noche, Estándar y Esencial), 100 pares cada una, 0 fallos. Día y Noche tienen las mismas rutas. | `python3 tools/check_contrast.py`: cuatro líneas con «0 failed», `Theme parity: ok` y código de salida 0. |
-| Pruebas del comprobador | 8 tests: los tokens publicados pasan y las siete roturas provocadas se detectan. Pasan con Python 3.9, 3.11 y 3.13. | `python3 -m unittest discover -s tools -v`: «Ran 8 tests» y «OK». |
-| Formato DTCG con un analizador independiente | Terrazzo 2.11: las cuatro combinaciones, 0 errores y 0 avisos. | Requiere Node.js; se automatiza en la CI de la Fase 1 (`checks.yml`). |
-| Diagramas Mermaid | Los tres diagramas (arquitectura, Uriel y publicación de versiones) se dibujan sin errores con Mermaid 11.17. | Ábrelos en GitHub: se ven como diagramas, no como texto. |
-| Vista previa de Áurea | La página se genera igual byte a byte en cada ejecución y abre sin errores en Chromium. | `python3 tools/preview_tokens.py` y abre `design/aurea/preview.html`. |
+| Base | `kinoite-main:45`: Fedora 45 (45.20261221.0), kernel 7.3.9, compatible con bootc, firmada con cosign | Registro de ghcr.io y prueba de arranque, 21-12-2026 |
+| Escritorio | Plasma y KWin 6.8.4; gestor de inicio de sesión: Plasma Login Manager 6.8.4 (sin SDDM) | Prueba de arranque, 21-12-2026 |
+| Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
+| Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
+| Arranque en la VM de la CI | Entre 50,7 y 73,4 s hasta `graphical.target` en las dos primeras pruebas (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763); unos 2 GB de RAM en uso | Pruebas de arranque, 21-12-2026 |
+| Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
+| Repositorio | Privado | API de GitHub, 21-12-2026 |
 
 ## Sin verificar todavía
 
-Este entorno no puede descargar las capas de las imágenes, así que estos datos se comprueban al principio de la Fase 1, dentro de la imagen construida:
+- La versión del controlador de NVIDIA de `akmods-nvidia-open` y `akmods-nvidia-lts`, y si esta última sirve para las GTX 900 y 1000 (hito M4).
+- Por qué `kinoite-main:45` parte de un repositorio de prueba de Fedora (`fedora-remix-atomic-desktops-preview`); su `os-release` dice «Fedora Remix KDE». Si da problemas, el plan B es `kinoite-main:44`.
+- De dónde toma el asistente del primer arranque de Plasma el texto «Powered by Fedora Remix» (hito M2).
+- La marca «LUCIUS», antes del lanzamiento público (Fase 7; supuesto S9 de la [visión](VISION.md)).
 
-- la versión de Plasma de Fedora 45 y el gestor de inicio de sesión que trae (SDDM o Plasma Login Manager);
-- la versión del controlador de NVIDIA de `akmods-nvidia-open` y `akmods-nvidia-lts`, y si esta última sirve para las GTX 900 y 1000;
-- por qué `kinoite-main:45` parte de un repositorio de prueba de Fedora (`fedora-remix-atomic-desktops-preview`) y no del oficial; si da problemas, se usa el plan B.
+## Comprobaciones hechas
 
-Antes del lanzamiento público (Fase 7) queda además comprobar la marca «LUCIUS» (supuesto S9 de la [visión](VISION.md)).
+Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de Claude Code, y la CI las repite en cada cambio.
 
-## Preguntas abiertas
-
-Las preguntas críticas de la Fase 0. Si respondes «usa tus recomendaciones», se aplica la opción por defecto de cada una.
-
-| # | Pregunta | Recomendación por defecto |
+| Qué | Resultado del 21-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
-| 1 | ¿Qué PC usarás para las pruebas? Procesador, tarjeta gráfica (modelo exacto), RAM, discos, portátil o sobremesa, y si tiene Secure Boot activado. | Construir `lucius` (AMD e Intel) y `lucius-nvidia` (GTX 16 y RTX 20 o posteriores). `lucius-nvidia-legacy` solo si la tarjeta es una GTX 900 o 1000. |
-| 2 | ¿Dónde se instala para las pruebas reales? | Primero en una máquina virtual. Después, en un disco aparte de 64 GB o más (un SSD interno libre o uno externo por USB), nunca encima de Windows. |
-| 3 | ¿Se hace público el repositorio y se renombra? | Sí, antes de la primera construcción: nombre `lucius` y licencias GPL-3.0-or-later (código) y CC BY-SA 4.0 (arte y documentación). Si es público, GitHub Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales; además, «Mac» es una marca de Apple. Antes de publicarlo, revisar los datos de autor del historial. |
-| 4 | ¿Cuánto pesan los juegos? | Una especialidad más: base limpia y Estudio Juegos (Steam, Proton, Gamescope y MangoHud) en la Fase 4. Si los juegos fueran lo primero, convendría partir de Bazzite, lo que cambiaría el ADR-001. |
-| 5 | ¿Quién genera la clave que firma las imágenes? | La genero yo en el contenedor y va directa a los secretos del repositorio, sin pasar por el chat; en el repositorio solo queda `cosign.pub`. Para la Fase 7 se crea una clave definitiva con copia de seguridad que guardas tú. |
+| Estructura y contraste de los tokens | 4 combinaciones (Día y Noche, Estándar y Esencial), 100 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: cuatro líneas con «0 failed» y `Theme parity: ok` |
+| Tests del comprobador de tokens | 8 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 8 tests» y «OK» |
+| Tests de los scripts de la imagen | 8 tests, OK | `python3 -m unittest discover -s tests/image -v`: «Ran 8 tests» y «OK» |
+| Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
+| Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |
+| Scripts y workflows | Sin avisos | `shellcheck` y `actionlint` (job «Scripts y workflows» de la CI) |
+| Imagen | Construcción, lint y prueba de arranque en verde | Workflow «Imagen» de GitHub Actions |
 
 ## Próximo paso
 
-1. Tú: apruebas la Fase 0 y respondes las preguntas (o aceptas las recomendaciones).
-2. Se acepta o se cambia el ADR-001 según tus respuestas.
-3. Empieza la Fase 1 por el hito M1: una imagen mínima que la CI construye, firma y publica, y que arranca en QEMU.
+1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
+2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
 
 ## Cómo retomar en una conversación nueva
 
 - **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos».
 - **En un chat:** pega el prompt maestro y este archivo.
 
-El trabajo de la Fase 0 está en la rama `claude/blissful-babbage-skcwgu`. La rama `main` solo tiene el commit inicial.
+El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`. La rama `main` solo tiene el commit inicial.

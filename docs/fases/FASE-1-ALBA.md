@@ -1,6 +1,6 @@
 # Fase 1 · Alba: plan detallado
 
-> Fase 0 · Génesis — entregable 6 (segunda parte). Estado: **propuesto**. Empieza cuando apruebes la Fase 0.
+> Fase 0 · Génesis — entregable 6 (segunda parte). Estado: **en curso** desde el 21-12-2026, en el hito M1. Última revisión: 21-12-2026.
 
 ## Objetivo
 
@@ -33,13 +33,13 @@ flowchart LR
 | # | Entregable | Detalle |
 |---|---|---|
 | E1 | Imagen base y variantes | `image/Containerfile` parte de `ghcr.io/ublue-os/kinoite-main:45`, fijada por digest. Dos variantes: `lucius` y `lucius-nvidia` (módulos abiertos de `akmods-nvidia-open`). `lucius-nvidia-legacy` (GTX 900 y 1000) solo si la verificación de `akmods-nvidia-lts` sale bien o si tu PC la necesita. |
-| E2 | CI de imágenes | Workflow que construye las dos variantes, ejecuta `bootc container lint`, firma con cosign y publica en ghcr.io. Se lanza en cada cambio de `main`, cada día y a mano. Renovate propone los cambios de digest. |
+| E2 | CI de imágenes | Workflow que construye las dos variantes, ejecuta `bootc container lint`, firma con cosign y publica en ghcr.io. Se lanza con cada cambio que afecta a la imagen (no con los de documentación o diseño) y a mano. No hay construcción diaria: Renovate propone cada lunes el digest nuevo de la base, y ese cambio es el que lanza la construcción. |
 | E3 | ISO e imagen de VM | Workflow bajo demanda con bootc-image-builder: ISO instalable (Anaconda) y disco qcow2 para QEMU. La receta `just iso` también la genera en un PC con Linux y Podman. |
 | E4 | Marca del sistema | `os-release` propio (`NAME="LUCIUS"`, `ID=lucius`, `ID_LIKE="fedora"`), logotipo provisional (capitales romanas con una aureola sobre la «I»), «Acerca de este sistema» con datos de LUCIUS y ningún logotipo de Fedora a la vista. |
 | E5 | Generador de tema | `tools/aurea_build.py` (biblioteca estándar de Python) convierte los tokens en esquemas de color Áurea Día y Noche (`.colors`), los colores del estilo de Plasma y la decoración de ventanas. Se ejecuta al construir la imagen, y un test comprueba que lo generado coincide con los tokens. |
 | E6 | Escritorio Áurea | Paquete de aspecto `org.lucius.aurea`: Cénit (panel superior con menú global, bandeja y reloj) y Nimbo (panel inferior flotante solo con iconos). Además: Inter y JetBrains Mono, desenfoque activado, velocidad de animación ajustada a los tokens y controles de ventana a la izquierda. |
 | E7 | Decoración de ventanas | Tema de decoración con las tres luces (oro rosa, champán y celeste), radio de 12 px y sombras de los tokens. Primera versión como tema Aurorae (SVG); si su rendimiento no basta, se adelanta la decoración nativa prevista para la Fase 2. |
-| E8 | Arranque e inicio de sesión | Tema de Plymouth (un punto de luz que se abre en aureola y revela el logotipo) y tema del gestor de inicio de sesión que traiga Fedora 45 (SDDM o Plasma Login Manager; se verifica al empezar). |
+| E8 | Arranque e inicio de sesión | Tema de Plymouth (un punto de luz que se abre en aureola y revela el logotipo) y tema de Plasma Login Manager, el gestor que trae Fedora 45 (comprobado el 21-12-2026: `plasma-login-manager` 6.8.4, sin SDDM). |
 | E9 | Cursores, iconos, sonidos y Cielos | Cursores Pluma (SVG convertidos a Xcursor en la construcción), set base de iconos Áurea para las apps del sistema (el resto hereda de Breeze), tema de sonidos (arranque «Acorde de Luz» de menos de 2 s, notificación, error y papelera) y cuatro Cielos: alba, día, ocaso y noche estrellada, con variantes clara y oscura. Todo original, generado por código o dibujado para LUCIUS. |
 | E10 | Controladores y códecs | Heredados de la base y verificados: Mesa con aceleración de video, códecs de FFmpeg completos e `intel-media-driver`; en `lucius-nvidia`, `libva-nvidia-driver` y los módulos firmados. |
 | E11 | Apps esenciales | Las del sistema van en la imagen: Arca (Dolphin, por ahora), Terminal (Konsole), Ajustes y Edén (Discover). En el primer arranque, un servicio instala desde Flathub Firefox, Gwenview, Okular, KCalc y Ark. Si la base ya trae alguna de estas apps como paquete RPM, se quita de la imagen para no duplicarla. |
@@ -75,12 +75,30 @@ Para una persona a tiempo parcial (10–15 h por semana) con ayuda de Claude Cod
 | 4 | M4 · ISO, NVIDIA y tu PC | ISO, instalación en VM y en tu PC, variante NVIDIA, actualizar y volver atrás (CA3, CA4 y CA6). |
 | 5 | Margen | Mediciones, documentación, licencias y correcciones (CA8 y CA9). |
 
+## Progreso
+
+| Hito | Estado el 21-12-2026 | Evidencia |
+|---|---|---|
+| M1 · Imagen mínima | **En curso.** La CI construye `lucius`, pasa `bootc container lint` y la arranca en QEMU/KVM hasta la pantalla gráfica del primer arranque. Falta publicarla y firmarla, que necesita la clave de firma. | Workflow «Imagen» de GitHub Actions: informe y captura de la prueba de arranque como artefacto de cada ejecución. |
+| M2 a M4 | Pendientes | — |
+
+Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI: 2 CPU, 4 GB de RAM y sin GPU, sobre un AMD EPYC 7763):
+
+- **Arranque:** 50,7 s y 73,4 s en total según `systemd-analyze`; `graphical.target`, a los 44 s y a los 64 s del espacio de usuario, y SSH, a los 43 s y a los 63 s del encendido. Entre las dos pruebas la imagen solo cambió en `mcelog`, así que la diferencia la pone sobre todo el ejecutor compartido de la CI: los tiempos que cuentan se medirán en tu PC (M4). El servicio que más tarda es `fedora-atomic-desktop-mandb-update` (21 s y 34 s).
+- **Memoria:** unos 2 GB usados de 3893 MB (2032 y 2020 MB), con la pantalla del primer arranque abierta.
+- **Base:** kernel 7.3.9, Plasma y KWin 6.8.4, Plasma Login Manager 6.8.4 (sin SDDM), Mesa 26.2.8, bootc 1.17.1 y Podman 6.2.1. La imagen ocupa 8,5 GB.
+- **Servicios:** zram, systemd-oomd, tuned y RealtimeKit arrancan sin errores.
+- **Un fallo, ya corregido:** en la primera prueba, `mcelog.service` falló porque solo entiende los procesadores Intel y el ejecutor de la CI usa uno de AMD. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual (`image/build/30-hardware-quirks.sh`); la segunda prueba, sobre el commit `2e8fbea`, terminó sin unidades fallidas.
+- **Para M2:** el primer arranque abre el asistente de Plasma que crea el primer usuario («Welcome to Plasma Desktop · Begin Setup»), en inglés y con «Powered by Fedora Remix» al pie. Ese asistente hace falta, pero con la marca de E4 tiene que decir LUCIUS y salir en español. Probablemente toma el nombre de `os-release`; se comprueba en M2. La Bienvenida propia llega en la Fase 2.
+
+**Diseño.** Áurea v1 «Luz y cristal» ([propuesta](../../design/aurea/v1/README.md)) cambia los valores que usarán E5 a E9: materiales Cristal, Velo y Sólido, cuatro acentos, iconos y Cielos en 3D. Si la apruebas, pasa a los tokens antes de M2.
+
 ## Riesgos
 
 | Riesgo | Mitigación |
 |---|---|
 | Los ejecutores de GitHub tienen poco disco para construir imágenes de sistema. | Liberar espacio al empezar el trabajo, como hace Universal Blue, y construir las variantes en trabajos separados. |
-| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) no alcanzan para construir a diario, y cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Si sigue privado: construir solo a mano y guardar credenciales de lectura en cada PC. |
+| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) se agotan pronto: cada construcción con prueba de arranque tarda unos 45 minutos, así que caben unas 40 al mes. Además, cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Mientras siga privado, los cambios de documentación y de diseño no lanzan la construcción. |
 | La ISO, de varios GB, puede no caber en los artefactos de Actions o en una publicación de GitHub. | Comprobarlo en M4; alternativas: generarla con `just iso` en un PC con Linux, o subirla a un almacenamiento externo. |
 | Inscribir la clave MOK de NVIDIA confunde la primera vez. | Guía con capturas; la pantalla de MokManager se explica paso a paso. |
 | Plasma en una VM va lento sin aceleración 3D. | Usar virtio-gpu con aceleración donde se pueda; la fluidez solo se juzga en hardware real. |
@@ -90,6 +108,7 @@ Para una persona a tiempo parcial (10–15 h por semana) con ayuda de Claude Cod
 
 ## Lo que necesitaré de ti
 
-1. Las respuestas a las preguntas de la Fase 0.
-2. La clave de firma de las imágenes. Puedo generar el par de claves en el contenedor y guardarlo como secreto del repositorio mediante la API de GitHub, sin que la clave privada pase por el chat. O, si lo prefieres, la generas tú con los pasos que te daré.
-3. Un rato con tu PC en la semana 4: arrancar desde USB, instalar en el disco de pruebas y ejecutar algunos comandos que te daré, indicándote dónde hacerlo y qué deberías ver.
+1. ~~Las respuestas a las preguntas de la Fase 0.~~ Aceptaste las recomendaciones el 21-12-2026.
+2. La clave de firma de las imágenes: la creas tú en tu PC con la [guía de la clave de firma](../guias/clave-de-firma.md) y me pasas solo `cosign.pub` ([ADR-002](../adr/ADR-002-firma-de-imagenes.md)).
+3. Los datos de tu PC (procesador, tarjeta gráfica exacta, RAM, discos y si tiene Secure Boot), para decidir las variantes y preparar M4.
+4. Un rato con tu PC en la semana 4: arrancar desde USB, instalar en el disco de pruebas y ejecutar algunos comandos que te daré, indicándote dónde hacerlo y qué deberías ver.

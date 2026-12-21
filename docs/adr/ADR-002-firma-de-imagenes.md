@@ -73,6 +73,7 @@ La opción (b) sería la mejor si cumpliera el criterio 1, pero hoy no lo cumple
 | Se pierde la clave, por ejemplo si se borra el repositorio. | La copia de seguridad del responsable. |
 | Una versión nueva de cosign cambia el formato de las firmas. | La CI comprueba la etiqueta `.sig` y la verificación con skopeo, y la versión de cosign se fija. |
 | Un sistema instalado desde la ISO o desde un disco de VM no aplica la política porque su origen está marcado como «sin verificar». | En el hito M4 de la Fase 1, el primer arranque pasa el sistema a la imagen verificada (`bootc switch --enforce-container-sigpolicy`), y el criterio CA4 lo comprueba. |
+| La política solo protege los repositorios de LUCIUS (y los de Universal Blue): para cualquier otro registro, la regla por defecto de la base es `insecureAcceptAnything`, así que un `bootc switch` a una imagen ajena no se verifica. | Es lo esperado: Podman y Distrobox tienen que poder descargar imágenes de cualquier registro. Solo un administrador puede cambiar de imagen. En la Fase 6 se valorará que Guardián avise si el sistema sigue una imagen que no es de LUCIUS. |
 
 ## Cuándo revisar esta decisión
 
@@ -82,6 +83,23 @@ La opción (b) sería la mejor si cumpliera el criterio 1, pero hoy no lo cumple
 
 ## Evidencias
 
-- La imagen base `kinoite-main:45` publica su firma en la etiqueta `.sig` de su digest (consultado el 21-12-2026; ver el [ADR-001](ADR-001-base-del-sistema.md#evidencias)).
-- La limitación de la opción (b) procede de la documentación de `containers-policy.json` (página de manual 5), que esta sesión no puede consultar en línea. Se confirma en M4 con las versiones de Podman y skopeo que trae Fedora 45.
-- Las pruebas de la CI (regla 6) se anotarán aquí cuando se publique la primera imagen firmada.
+Consultadas y ensayadas el 21-12-2026.
+
+- **Base.** La imagen `kinoite-main:45` publica su firma en la etiqueta `.sig` de su digest (ver el [ADR-001](ADR-001-base-del-sistema.md#evidencias)).
+- **Por qué la CI fija cosign v2.6.6.** cosign v3.1.7 (17-12-2026, la última) firma por defecto con `--new-bundle-format=true` y guarda la firma como un artefacto OCI 1.1 que hace referencia a la imagen (notas de la v3.0.0). La opción para volver al formato antiguo ya está marcada como obsoleta: «this will be the only supported format in future versions». En cambio, containers/image v5.42.1 (10-11-2026, la última versión de la biblioteca que usan Podman, skopeo y bootc) solo lee las firmas de la etiqueta `sha256-<digest>.sig`. cosign v2.6.6 escribe ahí por defecto. Comprobado en el código fuente de las dos.
+- **Por qué no sirve la firma sin claves.** En containers/image v5.42.1, `signature/fulcio_cert.go` solo compara la identidad del certificado con sus direcciones de correo (`subjectEmail`), y un comentario `FIXME` deja pendiente aceptar otros tipos. Los certificados de GitHub Actions llevan una URL, así que el sistema instalado no podría verificarlos. Esto confirma, con el código, lo que la primera versión de este ADR daba por supuesto.
+- **La clave sirve con cualquier cosign reciente.** Una clave creada con cosign v3.1.7 firma y se verifica con v2.6.6: las dos versiones usan el mismo formato (`ENCRYPTED SIGSTORE PRIVATE KEY`) y el mismo cifrado.
+- **Ensayo completo con una clave desechable.** Registro local, cosign v2.6.6, skopeo y la política que genera `image/build/10-signature-policy.sh`, con el mismo `verify-signature.sh` que usa la CI. Sin registro de transparencia, porque este entorno no llega a Rekor; la CI sí lo usa.
+
+  | Prueba | Resultado |
+  |---|---|
+  | `cosign verify` con la clave pública | Correcta |
+  | La firma está en la etiqueta `sha256-<digest>.sig` | Sí |
+  | La política de la propia imagen acepta la imagen firmada | Aceptada |
+  | La misma política con otra clave | Rechazada: «cryptographic signature verification failed» |
+  | La imagen firmada, por la etiqueta `latest` tras moverla con `skopeo copy --preserve-digests` | Aceptada |
+  | Una imagen sin firma en el mismo repositorio | Rechazada: «A signature was required, but no signature exists» |
+  | La firma de `lucius` copiada a `lucius-nvidia` | Rechazada: «Signature for identity … is not accepted» (regla `matchRepository`) |
+  | Una imagen de otro repositorio, fuera de la política | Aceptada, por la regla por defecto (ver los riesgos) |
+
+- **Pendiente.** Las pruebas de la CI (regla 6) se anotarán aquí cuando se publique la primera imagen firmada, y la verificación desde un sistema instalado, en el hito M4.
