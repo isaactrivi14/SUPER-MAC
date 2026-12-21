@@ -2,6 +2,8 @@
 
 > Fase 0 · Génesis — entregable 5. Última revisión: 21-12-2026.
 
+> **Novedad:** [Áurea v1 «Luz y cristal»](v1/README.md) es la propuesta de diseño de la Fase 1, con cristal en todo el sistema, iconos y Cielos en 3D y cuatro acentos. Hasta que se apruebe, estos tokens v0 siguen siendo la fuente de verdad.
+
 Áurea es el lenguaje de diseño de LUCIUS. Sus decisiones visuales (colores, tipografía, radios, espaciado, sombras, desenfoque y movimiento) viven aquí como **tokens**: valores con nombre que leen todas las piezas del sistema. Si cambia un token, cambian el tema de Plasma, la decoración de las ventanas, el shell y las apps a la vez.
 
 ## Archivos
