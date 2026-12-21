@@ -134,6 +134,25 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertEqual(steps, expected)
         self.assertTrue((self.root / "usr" / "share" / "lucius" / "image-info.json").exists())
 
+    # -------------------------------------------------------- hardware quirks
+
+    def test_mcelog_runs_only_on_intel_outside_a_vm(self) -> None:
+        units = self.root / "usr" / "lib" / "systemd" / "system"
+        units.mkdir(parents=True)
+        (units / "mcelog.service").write_text("[Unit]\nDescription=mcelog\n", encoding="utf-8")
+        self.run_script("30-hardware-quirks.sh")
+        dropin = units / "mcelog.service.d" / "50-lucius-intel-only.conf"
+        text = dropin.read_text(encoding="utf-8")
+        self.assertIn("[Unit]\nConditionVirtualization=no\n", text)
+        self.assertIn("[Service]\nExecCondition=/usr/bin/grep -q -m 1 -w GenuineIntel "
+                      "/proc/cpuinfo\n", text)
+        self.assertEqual(dropin.stat().st_mode & 0o777, 0o644)
+
+    def test_without_mcelog_nothing_is_written(self) -> None:
+        result = self.run_script("30-hardware-quirks.sh")
+        self.assertIn("nothing to change", result.stdout)
+        self.assertFalse((self.root / "usr" / "lib" / "systemd").exists())
+
     # ------------------------------------------------------------- base image
 
     def test_base_image_is_pinned_by_digest(self) -> None:

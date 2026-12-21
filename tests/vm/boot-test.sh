@@ -154,10 +154,18 @@ log "Gestor de inicio de sesión: ${display_manager:-ninguno}"
 
 section "Unidades fallidas"
 echo "${failed:-ninguna}" >> "$report"
+# The journal of each failed unit, so that the cause is in the report itself.
+while read -r unit _; do
+    [[ -n "$unit" ]] || continue
+    printf '\n-- journalctl -u %s\n' "$unit" >> "$report"
+    vm "sudo journalctl -b --no-pager -o short-monotonic -n 40 -u '$unit'" >> "$report" 2>&1 || true
+done <<< "$failed"
 
 section "Sistema"
 # shellcheck disable=SC2016  # $PRETTY_NAME is expanded inside the VM
 vm 'cat /usr/share/lucius/image-info.json; . /etc/os-release; echo "$PRETTY_NAME"; uname -r' \
+    >> "$report" 2>&1 || true
+vm "lscpu | grep -E '^(Vendor ID|Model name|Hypervisor vendor|Virtualization type):'" \
     >> "$report" 2>&1 || true
 
 section "Paquetes"
