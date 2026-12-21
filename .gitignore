@@ -2,6 +2,9 @@
 __pycache__/
 *.py[cod]
 
+# Rust build outputs (services/)
+/services/target/
+
 # Build outputs (Phase 1): disk images and bootc-image-builder results
 /output/
 *.iso
