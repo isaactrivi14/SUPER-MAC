@@ -7,6 +7,7 @@ design/aurea/preview.html
 design/aurea/v1
 tools/aurea3d.py
 **/__pycache__
+services/target
 output
 *.iso
 *.qcow2

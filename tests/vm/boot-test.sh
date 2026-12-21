@@ -8,7 +8,9 @@
 # 3. Boots it in QEMU with UEFI firmware, with KVM when available.
 # 4. Logs in over SSH with a throwaway key and checks that systemd finishes
 #    booting, that there are no failed units and that graphical.target is active.
-# 5. Saves report.txt, serial.log and screenshot.png in OUTPUT_DIR.
+# 5. Checks Uriel (tests/vm/uriel-checks.sh) against a fake model server on the
+#    host (services/tests/fake_openai.py), which the VM reaches at 10.0.2.2.
+# 6. Saves report.txt, serial.log and screenshot.png in OUTPUT_DIR.
 #
 # Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3.
 # Usage: sudo tests/vm/boot-test.sh IMAGE OUTPUT_DIR
@@ -20,6 +22,7 @@ set -euo pipefail
 image="${1:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
 out="${2:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+repo="$(cd "$here/../.." && pwd)"
 work="$(mktemp -d "${WORK_DIR:-/var/tmp}/boot-test.XXXXXX")"
 bib_image="${BIB_IMAGE:-quay.io/centos-bootc/bootc-image-builder:latest}"
 # By default the VM gets all CPUs but one (2 to 4) and 4 GB of RAM, or less
@@ -40,6 +43,7 @@ mkdir -p "$out"
 report="$out/report.txt"
 : > "$report"
 qemu_pid=""
+fake_pid=""
 
 log() { printf '%s\n' "$*" | tee -a "$report"; }
 section() { printf '\n== %s\n' "$*" >> "$report"; }
@@ -48,6 +52,9 @@ elapsed() { echo $(( $(date +%s) - $1 )); }
 cleanup() {
     if [[ -n "$qemu_pid" ]] && kill -0 "$qemu_pid" 2> /dev/null; then
         kill "$qemu_pid" 2> /dev/null || true
+    fi
+    if [[ -n "$fake_pid" ]]; then
+        kill "$fake_pid" 2> /dev/null || true
     fi
     rm -rf "$work"
     chmod -R a+rX "$out" 2> /dev/null || true
@@ -181,6 +188,30 @@ vm 'systemd-analyze; systemd-analyze blame | head -n 15' >> "$report" 2>&1 || tr
 section "Memoria (MB)"
 vm 'free -m' >> "$report" 2>&1 || true
 
+# ---------------------------------------------------------------------- Uriel
+# The fake model server listens on the host's loopback; QEMU user networking
+# takes the VM's connections to 10.0.2.2 there.
+python3 "$repo/services/tests/fake_openai.py" --host 127.0.0.1 --port 0 \
+    --port-file "$work/fake-port" --log "$out/uriel-requests.jsonl" > /dev/null 2>&1 &
+fake_pid=$!
+for _ in $(seq 1 50); do
+    [[ -s "$work/fake-port" ]] && break
+    sleep 0.2
+done
+uriel_checks=""
+if [[ -s "$work/fake-port" ]]; then
+    fake_port="$(cat "$work/fake-port")"
+    uriel_checks="$(vm "FAKE_PORT=$fake_port bash -s" < "$here/uriel-checks.sh" 2>&1 || true)"
+else
+    log "ERROR: el servidor de modelos de prueba no arrancó"
+fi
+uriel_total="$(grep -c '^URIEL-CHECK ' <<< "$uriel_checks" || true)"
+uriel_failed="$(grep '^URIEL-CHECK .* fail$' <<< "$uriel_checks" | awk '{print $2}' | paste -sd ' ' - || true)"
+uriel_stats="$(grep -m 1 '^— local' <<< "$uriel_checks" || true)"
+log "Uriel: $(( uriel_total - $(wc -w <<< "$uriel_failed") )) de $uriel_total comprobaciones bien${uriel_failed:+ (fallan: $uriel_failed)}"
+section "Uriel"
+echo "${uriel_checks:-sin salida}" >> "$report"
+
 # The login screen needs a few seconds to draw after graphical.target.
 sleep 30
 if python3 "$here/qmp_screendump.py" "$work/qmp.sock" "$out/screenshot.png"; then
@@ -200,6 +231,8 @@ ok=true
 [[ "$state" == "running" ]] || ok=false
 [[ -z "$failed" ]] || ok=false
 [[ "$graphical" == "active" ]] || ok=false
+(( uriel_total > 0 )) || ok=false
+[[ -z "$uriel_failed" ]] || ok=false
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     {
@@ -212,14 +245,17 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
         echo "| graphical.target | ${graphical:-sin respuesta} |"
         echo "| Unidades fallidas | $(if [[ -z "$failed" ]]; then echo ninguna; else echo "$failed" | wc -l; fi) |"
         echo "| Gestor de inicio de sesión | ${display_manager:-ninguno} |"
+        echo "| Uriel (servidor de prueba, coste 0) | $(( uriel_total - $(wc -w <<< "$uriel_failed") )) de $uriel_total bien${uriel_failed:+; fallan: $uriel_failed} |"
+        echo "| Uriel, medidas | ${uriel_stats:-sin datos} |"
         echo
     } >> "$GITHUB_STEP_SUMMARY"
 fi
 
 if $ok; then
-    log "RESULTADO: la imagen arranca hasta la sesión gráfica sin unidades fallidas"
+    log "RESULTADO: la imagen arranca hasta la sesión gráfica sin unidades fallidas y Uriel responde"
 else
     log "RESULTADO: FALLO"
     [[ -z "$failed" ]] || log "Unidades fallidas: $failed"
+    [[ -z "$uriel_failed" ]] || log "Comprobaciones de Uriel fallidas: $uriel_failed"
     exit 1
 fi

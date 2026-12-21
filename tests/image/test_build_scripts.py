@@ -25,6 +25,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "image" / "build"
 CONTAINERFILE = ROOT / "image" / "Containerfile"
+# The files of Uriel that 40-uriel.sh installs, relative to the repository root.
+URIEL_DATA = (
+    "services/urield/data/urield.service",
+    "services/urield/data/io.github.isaactrivi14.Uriel1.service",
+    "services/uriel-core/data/uriel.toml",
+)
+URIEL_BUS_NAME = "io.github.isaactrivi14.Uriel1"
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
@@ -59,14 +66,28 @@ class BuildScriptsTest(unittest.TestCase):
         (self.root / "usr" / "lib" / "os-release").write_text(
             'NAME="Fedora Linux"\nVERSION_ID=45\nID=fedora\n', encoding="utf-8")
         shutil.copy2(CONTAINERFILE, self.ctx / "image" / "Containerfile")
+        for relative in URIEL_DATA:
+            (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / relative, self.ctx / relative)
+        # Stand-ins for the binaries of the uriel-build stage.
+        self.uriel_bin = base / "uriel-bin"
+        self.uriel_bin.mkdir()
+        for name in ("urield", "uriel"):
+            fake = self.uriel_bin / name
+            fake.write_text(f"#!/bin/sh\necho '{name} 0.1.0'\n", encoding="utf-8")
+            fake.chmod(0o755)
 
-    def run_script(self, name: str, **extra: str) -> subprocess.CompletedProcess:
+    def run_script(self, name: str, check: bool = True,
+                   **extra: str) -> subprocess.CompletedProcess:
         env = dict(os.environ, IMAGE_NAME="lucius", IMAGE_REGISTRY=REGISTRY,
                    IMAGE_VERSION="45-20261221-abc1234", IMAGE_REVISION="abc1234def",
-                   LUCIUS_ROOT=str(self.root), LUCIUS_CTX=str(self.ctx), **extra)
+                   LUCIUS_ROOT=str(self.root), LUCIUS_CTX=str(self.ctx),
+                   URIEL_BIN=str(self.uriel_bin))
+        env.update(extra)
         result = subprocess.run(["bash", str(BUILD / name)], env=env,
                                 capture_output=True, text=True, encoding="utf-8")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        if check:
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return result
 
     def policy(self) -> dict:
@@ -153,6 +174,51 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertIn("nothing to change", result.stdout)
         self.assertFalse((self.root / "usr" / "lib" / "systemd").exists())
 
+    # ------------------------------------------------------------------ Uriel
+
+    def test_uriel_is_installed(self) -> None:
+        result = self.run_script("40-uriel.sh")
+        self.assertIn("Uriel installed: uriel 0.1.0", result.stdout)
+        expected = {
+            "usr/libexec/urield": 0o755,
+            "usr/bin/uriel": 0o755,
+            "usr/lib/systemd/user/urield.service": 0o644,
+            f"usr/share/dbus-1/services/{URIEL_BUS_NAME}.service": 0o644,
+            "usr/share/uriel/uriel.toml": 0o644,
+        }
+        for relative, mode in expected.items():
+            path = self.root / relative
+            self.assertTrue(path.is_file(), relative)
+            self.assertEqual(path.stat().st_mode & 0o777, mode, relative)
+        self.assertEqual(
+            (self.root / "usr/share/uriel/uriel.toml").read_bytes(),
+            (ROOT / "services/uriel-core/data/uriel.toml").read_bytes())
+        wants = self.root / "usr/lib/systemd/user/default.target.wants/urield.service"
+        self.assertTrue(wants.is_symlink())
+        self.assertEqual(os.readlink(wants), "../urield.service")
+        self.assertTrue(wants.resolve().samefile(self.root / "usr/lib/systemd/user/urield.service"))
+
+    def test_uriel_needs_its_binaries(self) -> None:
+        (self.uriel_bin / "urield").unlink()
+        result = self.run_script("40-uriel.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("urield is missing", result.stderr)
+        self.assertFalse((self.root / "usr" / "bin" / "uriel").exists())
+
+    def test_uriel_files_agree_on_the_bus_name(self) -> None:
+        unit = (ROOT / "services/urield/data/urield.service").read_text(encoding="utf-8")
+        self.assertIn(f"\nType=dbus\nBusName={URIEL_BUS_NAME}\n", unit)
+        self.assertIn("\nExecStart=/usr/libexec/urield\n", unit)
+        self.assertIn("\nWantedBy=default.target\n", unit)
+        activation = (ROOT / "services/urield/data" / f"{URIEL_BUS_NAME}.service").read_text(
+            encoding="utf-8")
+        self.assertIn(f"\nName={URIEL_BUS_NAME}\n", activation)
+        self.assertIn("\nSystemdService=urield.service\n", activation)
+        code = (ROOT / "services/uriel-core/src/lib.rs").read_text(encoding="utf-8")
+        self.assertIn(f'pub const NAME: &str = "{URIEL_BUS_NAME}";', code)
+        cli = (ROOT / "services/uriel-cli/src/main.rs").read_text(encoding="utf-8")
+        self.assertIn(f'interface = "{URIEL_BUS_NAME}"', cli)
+
     # ------------------------------------------------------------- base image
 
     def test_base_image_is_pinned_by_digest(self) -> None:
@@ -160,6 +226,16 @@ class BuildScriptsTest(unittest.TestCase):
         text = CONTAINERFILE.read_text(encoding="utf-8")
         self.assertRegex(
             text, r"(?m)^FROM ghcr\.io/ublue-os/kinoite-main:\d+@sha256:[0-9a-f]{64}$")
+
+    def test_uriel_is_built_on_the_same_base(self) -> None:
+        """The binaries of the uriel-build stage need the libraries of the image."""
+        text = CONTAINERFILE.read_text(encoding="utf-8")
+        bases = re.findall(r"(?m)^FROM (ghcr\.io/ublue-os/\S+)( AS (\S+))?$", text)
+        self.assertEqual([stage for _, _, stage in bases], ["uriel-build", ""])
+        self.assertEqual(bases[0][0], bases[1][0])
+        self.assertIn("--mount=type=bind,from=uriel-build,source=/out,target=/uriel", text)
+        self.assertIn("cargo build --manifest-path /src/Cargo.toml", text)
+        self.assertIn("--locked --release", text)
 
 
 if __name__ == "__main__":

@@ -7,12 +7,25 @@
 #
 #   podman build -f image/Containerfile -t localhost/lucius .
 #
-# The base image is pinned by digest (ADR-001). Renovate proposes digest updates;
-# moving to a new Fedora release is a deliberate change.
+# The base image is pinned by digest (ADR-001), the same in both FROM lines.
+# Renovate proposes digest updates; moving to a new Fedora release is a
+# deliberate change.
 
 # Build context for the scripts: mounted while building, never copied into the image.
 FROM scratch AS ctx
 COPY . /
+
+# Uriel, the assistant (services/): built with the Rust of the same Fedora as the
+# image, so that the binaries match its libraries. Only the binaries move on.
+FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0 AS uriel-build
+RUN --mount=type=bind,from=ctx,source=/services,target=/src \
+    --mount=type=cache,id=uriel-dnf,dst=/var/cache \
+    --mount=type=cache,id=uriel-cargo,dst=/var/tmp/uriel \
+    dnf5 -y install --setopt=install_weak_deps=False cargo rust gcc && \
+    rustc --version && \
+    CARGO_HOME=/var/tmp/uriel/cargo cargo build --manifest-path /src/Cargo.toml \
+        --locked --release --target-dir /var/tmp/uriel/target && \
+    install -D -m 0755 -t /out /var/tmp/uriel/target/release/urield /var/tmp/uriel/target/release/uriel
 
 FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
 
@@ -23,6 +36,7 @@ ARG IMAGE_VERSION="dev"
 ARG IMAGE_REVISION="unknown"
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=bind,from=uriel-build,source=/out,target=/uriel \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \
