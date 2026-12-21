@@ -167,6 +167,8 @@ El bucle del agente se ejecuta en el PC. Por eso Uriel puede cambiar de proveedo
 | urield | Servicio de usuario que ejecuta el bucle del agente y aloja los servidores MCP del sistema. | Propio | 3 |
 | Proveedores | Capa común para Claude (predeterminado), otros proveedores y modelos locales. | Propio | 3 |
 
+> **Propuesta pendiente:** el [plan del asistente](asistente/PLAN.md) concreta esta capa. Uriel lee la pantalla por el árbol de accesibilidad, Custodio (un complemento de KWin) guarda la ruta de confianza, y la [especificación del asistente](../prompts/LUCIUS_PROMPT_ASISTENTE_IA.md) pide coste cero: solo modelos locales y gratuitos. Si lo apruebas, esta tabla y el diagrama de Uriel cambian con el ADR-004.
+
 ## Principios que esta arquitectura protege
 
 - **La interfaz no se traba.** El compositor y la app en primer plano tienen prioridad mediante slices de systemd; los trabajos pesados van en segundo plano.

@@ -4,7 +4,7 @@
 
 ## En una frase
 
-La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú.
+La **Fase 1 · Alba está en curso**, en el hito M1: la CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual. Para publicarla y firmarla falta la clave de firma, que creas tú. El **plan del asistente Uriel** está escrito y espera tu aprobación.
 
 ## Fases
 
@@ -40,6 +40,15 @@ Lo que mostró la prueba de arranque está en el [plan de la Fase 1](fases/FASE-
 
 Hasta que la apruebes, los tokens de Áurea v0 siguen siendo la fuente de verdad.
 
+## Asistente Uriel
+
+El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PROMPT_ASISTENTE_IA.md): un asistente que ve la pantalla y actúa, al estilo de Skydive, con modelos gratuitos. Su Fase 0, la auditoría y el plan sin código, está entregada en [docs/asistente/PLAN.md](asistente/PLAN.md); el avance se anota en [PROGRESO.md](asistente/PROGRESO.md).
+
+- Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y solo pide capturas cuando hace falta.
+- Custodio, un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
+- Coste cero: modelos locales por defecto y nube gratuita opcional. Choca con «Claude por defecto»: es la pregunta 1 del plan.
+- No hay código todavía: la especificación pide tu aprobación antes.
+
 ## Decisiones
 
 | Decisión | Estado | Resumen |
@@ -70,6 +79,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
 | 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta, RAM, discos y si tiene Secure Boot | Para decidir las variantes y preparar el hito M4. |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
+| 7 | Aprobar el plan del asistente y responder sus cinco preguntas | En el chat, con el [plan](asistente/PLAN.md#6-preguntas-para-ti) | La especificación no permite escribir código hasta que lo apruebes. La pregunta 2 (tu PC) es la misma que el punto 5. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 
@@ -110,10 +120,11 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
 2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
+3. Asistente: con tus respuestas al plan, el ADR-004 (proveedores y coste cero), el ADR-005 (Custodio) y la fase A1 (modelo local y `uriel ask`).
 
 ## Cómo retomar en una conversación nueva
 
-- **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos».
+- **Con Claude Code**, en este repositorio: «Lee `prompts/LUCIUS_PROMPT_MAESTRO.md` y `docs/ESTADO.md` y continúa donde lo dejamos». Para el asistente, añade `docs/asistente/PLAN.md` y `docs/asistente/PROGRESO.md`.
 - **En un chat:** pega el prompt maestro y este archivo.
 
 El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`. La rama `main` solo tiene el commit inicial.

@@ -16,6 +16,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Guía para crear la clave de firma (`docs/guias/clave-de-firma.md`).
 - «Lo mejor de macOS, en LUCIUS»: qué se toma de macOS en diseño, funciones y optimización, y cómo llega a LUCIUS (`docs/INSPIRACION-MACOS.md`).
 - Propuesta de diseño Áurea v1 «Luz y cristal»: maquetas, trece iconos y dos Cielos en 3D (`design/aurea/v1/`), y el script que genera las escenas con Blender Cycles (`tools/aurea3d.py`).
+- Especificación del asistente Uriel, que ve la pantalla y actúa con modelos gratuitos (`prompts/LUCIUS_PROMPT_ASISTENTE_IA.md`), y su plan: inventario, brechas, arquitectura con Custodio en KWin, modelos locales recomendados, fases A1 a A9 y preguntas (`docs/asistente/PLAN.md`, `docs/asistente/PROGRESO.md`).
 
 #### Cambiado
 

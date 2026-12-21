@@ -18,6 +18,7 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 |---|---|
 | [prompts/LUCIUS_PROMPT_MAESTRO.md](prompts/LUCIUS_PROMPT_MAESTRO.md) | La especificación completa y el acuerdo de trabajo con la IA. Se pega entero. |
 | [prompts/LUCIUS_PROMPTS_POR_FASE.md](prompts/LUCIUS_PROMPTS_POR_FASE.md) | Prompts cortos para avanzar fase a fase, más tres extras (revisión, errores, iconos). |
+| [prompts/LUCIUS_PROMPT_ASISTENTE_IA.md](prompts/LUCIUS_PROMPT_ASISTENTE_IA.md) | La especificación del asistente Uriel: ve la pantalla, actúa y funciona gratis. |
 | [docs/ESTADO.md](docs/ESTADO.md) | Dónde está el proyecto, para retomarlo en cualquier conversación. |
 | [docs/VISION.md](docs/VISION.md) | La visión en diez líneas y los supuestos. |
 | [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Las capas del sistema y sus componentes, con diagramas. |
@@ -27,6 +28,7 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 | [design/aurea/v1/](design/aurea/v1/README.md) | La propuesta Áurea v1 «Luz y cristal»: maquetas, iconos y Cielos en 3D. |
 | [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md) | Cómo se organiza el repositorio y en qué fase aparece cada parte. |
 | [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación y el progreso. |
+| [docs/asistente/PLAN.md](docs/asistente/PLAN.md) | El plan del asistente Uriel, con sus preguntas; el avance, en [PROGRESO.md](docs/asistente/PROGRESO.md). |
 | [docs/guias/clave-de-firma.md](docs/guias/clave-de-firma.md) | Cómo crear la clave que firma las imágenes (una sola vez, en tu PC). |
 | [image/](image/Containerfile) | La receta de la imagen del sistema y los scripts que corren al construirla. |
 | [CHANGELOG.md](CHANGELOG.md) | Los cambios de cada fase y, más adelante, de cada versión. |

@@ -35,8 +35,9 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── adr/                  ✅ Decisiones de arquitectura (ADR)
 │   ├── fases/                ✅ Plan detallado de cada fase
 │   ├── guias/                ✅ Guías paso a paso: hoy, la clave de firma; después, probar en una VM, instalar y volver atrás
+│   ├── asistente/            ✅ Plan y progreso del asistente Uriel (PLAN.md y PROGRESO.md)
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
-├── prompts/                  ✅ Prompt maestro y prompts por fase
+├── prompts/                  ✅ Prompt maestro, prompts por fase y especificación del asistente
 ├── design/
 │   └── aurea/
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
