@@ -1,0 +1,623 @@
+{
+  "$description": "Pares de contraste que comprueba tools/check_contrast.py en cada tema y perfil. min: 4.5 para texto normal, 3.0 para texto grande y componentes. over: fondo sobre el que se compone un color translúcido (base, worst, una ruta de token o #rrggbb).",
+  "backdrops": {
+    "dia": {
+      "base": "color.background.base",
+      "worst": "#000000"
+    },
+    "noche": {
+      "base": "color.background.base",
+      "worst": "#FFFFFF"
+    }
+  },
+  "pairs": [
+    {
+      "fg": "color.text.primary",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto principal sobre fondo"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto principal sobre superficie elevada"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto principal sobre fondo hundido"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto secundario sobre fondo"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto secundario sobre superficie elevada"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto secundario sobre fondo hundido"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Enlace sobre fondo"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.text.gold",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto dorado sobre fondo"
+    },
+    {
+      "fg": "color.text.gold",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto dorado sobre superficie elevada"
+    },
+    {
+      "fg": "color.text.gold",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto dorado sobre fondo hundido"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal denso"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Texto secundario sobre cristal"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Texto secundario sobre cristal denso"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Enlace sobre cristal"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal denso, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Texto secundario sobre cristal denso, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Texto secundario sobre cristal, peor fondo (solo textos no esenciales)",
+      "over": "worst"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.hover",
+      "min": 4.5,
+      "use": "Texto principal con el cursor encima",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.pressed",
+      "min": 4.5,
+      "use": "Texto principal al pulsar",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.special",
+      "min": 4.5,
+      "use": "Texto principal sobre superficie especial"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.selection.background",
+      "min": 4.5,
+      "use": "Texto principal seleccionado"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent.subtle",
+      "min": 4.5,
+      "use": "Texto principal sobre acento suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.hover",
+      "min": 4.5,
+      "use": "Texto secundario con el cursor encima",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.pressed",
+      "min": 4.5,
+      "use": "Texto secundario al pulsar",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.special",
+      "min": 4.5,
+      "use": "Texto secundario sobre superficie especial"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.selection.background",
+      "min": 4.5,
+      "use": "Texto secundario seleccionado"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent.subtle",
+      "min": 4.5,
+      "use": "Texto secundario sobre acento suave"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.nacar.start",
+      "min": 4.5,
+      "use": "Texto principal sobre nácar (start)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.nacar.middle",
+      "min": 4.5,
+      "use": "Texto principal sobre nácar (middle)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.nacar.end",
+      "min": 4.5,
+      "use": "Texto principal sobre nácar (end)"
+    },
+    {
+      "fg": "color.text.on-accent",
+      "bg": "color.accent.fill",
+      "min": 4.5,
+      "use": "Texto sobre botón principal"
+    },
+    {
+      "fg": "color.text.on-accent",
+      "bg": "color.accent.fill-hover",
+      "min": 4.5,
+      "use": "Texto sobre botón principal"
+    },
+    {
+      "fg": "color.text.on-accent",
+      "bg": "color.accent.fill-pressed",
+      "min": 4.5,
+      "use": "Texto sobre botón principal"
+    },
+    {
+      "fg": "color.selection.text",
+      "bg": "color.selection.background",
+      "min": 4.5,
+      "use": "Texto seleccionado"
+    },
+    {
+      "fg": "color.state.success.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto de éxito sobre fondo"
+    },
+    {
+      "fg": "color.state.success.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto de éxito sobre superficie elevada"
+    },
+    {
+      "fg": "color.state.success.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto de éxito sobre fondo hundido"
+    },
+    {
+      "fg": "color.state.success.on-fill",
+      "bg": "color.state.success.fill",
+      "min": 4.5,
+      "use": "Texto sobre relleno de éxito"
+    },
+    {
+      "fg": "color.state.success.solid",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Icono de éxito sobre fondo"
+    },
+    {
+      "fg": "color.state.success.solid",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Icono de éxito sobre superficie elevada"
+    },
+    {
+      "fg": "color.state.warning.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto de aviso sobre fondo"
+    },
+    {
+      "fg": "color.state.warning.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto de aviso sobre superficie elevada"
+    },
+    {
+      "fg": "color.state.warning.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto de aviso sobre fondo hundido"
+    },
+    {
+      "fg": "color.state.warning.on-fill",
+      "bg": "color.state.warning.fill",
+      "min": 4.5,
+      "use": "Texto sobre relleno de aviso"
+    },
+    {
+      "fg": "color.state.warning.solid",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Icono de aviso sobre fondo"
+    },
+    {
+      "fg": "color.state.warning.solid",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Icono de aviso sobre superficie elevada"
+    },
+    {
+      "fg": "color.state.error.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto de error sobre fondo"
+    },
+    {
+      "fg": "color.state.error.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto de error sobre superficie elevada"
+    },
+    {
+      "fg": "color.state.error.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto de error sobre fondo hundido"
+    },
+    {
+      "fg": "color.state.error.on-fill",
+      "bg": "color.state.error.fill",
+      "min": 4.5,
+      "use": "Texto sobre relleno de error"
+    },
+    {
+      "fg": "color.state.error.solid",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Icono de error sobre fondo"
+    },
+    {
+      "fg": "color.state.error.solid",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Icono de error sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.foto.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Foto sobre fondo"
+    },
+    {
+      "fg": "color.prism.foto.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Foto sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.foto.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Foto sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.video.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Video sobre fondo"
+    },
+    {
+      "fg": "color.prism.video.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Video sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.video.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Video sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.musica.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Música sobre fondo"
+    },
+    {
+      "fg": "color.prism.musica.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Música sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.musica.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Música sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.juegos.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Juegos sobre fondo"
+    },
+    {
+      "fg": "color.prism.juegos.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Juegos sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.juegos.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Juegos sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.codigo.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Código sobre fondo"
+    },
+    {
+      "fg": "color.prism.codigo.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Código sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.codigo.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Código sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.ia.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio IA sobre fondo"
+    },
+    {
+      "fg": "color.prism.ia.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio IA sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.ia.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio IA sobre fondo hundido"
+    },
+    {
+      "fg": "color.prism.contenido.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Texto del Estudio Contenido sobre fondo"
+    },
+    {
+      "fg": "color.prism.contenido.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Texto del Estudio Contenido sobre superficie elevada"
+    },
+    {
+      "fg": "color.prism.contenido.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Texto del Estudio Contenido sobre fondo hundido"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Anillo de foco sobre fondo"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Anillo de foco sobre superficie elevada"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.background.sunken",
+      "min": 3.0,
+      "use": "Anillo de foco sobre fondo hundido"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Anillo de foco sobre cristal"
+    },
+    {
+      "fg": "color.border.control",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Borde de campo sobre fondo"
+    },
+    {
+      "fg": "color.border.control",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Borde de campo sobre superficie elevada"
+    },
+    {
+      "fg": "color.border.control",
+      "bg": "color.background.sunken",
+      "min": 3.0,
+      "use": "Borde de campo sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent.fill",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Botón principal o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent.base",
+      "bg": "color.background.base",
+      "min": 3.0,
+      "use": "Indicador de acento sobre fondo"
+    },
+    {
+      "fg": "color.accent.fill",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Botón principal o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent.base",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Indicador de acento sobre superficie elevada"
+    },
+    {
+      "fg": "color.window-control.close.ring",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Luz de cerrar sobre barra de título"
+    },
+    {
+      "fg": "color.window-control.close.ring",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Luz de cerrar sobre barra de título de cristal"
+    },
+    {
+      "fg": "color.window-control.close.glyph",
+      "bg": "color.window-control.close.fill",
+      "min": 3.0,
+      "use": "Símbolo de cerrar"
+    },
+    {
+      "fg": "color.window-control.minimize.ring",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Luz de minimizar sobre barra de título"
+    },
+    {
+      "fg": "color.window-control.minimize.ring",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Luz de minimizar sobre barra de título de cristal"
+    },
+    {
+      "fg": "color.window-control.minimize.glyph",
+      "bg": "color.window-control.minimize.fill",
+      "min": 3.0,
+      "use": "Símbolo de minimizar"
+    },
+    {
+      "fg": "color.window-control.maximize.ring",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Luz de maximizar sobre barra de título"
+    },
+    {
+      "fg": "color.window-control.maximize.ring",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Luz de maximizar sobre barra de título de cristal"
+    },
+    {
+      "fg": "color.window-control.maximize.glyph",
+      "bg": "color.window-control.maximize.fill",
+      "min": 3.0,
+      "use": "Símbolo de maximizar"
+    },
+    {
+      "fg": "color.window-control.inactive.ring",
+      "bg": "color.background.raised",
+      "min": 3.0,
+      "use": "Luces sin foco sobre barra de título"
+    },
+    {
+      "fg": "color.window-control.inactive.ring",
+      "bg": "color.surface.glass",
+      "min": 3.0,
+      "use": "Luces sin foco sobre barra de título de cristal"
+    }
+  ]
+}

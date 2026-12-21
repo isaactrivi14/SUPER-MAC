@@ -1,0 +1,88 @@
+{
+  "$description": "Perfil Esencial (PCs modestos), que también aplica «Reducir transparencia»: sin cristal ni desenfoque y con animaciones más simples. Se combina encima de core y del tema.",
+  "color": {
+    "surface": {
+      "glass": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
+      "glass-thick": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      }
+    }
+  },
+  "material": {
+    "glass": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "glass-thick": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    }
+  },
+  "shadow": {
+    "window": {
+      "active": {
+        "$value": "{shadow.window.inactive}",
+        "$description": "Una sola sombra, más ligera"
+      }
+    },
+    "menu": {
+      "$value": "{shadow.control}",
+      "$description": "Sombra mínima"
+    }
+  },
+  "motion": {
+    "duration": {
+      "emphasis": {
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "Énfasis más corto"
+      }
+    },
+    "signature": {
+      "ascension": {
+        "scale-from": {
+          "$value": 1,
+          "$description": "Sin escala: solo sube y aparece"
+        }
+      },
+      "pluma": {
+        "sway-angle": {
+          "$value": 0,
+          "$description": "Sin balanceo"
+        }
+      },
+      "respiracion": {
+        "scale-max": {
+          "$value": 1,
+          "$description": "Solo cambia la opacidad"
+        }
+      }
+    }
+  }
+}

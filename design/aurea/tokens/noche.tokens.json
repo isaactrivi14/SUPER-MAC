@@ -1,0 +1,636 @@
+{
+  "$description": "Áurea v0 · tema Noche (oscuro). Mismas rutas en Día y en Noche.",
+  "color": {
+    "$type": "color",
+    "background": {
+      "base": {
+        "$value": "{palette.noche.medianoche}",
+        "$description": "Fondo del escritorio y de las ventanas"
+      },
+      "sunken": {
+        "$value": "{palette.noche.abismo}",
+        "$description": "Barras laterales y pozos"
+      },
+      "raised": {
+        "$value": "{palette.noche.boveda}",
+        "$description": "Tarjetas, campos y contenido elevado"
+      }
+    },
+    "surface": {
+      "glass": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
+          "alpha": 0.72,
+          "hex": "#151b3a"
+        },
+        "$description": "Cristal: Bóveda al 72 %, con desenfoque"
+      },
+      "glass-thick": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
+          "alpha": 0.86,
+          "hex": "#151b3a"
+        },
+        "$description": "Cristal denso: Bóveda al 86 %"
+      },
+      "solid": {
+        "$value": "{palette.noche.boveda}",
+        "$description": "Sustituye al cristal con «Reducir transparencia» o en el perfil Esencial"
+      },
+      "special": {
+        "$value": "{palette.noche.alba}",
+        "$description": "Superficies especiales (Lux, Uriel)"
+      },
+      "hover": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.08,
+          "hex": "#eef0fa"
+        },
+        "$description": "Capa al pasar el cursor"
+      },
+      "pressed": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.12,
+          "hex": "#eef0fa"
+        },
+        "$description": "Capa al pulsar"
+      }
+    },
+    "text": {
+      "primary": {
+        "$value": "{palette.noche.tinta-clara}"
+      },
+      "secondary": {
+        "$value": "{palette.noche.tinta-suave}"
+      },
+      "disabled": {
+        "$value": "{palette.noche.bruma}",
+        "$description": "Controles desactivados; WCAG no exige contraste"
+      },
+      "on-accent": {
+        "$value": "{palette.noche.medianoche}",
+        "$description": "Texto sobre accent.fill"
+      },
+      "link": {
+        "$value": "{palette.celeste.300}"
+      },
+      "gold": {
+        "$value": "{palette.oro.noche}",
+        "$description": "Texto dorado"
+      }
+    },
+    "accent": {
+      "base": {
+        "$value": "{palette.celeste.300}",
+        "$description": "Indicadores, interruptores activos y selección"
+      },
+      "fill": {
+        "$value": "{palette.celeste.300}",
+        "$description": "Botón principal y elemento seleccionado"
+      },
+      "fill-hover": {
+        "$value": "{palette.celeste.200}"
+      },
+      "fill-pressed": {
+        "$value": "{palette.celeste.400}"
+      },
+      "subtle": {
+        "$value": "{palette.noche.acento-suave}",
+        "$description": "Fondo de acento suave"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{palette.celeste.300}",
+        "$description": "Anillo de foco"
+      },
+      "halo": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.902,
+            0.7686,
+            0.4157
+          ],
+          "alpha": 0.4,
+          "hex": "#e6c46a"
+        },
+        "$description": "Halo dorado del foco (decorativo)"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.12,
+          "hex": "#eef0fa"
+        },
+        "$description": "Separadores (decorativos)"
+      },
+      "control": {
+        "$value": "{palette.noche.pizarra}",
+        "$description": "Borde de campos y casillas, al menos 3:1"
+      },
+      "glass-highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.1,
+          "hex": "#eef0fa"
+        },
+        "$description": "Luz cenital del cristal"
+      }
+    },
+    "selection": {
+      "background": {
+        "$value": "{palette.noche.seleccion}",
+        "$description": "Selección de texto"
+      },
+      "text": {
+        "$value": "{palette.noche.tinta-clara}"
+      }
+    },
+    "state": {
+      "success": {
+        "solid": {
+          "$value": "{palette.estado.exito.claro}",
+          "$description": "Iconos e indicadores (al menos 3:1)"
+        },
+        "text": {
+          "$value": "{palette.estado.exito.claro}",
+          "$description": "Texto sobre fondos"
+        },
+        "fill": {
+          "$value": "{palette.estado.exito.claro}",
+          "$description": "Relleno de avisos y botones"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}",
+          "$description": "Texto sobre el relleno"
+        }
+      },
+      "warning": {
+        "solid": {
+          "$value": "{palette.estado.aviso.claro}",
+          "$description": "Iconos e indicadores (al menos 3:1)"
+        },
+        "text": {
+          "$value": "{palette.estado.aviso.claro}",
+          "$description": "Texto sobre fondos"
+        },
+        "fill": {
+          "$value": "{palette.estado.aviso.claro}",
+          "$description": "Relleno de avisos y botones"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}",
+          "$description": "Texto sobre el relleno"
+        }
+      },
+      "error": {
+        "solid": {
+          "$value": "{palette.estado.error.claro}",
+          "$description": "Iconos e indicadores (al menos 3:1)"
+        },
+        "text": {
+          "$value": "{palette.estado.error.claro}",
+          "$description": "Texto sobre fondos"
+        },
+        "fill": {
+          "$value": "{palette.estado.error.claro}",
+          "$description": "Relleno de avisos y botones"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}",
+          "$description": "Texto sobre el relleno"
+        }
+      }
+    },
+    "prism": {
+      "foto": {
+        "accent": {
+          "$value": "{palette.prisma.foto.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.foto.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "video": {
+        "accent": {
+          "$value": "{palette.prisma.video.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.video.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "musica": {
+        "accent": {
+          "$value": "{palette.prisma.musica.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.musica.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "juegos": {
+        "accent": {
+          "$value": "{palette.prisma.juegos.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.juegos.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "codigo": {
+        "accent": {
+          "$value": "{palette.prisma.codigo.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.codigo.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "ia": {
+        "accent": {
+          "$value": "{palette.prisma.ia.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.ia.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      },
+      "contenido": {
+        "accent": {
+          "$value": "{palette.prisma.contenido.base}",
+          "$description": "Acento decorativo"
+        },
+        "text": {
+          "$value": "{palette.prisma.contenido.base}",
+          "$description": "Texto e iconos del Estudio"
+        }
+      }
+    },
+    "window-control": {
+      "close": {
+        "fill": {
+          "$value": "{palette.ventana.cerrar.luz}"
+        },
+        "ring": {
+          "$value": "{palette.ventana.cerrar.luz}"
+        },
+        "glyph": {
+          "$value": "{palette.ventana.cerrar.glifo}"
+        }
+      },
+      "minimize": {
+        "fill": {
+          "$value": "{palette.ventana.minimizar.luz}"
+        },
+        "ring": {
+          "$value": "{palette.ventana.minimizar.luz}"
+        },
+        "glyph": {
+          "$value": "{palette.ventana.minimizar.glifo}"
+        }
+      },
+      "maximize": {
+        "fill": {
+          "$value": "{palette.celeste.300}"
+        },
+        "ring": {
+          "$value": "{palette.celeste.300}"
+        },
+        "glyph": {
+          "$value": "{palette.ventana.maximizar.glifo}"
+        }
+      },
+      "inactive": {
+        "fill": {
+          "$value": "{palette.noche.pizarra}"
+        },
+        "ring": {
+          "$value": "{palette.noche.pizarra}"
+        }
+      }
+    },
+    "nacar": {
+      "start": {
+        "$value": "{palette.noche.alba}"
+      },
+      "middle": {
+        "$value": "{palette.noche.boveda}"
+      },
+      "end": {
+        "$value": "{palette.noche.nacar-oro}"
+      }
+    },
+    "overlay": {
+      "scrim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.5,
+          "hex": "#000000"
+        },
+        "$description": "Fondo de los diálogos modales"
+      }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Sombras. En Noche son más densas y se apoyan en el borde de luz cenital.",
+    "window": {
+      "active": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.5,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 16,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 48,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.25,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 2,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 6,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "Ventana con foco"
+      },
+      "inactive": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.3,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 8,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 28,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.2,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 3,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "Ventana sin foco"
+      }
+    },
+    "menu": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.4,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 32,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.2,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "dock": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.4,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 10,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 40,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Nimbo"
+    },
+    "control": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.25,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Botones y campos"
+    }
+  }
+}

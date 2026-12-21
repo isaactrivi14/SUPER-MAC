@@ -1,0 +1,1610 @@
+{
+  "$description": "Áurea v0 · primitivos y tokens compartidos por Día y Noche. Formato DTCG 2025.10. Se combina con dia.tokens.json o noche.tokens.json.",
+  "palette": {
+    "$type": "color",
+    "$description": "Primitivos de color. Los nombres son los de Áurea; los marcados como «derivado» se calcularon para cumplir WCAG 2.2 AA.",
+    "dia": {
+      "$description": "Neutros de Día",
+      "perla": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9804,
+            0.9725,
+            0.9569
+          ],
+          "hex": "#faf8f4"
+        },
+        "$description": "Fondo"
+      },
+      "nube": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#ffffff"
+        },
+        "$description": "Superficies; al 72 % en el cristal"
+      },
+      "marfil": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9608,
+            0.949,
+            0.9255
+          ],
+          "hex": "#f5f2ec"
+        },
+        "$description": "Fondo hundido: barras laterales y pozos. Derivado."
+      },
+      "tinta": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1059,
+            0.102,
+            0.1686
+          ],
+          "hex": "#1b1a2b"
+        },
+        "$description": "Texto principal"
+      },
+      "tinta-suave": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3529,
+            0.349,
+            0.4392
+          ],
+          "hex": "#5a5970"
+        },
+        "$description": "Texto secundario"
+      },
+      "niebla": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5412,
+            0.5333,
+            0.6235
+          ],
+          "hex": "#8a889f"
+        },
+        "$description": "Borde de controles, al menos 3:1. Derivado."
+      },
+      "ceniza": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6118,
+            0.6039,
+            0.6784
+          ],
+          "hex": "#9c9aad"
+        },
+        "$description": "Texto desactivado; WCAG no exige contraste. Derivado."
+      },
+      "alba": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9255,
+            0.9059,
+            1.0
+          ],
+          "hex": "#ece7ff"
+        },
+        "$description": "Superficies especiales y selección suave"
+      },
+      "nacar-oro": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9725,
+            0.9373,
+            0.851
+          ],
+          "hex": "#f8efd9"
+        },
+        "$description": "Extremo dorado del nácar. Derivado."
+      }
+    },
+    "noche": {
+      "$description": "Neutros de Noche",
+      "medianoche": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0471,
+            0.0627,
+            0.1412
+          ],
+          "hex": "#0c1024"
+        },
+        "$description": "Fondo"
+      },
+      "abismo": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0314,
+            0.0431,
+            0.102
+          ],
+          "hex": "#080b1a"
+        },
+        "$description": "Fondo hundido. Derivado."
+      },
+      "boveda": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
+          "hex": "#151b3a"
+        },
+        "$description": "Superficies; al 72 % en el cristal"
+      },
+      "tinta-clara": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "hex": "#eef0fa"
+        },
+        "$description": "Texto principal"
+      },
+      "tinta-suave": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.6549,
+            0.6784,
+            0.7843
+          ],
+          "hex": "#a7adc8"
+        },
+        "$description": "Texto secundario"
+      },
+      "pizarra": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.4627,
+            0.6
+          ],
+          "hex": "#6e7699"
+        },
+        "$description": "Borde de controles, al menos 3:1. Derivado."
+      },
+      "bruma": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3647,
+            0.3882,
+            0.5137
+          ],
+          "hex": "#5d6383"
+        },
+        "$description": "Texto desactivado. Derivado."
+      },
+      "alba": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1373,
+            0.1176,
+            0.2902
+          ],
+          "hex": "#231e4a"
+        },
+        "$description": "Superficies especiales. Derivado."
+      },
+      "acento-suave": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.1647,
+            0.3333
+          ],
+          "hex": "#1f2a55"
+        },
+        "$description": "Fondo de acento suave. Derivado."
+      },
+      "seleccion": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.149,
+            0.1922,
+            0.3725
+          ],
+          "hex": "#26315f"
+        },
+        "$description": "Fondo de selección. Derivado."
+      },
+      "nacar-oro": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1647,
+            0.1412,
+            0.2118
+          ],
+          "hex": "#2a2436"
+        },
+        "$description": "Extremo dorado del nácar. Derivado."
+      }
+    },
+    "oro": {
+      "aureola": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7882,
+            0.6471,
+            0.298
+          ],
+          "hex": "#c9a54c"
+        },
+        "$description": "Marca y halos. Solo decorativo: 2,2:1 sobre Perla."
+      },
+      "profundo": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5412,
+            0.4157,
+            0.1216
+          ],
+          "hex": "#8a6a1f"
+        },
+        "$description": "Oro para texto en Día"
+      },
+      "noche": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.902,
+            0.7686,
+            0.4157
+          ],
+          "hex": "#e6c46a"
+        },
+        "$description": "Oro de Noche: marca, halos y texto"
+      }
+    },
+    "celeste": {
+      "$description": "Escala de Celeste. 500 es Celeste de Día y 300, Celeste de Noche.",
+      "200": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.651,
+            0.7569,
+            1.0
+          ],
+          "hex": "#a6c1ff"
+        },
+        "$description": "Noche · botón al pasar el cursor. Derivado."
+      },
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5569,
+            0.6902,
+            1.0
+          ],
+          "hex": "#8eb0ff"
+        },
+        "$description": "Celeste de Noche: selección, enlaces y foco"
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4784,
+            0.6157,
+            0.9412
+          ],
+          "hex": "#7a9df0"
+        },
+        "$description": "Noche · botón pulsado. Derivado."
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.298,
+            0.4902,
+            1.0
+          ],
+          "hex": "#4c7dff"
+        },
+        "$description": "Celeste de Día: selección, foco e indicadores"
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2275,
+            0.4196,
+            0.9412
+          ],
+          "hex": "#3a6bf0"
+        },
+        "$description": "Día · relleno de botones con texto blanco. Derivado."
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1843,
+            0.3725,
+            0.8784
+          ],
+          "hex": "#2f5fe0"
+        },
+        "$description": "Día · enlaces y botón al pasar el cursor. Derivado."
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1451,
+            0.3137,
+            0.7843
+          ],
+          "hex": "#2550c8"
+        },
+        "$description": "Día · botón pulsado. Derivado."
+      }
+    },
+    "estado": {
+      "exito": {
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1804,
+              0.6196,
+              0.4314
+            ],
+            "hex": "#2e9e6e"
+          },
+          "$description": "Éxito (marca)"
+        },
+        "oscuro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1176,
+              0.4784,
+              0.3216
+            ],
+            "hex": "#1e7a52"
+          },
+          "$description": "Éxito para texto y rellenos en Día. Derivado."
+        },
+        "claro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.298,
+              0.7647,
+              0.5412
+            ],
+            "hex": "#4cc38a"
+          },
+          "$description": "Éxito en Noche. Derivado."
+        }
+      },
+      "aviso": {
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.6039,
+              0.0
+            ],
+            "hex": "#d99a00"
+          },
+          "$description": "Aviso (marca); en Día, solo como relleno con texto oscuro"
+        },
+        "icono": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.702,
+              0.4784,
+              0.0
+            ],
+            "hex": "#b37a00"
+          },
+          "$description": "Aviso para iconos en Día, al menos 3:1. Derivado."
+        },
+        "oscuro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5412,
+              0.3529,
+              0.0
+            ],
+            "hex": "#8a5a00"
+          },
+          "$description": "Aviso para texto en Día. Derivado."
+        },
+        "claro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.7059,
+              0.1608
+            ],
+            "hex": "#f0b429"
+          },
+          "$description": "Aviso en Noche. Derivado."
+        }
+      },
+      "error": {
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.2941,
+              0.3529
+            ],
+            "hex": "#d94b5a"
+          },
+          "$description": "Error (marca): iconos e indicadores"
+        },
+        "fuerte": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7608,
+              0.2078,
+              0.2706
+            ],
+            "hex": "#c23545"
+          },
+          "$description": "Relleno de botones destructivos con texto blanco. Derivado."
+        },
+        "oscuro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7059,
+              0.1804,
+              0.2431
+            ],
+            "hex": "#b42e3e"
+          },
+          "$description": "Error para texto en Día. Derivado."
+        },
+        "claro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4784,
+              0.5216
+            ],
+            "hex": "#ff7a85"
+          },
+          "$description": "Error en Noche. Derivado."
+        }
+      }
+    },
+    "prisma": {
+      "$description": "Color de prisma de cada Estudio: acento sutil cuando el Estudio está activo. «texto» es la variante legible sobre los fondos de Día.",
+      "foto": {
+        "$description": "Foto · ámbar",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.949,
+              0.6471,
+              0.2549
+            ],
+            "hex": "#f2a541"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6,
+              0.3765,
+              0.0157
+            ],
+            "hex": "#996004"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "video": {
+        "$description": "Video · coral",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4196,
+              0.3686
+            ],
+            "hex": "#ff6b5e"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7843,
+              0.2157,
+              0.1882
+            ],
+            "hex": "#c83730"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "musica": {
+        "$description": "Música · violeta",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6157,
+              0.4824,
+              1.0
+            ],
+            "hex": "#9d7bff"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4784,
+              0.3294,
+              0.8353
+            ],
+            "hex": "#7a54d5"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "juegos": {
+        "$description": "Juegos · esmeralda",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1843,
+              0.749,
+              0.5412
+            ],
+            "hex": "#2fbf8a"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0039,
+              0.4902,
+              0.3373
+            ],
+            "hex": "#017d56"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "codigo": {
+        "$description": "Código · azul",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.5451,
+              1.0
+            ],
+            "hex": "#3d8bff"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0941,
+              0.4118,
+              0.8549
+            ],
+            "hex": "#1869da"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "ia": {
+        "$description": "IA · oro",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8902,
+              0.7569,
+              0.3529
+            ],
+            "hex": "#e3c15a"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5216,
+              0.4157,
+              0.0039
+            ],
+            "hex": "#856a01"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      },
+      "contenido": {
+        "$description": "Contenido · rosa",
+        "base": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4353,
+              0.6824
+            ],
+            "hex": "#ff6fae"
+          },
+          "$description": "Acento"
+        },
+        "texto": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7569,
+              0.2078,
+              0.4745
+            ],
+            "hex": "#c13579"
+          },
+          "$description": "Texto e iconos sobre fondos de Día. Derivado: misma tonalidad OKLCH, más oscuro."
+        }
+      }
+    },
+    "ventana": {
+      "$description": "Las tres luces de las ventanas: oro rosa, champán y celeste",
+      "cerrar": {
+        "luz": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.5843,
+              0.5412
+            ],
+            "hex": "#d9958a"
+          },
+          "$description": "Oro rosa"
+        },
+        "aro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.4,
+              0.3608
+            ],
+            "hex": "#a8665c"
+          },
+          "$description": "Borde de la luz en Día"
+        },
+        "glifo": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3686,
+              0.1647,
+              0.1333
+            ],
+            "hex": "#5e2a22"
+          },
+          "$description": "Símbolo al pasar el cursor"
+        }
+      },
+      "minimizar": {
+        "luz": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8863,
+              0.7608,
+              0.4941
+            ],
+            "hex": "#e2c27e"
+          },
+          "$description": "Champán"
+        },
+        "aro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6588,
+              0.5412,
+              0.2706
+            ],
+            "hex": "#a88a45"
+          },
+          "$description": "Borde de la luz en Día"
+        },
+        "glifo": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.2706,
+              0.0706
+            ],
+            "hex": "#5c4512"
+          },
+          "$description": "Símbolo al pasar el cursor"
+        }
+      },
+      "maximizar": {
+        "glifo": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1137,
+              0.2275,
+              0.5608
+            ],
+            "hex": "#1d3a8f"
+          },
+          "$description": "Símbolo al pasar el cursor; la luz es Celeste 300"
+        }
+      },
+      "inactiva": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8275,
+            0.8157,
+            0.8549
+          ],
+          "hex": "#d3d0da"
+        },
+        "$description": "Luces de una ventana sin foco, en Día"
+      }
+    },
+    "negro": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hex": "#000000"
+      },
+      "$description": "Base de las sombras de Noche"
+    }
+  },
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": [
+          "Inter",
+          "Inter Variable",
+          "sans-serif"
+        ],
+        "$description": "Interfaz. Inter 4, variable, con eje óptico (opsz) automático."
+      },
+      "mono": {
+        "$value": [
+          "JetBrains Mono",
+          "monospace"
+        ],
+        "$description": "Código y terminal"
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "$description": "Escala tipográfica. Tamaños en px a 96 ppp (pt = px × 0,75). El espaciado sigue las métricas dinámicas de Inter.",
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": {
+          "value": 0.01,
+          "unit": "px"
+        },
+        "lineHeight": 1.333
+      }
+    },
+    "footnote": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": {
+          "value": -0.04,
+          "unit": "px"
+        },
+        "lineHeight": 1.385
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": {
+          "value": -0.09,
+          "unit": "px"
+        },
+        "lineHeight": 1.429
+      }
+    },
+    "body-strong": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": {
+          "value": -0.09,
+          "unit": "px"
+        },
+        "lineHeight": 1.429
+      }
+    },
+    "subhead": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": {
+          "value": -0.18,
+          "unit": "px"
+        },
+        "lineHeight": 1.375
+      }
+    },
+    "title3": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 20,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": {
+          "value": -0.33,
+          "unit": "px"
+        },
+        "lineHeight": 1.3
+      }
+    },
+    "title2": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 24,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.semibold}",
+        "letterSpacing": {
+          "value": -0.47,
+          "unit": "px"
+        },
+        "lineHeight": 1.25
+      }
+    },
+    "title1": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 30,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.bold}",
+        "letterSpacing": {
+          "value": -0.64,
+          "unit": "px"
+        },
+        "lineHeight": 1.2
+      }
+    },
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 40,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.bold}",
+        "letterSpacing": {
+          "value": -0.89,
+          "unit": "px"
+        },
+        "lineHeight": 1.2
+      }
+    },
+    "code": {
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.regular}",
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.538
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Radios de esquina. Se dibujan como esquinas continuas (superelipse).",
+    "xs": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Etiquetas e insignias"
+    },
+    "control": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Botones, campos y casillas"
+    },
+    "menu": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Menús y ventanas emergentes"
+    },
+    "window": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Ventanas"
+    },
+    "sheet": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Hojas, diálogos y tarjetas grandes"
+    },
+    "dock": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Nimbo"
+    },
+    "full": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Píldoras y círculos"
+    }
+  },
+  "shape": {
+    "corner-smoothing": {
+      "$value": 0.6,
+      "$type": "number",
+      "$description": "Suavizado de la esquina continua: 0 es un arco circular y 1, una superelipse completa"
+    }
+  },
+  "space": {
+    "$type": "dimension",
+    "$description": "Espaciado sobre una rejilla de 4 px",
+    "0": {
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      }
+    },
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "12": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "icon": {
+      "$description": "Tamaños de icono",
+      "xs": {
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "sm": {
+        "$value": {
+          "value": 20,
+          "unit": "px"
+        }
+      },
+      "md": {
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      },
+      "lg": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      },
+      "xl": {
+        "$value": {
+          "value": 48,
+          "unit": "px"
+        }
+      },
+      "2xl": {
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      },
+      "3xl": {
+        "$value": {
+          "value": 128,
+          "unit": "px"
+        }
+      },
+      "4xl": {
+        "$value": {
+          "value": 256,
+          "unit": "px"
+        }
+      }
+    },
+    "target-min": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Área mínima para pulsar (WCAG 2.2 AA, criterio 2.5.8)"
+    }
+  },
+  "border-width": {
+    "$type": "dimension",
+    "hairline": {
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Separadores y bordes de cristal"
+    },
+    "focus": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Anillo de foco"
+    },
+    "focus-offset": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Separación entre el control y su anillo de foco"
+    }
+  },
+  "material": {
+    "$description": "Materiales. El tinte viene del tema activo.",
+    "glass": {
+      "$description": "Cristal celestial: paneles, Cénit, Nimbo y barras laterales",
+      "tint": {
+        "$value": "{color.surface.glass}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Radio del desenfoque del fondo (30–40 px)"
+      },
+      "saturation": {
+        "$value": 1.3,
+        "$type": "number",
+        "$description": "Multiplicador de saturación del fondo (+30 %)"
+      },
+      "noise": {
+        "$value": 0.02,
+        "$type": "number",
+        "$description": "Grano para evitar bandas (2 %)"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color",
+        "$description": "Luz cenital: borde interior de 1 px en el lado superior"
+      }
+    },
+    "glass-thick": {
+      "$description": "Cristal denso: menús, ventanas emergentes y notificaciones",
+      "tint": {
+        "$value": "{color.surface.glass-thick}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Radio del desenfoque del fondo"
+      },
+      "saturation": {
+        "$value": 1.3,
+        "$type": "number",
+        "$description": "Multiplicador de saturación del fondo"
+      },
+      "noise": {
+        "$value": 0.02,
+        "$type": "number",
+        "$description": "Grano"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color"
+      }
+    },
+    "nacar": {
+      "$description": "Nácar: iridiscencia muy sutil, solo para Lux y Uriel",
+      "gradient": {
+        "$value": [
+          {
+            "color": "{color.nacar.start}",
+            "position": 0
+          },
+          {
+            "color": "{color.nacar.middle}",
+            "position": 0.55
+          },
+          {
+            "color": "{color.nacar.end}",
+            "position": 1
+          }
+        ],
+        "$type": "gradient"
+      },
+      "angle": {
+        "$value": 135,
+        "$type": "number",
+        "$description": "Ángulo del degradado, en grados"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "$description": "Duraciones. Ninguna transición supera max.",
+      "instant": {
+        "$value": {
+          "value": 0,
+          "unit": "ms"
+        }
+      },
+      "micro": {
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        },
+        "$description": "Pasar el cursor, pulsar (100–150 ms)"
+      },
+      "standard": {
+        "$value": {
+          "value": 220,
+          "unit": "ms"
+        },
+        "$description": "Menús, paneles y cambios de estado (200–250 ms)"
+      },
+      "emphasis": {
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        },
+        "$description": "Ascensión, Rayo, Pluma, Lux y Uriel"
+      },
+      "max": {
+        "$value": {
+          "value": 350,
+          "unit": "ms"
+        },
+        "$description": "Techo de cualquier transición"
+      },
+      "crossfade": {
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "$description": "Fundido que sustituye a todo con «Reducir movimiento»"
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "standard": {
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ],
+        "$description": "Cambios dentro de la pantalla"
+      },
+      "decelerate": {
+        "$value": [
+          0.05,
+          0.7,
+          0.1,
+          1
+        ],
+        "$description": "Entradas: algo aparece y frena"
+      },
+      "accelerate": {
+        "$value": [
+          0.3,
+          0,
+          0.8,
+          0.15
+        ],
+        "$description": "Salidas: algo se va acelerando"
+      },
+      "linear": {
+        "$value": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "$description": "Opacidad y progreso"
+      },
+      "breathe": {
+        "$value": [
+          0.37,
+          0,
+          0.63,
+          1
+        ],
+        "$description": "Respiración de Uriel (seno)"
+      }
+    },
+    "spring": {
+      "$description": "Muelles del motor Éter. Interrumpibles: una animación nueva parte de la posición y la velocidad actuales.",
+      "suave": {
+        "$type": "number",
+        "$description": "Ventanas, paneles y Ascensión. Se asienta (al 2 %) en unos 248 ms.",
+        "response": {
+          "$value": 0.35,
+          "$description": "Periodo de la oscilación libre, en segundos"
+        },
+        "damping-ratio": {
+          "$value": 0.9,
+          "$description": "Amortiguamiento: 1 = sin rebote"
+        },
+        "mass": {
+          "$value": 1,
+          "$description": "Masa, en kg"
+        },
+        "stiffness": {
+          "$value": 322.27,
+          "$description": "Rigidez k = (2π / response)² · masa"
+        },
+        "damping": {
+          "$value": 32.31,
+          "$description": "Amortiguación c = 4π · dampingRatio · masa / response"
+        }
+      },
+      "agil": {
+        "$type": "number",
+        "$description": "Respuesta inmediata: botones, Nimbo, Halo. Se asienta (al 2 %) en unos 185 ms.",
+        "response": {
+          "$value": 0.25,
+          "$description": "Periodo de la oscilación libre, en segundos"
+        },
+        "damping-ratio": {
+          "$value": 0.86,
+          "$description": "Amortiguamiento: 1 = sin rebote"
+        },
+        "mass": {
+          "$value": 1,
+          "$description": "Masa, en kg"
+        },
+        "stiffness": {
+          "$value": 631.65,
+          "$description": "Rigidez k = (2π / response)² · masa"
+        },
+        "damping": {
+          "$value": 43.23,
+          "$description": "Amortiguación c = 4π · dampingRatio · masa / response"
+        }
+      },
+      "rebote": {
+        "$type": "number",
+        "$description": "Con un leve rebote: Pluma y elementos que caen. Se asienta (al 2 %) en unos 346 ms.",
+        "response": {
+          "$value": 0.38,
+          "$description": "Periodo de la oscilación libre, en segundos"
+        },
+        "damping-ratio": {
+          "$value": 0.7,
+          "$description": "Amortiguamiento: 1 = sin rebote"
+        },
+        "mass": {
+          "$value": 1,
+          "$description": "Masa, en kg"
+        },
+        "stiffness": {
+          "$value": 273.4,
+          "$description": "Rigidez k = (2π / response)² · masa"
+        },
+        "damping": {
+          "$value": 23.15,
+          "$description": "Amortiguación c = 4π · dampingRatio · masa / response"
+        }
+      }
+    },
+    "signature": {
+      "$description": "Animaciones firma de LUCIUS",
+      "ascension": {
+        "$description": "Abrir una ventana: sube 8 px, escala de 0,96 a 1 y un destello de luz en el borde. Muelle suave.",
+        "offset-y": {
+          "$value": {
+            "value": 8,
+            "unit": "px"
+          },
+          "$type": "dimension"
+        },
+        "scale-from": {
+          "$value": 0.96,
+          "$type": "number"
+        },
+        "duration": {
+          "$value": "{motion.duration.emphasis}",
+          "$type": "duration"
+        },
+        "easing": {
+          "$value": "{motion.easing.decelerate}",
+          "$type": "cubicBezier"
+        }
+      },
+      "rayo": {
+        "$description": "Minimizar: la ventana se condensa en un haz de luz que fluye hacia su icono de Nimbo. Muelle ágil.",
+        "duration": {
+          "$value": "{motion.duration.emphasis}",
+          "$type": "duration"
+        },
+        "easing": {
+          "$value": "{motion.easing.accelerate}",
+          "$type": "cubicBezier"
+        }
+      },
+      "pluma": {
+        "$description": "Notificaciones: descienden con un leve balanceo. Muelle con rebote.",
+        "offset-y": {
+          "$value": {
+            "value": -16,
+            "unit": "px"
+          },
+          "$type": "dimension",
+          "$description": "Posición inicial, por encima de la final"
+        },
+        "sway-angle": {
+          "$value": 1.5,
+          "$type": "number",
+          "$description": "Balanceo máximo, en grados"
+        },
+        "duration": {
+          "$value": "{motion.duration.emphasis}",
+          "$type": "duration"
+        },
+        "easing": {
+          "$value": "{motion.easing.decelerate}",
+          "$type": "cubicBezier"
+        }
+      },
+      "halo": {
+        "$description": "Foco: un halo aparece alrededor del control",
+        "blur": {
+          "$value": {
+            "value": 12,
+            "unit": "px"
+          },
+          "$type": "dimension",
+          "$description": "Difuminado del halo"
+        },
+        "duration": {
+          "$value": "{motion.duration.micro}",
+          "$type": "duration"
+        },
+        "easing": {
+          "$value": "{motion.easing.standard}",
+          "$type": "cubicBezier"
+        }
+      },
+      "respiracion": {
+        "$description": "Uriel escuchando: pulso lento y continuo. Es un ciclo ambiental, no una transición, así que no le aplica el techo de 350 ms.",
+        "period": {
+          "$value": {
+            "value": 2400,
+            "unit": "ms"
+          },
+          "$type": "duration"
+        },
+        "scale-max": {
+          "$value": 1.04,
+          "$type": "number"
+        },
+        "easing": {
+          "$value": "{motion.easing.breathe}",
+          "$type": "cubicBezier"
+        }
+      }
+    }
+  },
+  "transition": {
+    "$type": "transition",
+    "hover": {
+      "$value": {
+        "duration": "{motion.duration.micro}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{motion.easing.standard}"
+      }
+    },
+    "standard": {
+      "$value": {
+        "duration": "{motion.duration.standard}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{motion.easing.standard}"
+      }
+    },
+    "enter": {
+      "$value": {
+        "duration": "{motion.duration.emphasis}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{motion.easing.decelerate}"
+      }
+    },
+    "exit": {
+      "$value": {
+        "duration": "{motion.duration.standard}",
+        "delay": {
+          "value": 0,
+          "unit": "ms"
+        },
+        "timingFunction": "{motion.easing.accelerate}"
+      }
+    }
+  }
+}
