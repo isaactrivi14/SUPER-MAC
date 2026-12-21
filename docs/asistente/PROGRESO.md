@@ -8,7 +8,7 @@
 |---|---|---|
 | A0 | Auditoría y plan | ✅ Aprobada el 21-12-2026 |
 | A1 | Modelo local, `uriel ask` y `uriel bench` | ✅ Terminada el 21-12-2026, en la rama `asistente-ia`; espera tu revisión |
-| A2 | Percepción viva | Pendiente |
+| A2 | Percepción viva | En curso desde el 21-12-2026, en la rama `asistente-ia` |
 | A3 | Control y seguridad | Pendiente |
 | A4 | Bucle rápido y herramientas (demo del MVP) | Pendiente |
 | A5 | Panel y overlay | Pendiente |
@@ -16,6 +16,25 @@
 | A7 | Habilidades aprendidas y Live API | Pendiente |
 | A8 | Voz | Pendiente |
 | A9 | Extras | Pendiente; te consulto antes |
+
+## A2 · Percepción viva — en curso
+
+Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una copia viva que se actualiza sola. Criterio de la fase: `uriel ask "¿qué hay en mi pantalla?"` describe bien las ventanas y los textos visibles, y la copia viva se actualiza tras cada cambio, con el tiempo medido ([plan](PLAN.md#5-plan-de-fases)).
+
+**Decisiones al empezar (21-12-2026):**
+
+- **AT-SPI con proxies propios de zbus 6, sin dependencias nuevas.** La biblioteca `atspi` 0.30, la de Odilia, depende de zbus 5, y Uriel usa zbus 6: meterla duplicaría la pila de D-Bus, con dos versiones que no se entienden entre sí. Las interfaces de AT-SPI son estables y vienen descritas en los XML de at-spi2-core, así que bastan unos proxies con el zbus que ya está aprobado.
+- **Las pruebas, con una sesión gráfica de verdad.** En la VM de la CI no hay nadie con la sesión iniciada. Por SSH se arranca KWin en modo virtual (`kwin_wayland --virtual`) con Konsole o Dolphin y la accesibilidad activada, y Uriel lee su árbol. En el contenedor de Claude Code, para ir más rápido: Xvfb, at-spi2-core y una app de GTK, sin tocar el sistema.
+- **La geometría de las ventanas, con un script de KWin** (A2.3), como hacen kwin-mcp y Accerciser. Custodio la sustituye en A3.
+
+| Paso | Qué | Esfuerzo recomendado | Estado |
+|---|---|---|---|
+| A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | Siguiente |
+| A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | Pendiente |
+| A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | Pendiente |
+| A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | Pendiente |
+| A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
+| Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | Pendiente |
 
 ## A1 · Modelo local, `uriel ask` y `uriel bench` — 21-12-2026
 
@@ -90,7 +109,7 @@ sequenceDiagram
   - `uriel bench` mide preguntas cortas. Lo que tarda el modelo en leer una pantalla entera se mide en A2.
   - Algunos errores raros de la línea de órdenes salen en inglés, porque vienen de clap.
   - La VM solo arranca en la CI: este contenedor no tiene KVM.
-- **Siguiente paso:** A2 · Percepción viva. Primero el lector AT-SPI de la ventana activa, comprobado en la imagen; después, la copia viva de la pantalla, que se actualiza sola con los eventos ([plan](PLAN.md#5-plan-de-fases)). Empiezo cuando me digas «continúa».
+- **Siguiente paso:** A2 · Percepción viva, aprobada y empezada el 21-12-2026 (arriba).
 
 ## Aprobación del plan — 21-12-2026
 
