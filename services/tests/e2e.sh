@@ -28,8 +28,12 @@ work=$(mktemp -d)
 urield_pid=
 server_pid=
 cleanup() {
-  [[ -n $urield_pid ]] && kill "$urield_pid" 2>/dev/null || true
-  [[ -n $server_pid ]] && kill "$server_pid" 2>/dev/null || true
+  local pid
+  for pid in "$urield_pid" "$server_pid"; do
+    if [[ -n $pid ]]; then
+      kill "$pid" 2>/dev/null || true
+    fi
+  done
   wait 2>/dev/null || true
   rm -rf "$work"
 }
