@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Fast checks that run on every change: design tokens, tool tests, generated files
+# and documentation links. The image itself is built by build.yml.
+name: Comprobaciones
+
+on:
+  push:
+    branches-ignore:
+      - evidencias
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: Tokens y documentación (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Contraste y estructura de los tokens
+        run: python tools/check_contrast.py
+
+      - name: Tests de las herramientas
+        run: python -m unittest discover -s tools -v
+
+      - name: Enlaces internos de la documentación
+        run: python tools/check_links.py
+
+      - name: Los archivos generados están al día
+        run: |
+          python tools/check_contrast.py --markdown > design/aurea/CONTRASTE.md
+          python tools/preview_tokens.py
+          git diff --exit-code -- design/aurea/CONTRASTE.md design/aurea/preview.html
+
+  dtcg:
+    name: Formato DTCG (Terrazzo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validar las cuatro combinaciones de tokens
+        run: tools/check_dtcg.sh
