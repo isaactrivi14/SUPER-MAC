@@ -62,3 +62,13 @@ jobs:
 
       - name: Validar las cuatro combinaciones de tokens
         run: tools/check_dtcg.sh
+
+  licenses:
+    name: Licencias (REUSE)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cada archivo tiene licencia y copyright
+        run: pipx run reuse==6.3.0 lint
