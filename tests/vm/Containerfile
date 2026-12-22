@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Test-only layer for tests/vm/boot-test.sh. It is never published: it enables
-# SSH and passwordless sudo for the throwaway "tester" user of the test VM.
+# Test-only layer for tests/vm/boot-test.sh. It is never published: the VM gets SSH, and
+# SSH_KEY comes in as any account, root too. There are no accounts, as in a new computer.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
+ARG SSH_KEY
 RUN systemctl enable sshd.service && \
-    printf 'tester ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-boot-test && \
-    chmod 0440 /etc/sudoers.d/90-boot-test
+    printf '%s\n' "$SSH_KEY" > /etc/ssh/boot-test-keys && \
+    printf 'AuthorizedKeysFile /etc/ssh/boot-test-keys\nPermitRootLogin prohibit-password\n' \
+        > /etc/ssh/sshd_config.d/01-boot-test.conf
 
 # The pictures have to show what a real computer shows. Without a graphics card, KWin turns
 # the blur of the glass off by itself; and nobody touches the VM for minutes, so its screen

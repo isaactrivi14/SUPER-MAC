@@ -23,7 +23,7 @@
 #   shortcut          Super + U belongs to the bar, which is not running yet
 #   bar STATE         the bar gets to a state (idle, listening, thinking, hidden)
 #   set STATE [LEVEL] asks the bar for a state, with the command that people use
-#   night             changes to the night theme, as System Settings does
+#   change dia|noche  changes the theme, as System Settings does
 #   session-check     shell/uriel/tests/session_check.py, from ~/session_check.py
 #   health            nothing has crashed or restarted
 #
@@ -344,8 +344,10 @@ step_session-check() {
 
 # ---------------------------------------------------------------------------- end
 
-step_night() {
-    plasma-apply-lookandfeel -a org.lucius.aurea.noche
+step_change() {
+    local package=org.lucius.aurea
+    [[ "$1" == dia ]] || package+=.$1
+    plasma-apply-lookandfeel -a "$package"
     sleep 6
 }
 
