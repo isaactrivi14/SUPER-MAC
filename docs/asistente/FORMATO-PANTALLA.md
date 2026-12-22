@@ -21,7 +21,7 @@ win 9 "Documentos — Dolphin" app="dolphin"
 
 | Qué | Cómo se escribe |
 |---|---|
-| Ventanas | `win <número> "<título>" app="<app>"`, más el rol si no es una ventana normal (`dialog`, `alert`…), sus estados (`modal`) y `active` en la activa. La activa va primero, seguida de sus elementos. Las demás van detrás, sin elementos. |
+| Ventanas | `win <número> "<título>" app="<app>"`, más el rol si no es una ventana normal (`dialog`, `alert`…), sus estados (`modal`) y `active` en la activa. La activa va primero, seguida de sus elementos. Las demás van detrás, sin elementos. No salen las ventanas en las que nadie trabaja: el teclado en pantalla de Plasma (`plasma-keyboard`), el puente que comparte la pantalla con las apps de X11 (`xwaylandvideobridge`), la barra de Uriel (`uriel-bar`) y las que no tienen título ni están delante, salvo los menús y los diálogos. |
 | Elementos | `<número> <rol> "<nombre>" = <contenido> <estados> [<acciones>]`. Solo el número y el rol son obligatorios. Una línea por elemento, con un espacio de sangría por nivel, y los hijos debajo de su padre. |
 | Números | Nombran a cada elemento mientras `urield` está en marcha. El mismo elemento conserva su número de una lectura a otra, para que los cambios de la fase A2.4 se refieran a él. Una app que se reinicia recibe números nuevos. La primera vez se dan en el orden del árbol, así que una misma pantalla da siempre los mismos. |
 | Contenido | `= "<texto>"` o `= <número>` (sin decimales que sobren: `42`, `0.5`). Si no hay `=`, el campo está vacío. Un control con el mismo texto que su nombre, o que su valor, lo dice una sola vez. |
@@ -45,6 +45,7 @@ Salen de leer Konsole, Dolphin y Preferencias del sistema en la VM de la CI (22-
 | Qt marca `focused` también en los contenedores de encima, que ya no se plegaban | `focused` va solo en el más profundo, y los contenedores vacíos se pliegan |
 | `read_only` salía en todas las etiquetas | No se escribe en los textos que solo se leen |
 | De Konsole solo llegaba `…`, porque lo último eran filas vacías | Se quita el relleno antes de cortar (es un arreglo del lector) |
+| En el escritorio completo, el teclado en pantalla dice siempre que es la ventana activa, y Uriel lo leía en lugar de la app de delante; además, 12 de las 15 ventanas de la lista eran invisibles para la persona | Esas ventanas no salen (también es un arreglo del lector) |
 
 Límites conocidos: una ventana con varias vistas de Qt Quick puede tener dos elementos `focused`, uno por vista. Tampoco está comprobado si los nombres de las acciones cambian con el escritorio en español.
 

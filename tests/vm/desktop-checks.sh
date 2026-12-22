@@ -195,6 +195,9 @@ step_open() {
     done
 }
 
+# Windows of the desktop's machinery, that nobody works in (docs/asistente/FORMATO-PANTALLA.md).
+without_machinery() { ! grep -qE ' app="(plasma-keyboard|xwaylandvideobridge|uriel-bar)"' <<< "$1"; }
+
 step_read() {
     local name id program text
     for name in "$@"; do
@@ -204,6 +207,8 @@ step_read() {
         echo "\$ uriel screen --compact # $program en la sesión: $(wc -l <<< "$text") líneas, $(wc -c <<< "$text") bytes"
         echo "$text"
         check "read-$name" test "$(wc -l <<< "$text")" -ge 10
+        check "read-$name-in-front" grep -qE "^win [0-9]+ .*app=\"$program\".* active" <<< "$text"
+        check "read-$name-only-people" without_machinery "$text"
     done
 }
 

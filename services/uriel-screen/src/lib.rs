@@ -61,6 +61,22 @@ pub struct Window {
     pub active: bool,
 }
 
+/// Programs whose windows belong to the desktop's machinery, by the name they give themselves:
+/// the on-screen keyboard, which always says that it is the active window; the invisible window
+/// that shares the screen with X11 programs; and Uriel's own bar.
+const MACHINERY: [&str; 3] = ["plasma-keyboard", "xwaylandvideobridge", "uriel-bar"];
+
+impl Window {
+    /// Whether somebody can be working in this window. Some programs also keep empty windows
+    /// around, which say nothing and would only take room in the prompt.
+    pub(crate) fn is_for_people(&self) -> bool {
+        let empty = !self.active
+            && self.title.trim().is_empty()
+            && matches!(self.role.as_str(), "frame" | "window" | "filler");
+        !empty && !MACHINERY.contains(&self.app.as_str())
+    }
+}
+
 /// One element of a window: a button, a text field, a list…
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Node {
@@ -323,6 +339,45 @@ mod tests {
         assert!(high.has(state::REQUIRED));
         assert!(!high.has(64));
         assert_eq!(States::from_words(&[]), States::default());
+    }
+
+    #[test]
+    fn windows_for_people() {
+        let window = |app: &str, title: &str, role: &str, active| Window {
+            id: 1,
+            app: app.into(),
+            title: title.into(),
+            role: role.into(),
+            active,
+        };
+        for (expected, window) in [
+            (
+                true,
+                window("dolphin", "Proyectos — Dolphin", "frame", false),
+            ),
+            // Untitled, but in front: the launcher of Plasma, for example.
+            (true, window("plasmashell", "", "frame", true)),
+            // An open menu and a question without a title do matter.
+            (true, window("dolphin", "", "popup_menu", false)),
+            (true, window("kwrite", " ", "dialog", false)),
+            // What the first desktop of LUCIUS showed (22-12-2026).
+            (false, window("plasmashell", "", "frame", false)),
+            (false, window("systemsettings", " ", "filler", false)),
+            (false, window("plasma-keyboard", "", "frame", true)),
+            (false, window("plasma-keyboard", "", "frame", false)),
+            (
+                false,
+                window(
+                    "xwaylandvideobridge",
+                    "Pasarela de grabación",
+                    "frame",
+                    false,
+                ),
+            ),
+            (false, window("uriel-bar", "Uriel", "frame", true)),
+        ] {
+            assert_eq!(window.is_for_people(), expected, "{window:?}");
+        }
     }
 
     #[test]

@@ -196,8 +196,8 @@ impl Reader {
         Ok(snapshot)
     }
 
-    /// The top-level windows of every application, and how many applications
-    /// did not answer.
+    /// The top-level windows of every application that somebody can be working in, and how
+    /// many applications did not answer.
     async fn windows(&self) -> Result<(Vec<(Object, Window)>, u32), Error> {
         let registry = Object {
             name: REGISTRY.to_string(),
@@ -221,7 +221,11 @@ impl Reader {
         }
         found.sort_by_key(|(index, _)| *index);
         // Numbers are given in a fixed order, not in the order replies come.
-        let mut windows: Vec<(Object, Window)> = found.into_iter().flat_map(|(_, w)| w).collect();
+        let mut windows: Vec<(Object, Window)> = found
+            .into_iter()
+            .flat_map(|(_, windows)| windows)
+            .filter(|(_, window)| window.is_for_people())
+            .collect();
         for (object, window) in &mut windows {
             window.id = self.id(object);
         }
