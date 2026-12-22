@@ -1228,7 +1228,7 @@ def kit_page() -> str:
         return f'<section class="k" id="{slug}"><header><h2>{title}</h2><p>{text}</p></header><div class="pair">{"".join(panels)}</div></section>'
 
     body = (
-        f'{Assets(KIT_DIR).logotype("dia", 30)}<h1>Kit de interfaz de Áurea</h1><p class="lead">Cada color, sombra, radio, tipo y material sale de los tokens, así que Día y Noche son la misma '
+        f'{Assets(KIT_DIR).logotype("dia", 30)}<h1>Kit de interfaz de Áurea</h1><p class="lead">Los colores, las sombras, los radios, los tipos y los materiales salen de los tokens, así que Día y Noche son la misma '
         'pieza con otros valores. Son maquetas de diseño, no el software final.</p>'
         + section("botones", "Botones", "Cinco estados. El brillo se apaga antes de llegar al texto.", lambda t: kit_buttons())
         + section("controles", "Controles", "Casillas, interruptores, campos, deslizadores y progreso llegan a 3:1 con su fondo.", lambda t: kit_controls())
