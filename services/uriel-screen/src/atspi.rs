@@ -7,7 +7,8 @@
 //! few calls, so the calls of one object go out together and the objects of a
 //! level of the tree are read at the same time, a bounded number at once.
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use serde::Serialize;
@@ -37,6 +38,10 @@ const IN_FLIGHT: usize = 24;
 const HUGE: i32 = 5000;
 /// Actions kept from one element.
 const MAX_ACTIONS: i32 = 8;
+/// Longer action names are descriptions that a toolkit gave as names.
+const MAX_ACTION_NAME: usize = 32;
+/// Objects remembered for their identifiers; past this, numbering starts over.
+const MAX_IDS: usize = 100_000;
 
 /// Why the screen could not be read.
 #[derive(Debug)]
@@ -101,6 +106,31 @@ pub async fn ensure_enabled(session: &Connection) -> Result<bool, Error> {
 #[derive(Clone)]
 pub struct Reader {
     bus: Connection,
+    ids: Arc<Mutex<Ids>>,
+}
+
+/// Small numbers for the objects seen, so the same element keeps its number
+/// from one reading to the next while urield runs (the changes of phase A2.4
+/// refer to them). An application that restarts gets new numbers.
+#[derive(Default)]
+struct Ids {
+    known: HashMap<(String, String), u32>,
+    next: u32,
+}
+
+impl Ids {
+    fn of(&mut self, object: &Object) -> u32 {
+        if self.known.len() >= MAX_IDS {
+            self.known.clear();
+        }
+        let key = (object.name.clone(), object.path.as_str().to_string());
+        if let Some(id) = self.known.get(&key) {
+            return *id;
+        }
+        self.next = self.next.checked_add(1).unwrap_or(1);
+        self.known.insert(key, self.next);
+        self.next
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -134,7 +164,14 @@ impl Reader {
             .method_timeout(limits.call_timeout)
             .build()
             .await?;
-        Ok(Self { bus })
+        Ok(Self {
+            bus,
+            ids: Arc::default(),
+        })
+    }
+
+    fn id(&self, object: &Object) -> u32 {
+        self.ids.lock().map_or(0, |mut ids| ids.of(object))
     }
 
     /// The open windows, and the tree of the active one.
@@ -180,10 +217,12 @@ impl Reader {
             }
         }
         found.sort_by_key(|(index, _)| *index);
-        Ok((
-            found.into_iter().flat_map(|(_, w)| w).collect(),
-            unresponsive,
-        ))
+        // Numbers are given in a fixed order, not in the order replies come.
+        let mut windows: Vec<(Object, Window)> = found.into_iter().flat_map(|(_, w)| w).collect();
+        for (object, window) in &mut windows {
+            window.id = self.id(object);
+        }
+        Ok((windows, unresponsive))
     }
 
     async fn app_windows(&self, app: Object) -> Option<Vec<(Object, Window)>> {
@@ -205,6 +244,7 @@ impl Reader {
             windows.push((
                 object,
                 Window {
+                    id: 0,
                     app: app_name.clone(),
                     title: title.unwrap_or_default(),
                     role: role_name(role),
@@ -223,8 +263,10 @@ impl Reader {
         limits: &Limits,
         started: Instant,
     ) -> (Option<Node>, u32, bool) {
-        // Every element read, with the index of its parent among them.
+        // Every element read, with the index of its parent among them, and the
+        // object it came from.
         let mut arena: Vec<(Node, Option<usize>)> = Vec::new();
+        let mut objects: Vec<Object> = Vec::new();
         let mut level: Vec<(Object, Option<usize>)> = vec![(root.clone(), None)];
         let mut truncated = false;
         let mut depth = 0;
@@ -242,11 +284,8 @@ impl Reader {
                 let gate = gate.clone();
                 tasks.spawn(async move {
                     let _permit = gate.acquire_owned().await;
-                    (
-                        order,
-                        parent,
-                        reader.read(&object, &limits, parent.is_none()).await,
-                    )
+                    let read = reader.read(&object, &limits, parent.is_none()).await;
+                    (order, parent, object, read)
                 });
             }
             let mut results = Vec::new();
@@ -255,9 +294,9 @@ impl Reader {
                     results.push(result);
                 }
             }
-            results.sort_by_key(|(order, _, _)| *order);
+            results.sort_by_key(|(order, _, _, _)| *order);
             let mut next = Vec::new();
-            for (_, parent, read) in results {
+            for (_, parent, object, read) in results {
                 let Some(read) = read else { continue };
                 // Hidden elements are left out with everything under them.
                 if !read.showing && parent.is_some() {
@@ -265,6 +304,7 @@ impl Reader {
                 }
                 let index = arena.len();
                 arena.push((read.node, parent));
+                objects.push(object);
                 let room = limits
                     .max_nodes
                     .saturating_sub(arena.len() as u32 + next.len() as u32);
@@ -283,6 +323,10 @@ impl Reader {
             }
             level = next;
             depth += 1;
+        }
+        // Numbers in reading order, the same every time for the same screen.
+        for ((node, _), object) in arena.iter_mut().zip(&objects) {
+            node.id = self.id(object);
         }
         let nodes = arena.len() as u32;
         (assemble(arena), nodes, truncated)
@@ -315,12 +359,14 @@ impl Reader {
         let interfaces = interfaces.unwrap_or_default();
         let has = |name: &str| interfaces.iter().any(|i| i == name);
         let password = role == "password_text";
+        // What matters in a terminal is its last lines.
+        let tail = role == "terminal";
         let count = count.unwrap_or(0);
         let (children, text, value, actions) = tokio::join!(
             self.children(object, count, limits),
             async {
                 if has(TEXT) && !password {
-                    self.text(object, limits.max_text).await
+                    self.text(object, limits.max_text, tail).await
                 } else {
                     None
                 }
@@ -398,6 +444,7 @@ impl Reader {
                 .call::<String>(object, ACTION, "GetName", &(index,))
                 .await
                 && !name.is_empty()
+                && name.len() <= MAX_ACTION_NAME
             {
                 names.push(name);
             }
@@ -405,8 +452,9 @@ impl Reader {
         names
     }
 
-    /// The text of an object, cut to `max` characters with an ellipsis.
-    async fn text(&self, object: &Object, max: u32) -> Option<String> {
+    /// The text of an object, cut to `max` characters with an ellipsis: its
+    /// beginning, or its end when `tail` is set.
+    async fn text(&self, object: &Object, max: u32, tail: bool) -> Option<String> {
         let count = self
             .property::<i32>(object, TEXT, "CharacterCount")
             .await
@@ -414,15 +462,21 @@ impl Reader {
         if count <= 0 {
             return None;
         }
-        let end = count.min(i32::try_from(max).unwrap_or(i32::MAX));
-        let mut text: String = self
-            .call(object, TEXT, "GetText", &(0i32, end))
+        let max = i32::try_from(max).unwrap_or(i32::MAX);
+        let (start, end) = if tail {
+            ((count - max).max(0), count)
+        } else {
+            (0, count.min(max))
+        };
+        let text: String = self
+            .call(object, TEXT, "GetText", &(start, end))
             .await
             .ok()?;
-        if count > end {
-            text.push('…');
-        }
-        Some(text)
+        Some(match (start > 0, end < count) {
+            (true, _) => format!("…{text}"),
+            (_, true) => format!("{text}…"),
+            _ => text,
+        })
     }
 
     async fn call<R>(
@@ -536,6 +590,21 @@ mod tests {
         assert!(Object::from_ref((":1.2".into(), path("/org/a11y/atspi/accessible/3"))).is_some());
         assert!(Object::from_ref((":1.2".into(), path(NULL_PATH))).is_none());
         assert!(Object::from_ref((String::new(), path("/x"))).is_none());
+    }
+
+    #[test]
+    fn an_object_keeps_its_number() {
+        let object = |name: &str, path: &str| Object {
+            name: name.into(),
+            path: OwnedObjectPath::try_from(path).unwrap(),
+        };
+        let mut ids = Ids::default();
+        let button = object(":1.2", "/org/a11y/atspi/accessible/7");
+        assert_eq!(ids.of(&button), 1);
+        assert_eq!(ids.of(&object(":1.2", "/org/a11y/atspi/accessible/8")), 2);
+        assert_eq!(ids.of(&button), 1);
+        // The same path in another application is another object.
+        assert_eq!(ids.of(&object(":1.3", "/org/a11y/atspi/accessible/7")), 3);
     }
 
     #[test]

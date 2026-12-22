@@ -5,9 +5,10 @@
 //! [`Reader`] lists the open windows and reads the tree of the active one into
 //! a [`Snapshot`], within the [`Limits`] given. Password fields are never read,
 //! and nothing that is hidden is kept. [`render`] writes a snapshot as text for
-//! a person; the compact format for the model comes in phase A2.2.
+//! a person, and [`compact`] in the format the model reads.
 
 mod atspi;
+mod compact;
 mod tables;
 
 use std::fmt::Write as _;
@@ -15,6 +16,7 @@ use std::fmt::Write as _;
 use serde::{Deserialize, Serialize};
 
 pub use atspi::{Error, Reader, ensure_enabled};
+pub use compact::{COMPACT_VERSION, compact};
 
 /// How much of the screen one reading may cover.
 #[derive(Clone, Debug)]
@@ -49,6 +51,9 @@ impl Default for Limits {
 /// A top-level window of an application.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Window {
+    /// The number of its element, the same as the root of its tree.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub id: u32,
     /// The application, as it names itself on the accessibility bus.
     pub app: String,
     pub title: String,
@@ -59,6 +64,10 @@ pub struct Window {
 /// One element of a window: a button, a text field, a list…
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Node {
+    /// A number that names this element while urield runs, the same from one
+    /// reading to the next.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub id: u32,
     /// The AT-SPI role, such as `push_button` or `text`.
     pub role: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -334,12 +343,14 @@ mod tests {
         Snapshot {
             windows: vec![
                 Window {
+                    id: 1,
                     app: "atspi-app.py".into(),
                     title: "Prueba de Uriel".into(),
                     role: "frame".into(),
                     active: true,
                 },
                 Window {
+                    id: 9,
                     app: "dolphin".into(),
                     title: String::new(),
                     role: "frame".into(),

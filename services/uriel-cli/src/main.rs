@@ -111,6 +111,9 @@ enum Command {
         /// Escribe la lectura como JSON
         #[arg(long)]
         json: bool,
+        /// Escribe la lectura en el formato compacto, el que lee el modelo
+        #[arg(long, conflicts_with = "json")]
+        compact: bool,
         /// Elementos de la ventana activa que se leen, como mucho
         #[arg(long, default_value_t = 400, value_name = "N", value_parser = clap::value_parser!(u32).range(1..=5000))]
         max: u32,
@@ -164,7 +167,7 @@ async fn main() -> ExitCode {
     match cli.command {
         Command::Ask { quiet, json, text } => ask(&text.join(" "), quiet, json).await,
         Command::Status { json } => status(json).await,
-        Command::Screen { json, max } => screen(json, max).await,
+        Command::Screen { json, compact, max } => screen(json, compact, max).await,
         Command::Bench {
             rounds,
             model,
@@ -332,7 +335,7 @@ fn decimal(value: f64) -> String {
     format!("{value:.1}").replace('.', ",")
 }
 
-async fn screen(json: bool, max: u32) -> ExitCode {
+async fn screen(json: bool, compact: bool, max: u32) -> ExitCode {
     let proxy = match connect().await {
         Ok(proxy) => proxy,
         Err(code) => return code,
@@ -353,6 +356,8 @@ async fn screen(json: bool, max: u32) -> ExitCode {
     };
     if json {
         println!("{text}");
+    } else if compact {
+        print!("{}", uriel_screen::compact(&snapshot));
     } else {
         print!("{}", uriel_screen::render(&snapshot));
     }

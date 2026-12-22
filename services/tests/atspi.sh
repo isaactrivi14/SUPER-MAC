@@ -149,6 +149,16 @@ run screen
 check text-render grep -qF '* «Prueba de Uriel» — atspi-app.py (activa)' "$work/out"
 check text-password grep -qF 'password_text «Contraseña» (texto oculto)' "$work/out"
 
+run screen --compact
+compact=$work/compact.txt
+cp "$work/out" "$compact"
+check compact-window grep -qxF 'win 1 "Prueba de Uriel" app="atspi-app.py" active' "$compact"
+check compact-lines grep -qxE ' [0-9]+ textbox = "texto visible" focused' "$compact"
+check compact-password grep -qxE ' [0-9]+ password "Contraseña"' "$compact"
+check compact-no-secret lacks "$compact" "secreto-123"
+check compact-ids-stable test "$(grep -o '^ [0-9]* button' "$compact")" = "$(grep -o '^ [0-9]* button' <<<"$("$bin/uriel" screen --compact)")"
+echo "ATSPI info: formato compacto $(wc -c <"$compact") bytes, JSON $(wc -c <"$snapshot") bytes"
+
 run screen --json --max 3
 check limits test "$code/$(field nodes <"$work/out")/$(field truncated <"$work/out")" = "0/3/true"
 
