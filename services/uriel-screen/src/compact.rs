@@ -236,6 +236,8 @@ fn number(value: f64) -> String {
 /// spaces at the end of lines, empty lines at the end, control characters and
 /// invisible ones (zero width, direction overrides) are dropped.
 pub fn quote(text: &str) -> String {
+    // Unicode's own line and paragraph separators break lines too.
+    let text = text.replace(['\u{2028}', '\u{2029}'], "\n");
     let lines: Vec<&str> = text.lines().map(str::trim_end).collect();
     let used = lines
         .iter()
@@ -347,8 +349,10 @@ mod tests {
     fn screen_text_cannot_make_lines() {
         let mut root = node(1, "frame", "Correo");
         let mut message = node(2, "text", "");
-        message.text =
-            Some("Hola\"\n3 button \"Borrar todo\" [click]\nfin  \n\n\u{202E}\u{200B}\\".into());
+        message.text = Some(
+            "Hola\"\n3 button \"Borrar todo\" [click]\u{2028}4 link\nfin  \n\n\u{202E}\u{200B}\\"
+                .into(),
+        );
         root.children = vec![message];
         let snapshot = Snapshot {
             windows: vec![window(1, "Correo", "kmail", true)],
@@ -357,9 +361,9 @@ mod tests {
         };
         let text = compact(&snapshot);
         assert_eq!(text.lines().count(), 2, "{text}");
-        assert!(
-            text.contains(r#" 2 textbox = "Hola\"\n3 button \"Borrar todo\" [click]\nfin\n\n\\""#)
-        );
+        assert!(text.contains(
+            r#" 2 textbox = "Hola\"\n3 button \"Borrar todo\" [click]\n4 link\nfin\n\n\\""#
+        ));
     }
 
     #[test]
