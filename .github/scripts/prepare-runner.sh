@@ -3,7 +3,8 @@
 #
 # Prepares a GitHub-hosted Ubuntu runner to build and boot system images:
 # frees disk space, moves root's container storage and temporary files to the
-# larger /mnt disk when there is one, and installs QEMU and the OVMF firmware.
+# larger /mnt disk when there is one, and installs QEMU, the OVMF firmware and
+# cwebp, for the pictures of the boot test.
 set -euo pipefail
 
 echo "::group::Disco antes de limpiar"
@@ -38,9 +39,9 @@ else
     echo "Contenedores y discos de VM en /: ${root_gb} GB libres (/mnt tiene ${mnt_gb} GB)"
 fi
 
-echo "::group::Instalar QEMU y OVMF"
+echo "::group::Instalar QEMU, OVMF y cwebp"
 sudo apt-get update -qq
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qemu-system-x86 qemu-utils ovmf > /dev/null
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq qemu-system-x86 qemu-utils ovmf webp > /dev/null
 echo "::endgroup::"
 
 if [[ -e /dev/kvm ]]; then

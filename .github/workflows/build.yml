@@ -16,26 +16,34 @@ on:
       - "**.md"
       - "docs/**"
       - "prompts/**"
-      # The image does not use the design or the theme yet. When the theme
-      # generator puts them in it, list here only the parts it leaves out.
-      - "design/**"
-      - "theme/**"
+      # The parts of the design that the image leaves out (.containerignore). It has
+      # the rest: the tokens, the skies of design/aurea/v1/cielos/ and theme/.
+      - "design/aurea/kit/**"
+      - "design/aurea/maquetas/**"
+      - "design/aurea/preview/**"
+      - "design/aurea/preview.html"
+      - "design/aurea/v1/capturas/**"
+      - "design/aurea/v1/iconos/**"
+      - "design/marca/**"
       - "tools/aurea3d.py"
       - "ia/**"
-      - "LICENSES/**"
       - "REUSE.toml"
   pull_request:
     paths-ignore:
       - "**.md"
       - "docs/**"
       - "prompts/**"
-      # The image does not use the design or the theme yet. When the theme
-      # generator puts them in it, list here only the parts it leaves out.
-      - "design/**"
-      - "theme/**"
+      # The parts of the design that the image leaves out (.containerignore). It has
+      # the rest: the tokens, the skies of design/aurea/v1/cielos/ and theme/.
+      - "design/aurea/kit/**"
+      - "design/aurea/maquetas/**"
+      - "design/aurea/preview/**"
+      - "design/aurea/preview.html"
+      - "design/aurea/v1/capturas/**"
+      - "design/aurea/v1/iconos/**"
+      - "design/marca/**"
       - "tools/aurea3d.py"
       - "ia/**"
-      - "LICENSES/**"
       - "REUSE.toml"
   workflow_dispatch:
 
@@ -123,7 +131,8 @@ jobs:
             echo '```'
             echo "Tamaño: $(sudo podman image ls --format '{{.Size}}' "$LOCAL_IMAGE")"
             sudo podman run --rm "$LOCAL_IMAGE" sh -c 'cat /usr/share/lucius/image-info.json;
-              rpm -q kernel plasma-workspace kwin sddm plasma-login-manager mesa-dri-drivers bootc podman || true'
+              rpm -q kernel plasma-workspace kwin plasma-login-manager mesa-dri-drivers bootc podman \
+                union aurorae layer-shell-qt qt6-qtbase rsms-inter-fonts jetbrains-mono-fonts || true'
             echo '```'
             echo
           } | tee -a "$GITHUB_STEP_SUMMARY"
@@ -146,15 +155,17 @@ jobs:
             tail -n 300 "$results/serial.log"
             echo "::endgroup::"
           fi
-          # The screenshot also goes into the log, so that it can be recovered
-          # from the job log alone (base64 -d) when artifacts cannot be downloaded.
-          if [[ -f "$results/screenshot.png" ]]; then
-            echo "::group::screenshot.png en base64"
-            echo "-----BEGIN SCREENSHOT-----"
-            base64 -w 120 "$results/screenshot.png"
-            echo "-----END SCREENSHOT-----"
+          # The pictures also go into the log, so that they can be recovered from the
+          # job log alone (base64 -d) when artifacts cannot be downloaded.
+          for picture in "$results"/[0-9][0-9]-*; do
+            [[ -f "$picture" ]] || continue
+            name="${picture##*/}"
+            echo "::group::$name en base64"
+            echo "-----BEGIN $name-----"
+            base64 -w 120 "$picture"
+            echo "-----END $name-----"
             echo "::endgroup::"
-          fi
+          done
 
       - name: Guardar los resultados de la prueba
         if: always() && steps.boot.outcome != 'skipped'

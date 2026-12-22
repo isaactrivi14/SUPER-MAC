@@ -8,3 +8,10 @@ FROM ${BASE_IMAGE}
 RUN systemctl enable sshd.service && \
     printf 'tester ALL=(ALL) NOPASSWD: ALL\n' > /etc/sudoers.d/90-boot-test && \
     chmod 0440 /etc/sudoers.d/90-boot-test
+
+# The pictures have to show what a real computer shows. Without a graphics card, KWin turns
+# the blur of the glass off by itself; and nobody touches the VM for minutes, so its screen
+# would dim, lock and switch off.
+RUN printf '\n[Plugins]\nblurEnabled=true\n' >> /etc/xdg/kwinrc && \
+    printf '\n[Daemon]\nAutolock=false\n' >> /etc/xdg/kscreenlockerrc && \
+    printf '\n[AC][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n' >> /etc/xdg/powerdevilrc
