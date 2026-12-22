@@ -1032,6 +1032,7 @@ dependencies = [
  "serde_json",
  "tokio",
  "uriel-core",
+ "uriel-screen",
  "zbus",
 ]
 
@@ -1048,6 +1049,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "uriel-screen"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "zbus",
+]
+
+[[package]]
 name = "urield"
 version = "0.1.0"
 dependencies = [
@@ -1056,6 +1068,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uriel-core",
+ "uriel-screen",
  "zbus",
 ]
 

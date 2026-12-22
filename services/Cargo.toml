@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Rust services of LUCIUS (docs/ESTRUCTURA.md). Phase A1 of the assistant plan
-# (docs/asistente/PLAN.md): the uriel-core library, the urield user service and
-# the uriel command.
+# Rust services of LUCIUS (docs/ESTRUCTURA.md), from the assistant plan
+# (docs/asistente/PLAN.md): the uriel-core library (A1), the uriel-screen
+# library (A2), the urield user service and the uriel command.
 [workspace]
 resolver = "3"
-members = ["uriel-core", "urield", "uriel-cli"]
+members = ["uriel-core", "uriel-screen", "urield", "uriel-cli"]
 
 [workspace.package]
 version = "0.1.0"
@@ -18,6 +18,7 @@ publish = false
 # the product owner's permission first.
 [workspace.dependencies]
 uriel-core = { path = "uriel-core" }
+uriel-screen = { path = "uriel-screen" }
 clap = { version = "4.6", features = ["derive"] }
 reqwest = { version = "0.13", default-features = false }
 serde = { version = "1", features = ["derive"] }

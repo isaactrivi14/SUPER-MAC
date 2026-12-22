@@ -11,9 +11,15 @@
 #   look dia|noche    what the global theme sets, and what KWin and Plasma use
 #   open NAME...      opens applications (arca, ajustes, terminal, notas) and puts them in place
 #   read NAME...      Uriel reads their windows
+#   places            the side bar of the file manager, that is in front
+#   where ROLE NAME [SCALE]   where Uriel says that something of the window in use is
+#   opened NAME       the file manager shows that folder
+#   in-front NAME     Uriel says that somebody works in that application
+#   scale FACTOR      the scale of the screen, as System Settings changes it
 #   about             «About this System» says LUCIUS
 #   close             closes them
 #   notify            a notification
+#   lock, unlock      the lock screen
 #   shortcut          Super + U belongs to the bar, which is not running yet
 #   bar STATE         the bar gets to a state (idle, listening, thinking, hidden)
 #   set STATE [LEVEL] asks the bar for a state, with the command that people use
@@ -128,6 +134,11 @@ step_look() {
         echo "icono $icon: $file"
         check "icon-$icon" test "${file#/usr/share/icons/aurea/}" != "$file"
     done
+    echo "Iconos de las aplicaciones y las preferencias que no son de Áurea:"
+    sed -n 's/^Icon=//p' /usr/share/applications/*.desktop | sort -u | while read -r icon; do
+        file=$(kiconfinder6 "$icon" 2> /dev/null)
+        [[ "$file" == /usr/share/icons/aurea/* ]] || echo "  $icon: ${file:-no está}"
+    done
 }
 
 # -------------------------------------------------------------------- the windows
@@ -147,6 +158,7 @@ sample_files() {
 application() {
     case $1 in
         arca) echo "org.kde.dolphin 190 90 1010 850" ;;
+        arca-150) echo "org.kde.dolphin 150 50 980 560" ;;  # on a screen at 150 %
         ajustes) echo "systemsettings 940 190 860 770" ;;
         terminal) echo "org.kde.konsole 190 90 900 620" ;;
         notas) echo "org.kde.kwrite 860 300 860 640" ;;
@@ -170,13 +182,14 @@ EOF
     rm -f "$script"
 }
 
-# The program of the active window, as Uriel sees it.
-active_program() {
+# The program (app) or the title of the window in use, as Uriel sees it.
+in_use() {
     uriel screen --json 2> /dev/null | python3 -c '
 import json, sys
-print(next((w["app"] for w in json.load(sys.stdin)["windows"] if w["active"]), ""))' 2> /dev/null
+print(next((w[sys.argv[1]] for w in json.load(sys.stdin)["windows"] if w["active"]), ""))' "$1" 2> /dev/null
 }
-program_is_active() { [[ "$(active_program)" == "$1" ]]; }
+program_is_active() { [[ "$(in_use app)" == "$1" ]]; }
+title_is() { [[ "$(in_use title)" == "$1" ]]; }
 
 step_open() {
     local name id place program
@@ -185,7 +198,7 @@ step_open() {
         read -r id place <<< "$(application "$name")"
         program=${id##*.}
         case $name in
-            arca) launch dolphin "$HOME/Proyectos" ;;
+            arca*) launch dolphin "$HOME/Proyectos" ;;
             notas) launch kwrite "$HOME/Proyectos/Notas.txt" ;;
             *) launch "$program" ;;
         esac
@@ -212,7 +225,53 @@ step_read() {
     done
 }
 
+# The partitions of the system are not a place to go to, and the usual folders are. Without
+# a name, the disk of the system is an empty line of the list.
+step_places() {
+    local text
+    text=$(uriel screen --compact 2> /dev/null)
+    grep -E '^ +[0-9]+ listitem' <<< "$text"
+    check places-usual test "$(grep -cE ' listitem "(Carpeta personal|Descargas|Papelera)"' <<< "$text")" = 3
+    check places-without-the-system test "$(grep -cE ' listitem( "(boot|root)")?$' <<< "$text")" = 0
+    udevadm info --export-db | grep -E '^E: (DEVNAME|ID_FS_LABEL|ID_FS_TYPE|ID_PART_ENTRY_SCHEME|UDISKS_IGNORE)=' | grep -B4 'UDISKS_IGNORE'
+}
+
 window_says() { grep -qF -- "$1" <<< "$(uriel screen --compact 2> /dev/null)"; }
+
+# The middle of an element, in the pixels of a screen drawn at SCALE, for a click of the mouse
+# of the virtual machine (tests/vm/qmp.py). It prints «WHERE x y».
+step_where() {
+    uriel screen --json 2> /dev/null | python3 -c '
+import json, sys
+role, name, scale = sys.argv[1], sys.argv[2], float((sys.argv[3:] or ["1"])[0])
+def find(node):
+    if node["role"] == role and node.get("name") == name and "rect" in node:
+        return node["rect"]
+    return next(filter(None, map(find, node.get("children", []))), None)
+place = find(json.load(sys.stdin)["active"])
+print(role, name, place)
+if place:
+    x, y, width, height = place
+    print("WHERE", round((x + width / 2) * scale), round((y + height / 2) * scale))' "$@"
+}
+
+step_opened() {
+    check "click-opens-$1" within 10 title_is "$1 — Dolphin"
+}
+
+step_in-front() {
+    local id
+    read -r id _ <<< "$(application "$1")"
+    check "in-front-$1" program_is_active "${id##*.}"
+}
+
+scale_is() { grep -qxE "Scale: $1(\.0+)?" <<< "$(answer org.kde.KWin /KWin org.kde.KWin supportInformation)"; }
+
+step_scale() {
+    kscreen-doctor "output.1.scale.$1" 2>&1 | tail -n 3
+    check "scale-$1" within 15 scale_is "$1"
+    sleep 4
+}
 
 step_about() {
     launch systemsettings kcm_about-distro
@@ -232,6 +291,20 @@ step_notify() {
     check notification bus call org.freedesktop.Notifications /org/freedesktop/Notifications \
         org.freedesktop.Notifications Notify 'susssasa{sv}i' Arca 0 org.kde.dolphin \
         "Copia terminada" "«Aurora — montaje.mp4» ya está en Entregas." 0 0 15000
+}
+
+lock_screen() { pgrep -u "$UID" -x kscreenlocker_g > /dev/null; }  # the kernel keeps 15 letters
+no_lock_screen() { ! lock_screen; }
+
+step_lock() {
+    bus call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock
+    check lock-screen within 20 lock_screen
+    sleep 3
+}
+
+step_unlock() {
+    loginctl unlock-session "$(loginctl show-user "$UID" --property=Display --value)"
+    check unlock within 20 no_lock_screen
 }
 
 # ------------------------------------------------------------------------- the bar
@@ -286,6 +359,9 @@ step_health() {
     check nothing-restarted test "$restarts" = 0
     failed=$(systemctl --user --failed --no-legend --plain)
     echo "Unidades de usuario fallidas: ${failed:-ninguna}"
+    while read -r unit _; do
+        [[ -n "$unit" ]] && journalctl --user -b --no-pager -o short-monotonic -n 20 -u "$unit"
+    done <<< "$failed"
     check no-failed-user-units test -z "$failed"
     echo "-- Lo que dicen los programas sobre el tema"
     journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40

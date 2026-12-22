@@ -1,6 +1,6 @@
 # Estructura del repositorio
 
-> Fase 0 · Génesis — entregable 6 (primera parte). Última revisión: 21-12-2026.
+> Fase 0 · Génesis — entregable 6 (primera parte). Última revisión: 22-12-2026.
 
 Un solo repositorio (monorepo) contiene todo LUCIUS: la imagen del sistema, el diseño, el shell, los servicios y la documentación. Así, un mismo commit puede cambiar un token de diseño y la imagen que lo usa, y la CI lo prueba todo junto.
 
@@ -39,45 +39,54 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── fases/                ✅ Plan detallado de cada fase
 │   ├── guias/                ✅ Guías paso a paso: hoy, la clave de firma y probar Uriel con un modelo local; después, probar en una VM, instalar y volver atrás
 │   ├── asistente/            ✅ Plan y progreso del asistente Uriel (PLAN.md y PROGRESO.md)
-│   ├── diseno/               Carril de diseño (Antigravity): plan y progreso; lo crea su primer plan
+│   ├── diseno/               ✅ Carril de diseño: plan, progreso y cómo es el tema del escritorio (TEMA.md)
+│   ├── enlace/               ✅ Plan para enviar archivos entre LUCIUS, iPhone, Mac y Android
+│   ├── nube/                 ✅ Plan para usar LUCIUS en un PC en la nube
+│   ├── capturas/             ✅ LUCIUS de verdad, en la máquina virtual de la CI (las enseña el README)
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
 ├── prompts/                  ✅ Prompt maestro, prompts por fase, especificación del asistente y arranque de Gemini
 ├── design/
+│   ├── marca/                ✅ El Eclipse: símbolo, nombre e icono en 3D
 │   └── aurea/
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
 │       ├── contrast.json     ✅ Pares de contraste que se comprueban
 │       ├── CONTRASTE.md      ✅ Informe generado
 │       ├── preview.html      ✅ Vista previa generada desde los tokens (y sus capturas en preview/)
-│       ├── v1/               ✅ Propuesta Áurea v1 «Luz y cristal»: maquetas, iconos y Cielos en 3D
-│       └── assets/           Fuentes editables: logotipo, iconos, cursores, Cielos y sonidos (Fase 1)
+│       ├── kit/              ✅ Botones, campos, menús y ventanas en HTML, desde los tokens
+│       ├── maquetas/         ✅ Cinco pantallas en Día y en Noche, con el kit
+│       └── v1/               ✅ Áurea v1 «Luz y cristal»: las primeras maquetas y los renders de iconos y Cielos
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
-│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, ajustes de hardware y Uriel
-│   ├── system_files/         Archivos que se copian tal cual a / (/usr y /etc) (Fase 1)
+│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel y la pantalla de arranque
+│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
-├── theme/                    Plantillas del tema que se rellenan con los tokens (Fase 1)
-│   ├── plasma/               Esquemas de color, estilo de Plasma y paquete de aspecto
-│   ├── decoration/           Decoración de ventanas Áurea
-│   ├── plymouth/             Animación de arranque
-│   ├── login/                Pantalla de inicio de sesión
+├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
+│   ├── plasma/               ✅ Colores, estilo de Plasma, tema global, controles de las aplicaciones y fondo
+│   ├── aurorae/              ✅ Decoración de ventanas, con las tres luces
+│   ├── icons/                ✅ Los iconos 3D en todos los tamaños; los de línea se escriben al construir la imagen
+│   ├── apps/                 ✅ Ajustes de aplicaciones de KDE: la barra de herramientas de Dolphin
+│   ├── plasmoids/            ✅ Los dos applets de los paneles: el nombre de la aplicación y la línea de la papelera
+│   ├── setup/                ✅ El asistente del primer arranque: la página «Día o Noche» y el cielo de detrás
+│   ├── previews/             ✅ Las miniaturas del tema, sacadas de capturas reales
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)
 ├── shell/                    Shell propio: Cénit, Nimbo, Lux, Mosaicos (Fase 2)
+│   └── uriel/                ✅ La barra de Uriel, en C++ y QML
 ├── eter/                     Efectos y animaciones sobre KWin, en C++ y QML (Fase 2)
-├── services/                 ✅ Servicios en Rust (workspace de Cargo): uriel-core, el servicio urield y la orden uriel (fase A1 del asistente)
+├── services/                 ✅ Servicios en Rust (workspace de Cargo): uriel-core, uriel-screen (lee la pantalla), el servicio urield y la orden uriel
 ├── apps/                     Apps Áurea: Bienvenida, Ajustes… (Fase 2 en adelante)
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
-├── ia/                       Laboratorio de IA en Kaggle (Antigravity): evaluación y afinado de los modelos locales de Uriel (ADR-006)
-├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D (aurea3d.py) y sus tests
+├── ia/                       ✅ Laboratorio de IA en Kaggle: evaluación y afinado de los modelos locales de Uriel (ADR-006)
+├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos y pantalla de arranque, con sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
-    ├── vm/                   ✅ Arranque automático en QEMU, con informe, captura y las comprobaciones de Uriel
+    ├── vm/                   ✅ Arranque automático en QEMU, con informe, las comprobaciones de Uriel y un recorrido con capturas desde que se enciende hasta que se apaga
     └── visual/               Capturas de referencia para detectar cambios visuales (Fase 2)
 ```
 
 ## Reglas
 
-- **Una sola fuente de verdad.** Los valores visuales viven en `design/aurea/tokens/`. Los archivos de tema se generan a partir de ellos al construir la imagen, así que no se editan a mano.
+- **Una sola fuente de verdad.** Los valores visuales viven en `design/aurea/tokens/`. Los archivos de `theme/` se generan a partir de ellos, así que no se editan a mano: se cambia el token o el generador, y un test avisa si lo subido se queda atrás.
 - **La imagen se construye desde la raíz.** El contexto de construcción es la raíz del repositorio (`podman build -f image/Containerfile .`), para que la imagen pueda usar los tokens y las herramientas.
 - **Variantes con argumentos, no con copias.** `lucius` y `lucius-nvidia` salen del mismo Containerfile, con argumentos de construcción distintos.
 - **Nada de secretos en el repositorio.** La clave privada de firma vive solo como secreto de GitHub Actions; en el repositorio solo está `cosign.pub`.

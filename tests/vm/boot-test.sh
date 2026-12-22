@@ -10,10 +10,11 @@
 #    booting, that there are no failed units and that graphical.target is active.
 # 5. Checks Uriel (tests/vm/uriel-checks.sh) against a fake model server on the
 #    host (services/tests/fake_openai.py), which the VM reaches at 10.0.2.2.
-# 6. Goes through the first-boot wizard's screen and the login screen to the first
-#    session of a new account, and takes a tour of the desktop: the theme, some
-#    applications and Uriel's bar (tests/vm/desktop-tour.sh and desktop-checks.sh).
-# 7. Saves report.txt, serial.log and the pictures of the screen in OUTPUT_DIR.
+# 6. Looks at what a new computer shows: the boot screen (tests/vm/boot_screen.py), the
+#    first-boot wizard, where it chooses the night, and the login screen.
+# 7. Enters the first session of a new account and takes a tour of the desktop: the theme,
+#    some applications and Uriel's bar (tests/vm/desktop-tour.sh and desktop-checks.sh).
+# 8. Saves report.txt, serial.log and the pictures of the screen in OUTPUT_DIR.
 #
 # Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3; with
 # cwebp the pictures are WebP instead of PNG.
@@ -49,6 +50,7 @@ report="$out/report.txt"
 : > "$report"
 qemu_pid=""
 fake_pid=""
+watch_pid=""
 
 log() { printf '%s\n' "$*" | tee -a "$report"; }
 section() { printf '\n== %s\n' "$*" >> "$report"; }
@@ -58,8 +60,9 @@ cleanup() {
     if [[ -n "$qemu_pid" ]] && kill -0 "$qemu_pid" 2> /dev/null; then
         kill "$qemu_pid" 2> /dev/null || true
     fi
-    if [[ -n "$fake_pid" ]]; then
-        kill "$fake_pid" 2> /dev/null || true
+    if [[ -n "$fake_pid$watch_pid" ]]; then
+        # shellcheck disable=SC2086  # one or two numbers
+        kill $fake_pid $watch_pid 2> /dev/null || true
     fi
     rm -rf "$work"
     chmod -R a+rX "$out" 2> /dev/null || true
@@ -94,8 +97,9 @@ groups = ["wheel"]
 name = "$newcomer"
 key = "$(cat "$work/id_ed25519.pub")"
 
+# With a serial console Plymouth writes there, and draws nothing.
 [customizations.kernel]
-append = "console=tty0 console=ttyS0,115200n8"
+append = "console=tty0 console=ttyS0,115200n8 plymouth.ignore-serial-consoles"
 EOF
 
 mkdir -p "$work/output"
@@ -133,11 +137,14 @@ qemu-system-x86_64 \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:"$ssh_port"-:22 \
     -device virtio-net-pci,netdev=net0 \
     -device virtio-vga,xres=1920,yres=1080 \
+    -device virtio-tablet-pci \
     -display none \
     -serial file:"$out/serial.log" \
     -qmp unix:"$work/qmp.sock",server=on,wait=off \
     -pidfile "$work/qemu.pid" -daemonize
 qemu_pid="$(cat "$work/qemu.pid")"
+python3 "$here/boot_screen.py" "$work/qmp.sock" "$work" arranque 240 > "$work/arranque.txt" 2>&1 &
+watch_pid=$!
 
 ssh_opts=(-i "$work/id_ed25519" -p "$ssh_port" -o BatchMode=yes -o ConnectTimeout=10
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
@@ -226,16 +233,47 @@ echo "${uriel_checks:-sin salida}" >> "$report"
 
 # -------------------------------------------------------------------- desktop
 pictures=0
-shoot() {
+# keep NAME FILE: one more picture for the results.
+keep() {
     local file
     pictures=$(( pictures + 1 ))
     file="$out/$(printf '%02d' "$pictures")-$1"
-    sleep "${2:-3}"
-    if ! python3 "$here/qmp.py" "$work/qmp.sock" screenshot "$file.png"; then
-        log "AVISO: no se pudo hacer la captura «$1»"
-    elif command -v cwebp > /dev/null && cwebp -quiet -q 90 "$file.png" -o "$file.webp"; then
-        rm "$file.png"
+    if command -v cwebp > /dev/null && cwebp -quiet -q 90 "$2" -o "$file.webp"; then
+        rm "$2"
+    else
+        mv "$2" "$file.png"
     fi
+}
+shoot() {
+    sleep "${2:-3}"
+    if python3 "$here/qmp.py" "$work/qmp.sock" screenshot "$work/shot.png"; then
+        keep "$1" "$work/shot.png"
+    else
+        log "AVISO: no se pudo hacer la captura «$1»"
+    fi
+}
+# watched NAME: what boot_screen.py saw, and its pictures.
+watched() {
+    local picture
+    cat "$work/$1.txt" >> "$work/desktop.txt"
+    log "Pantalla de $1: $(sed -n "s/^BOOT-SCREEN $1: //p" "$work/$1.txt")"
+    for picture in "$work/$1"-[12].png; do
+        [[ -f "$picture" ]] && keep "$(basename "$picture" .png)" "$picture"
+    done
+    return 0
+}
+check() {
+    local name=$1 result=fail
+    shift
+    "$@" > /dev/null 2>&1 && result=ok
+    echo "DESKTOP-CHECK $name $result" >> "$work/desktop.txt"
+}
+# dark NAME: what is on the screen now is the night, and not the day.
+dark() {
+    local brightness
+    brightness="$(python3 "$here/qmp.py" "$work/qmp.sock" brightness)" || brightness=255
+    echo "$1: brillo $brightness de 255" >> "$work/desktop.txt"
+    check "$1" test "$brightness" -lt 150
 }
 keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
 # shellcheck disable=SC2029
@@ -256,47 +294,79 @@ vm_within() {
     done
 }
 
-# KDE's first-boot wizard has the screen until somebody finishes it.
-shoot primer-arranque 20
+# What a new computer shows first. The boot screen is over long before SSH answers.
+check boot-screen wait "$watch_pid"
+watch_pid=""
+watched arranque
+check boot-is-graphical vm 'grep -w rhgb /proc/cmdline | grep -w quiet'
+
+# KDE's first-boot wizard has the screen until somebody finishes it. Its first page has a
+# button, and the next ones the button of the corner; the third page is ours: Day and Night.
+check wizard-running vm_within 120 'pgrep -u plasma-setup -x plasma-setup'
+shoot asistente-bienvenida 12
+keys press ret
+sleep 3
+keys click 1276 888
+sleep 2
+keys click 1276 888
+shoot asistente-dia
+keys click 1110 500
+shoot asistente-noche 6
+check wizard-night vm 'sudo grep -x LookAndFeelPackage=org.lucius.aurea.noche /run/plasma-setup/.config/kdeglobals'
+
 vm 'sudo touch /etc/plasma-setup-done; sudo rm -f /etc/plasmalogin.conf.d/99-plasma-setup.conf' || true
 enter_screen
 vm_within 60 'pgrep -f "[p]lasma-login-greeter"' || log "AVISO: no aparece la pantalla de inicio de sesión"
 shoot inicio-de-sesion 20
+dark login-night
+# With a key, the clock leaves its place to the account and its password.
+keys press shift
+shoot inicio-de-sesion-cuenta
 
 vm "sudo mkdir -p /etc/plasmalogin.conf.d; printf '[Autologin]\nUser=$newcomer\nSession=plasma\n' \
     | sudo tee /etc/plasmalogin.conf.d/50-boot-test.conf" > /dev/null || true
 start=$(date +%s)
 enter_screen
-desktop_checks=""
 if vm_within 180 "pgrep -u $newcomer -x plasmashell"; then
     log "Sesión nueva: plasmashell en marcha a los $(elapsed "$start") s de entrar"
     as_newcomer 'cat > session_check.py' < "$repo/shell/uriel/tests/session_check.py" || true
     # shellcheck source=tests/vm/desktop-tour.sh
     source "$here/desktop-tour.sh"
-    desktop_tour > "$work/desktop.txt" 2>&1 || true
-    desktop_checks="$(cat "$work/desktop.txt")"
+    desktop_tour >> "$work/desktop.txt" 2>&1 || true
 else
     log "ERROR: la cuenta nueva no llega al escritorio"
-    desktop_checks="$(vm 'sudo journalctl -b --no-pager -o short-monotonic -n 80 -u display-manager.service' 2>&1 || true)"
+    check first-session false
+    vm 'sudo journalctl -b --no-pager -o short-monotonic -n 80 -u display-manager.service' >> "$work/desktop.txt" 2>&1 || true
 fi
+
+section "Memoria al terminar, con el escritorio abierto (MB)"
+vm 'free -m' >> "$report" 2>&1 || true
+section "Programas que se han cerrado con un error"
+# shellcheck disable=SC2016  # expanded inside the VM
+crashes="$(vm 'sudo coredumpctl list --no-pager --no-legend | while read -r _ day time _ pid uid _ what; do
+    echo "$day $time $(id -nu "$uid") $pid $what"; done' 2> /dev/null || true)"
+echo "${crashes:-ninguno}" >> "$report"
+
+# It turns off with the same screen, backwards. In a machine without discs to wait for, that
+# can take less than what there is between two looks, so it is not a condition.
+python3 "$here/boot_screen.py" "$work/qmp.sock" "$work" apagado 60 > "$work/apagado.txt" 2>&1 &
+watch_pid=$!
+vm 'sudo systemctl poweroff' > /dev/null 2>&1 || true
+wait "$watch_pid" || true
+watch_pid=""
+watched apagado
+for _ in $(seq 1 30); do
+    kill -0 "$qemu_pid" 2> /dev/null || break
+    sleep 2
+done
+
+desktop_checks="$(cat "$work/desktop.txt")"
 desktop_total="$(grep -c '^DESKTOP-CHECK ' <<< "$desktop_checks" || true)"
 desktop_failed="$(grep '^DESKTOP-CHECK .* fail$' <<< "$desktop_checks" | awk '{print $2}' | paste -sd ' ' - || true)"
 log "Escritorio: $(( desktop_total - $(wc -w <<< "$desktop_failed") )) de $desktop_total comprobaciones bien${desktop_failed:+ (fallan: $desktop_failed)}"
 log "Capturas: $pictures"
 section "Escritorio"
 echo "${desktop_checks:-sin salida}" >> "$report"
-
-section "Memoria al terminar, con el escritorio abierto (MB)"
-vm 'free -m' >> "$report" 2>&1 || true
-section "Programas que se han cerrado con un error"
-crashes="$(vm 'sudo coredumpctl list --no-pager --no-legend' 2> /dev/null || true)"
-echo "${crashes:-ninguno}" >> "$report"
-
-vm 'sudo systemctl poweroff' > /dev/null 2>&1 || true
-for _ in $(seq 1 30); do
-    kill -0 "$qemu_pid" 2> /dev/null || break
-    sleep 2
-done
 
 # -------------------------------------------------------------------- verdict
 ok=true
@@ -321,7 +391,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
         echo "| Gestor de inicio de sesión | ${display_manager:-ninguno} |"
         echo "| Uriel (servidor de prueba, coste 0) | $(( uriel_total - $(wc -w <<< "$uriel_failed") )) de $uriel_total bien${uriel_failed:+; fallan: $uriel_failed} |"
         echo "| Uriel, medidas | ${uriel_stats:-sin datos} |"
-        echo "| Escritorio de una cuenta nueva | $(( desktop_total - $(wc -w <<< "$desktop_failed") )) de $desktop_total bien${desktop_failed:+; fallan: $desktop_failed} |"
+        echo "| Primer arranque y escritorio de una cuenta nueva | $(( desktop_total - $(wc -w <<< "$desktop_failed") )) de $desktop_total bien${desktop_failed:+; fallan: $desktop_failed} |"
         echo
     } >> "$GITHUB_STEP_SUMMARY"
 fi

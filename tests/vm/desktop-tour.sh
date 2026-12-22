@@ -8,6 +8,16 @@
 #   desktop STEP [ARGUMENT...]    a step of tests/vm/desktop-checks.sh, in that session
 #   keys press|type ...           the keyboard (tests/vm/qmp.py)
 #   shoot NAME                    a picture of the screen
+#   dark NAME                     a check: what is on the screen is the night
+
+# click_on ROLE NAME [SCALE]: Uriel says where something is, and the mouse goes there.
+click_on() {
+    local said
+    said=$(desktop where "$@")
+    echo "$said"
+    # shellcheck disable=SC2046  # two numbers
+    keys click $(sed -n 's/^WHERE //p' <<< "$said")
+}
 
 desktop_tour() {
     desktop ready
@@ -19,7 +29,13 @@ desktop_tour() {
     shoot lanzador-dia
     keys press esc
 
-    desktop open arca ajustes
+    desktop open arca
+    desktop places
+    click_on list_item Descargas
+    desktop opened Descargas
+    click_on push_button Atrás
+    desktop opened Proyectos
+    desktop open ajustes
     desktop read ajustes
     shoot ventanas-dia
     desktop about
@@ -29,6 +45,7 @@ desktop_tour() {
     desktop shortcut
     keys press meta_l u
     desktop bar idle
+    desktop in-front ajustes
     shoot barra-reposo
     desktop set listening 0.7
     shoot barra-escuchando
@@ -41,6 +58,14 @@ desktop_tour() {
     keys press meta_l u
     desktop bar hidden
     desktop close
+
+    # The lock screen has the night, also when the desktop is in its day.
+    desktop lock
+    shoot bloqueo
+    dark lock-night
+    keys press shift
+    shoot bloqueo-cuenta
+    desktop unlock
 
     desktop night
     desktop look noche
@@ -56,6 +81,17 @@ desktop_tour() {
     desktop close
     desktop notify
     shoot escritorio-noche
+
+    # A screen at 150 %, as many laptops have.
+    desktop scale 1.5
+    desktop open arca-150
+    click_on list_item Imágenes 1.5
+    desktop opened Imágenes
+    click_on push_button Atrás 1.5
+    desktop opened Proyectos
+    shoot escala-150
+    desktop close
+    desktop scale 1
 
     desktop session-check
     desktop health

@@ -77,7 +77,7 @@ enum Command {
     #[command(
         help_template = ASK_TEMPLATE,
         override_usage = "uriel ask [OPCIONES] <TEXTO>...",
-        after_help = "\nEjemplo: uriel ask \"¿qué tiempo hace en Marte?\"\nCtrl+C para la respuesta."
+        after_help = "\nEjemplo: uriel ask \"¿qué tiempo hace en Marte?\"\nCtrl+C detiene la respuesta."
     )]
     Ask {
         /// No muestra la línea de medidas al terminar
@@ -99,6 +99,24 @@ enum Command {
         /// Escribe el estado como JSON
         #[arg(long)]
         json: bool,
+    },
+
+    /// Lee la pantalla: las ventanas abiertas y lo que hay en la activa
+    #[command(
+        help_template = SUB_TEMPLATE,
+        override_usage = "uriel screen [OPCIONES]",
+        after_help = "\nLee el árbol de accesibilidad del escritorio, no los píxeles. Los campos de contraseña nunca se leen, y lo oculto no se muestra."
+    )]
+    Screen {
+        /// Escribe la lectura como JSON
+        #[arg(long)]
+        json: bool,
+        /// Escribe la lectura en el formato compacto, el que lee el modelo
+        #[arg(long, conflicts_with = "json")]
+        compact: bool,
+        /// Elementos de la ventana activa que se leen, como mucho
+        #[arg(long, default_value_t = 400, value_name = "N", value_parser = clap::value_parser!(u32).range(1..=5000))]
+        max: u32,
     },
 
     /// Mide qué modelo instalado responde más rápido en este PC
@@ -132,6 +150,7 @@ trait Uriel {
     fn next(&self, id: u64) -> zbus::Result<(String, bool, String)>;
     fn cancel(&self, id: u64) -> zbus::Result<()>;
     fn status(&self) -> zbus::Result<String>;
+    fn screen(&self, max_nodes: u32) -> zbus::Result<String>;
 }
 
 /// Exit codes: 1 when Uriel cannot answer, 2 for usage or bus problems.
@@ -148,6 +167,7 @@ async fn main() -> ExitCode {
     match cli.command {
         Command::Ask { quiet, json, text } => ask(&text.join(" "), quiet, json).await,
         Command::Status { json } => status(json).await,
+        Command::Screen { json, compact, max } => screen(json, compact, max).await,
         Command::Bench {
             rounds,
             model,
@@ -313,6 +333,40 @@ fn stats_line(stats: &Stats) -> String {
 /// A number with one decimal and a decimal comma.
 fn decimal(value: f64) -> String {
     format!("{value:.1}").replace('.', ",")
+}
+
+async fn screen(json: bool, compact: bool, max: u32) -> ExitCode {
+    let proxy = match connect().await {
+        Ok(proxy) => proxy,
+        Err(code) => return code,
+    };
+    let text = match proxy.screen(max).await {
+        Ok(text) => text,
+        Err(err) => {
+            eprintln!("uriel: {}", bus_message(&err));
+            return ExitCode::from(FAILED);
+        }
+    };
+    let snapshot: uriel_screen::Snapshot = match serde_json::from_str(&text) {
+        Ok(snapshot) => snapshot,
+        Err(err) => {
+            eprintln!("uriel: urield devolvió una lectura que no entiendo: {err}");
+            return ExitCode::from(FAILED);
+        }
+    };
+    if json {
+        println!("{text}");
+    } else if compact {
+        print!("{}", uriel_screen::compact(&snapshot));
+    } else {
+        print!("{}", uriel_screen::render(&snapshot));
+    }
+    if snapshot.enabled_now {
+        eprintln!(
+            "uriel: he activado la accesibilidad del escritorio. Las apps que ya estaban abiertas pueden tardar unos segundos en aparecer."
+        );
+    }
+    ExitCode::SUCCESS
 }
 
 async fn status(json: bool) -> ExitCode {

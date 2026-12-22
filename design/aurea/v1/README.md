@@ -1,10 +1,10 @@
 # Áurea v1 «Luz y cristal»: propuesta
 
-> Fase 1 · Alba. Estado: **propuesta**, pendiente de tu aprobación para pasar a los tokens. Última revisión: 21-12-2026.
+> Fase 1 · Alba. Estado: **en los tokens** desde el 22-12-2026 (fase D1), pendiente de tu aprobación. Última revisión: 22-12-2026.
 
 Áurea v1 es la segunda versión del lenguaje visual de LUCIUS. Responde a tres peticiones del 21-12-2026: un diseño mucho más profesional y con 3D; macOS como inspiración principal, y cristal (glassmorfismo) en todo el sistema. La forma de trabajar viene de macOS, pero la identidad es propia: no usa ningún recurso de Apple (criterio CA9 de la [Fase 1](../../../docs/fases/FASE-1-ALBA.md)). Qué se toma de macOS y por qué está en [Lo mejor de macOS, en LUCIUS](../../../docs/INSPIRACION-MACOS.md).
 
-Hasta que la apruebes, los tokens de [Áurea v0](../README.md) siguen siendo la fuente de verdad, y nada de esta carpeta entra en la imagen del sistema.
+Sus valores ya están en los [tokens de Áurea](../README.md), con las mejoras del plan de diseño: Oro como quinto acento, un cristal que se lee sobre cualquier fondo y el perfil de alto contraste Luz pura. Los tokens mandan donde difieren de esta página: por ejemplo, el Cristal es algo más opaco que en las maquetas (ver [Materiales](../README.md#materiales)). De esta carpeta, los dos cielos entran en la imagen como fondo «Alba y Noche», y los iconos, a través de su [tema](../../../theme/icons/README.md).
 
 ## Cómo se ve
 
@@ -73,8 +73,10 @@ Los cuatro cumplen WCAG 2.2 AA (4,5:1) como texto y como fondo de un botón con 
 | Carpeta | Contenido |
 |---|---|
 | [`capturas/`](capturas/) | Las cinco maquetas, a 916 × 572 px (WebP). |
-| [`iconos/`](iconos/) | Trece iconos de 512 × 512 px con fondo transparente (WebP sin pérdida): Arca, Navegador, Uriel, los Estudios Foto, Vídeo, Música, Código y Juegos, Edén, Terminal, Ajustes, Descargas y Papelera. |
-| [`cielos/`](cielos/) | `cielo-alba` y `cielo-noche`, a 1440 × 900 px (WebP, calidad 95). Los definitivos, a 2880 × 1800 px o más, llegan con el hito M3 (entregable E9). |
+| [`iconos/`](iconos/) | Veintitrés iconos de 1024 × 1024 px con fondo transparente (WebP, calidad 96). Aplicaciones: Arca, Navegador, Uriel, los Estudios Foto, Vídeo, Música, Código y Juegos, Edén, Terminal, Ajustes, Descargas, Papelera, Calculadora, Notas, Captura y Monitor. Archivos y lugares: carpeta, documento, comprimido, disco, enlace e información. |
+| [`cielos/`](cielos/) | `cielo-alba` y `cielo-noche`, a 3840 × 2160 px (WebP, calidad 96). |
+
+El tema de iconos del sistema sale de estos renders: ver [El tema Áurea en KDE](../../../docs/diseno/TEMA.md#iconos).
 
 ## Cómo se generan
 
@@ -83,11 +85,11 @@ Todo sale de [`tools/aurea3d.py`](../../../tools/aurea3d.py), que construye cada
 Desde la raíz del repositorio, con el módulo `bpy` (Blender como módulo de Python: `pip install bpy==5.3.1`, con Python 3.13):
 
 ```bash
-python3 tools/aurea3d.py icon-arca arca.png --width 512 --height 512 --samples 128
-python3 tools/aurea3d.py cielo-alba cielo-alba.png --width 1440 --height 900 --samples 128
+python3 tools/aurea3d.py icon-arca arca.png --width 1024 --height 1024 --samples 256
+python3 tools/aurea3d.py cielo-alba cielo-alba.png --width 3840 --height 2160 --samples 192
 ```
 
-Cada Cielo tarda unos 95 s en la CPU. El resultado es un PNG de 16 bits; los archivos de esta carpeta se convirtieron después a WebP.
+En 4 núcleos, el Cielo de día tarda unos 10 minutos y el de noche, unos 20. El resultado es un PNG de 16 bits; los archivos de esta carpeta se convirtieron después a WebP.
 
 ## Qué falta para adoptarla
 

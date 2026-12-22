@@ -7,8 +7,8 @@
 #   etc/skel/                     what every new account gets a copy of. The list of places
 #                                 only hides the disk of the system, which has no name; the
 #                                 file manager adds the rest the first time that it opens
-#   etc/plasmalogin.conf.d/       the picture of the login screen
 #   usr/lib/bootc/kargs.d/        how the kernel starts
+#   usr/lib/plasmalogin/          the picture of the login screen
 #   usr/lib/udev/rules.d/         the disks that the file manager leaves out
 #
 # LUCIUS_ROOT and LUCIUS_CTX are only set by the tests (tests/image/).

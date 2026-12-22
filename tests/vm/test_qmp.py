@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tests for qmp.py, with a machine that only writes down what it is asked for.
+
+Usage (from the repository root, Python 3.9 or newer, standard library only):
+
+    python3 -m unittest discover -s tests/vm -v
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qmp  # noqa: E402
+
+
+class Machine(qmp.Machine):
+    def __init__(self, picture: bytes = b"") -> None:
+        self.asked, self.picture = [], picture
+
+    def command(self, name: str, arguments: dict | None = None) -> None:
+        self.asked.append((name, arguments))
+        if name == "screendump":
+            Path(arguments["filename"]).write_bytes(self.picture)
+
+
+class QmpTest(unittest.TestCase):
+    def run_main(self, machine: Machine, *arguments: str) -> tuple:
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(qmp, "Machine", lambda path: machine), mock.patch.object(qmp.time, "sleep"), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            status = qmp.main(["socket", *arguments])
+        return status, out.getvalue(), err.getvalue()
+
+    def test_brightness_is_the_average_of_the_screen(self) -> None:
+        # The points can have the value of a line break, which also separates the header.
+        for points, expected in ((bytes([0, 0, 0] * 4), "0"), (bytes([255] * 12), "255"), (bytes([10, 20, 60] * 4), "30")):
+            status, out, _ = self.run_main(Machine(b"P6\n2 2\n255\n" + points), "brightness")
+            self.assertEqual((status, out.strip()), (0, expected))
+
+    def test_a_click_goes_to_the_point_and_leaves(self) -> None:
+        machine = Machine()
+        self.assertEqual(self.run_main(machine, "click", "1919", "0")[0], 0)
+        events = [event for _, arguments in machine.asked for event in arguments["events"]]
+        self.assertEqual([event["data"]["value"] for event in events[:2]], [0x7FFF, 0])
+        self.assertEqual([event["data"]["down"] for event in events if event["type"] == "btn"], [True, False])
+        self.assertNotEqual([event["data"]["value"] for event in events[-2:]], [0x7FFF, 0])
+
+    def test_wrong_orders_show_the_help(self) -> None:
+        for arguments in ((), ("dance",), ("click", "5"), ("press",), ("command", "quit")):
+            status, _, err = self.run_main(Machine(), *arguments)
+            self.assertEqual(status, 2, arguments)
+            self.assertIn("Usage: qmp.py", err)
+
+
+if __name__ == "__main__":
+    unittest.main()

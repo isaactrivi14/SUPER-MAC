@@ -187,7 +187,8 @@ ACTIONS = {
     "lock": "object-locked lock document-encrypt system-lock-screen", "unlock": "object-unlocked unlock document-decrypt",
     "power": "system-shutdown", "restart": "view-refresh system-reboot object-rotate-right", "sync": "system-software-update update-none emblem-synchronizing",
     "logout": "system-log-out application-exit", "moon": "system-suspend system-hibernate system-suspend-hibernate",
-    "users": "system-switch-user system-users group resource-group", "user": "user user-identity im-user avatar-default",
+    "users": "system-switch-user system-users group resource-group", "user": "user user-identity im-user avatar-default system-user-prompt",
+    "place": "mark-location mark-location-symbolic",
     "help": "help-contents help-contextual system-help help-whatsthis question help-hint", "terminal": "system-run dialog-xml-editor akonadiconsole",
     "forbidden": "action-unavailable", "sparkle": "tools-wizard", "puzzle": "plugins",
     # media
@@ -209,14 +210,14 @@ STATES = {
     "volume-x": "audio-volume-muted player-volume-muted", "mic": "microphone-sensitivity-high microphone-sensitivity-medium "
     "microphone-sensitivity-low irc-voice", "mic-off": "microphone-sensitivity-muted",
     "wifi-4": "network-wireless network-wireless-100 network-wireless-80 network-wireless-connected-100 network-wireless-connected-80 "
-              "network-wireless-signal-excellent network-wireless-on network-wireless-activated",
+              "network-wireless-signal-excellent network-wireless-on network-wireless-activated network-wireless-symbolic",
     "wifi-3": "network-wireless-60 network-wireless-connected-75 network-wireless-connected-60 network-wireless-signal-good",
     "wifi-2": "network-wireless-40 network-wireless-connected-50 network-wireless-connected-40 network-wireless-signal-ok",
     "wifi-1": "network-wireless-20 network-wireless-connected-25 network-wireless-connected-20 network-wireless-signal-weak",
     "wifi-0": "network-wireless-0 network-wireless-connected-00 network-wireless-signal-none network-wireless-available network-wireless-acquiring "
               "network-wireless-disconnected",
     "wifi-off": "network-wireless-off", "hotspot": "network-wireless-hotspot",
-    "wired": "network-wired network-wired-activated network-connect", "wired-off": "network-wired-unavailable network-wired-disconnected "
+    "wired": "network-wired network-wired-activated network-wired-symbolic network-connect", "wired-off": "network-wired-unavailable network-wired-disconnected "
     "network-wired-available network-unavailable network-disconnect network-offline",
     "shield": "network-vpn", "plane": "network-flightmode-on", "bluetooth": "network-bluetooth network-wireless-bluetooth preferences-system-bluetooth-inactive",
     "bluetooth-on": "network-bluetooth-activated", "bluetooth-off": "network-bluetooth-inactive",
@@ -264,18 +265,20 @@ MODULES = {
     BLUE: {"wifi-4": "preferences-system-network", "bluetooth": "preferences-system-bluetooth", "user": "preferences-system-users preferences-desktop-user",
            "access": "preferences-desktop-accessibility", "globe": "preferences-online-accounts preferences-system-network-sharing",
            "desktop": "preferences-desktop-display preferences-desktop-display-randr", "arrow-r": "preferences-system-network-proxy",
-           "hotspot": "preferences-system-network-server", "shield-ok": "preferences-system-network-vpn", "info": "ktip"},
+           "hotspot": "preferences-system-network-server", "shield-ok": "preferences-system-network-vpn", "info": "ktip",
+           "spell": "tools-check-spelling"},
     CYAN: {"image": "preferences-desktop-wallpaper", "clock": "preferences-system-time", "cloud": "preferences-system-network-share",
-           "flag": "preferences-desktop-locale", "phone": "preferences-kde-connect"},
+           "flag": "preferences-desktop-locale", "phone": "preferences-kde-connect", "link": "knetattach"},
     GREEN: {"battery-100": "preferences-system-power-management", "gamepad": "preferences-desktop-gaming", "backup": "preferences-system-backup",
             "check": "preferences-desktop-default-applications", "leaf": "preferences-desktop-feedback", "pulse": "preferences-system-performance"},
     AMBER: {"sun": "preferences-desktop-display-color", "font": "preferences-desktop-font preferences-desktop-font-installer kfontview",
-            "star": "preferences-other", "key": "preferences-desktop-user-password preferences-desktop-cryptography"},
+            "star": "preferences-other", "key": "preferences-desktop-user-password preferences-desktop-cryptography",
+            "wallet": "kwalletmanager", "smile": "preferences-desktop-emoticons"},
     ORANGE: {"rocket": "preferences-system-startup preferences-system-session-services", "sync": "preferences-system-services",
              "docs": "preferences-desktop-filetype-association", "puzzle": "preferences-plugin"},
     RED: {"bell": "preferences-desktop-notification preferences-desktop-notification-bell", "lock": "preferences-desktop-screensaver "
           "preferences-system-login", "shield": "preferences-security preferences-security-firewall"},
-    PINK: {"volume-2": "preferences-desktop-sound", "music": "preferences-desktop-multimedia", "sparkle": "preferences-desktop-effects "
+    PINK: {"volume-2": "preferences-desktop-sound", "music": "preferences-desktop-multimedia emblem-music-symbolic", "sparkle": "preferences-desktop-effects "
            "preferences-system-splash", "play": "preferences-desktop-animations preferences-desktop-launch-feedback"},
     VIOLET: {"palette": "preferences-desktop-color", "contrast": "preferences-desktop-theme preferences-desktop-theme-global "
              "preferences-desktop-theme-applications preferences-desktop-plasma-theme preferences-desktop-plasma", "grid": "preferences-desktop-icons",
@@ -283,7 +286,7 @@ MODULES = {
     INDIGO: {"windows": "preferences-system-windows preferences-system-windows-behavior preferences-system-tabbox", "moon": "lighttable",
              "window": "preferences-desktop-theme-windowdecorations",
              "bolt": "preferences-system-windows-actions", "move": "preferences-desktop-gestures-screenedges preferences-system-windows-move "
-             "preferences-desktop-navigation", "search": "preferences-desktop-search preferences-desktop-baloo krunner"},
+             "preferences-desktop-navigation", "search": "preferences-desktop-search preferences-desktop-baloo baloo krunner"},
     SLATE: {"controls": "preferences-desktop", "keyboard": "preferences-desktop-keyboard", "keyboard ": "preferences-desktop-keyboard-shortcut",
             "mouse": "preferences-desktop-mouse preferences-desktop-peripherals", "touchpad": "preferences-desktop-touchpad", "cursor": "preferences-desktop-cursors",
             "pen": "preferences-desktop-tablet", "tablet": "preferences-desktop-touchscreen preferences-desktop-gestures-touch", "drive": "preferences-system-disks",
@@ -435,7 +438,7 @@ class Theme:
                         self.add(folder, names, "svg", line_icon(style, glyph, size).encode())
             for glyph, (colour, names) in SIGNS.items():
                 self.add(f"status/{size}", names, "svg", line_icon(style, glyph, size, colour).encode())
-            self.add(f"actions/{size}", "lucius start-here start-here-kde start-here-kde-plasma plasma", "svg", symbol_icon(style, size).encode())
+            self.add(f"actions/{size}", "lucius start-here start-here-kde start-here-kde-plasma plasma plasma-symbolic", "svg", symbol_icon(style, size).encode())
 
     def modules(self) -> None:
         folder = self.folder("preferences/32", "Applications", 32, (1, 1024), dense=False)

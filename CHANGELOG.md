@@ -19,17 +19,42 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Especificación del asistente Uriel, que ve la pantalla y actúa con modelos gratuitos (`prompts/LUCIUS_PROMPT_ASISTENTE_IA.md`), y su plan: inventario, brechas, arquitectura con Custodio en KWin, modelos locales recomendados, fases A1 a A9 y preguntas (`docs/asistente/PLAN.md`, `docs/asistente/PROGRESO.md`).
 - ADR-004 «Uriel: proveedores y coste cero» y ADR-005 «Custodio: la ruta de confianza en KWin», aceptados.
 - Uriel, fase A1 (rama `asistente-ia`): `uriel-core`, el servicio `urield` en el bus de sesión y la orden `uriel` (`ask`, `status` y `bench`), con la guardia de coste, el proveedor simulado, la precarga del modelo y métricas locales sin texto. Entra en la imagen y la prueba de la VM lo comprueba con un servidor de modelos de prueba (`services/`, `image/build/40-uriel.sh`, `tests/vm/uriel-checks.sh`).
-- Job «Uriel (Rust)» en las comprobaciones: rustfmt, clippy, tests, prueba de extremo a extremo en D-Bus y cargo-deny.
+- `docs/capturas/`: LUCIUS de verdad, en la máquina virtual de la CI, y el README las enseña.
+- Job «Uriel (Rust)» en las comprobaciones: rustfmt, clippy, tests, prueba de extremo a extremo en D-Bus, lectura de una ventana de prueba y cargo-deny.
 - Guía para probar Uriel con un modelo local (`docs/guias/uriel-modelo-local.md`).
 - Trabajo en equipo de dos agentes: reglas comunes (`AGENTS.md`), el carril de Claude Code (`CLAUDE.md`) y el de Gemini en Antigravity (`GEMINI.md`), la comunicación por GitHub (la incidencia de coordinación #1 y una incidencia por entrega), las auditorías cruzadas en cada pull request, los niveles de esfuerzo por tipo de tarea y el prompt de arranque de Gemini (`prompts/LUCIUS_PROMPT_GEMINI.md`).
 - ADR-006 «Laboratorio de IA en Kaggle», aceptado: Gemini evalúa y afina con las GPUs gratuitas de Kaggle los modelos locales de Uriel, que nunca llama a Kaggle.
+- Uriel, paso A2.1 (rama `asistente-ia`): la biblioteca `uriel-screen`, que lee el árbol de accesibilidad (AT-SPI) del escritorio con zbus, sin dependencias nuevas; el método `Screen` de `urield`, que enciende la accesibilidad de la sesión, y la orden `uriel screen`. Nunca lee los campos de contraseña ni guarda texto en el registro. Con su prueba en un escritorio virtual con GTK (`services/tests/atspi.sh`) y en la VM de la CI con KWin y una app de Qt.
+- Uriel, paso A2.2: el formato compacto v2 de la pantalla (`docs/asistente/FORMATO-PANTALLA.md`), medido con tres aplicaciones de KDE en la VM: entre un 26 % y un 32 % menos de tokens que la v1.
+- Uriel, paso A2.3: dónde está cada ventana y cada elemento de la pantalla. Un guion que `urield` carga en KWin le cuenta las ventanas, y con la barra abierta Uriel sigue leyendo la ventana en la que se estaba trabajando. La prueba de la VM hace clic con el ratón donde Uriel dice (`services/uriel-screen/src/kwin.rs`, `kwin.js`).
+- La barra de Uriel (`shell/uriel/`): una cápsula de cristal con un aura que responde a cuatro estados (escondida, en espera, escuchando y pensando), que se abre con Super + U y se maneja por D-Bus. Es la interfaz: contestar llega en A5.2, y la voz, en A8.
+- Marca: el símbolo Eclipse y el nombre, dibujados por código, y el icono en 3D (`design/marca/`, `tools/lucius_logo.py`).
+- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 189 pares de contraste en cada una.
+- Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
+- El tema del escritorio (`theme/`, `docs/diseno/TEMA.md`): colores, cristal de los paneles, tema global con Cénit y Nimbo, decoración de ventanas con las tres luces, controles de las aplicaciones con Union, 24 iconos en 3D y 212 de línea, la barra de herramientas de Dolphin y la pantalla de carga con el Eclipse. Lo generan `tools/aurea_build.py`, `tools/aurea_aurorae.py` y `tools/aurea_icons.py`.
+- El sistema se llama LUCIUS: `os-release` dice «LUCIUS 45 (Alba)», con Fedora como base, y «Acerca de este sistema» enseña el icono y sus datos (`image/build/22-os-release.sh`).
+- Cénit dice en negrita qué aplicación se está usando, y Nimbo separa la papelera con una línea (`theme/plasmoids/`).
+- La imagen instala el tema, las tipografías Inter y JetBrains Mono, los fondos y la barra de Uriel (`image/build/50-aurea.sh`, `image/build/60-uriel-bar.sh`), y sale en español hasta que se elija otro idioma (`image/build/25-language.sh`).
+- La pantalla de arranque de LUCIUS: la luz sale de detrás del mundo mientras el sistema arranca y se esconde al apagar. La dibuja `tools/aurea_boot.py` al construir la imagen, y va también al final del initramfs, sin volver a crearlo (`tools/initramfs_add.py`, `image/build/70-boot-screen.sh`).
+- El inicio de sesión, el bloqueo y el asistente del primer arranque llevan nuestro cielo de Noche. El asistente saluda con el nombre de LUCIUS en once idiomas y deja elegir entre Día y Noche con dos capturas del escritorio real (`image/build/56-first-boot.sh`, `theme/setup/`, `tools/setup_texts.py`).
+- Los temas Áurea Día y Áurea Noche tienen su miniatura en Preferencias del sistema (`theme/previews/`).
+- La prueba de la VM vigila la pantalla de arranque, recorre el asistente del primer arranque con el ratón, pasa por el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/boot_screen.py`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
+- ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.
+- Laboratorio de IA, fase K1 (`ia/`): 116 casos sintéticos con el formato real de la pantalla, el evaluador y sus tests.
+- Planes de Enlace, para enviar archivos entre LUCIUS, iPhone, Mac y Android (`docs/enlace/`), y de LUCIUS en un PC en la nube (`docs/nube/`), pendientes de aprobación.
 
 #### Cambiado
 
 - ADR-001 «Base del sistema», aceptado.
+- Licencias: los recursos de diseño de `theme/`, la documentación de `ia/` y las reglas de los agentes pasan a CC BY-SA 4.0, como pide ADR-003; las plantillas, los scripts y los notebooks siguen con GPL (entrega #4).
+- Plan: mientras Antigravity está en pausa, hasta hacia el 28-12-2026, sus carriles esperan y Claude Code adelanta el suyo y las entregas de Gemini.
 - Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
-- Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
+- Los cambios de documentación y las maquetas no lanzan la construcción de la imagen; los tokens, el tema, los fondos y las licencias, sí, porque entran en ella.
+- Los iconos 3D pasan a 1024 px, con diez nuevos, y los dos Cielos, a 4K.
+- El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio. Sigue en el lanzador.
+- El gestor de archivos ya no enseña el disco del sistema ni sus particiones de arranque; los discos que se conectan sí salen.
+- La CI guarda cada capa de la imagen en un segundo; antes tardaba cinco minutos, porque Podman comparaba el sistema entero (`.github/scripts/prepare-runner.sh`).
 - Las ramas `gemini/…` no construyen la imagen en cada push: solo cuando llegan a un pull request.
 - Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
 - Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
@@ -37,6 +62,10 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 #### Corregido
 
 - `mcelog.service` fallaba en la máquina virtual de la CI. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual.
+- Los iconos de la barra de Uriel desaparecían al abrirla por segunda vez.
+- Uriel creía que el teclado en pantalla de KDE era la ventana en uso. Ahora no cuenta las ventanas de la maquinaria del escritorio, ni las vacías.
+- `grub-boot-success.service` fallaba en cada sesión, dos minutos después de entrar. Se apaga, porque aquí nadie lee lo que apunta.
+- La cuenta que creaba el asistente del primer arranque con el «Tema oscuro» se quedaba con el tema de Fedora.
 
 ### Fase 0 · Génesis — 21-12-2026
 

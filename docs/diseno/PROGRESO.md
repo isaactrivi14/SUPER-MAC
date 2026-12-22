@@ -1,0 +1,94 @@
+# Progreso de diseño y experiencia (Áurea)
+
+> Se actualiza al terminar cada fase, para poder retomar en una conversación nueva. El plan está en [PLAN.md](PLAN.md) y la fuente de verdad de los tokens, en [Áurea](../../design/aurea/README.md).
+
+## Estado
+
+| Fase | Qué | Esfuerzo recomendado | Estado |
+|---|---|---|---|
+| D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
+| D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
+| D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K y [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026). Faltan los cursores, los sonidos y dos Cielos |
+| D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
+| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
+| D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
+
+## D0 · Plan de diseño, inventario y crítica de Áurea v1 — 21-12-2026
+
+Se redacta el plan completo del carril de diseño y experiencia sin modificar todavía ningún token ni crear diseños nuevos, atendiendo al arranque del proyecto y a la entrega abierta [#2](https://github.com/isaactrivi14/SUPER-MAC/issues/2).
+
+- **Qué cambió:**
+  - `docs/diseno/PLAN.md`, nuevo: inventario exacto de Áurea v0 (fuente de verdad: 239 tokens resueltos por tema, 100 pares de contraste, 0 fallos) y Áurea v1 (propuesta: 5 maquetas, 13 iconos 3D, 2 Cielos); crítica honesta con macOS 26/27 como listón basada en la inspección directa de las capturas WebP, iconos y Cielos; huecos para Fase 1 (E4, E6–E9, CA5), Fase 2 y entrega #2 (Uriel A5); fases D1–D6; entregas entre carriles; dependencias propuestas con licencia; y cinco preguntas con recomendación.
+  - `docs/diseno/PROGRESO.md`, nuevo (este archivo).
+- **Cómo probarlo:** es solo documentación en `docs/diseno/` (licencia `CC-BY-SA-4.0` según `REUSE.toml`). No cambia tokens ni la imagen.
+- **Pruebas:** `python3 tools/check_links.py` (enlaces internos) y comprobación de estructura antes de subir; `reuse lint` se verifica en local si está instalado o en la CI («Comprobaciones»).
+- **Resultados:** inspección visual completada sobre las cinco capturas de `design/aurea/v1/capturas/` y sobre `uriel.webp`, `arca.webp`, `eden.webp`, `cielo-alba.webp` y `cielo-noche.webp`. Detectadas incoherencias concretas (p. ej., `Alt + Espacio` en el widget de Uriel frente a `Super + Espacio`/`Super + U`, aureola de `uriel.webp` pegada a la esfera, `cielo-noche.webp` demasiado cálido, logotipo aún provisional en `inicio-de-sesion.webp`, ruido en refracción de `cielo-alba.webp` y ausencia de indicadores de app abierta en Nimbo).
+- **Limitaciones:** no se ha modificado ningún token ni se ha ejecutado `aurea3d.py` ni el prototipo de Uriel porque la tarea actual es solo planificar y esperar aprobación.
+- **Siguiente paso:** tras tu aprobación y respuestas a las cinco preguntas de [PLAN.md](PLAN.md#7-preguntas-para-el-responsable-máximo-5), empezar **D1 · Cierre de Áurea v1 y tokens** con nivel de esfuerzo **high**.
+
+## D1 · Cierre de Áurea v1 y tokens — 22-12-2026
+
+La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable durante la pausa de Antigravity. Antigravity la audita a su vuelta. Sigue el plan de D1 y las respuestas asumidas a las preguntas de [PLAN.md](PLAN.md#7-preguntas-para-el-responsable-máximo-5) (registradas en [docs/ESTADO.md](../ESTADO.md)).
+
+- **Qué cambió:**
+  - Los tokens (`design/aurea/tokens/`) pasan a v1: tintas de v1; tres materiales (Cristal, Velo por defecto y Sólido) más Cristal denso, con opacidades que mantienen el texto legible sobre negro o blanco puros; cinco acentos (Celeste, Rosa, Violeta, Grafito y Oro); luces de ventana de v1; radios concéntricos; la escala tipográfica completa; `opacity.disabled`, y la selección con el fondo suave del acento.
+  - Perfil nuevo **Luz pura** (alto contraste), un archivo por tema, derivado con `tools/derive_luz_pura.py`.
+  - `design/aurea/contrast.json`: de 100 a 172 pares (Velo, foco sobre cristal denso y 13 pares por acento).
+  - `tools/check_contrast.py`: perfil Luz pura con mínimos de 7:1 y 4,5:1, y un perfil ya no puede añadir tokens. `tools/test_check_contrast.py`, dos pruebas más. `tools/check_dtcg.sh`, seis combinaciones.
+  - `tools/preview_tokens.py`: materiales sobre el peor fondo, acentos, radios, la escala completa y Luz pura. `design/aurea/preview/`: diez capturas WebP en lugar de las dos PNG de v0.
+  - Documentación: [design/aurea/README.md](../../design/aurea/README.md), ahora de v1, con materiales, acentos, estados, escala, radios y Luz pura; la [migración de v0 a v1](propuestas/D1-TOKENS-V1.md), y el estado de la [propuesta de v1](../../design/aurea/v1/README.md).
+- **Órdenes y resultados** (en el contenedor de Claude Code):
+
+| Orden | Resultado |
+|---|---|
+| `python3 tools/check_contrast.py` | Seis líneas con «0 failed» (Día y Noche · Estándar, Esencial y Luz pura; 337 tokens y 172 pares cada una) y `Theme parity: ok` |
+| `python3 -m unittest discover -s tools -v` | 10 pruebas, OK |
+| `tools/check_dtcg.sh` (Node.js 22, Terrazzo 2.11.0) | Las seis combinaciones, 0 errores |
+| `python3 tools/check_contrast.py --markdown > design/aurea/CONTRASTE.md` y `python3 tools/preview_tokens.py` | Archivos generados, al día |
+| `python3 tools/check_links.py` y `reuse lint` | 0 enlaces rotos; conforme |
+| Revisión visual de `preview.html` con Chromium | Capturas a escala 2 en `design/aurea/preview/` |
+
+- **Criterios de aceptación:** 0 fallos en todos los pares, incluidos los peores fondos del cristal ✅; paridad Día/Noche ✅; nombres de v0 intactos (0 renombrados o quitados, 98 nuevos) ✅; aprobación del responsable sobre los valores de v1 y las mejoras ⏳.
+- **Hallazgo técnico:** el efecto de desenfoque de KWin 6.7 (código fuente de Ubuntu, `kwin_6.7.5`) tiene una sola intensidad, saturación y grano para todo el escritorio, y no existe ya el efecto aparte de contraste del fondo. Por eso el contraste sale del tinte de cada material, y el Cristal es algo más opaco que en las maquetas de v1. El Cristal ligero, con opacidad adaptativa, llega con Éter en la Fase 2.
+- **Limitaciones:** lo «noche serena» del plan es del Cielo de Noche, que se vuelve a hacer en D3, no de los tokens. Los 20 px de las ventanas se prueban en la VM en M2, con el tema ya construido. Los componentes de formulario completos (interruptores, deslizadores, pestañas…) se dibujan en D5.
+- **Siguiente paso:** tu aprobación de los valores de v1 y, mientras, D2 (logotipo y plan del tema de Plasma), con nivel **high**.
+
+## D2 · Marca y tema del escritorio — 22-12-2026
+
+La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable durante la pausa de Antigravity, que la audita a su vuelta. El resultado es que **el escritorio real se parece a las maquetas**: los mismos iconos, los mismos botones, Cénit arriba y Nimbo abajo.
+
+- **Qué cambió:**
+  - **Marca** (`design/marca/`): el símbolo Eclipse y el nombre, dibujados por [`tools/lucius_logo.py`](../../tools/lucius_logo.py) con pura geometría, y el icono en 3D con el degradado del alba. El responsable eligió los dos.
+  - **Kit y maquetas** (`design/aurea/kit/` y `design/aurea/maquetas/`): botones, campos, menús y cinco pantallas, en Día y en Noche, generados desde los tokens con [`tools/aurea_kit.py`](../../tools/aurea_kit.py).
+  - **El tema de verdad** (`theme/`): colores, cristal de los paneles, decoración de ventanas, controles de las aplicaciones, iconos, pantalla de carga y fondo. Qué hace cada pieza y cómo se prueba está en [El tema Áurea en KDE](TEMA.md).
+  - Los iconos 3D, a 1024 px y con diez nuevos, y los dos Cielos, en 4K.
+  - El nombre del sistema: LUCIUS en `os-release` y en «Acerca de este sistema», con el icono.
+  - [ADR-007](../adr/ADR-007-estilo-de-aplicaciones.md), propuesto: los controles de las aplicaciones los dibuja Union, el motor nuevo de KDE.
+- **Cómo probarlo:** `python3 -m unittest discover -s tools -v` y `python3 -m unittest discover -s tests/image -v` en la raíz del repositorio. Para verlo, las capturas de la prueba de arranque en el workflow «Imagen».
+- **Evidencia:** Imagen 51168335495, en verde, con 66 de 66 comprobaciones del escritorio en la VM. Las capturas de [Día](../capturas/escritorio-dia.webp) y de [Noche](../capturas/escritorio-noche.webp) son de esa ejecución.
+- **Lo que no puede ser igual que la maqueta**, porque depende de programas de KDE: el gestor de archivos lleva la barra lateral lisa y las tres luces encima, no dentro del cristal; los botones de una barra de herramientas van sueltos, no agrupados, y las esquinas de abajo de las ventanas son rectas.
+- **Decisiones para el responsable:**
+  1. El contorno de los botones y los buscadores es suave (1,4:1) en el perfil Estándar, como en macOS; Luz pura lo refuerza. Recomiendo dejarlo.
+  2. La fila elegida del gestor de archivos es azul maciza. Recomiendo dejarla: es lo que mejor se ve.
+  3. El título de las ventanas va en 15 px con peso 700 y se ve algo cargado. Recomiendo 600.
+  4. Aprobar [ADR-007](../adr/ADR-007-estilo-de-aplicaciones.md) (Union), con Breeze como salida si diera problemas.
+- **Siguiente paso:** lo que queda de D3, con nivel **high**.
+
+## D3 · Del encendido al escritorio — 22-12-2026
+
+La primera parte de D3 (E8 del [plan de la Fase 1](../fases/FASE-1-ALBA.md)): desde que se pulsa el botón hasta el escritorio, todo es de LUCIUS. La hizo Claude Code en `asistente-ia`, y Antigravity la audita a su vuelta.
+
+- **Qué cambió:**
+  - **Pantalla de arranque y de apagado:** la luz del Eclipse sale de detrás del mundo mientras el sistema arranca, y se esconde al apagar. Son 24 imágenes dibujadas con la misma geometría que el logotipo.
+  - **Inicio de sesión, bloqueo y asistente del primer arranque**, con el Cielo de Noche a cualquier hora.
+  - **El asistente** saluda con «Te damos la bienvenida a LUCIUS» y deja elegir entre Día y Noche con dos tarjetas. Se aplica al momento, y la cuenta nueva se queda con lo elegido.
+  - **Las miniaturas del tema** en Preferencias del sistema, y los iconos que faltaban allí: la cartera, los emojis y el corrector ortográfico.
+  - Cómo está hecho cada cosa y sus límites: [El tema Áurea en KDE](TEMA.md#la-pantalla-de-arranque).
+- **Evidencia:** en la misma ejecución, la pantalla de arranque se ve desde el segundo 17 hasta el 55, y la de apagado, hasta que la máquina se para ([arranque](../capturas/arranque.webp), [asistente](../capturas/primer-arranque.webp)). Las capturas enseñaron un fallo que las comprobaciones no veían: el inicio de sesión salía de día, porque los valores de Fedora se leen después de `/etc/plasmalogin.conf.d/`. Está corregido, y ahora la prueba mide que el inicio de sesión y el bloqueo salgan de noche.
+- **Lo que no puede ser igual que la maqueta:** la pantalla de inicio de sesión de KDE lleva la disposición dentro del programa. Se cambian el fondo, los colores, los iconos y la tipografía, pero no el sitio de cada cosa.
+- **Siguiente paso:** los cursores Pluma, los sonidos y los dos Cielos que faltan, con nivel **high**.
+
+## Cómo retomar
+
+En Antigravity, en la rama `gemini/diseno`: «Lee AGENTS.md y GEMINI.md, revisa GitHub y continúa donde lo dejamos».

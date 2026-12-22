@@ -46,7 +46,7 @@ Para no confundir las fases del asistente con las de LUCIUS, aquí se llaman **A
 | Input | libinput dentro de KWin; KWin implementa libei (EIS) para el input emulado | Base; 🔍 A3.2: la interfaz exacta |
 | Captura de pantalla | Interfaz D-Bus `org.kde.KWin.ScreenShot2`, restringida a programas autorizados | 🔍 A2.5 |
 | Capas superpuestas | Protocolo layer-shell de Wayland en KWin (LayerShellQt, que usa el propio Plasma) | 🔍 A5.3: que la capa deje pasar los clics |
-| Atajos globales | KGlobalAccel de Plasma y el portal GlobalShortcuts | 🔍 A5.1 |
+| Atajos globales | KGlobalAccel de Plasma, con un archivo `.desktop` | ✅ 22-12-2026, con la [barra de Uriel](../../shell/uriel/README.md) |
 | Red, DNS y TLS | NetworkManager; TLS con OpenSSL en el sistema y con rustls en Rust | Base |
 | Reloj y entropía | Reloj del sistema sincronizado por red; `getrandom()` del kernel | Base |
 | Audio | PipeWire con RealtimeKit | ✅ |

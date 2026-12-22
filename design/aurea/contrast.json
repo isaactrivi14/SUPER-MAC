@@ -618,6 +618,550 @@
       "bg": "color.surface.glass",
       "min": 3.0,
       "use": "Luces sin foco sobre barra de título de cristal"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Texto principal sobre Velo"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Texto secundario sobre Velo"
+    },
+    {
+      "fg": "color.text.link",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Enlace sobre Velo"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Texto principal sobre Velo, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Texto secundario sobre Velo, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.veil",
+      "min": 3,
+      "use": "Anillo de foco sobre Velo"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.glass-thick",
+      "min": 3,
+      "use": "Anillo de foco sobre cristal denso"
+    },
+    {
+      "fg": "color.accent-option.celeste.on-fill",
+      "bg": "color.accent-option.celeste.fill",
+      "min": 4.5,
+      "use": "Acento Celeste: texto sobre el botón principal"
+    },
+    {
+      "fg": "color.accent-option.celeste.on-fill",
+      "bg": "color.accent-option.celeste.fill-hover",
+      "min": 4.5,
+      "use": "Acento Celeste: texto sobre el botón, con el cursor encima"
+    },
+    {
+      "fg": "color.accent-option.celeste.on-fill",
+      "bg": "color.accent-option.celeste.fill-pressed",
+      "min": 4.5,
+      "use": "Acento Celeste: texto sobre el botón, al pulsar"
+    },
+    {
+      "fg": "color.accent-option.celeste.fill",
+      "bg": "color.background.base",
+      "min": 3,
+      "use": "Acento Celeste: botón o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.celeste.fill",
+      "bg": "color.background.raised",
+      "min": 3,
+      "use": "Acento Celeste: botón o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.celeste.fill",
+      "bg": "color.background.sunken",
+      "min": 3,
+      "use": "Acento Celeste: botón o casilla marcada sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.celeste.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Acento Celeste: enlace sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.celeste.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Acento Celeste: enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.celeste.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Acento Celeste: enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.celeste.text",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Acento Celeste: enlace sobre Velo"
+    },
+    {
+      "fg": "color.accent-option.celeste.text",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Acento Celeste: enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent-option.celeste.subtle",
+      "min": 4.5,
+      "use": "Acento Celeste: texto principal sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent-option.celeste.subtle",
+      "min": 4.5,
+      "use": "Acento Celeste: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.accent-option.rosa.on-fill",
+      "bg": "color.accent-option.rosa.fill",
+      "min": 4.5,
+      "use": "Acento Rosa: texto sobre el botón principal"
+    },
+    {
+      "fg": "color.accent-option.rosa.on-fill",
+      "bg": "color.accent-option.rosa.fill-hover",
+      "min": 4.5,
+      "use": "Acento Rosa: texto sobre el botón, con el cursor encima"
+    },
+    {
+      "fg": "color.accent-option.rosa.on-fill",
+      "bg": "color.accent-option.rosa.fill-pressed",
+      "min": 4.5,
+      "use": "Acento Rosa: texto sobre el botón, al pulsar"
+    },
+    {
+      "fg": "color.accent-option.rosa.fill",
+      "bg": "color.background.base",
+      "min": 3,
+      "use": "Acento Rosa: botón o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.rosa.fill",
+      "bg": "color.background.raised",
+      "min": 3,
+      "use": "Acento Rosa: botón o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.rosa.fill",
+      "bg": "color.background.sunken",
+      "min": 3,
+      "use": "Acento Rosa: botón o casilla marcada sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.rosa.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Acento Rosa: enlace sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.rosa.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Acento Rosa: enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.rosa.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Acento Rosa: enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.rosa.text",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Acento Rosa: enlace sobre Velo"
+    },
+    {
+      "fg": "color.accent-option.rosa.text",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Acento Rosa: enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent-option.rosa.subtle",
+      "min": 4.5,
+      "use": "Acento Rosa: texto principal sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent-option.rosa.subtle",
+      "min": 4.5,
+      "use": "Acento Rosa: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.accent-option.violeta.on-fill",
+      "bg": "color.accent-option.violeta.fill",
+      "min": 4.5,
+      "use": "Acento Violeta: texto sobre el botón principal"
+    },
+    {
+      "fg": "color.accent-option.violeta.on-fill",
+      "bg": "color.accent-option.violeta.fill-hover",
+      "min": 4.5,
+      "use": "Acento Violeta: texto sobre el botón, con el cursor encima"
+    },
+    {
+      "fg": "color.accent-option.violeta.on-fill",
+      "bg": "color.accent-option.violeta.fill-pressed",
+      "min": 4.5,
+      "use": "Acento Violeta: texto sobre el botón, al pulsar"
+    },
+    {
+      "fg": "color.accent-option.violeta.fill",
+      "bg": "color.background.base",
+      "min": 3,
+      "use": "Acento Violeta: botón o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.violeta.fill",
+      "bg": "color.background.raised",
+      "min": 3,
+      "use": "Acento Violeta: botón o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.violeta.fill",
+      "bg": "color.background.sunken",
+      "min": 3,
+      "use": "Acento Violeta: botón o casilla marcada sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.violeta.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Acento Violeta: enlace sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.violeta.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Acento Violeta: enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.violeta.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Acento Violeta: enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.violeta.text",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Acento Violeta: enlace sobre Velo"
+    },
+    {
+      "fg": "color.accent-option.violeta.text",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Acento Violeta: enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent-option.violeta.subtle",
+      "min": 4.5,
+      "use": "Acento Violeta: texto principal sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent-option.violeta.subtle",
+      "min": 4.5,
+      "use": "Acento Violeta: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.accent-option.grafito.on-fill",
+      "bg": "color.accent-option.grafito.fill",
+      "min": 4.5,
+      "use": "Acento Grafito: texto sobre el botón principal"
+    },
+    {
+      "fg": "color.accent-option.grafito.on-fill",
+      "bg": "color.accent-option.grafito.fill-hover",
+      "min": 4.5,
+      "use": "Acento Grafito: texto sobre el botón, con el cursor encima"
+    },
+    {
+      "fg": "color.accent-option.grafito.on-fill",
+      "bg": "color.accent-option.grafito.fill-pressed",
+      "min": 4.5,
+      "use": "Acento Grafito: texto sobre el botón, al pulsar"
+    },
+    {
+      "fg": "color.accent-option.grafito.fill",
+      "bg": "color.background.base",
+      "min": 3,
+      "use": "Acento Grafito: botón o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.grafito.fill",
+      "bg": "color.background.raised",
+      "min": 3,
+      "use": "Acento Grafito: botón o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.grafito.fill",
+      "bg": "color.background.sunken",
+      "min": 3,
+      "use": "Acento Grafito: botón o casilla marcada sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.grafito.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Acento Grafito: enlace sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.grafito.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Acento Grafito: enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.grafito.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Acento Grafito: enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.grafito.text",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Acento Grafito: enlace sobre Velo"
+    },
+    {
+      "fg": "color.accent-option.grafito.text",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Acento Grafito: enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent-option.grafito.subtle",
+      "min": 4.5,
+      "use": "Acento Grafito: texto principal sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent-option.grafito.subtle",
+      "min": 4.5,
+      "use": "Acento Grafito: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.accent-option.oro.on-fill",
+      "bg": "color.accent-option.oro.fill",
+      "min": 4.5,
+      "use": "Acento Oro: texto sobre el botón principal"
+    },
+    {
+      "fg": "color.accent-option.oro.on-fill",
+      "bg": "color.accent-option.oro.fill-hover",
+      "min": 4.5,
+      "use": "Acento Oro: texto sobre el botón, con el cursor encima"
+    },
+    {
+      "fg": "color.accent-option.oro.on-fill",
+      "bg": "color.accent-option.oro.fill-pressed",
+      "min": 4.5,
+      "use": "Acento Oro: texto sobre el botón, al pulsar"
+    },
+    {
+      "fg": "color.accent-option.oro.fill",
+      "bg": "color.background.base",
+      "min": 3,
+      "use": "Acento Oro: botón o casilla marcada sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.oro.fill",
+      "bg": "color.background.raised",
+      "min": 3,
+      "use": "Acento Oro: botón o casilla marcada sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.oro.fill",
+      "bg": "color.background.sunken",
+      "min": 3,
+      "use": "Acento Oro: botón o casilla marcada sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.oro.text",
+      "bg": "color.background.base",
+      "min": 4.5,
+      "use": "Acento Oro: enlace sobre fondo"
+    },
+    {
+      "fg": "color.accent-option.oro.text",
+      "bg": "color.background.raised",
+      "min": 4.5,
+      "use": "Acento Oro: enlace sobre superficie elevada"
+    },
+    {
+      "fg": "color.accent-option.oro.text",
+      "bg": "color.background.sunken",
+      "min": 4.5,
+      "use": "Acento Oro: enlace sobre fondo hundido"
+    },
+    {
+      "fg": "color.accent-option.oro.text",
+      "bg": "color.surface.veil",
+      "min": 4.5,
+      "use": "Acento Oro: enlace sobre Velo"
+    },
+    {
+      "fg": "color.accent-option.oro.text",
+      "bg": "color.surface.glass-thick",
+      "min": 4.5,
+      "use": "Acento Oro: enlace sobre cristal denso"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.accent-option.oro.subtle",
+      "min": 4.5,
+      "use": "Acento Oro: texto principal sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.accent-option.oro.subtle",
+      "min": 4.5,
+      "use": "Acento Oro: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-top",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón (arriba)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón (abajo)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto secundario sobre un botón"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo en un fondo hundido",
+      "over": "color.background.sunken"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo en un fondo hundido",
+      "over": "color.background.sunken"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.thumb",
+      "min": 4.5,
+      "use": "Texto del segmento elegido"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.thumb",
+      "min": 4.5,
+      "use": "Texto del segmento elegido en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.accent.base",
+      "bg": "color.surface.veil",
+      "min": 3.0,
+      "use": "Icono de acento sobre Velo, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.control.on-knob",
+      "bg": "color.control.knob",
+      "min": 3.0,
+      "use": "Icono sobre el relleno de un deslizador del Centro de control"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets)",
+      "over": "worst"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.glass-thin",
+      "min": 3.0,
+      "use": "Anillo de foco sobre cristal fino"
     }
   ]
 }

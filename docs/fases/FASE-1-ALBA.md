@@ -9,7 +9,7 @@ Tener una imagen de LUCIUS arrancable, firmada e instalable desde una ISO, con l
 ## Qué tendrás al terminar
 
 - Una ISO que instala LUCIUS en un PC o en una máquina virtual.
-- Al encender: un punto de luz que se abre en aureola, la pantalla de inicio de sesión Áurea y un escritorio con Cénit arriba y Nimbo abajo. En esta fase, Cénit y Nimbo son paneles de Plasma bien configurados; los componentes propios llegan en la Fase 2.
+- Al encender: el eclipse del logotipo, con la luz que asoma detrás del disco, la pantalla de inicio de sesión Áurea y un escritorio con Cénit arriba y Nimbo abajo. En esta fase, Cénit y Nimbo son paneles de Plasma bien configurados; los componentes propios llegan en la Fase 2.
 - Tema Día y Noche, iconos base, cursores Pluma, sonidos y cuatro fondos Cielos.
 - Actualizaciones de una pieza: `bootc upgrade` instala la imagen nueva al reiniciar y `bootc rollback` vuelve a la anterior.
 - Apps esenciales instaladas como Flatpak.
@@ -35,11 +35,11 @@ flowchart LR
 | E1 | Imagen base y variantes | `image/Containerfile` parte de `ghcr.io/ublue-os/kinoite-main:45`, fijada por digest. Dos variantes: `lucius` y `lucius-nvidia` (módulos abiertos de `akmods-nvidia-open`). `lucius-nvidia-legacy` (GTX 900 y 1000) solo si la verificación de `akmods-nvidia-lts` sale bien o si tu PC la necesita. |
 | E2 | CI de imágenes | Workflow que construye las dos variantes, ejecuta `bootc container lint`, firma con cosign y publica en ghcr.io. Se lanza con cada cambio que afecta a la imagen (no con los de documentación o diseño) y a mano. No hay construcción diaria: Renovate propone cada lunes el digest nuevo de la base, y ese cambio es el que lanza la construcción. |
 | E3 | ISO e imagen de VM | Workflow bajo demanda con bootc-image-builder: ISO instalable (Anaconda) y disco qcow2 para QEMU. La receta `just iso` también la genera en un PC con Linux y Podman. |
-| E4 | Marca del sistema | `os-release` propio (`NAME="LUCIUS"`, `ID=lucius`, `ID_LIKE="fedora"`), logotipo provisional (capitales romanas con una aureola sobre la «I»), «Acerca de este sistema» con datos de LUCIUS y ningún logotipo de Fedora a la vista. |
+| E4 | Marca del sistema | `os-release` propio (`NAME="LUCIUS"`, `ID=lucius`, `ID_LIKE="fedora"`), el [logotipo Eclipse](../../design/marca/README.md) (elegido el 22-12-2026; sustituye a las capitales romanas con aureola del plan inicial), «Acerca de este sistema» con datos de LUCIUS y ningún logotipo de Fedora a la vista. |
 | E5 | Generador de tema | `tools/aurea_build.py` (biblioteca estándar de Python) convierte los tokens en esquemas de color Áurea Día y Noche (`.colors`), los colores del estilo de Plasma y la decoración de ventanas. Se ejecuta al construir la imagen, y un test comprueba que lo generado coincide con los tokens. |
 | E6 | Escritorio Áurea | Paquete de aspecto `org.lucius.aurea`: Cénit (panel superior con menú global, bandeja y reloj) y Nimbo (panel inferior flotante solo con iconos). Además: Inter y JetBrains Mono, desenfoque activado, velocidad de animación ajustada a los tokens y controles de ventana a la izquierda. |
-| E7 | Decoración de ventanas | Tema de decoración con las tres luces (oro rosa, champán y celeste), radio de 12 px y sombras de los tokens. Primera versión como tema Aurorae (SVG); si su rendimiento no basta, se adelanta la decoración nativa prevista para la Fase 2. |
-| E8 | Arranque e inicio de sesión | Tema de Plymouth (un punto de luz que se abre en aureola y revela el logotipo) y tema de Plasma Login Manager, el gestor que trae Fedora 45 (comprobado el 21-12-2026: `plasma-login-manager` 6.8.4, sin SDDM). |
+| E7 | Decoración de ventanas | Tema de decoración con las tres luces (oro rosa, champán y celeste), radio de 20 px (12 px si no sale limpio en la VM) y sombras de los tokens. Primera versión como tema Aurorae (SVG), [dibujada el 22-12-2026](../../theme/aurorae/README.md); si su rendimiento no basta, se adelanta la decoración nativa prevista para la Fase 2. |
+| E8 | Arranque e inicio de sesión | Tema de Plymouth (la luz asoma detrás del disco hasta formar el logotipo Eclipse) y tema de Plasma Login Manager, el gestor que trae Fedora 45 (comprobado el 21-12-2026: `plasma-login-manager` 6.8.4, sin SDDM). |
 | E9 | Cursores, iconos, sonidos y Cielos | Cursores Pluma (SVG convertidos a Xcursor en la construcción), set base de iconos Áurea para las apps del sistema (el resto hereda de Breeze), tema de sonidos (arranque «Acorde de Luz» de menos de 2 s, notificación, error y papelera) y cuatro Cielos: alba, día, ocaso y noche estrellada, con variantes clara y oscura. Todo original, generado por código o dibujado para LUCIUS. |
 | E10 | Controladores y códecs | Heredados de la base y verificados: Mesa con aceleración de video, códecs de FFmpeg completos e `intel-media-driver`; en `lucius-nvidia`, `libva-nvidia-driver` y los módulos firmados. |
 | E11 | Apps esenciales | Las del sistema van en la imagen: Arca (Dolphin, por ahora), Terminal (Konsole), Ajustes y Edén (Discover). En el primer arranque, un servicio instala desde Flathub Firefox, Gwenview, Okular, KCalc y Ark. Si la base ya trae alguna de estas apps como paquete RPM, se quita de la imagen para no duplicarla. |
@@ -77,10 +77,12 @@ Para una persona a tiempo parcial (10–15 h por semana) con ayuda de Claude Cod
 
 ## Progreso
 
-| Hito | Estado el 21-12-2026 | Evidencia |
+| Hito | Estado el 22-12-2026 | Evidencia |
 |---|---|---|
 | M1 · Imagen mínima | **En curso.** La CI construye `lucius`, pasa `bootc container lint` y la arranca en QEMU/KVM hasta la pantalla gráfica del primer arranque. Falta publicarla y firmarla, que necesita la clave de firma. | Workflow «Imagen» de GitHub Actions: informe y captura de la prueba de arranque como artefacto de cada ejecución. |
-| M2 a M4 | Pendientes | — |
+| M2 · Marca y tema | **En curso**, en la rama `asistente-ia`. Hecho: el generador del tema (E5), los paneles, las tipografías y los botones (E6), la decoración con las tres luces (E7), el logotipo, los iconos, dos Cielos, la pantalla de carga, el español de fábrica, y `os-release` y «Acerca de este sistema» con el nombre de LUCIUS (E4). Falta tu aprobación. | [El tema Áurea en KDE](../diseno/TEMA.md); el recorrido por el escritorio de una cuenta nueva en la VM, con 66 de 66 comprobaciones (Imagen 51168335495), y sus [capturas](../../README.md). |
+| M3 · Arranque, cursores, sonidos y Cielos | **En curso**, en la rama `asistente-ia`. Hecho: la pantalla de arranque y de apagado, el inicio de sesión, el bloqueo y el asistente del primer arranque con nuestra noche (E8), los iconos y dos Cielos. Faltan los cursores, los sonidos y dos Cielos (E9). | [Del encendido a la primera sesión](../diseno/TEMA.md#del-repositorio-a-la-primera-sesión); las capturas del workflow «Imagen». |
+| M4 · ISO y NVIDIA | Pendiente | — |
 
 Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI: 2 CPU, 4 GB de RAM y sin GPU, sobre un AMD EPYC 7763):
 
@@ -89,16 +91,16 @@ Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI
 - **Base:** kernel 7.3.9, Plasma y KWin 6.8.4, Plasma Login Manager 6.8.4 (sin SDDM), Mesa 26.2.8, bootc 1.17.1 y Podman 6.2.1. La imagen ocupa 8,5 GB.
 - **Servicios:** zram, systemd-oomd, tuned y RealtimeKit arrancan sin errores.
 - **Un fallo, ya corregido:** en la primera prueba, `mcelog.service` falló porque solo entiende los procesadores Intel y el ejecutor de la CI usa uno de AMD. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual (`image/build/30-hardware-quirks.sh`); la segunda prueba, sobre el commit `2e8fbea`, terminó sin unidades fallidas.
-- **Para M2:** el primer arranque abre el asistente de Plasma que crea el primer usuario («Welcome to Plasma Desktop · Begin Setup»), en inglés y con «Powered by Fedora Remix» al pie. Ese asistente hace falta, pero con la marca de E4 tiene que decir LUCIUS y salir en español. Probablemente toma el nombre de `os-release`; se comprueba en M2. La Bienvenida propia llega en la Fase 2.
+- **Para M2:** el primer arranque abre el asistente de Plasma que crea el primer usuario («Welcome to Plasma Desktop · Begin Setup»), en inglés y con «Powered by Fedora Remix» al pie. Ese asistente hace falta. **En M2 ya sale en español.** El pie toma el nombre de `os-release`, así que con E4 dice LUCIUS. El título «Plasma Desktop» está escrito dentro del programa de KDE, pero sus traducciones no: el saludo con el nombre de LUCIUS está en once idiomas, y en inglés de Estados Unidos se queda el de KDE. La Bienvenida propia llega en la Fase 2.
 
-**Diseño.** Áurea v1 «Luz y cristal» ([propuesta](../../design/aurea/v1/README.md)) cambia los valores que usarán E5 a E9: materiales Cristal, Velo y Sólido, cuatro acentos, iconos y Cielos en 3D. Si la apruebas, pasa a los tokens antes de M2.
+**Diseño.** Áurea v1 «Luz y cristal» ([propuesta](../../design/aurea/v1/README.md)) ya está en los tokens, de los que sale el tema: materiales Cristal, Velo y Sólido, cinco acentos, iconos y Cielos en 3D. Espera tu aprobación.
 
 ## Riesgos
 
 | Riesgo | Mitigación |
 |---|---|
 | Los ejecutores de GitHub tienen poco disco para construir imágenes de sistema. | Liberar espacio al empezar el trabajo, como hace Universal Blue, y construir las variantes en trabajos separados. |
-| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) se agotan pronto: cada construcción con prueba de arranque tarda unos 45 minutos, así que caben unas 40 al mes. Además, cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Mientras siga privado, los cambios de documentación y de diseño no lanzan la construcción. |
+| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) se agotan pronto: cada construcción con prueba de arranque tarda unos 30 minutos, así que caben unas 60 al mes. Además, cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Mientras siga privado, los cambios de documentación y de diseño no lanzan la construcción. |
 | La ISO, de varios GB, puede no caber en los artefactos de Actions o en una publicación de GitHub. | Comprobarlo en M4; alternativas: generarla con `just iso` en un PC con Linux, o subirla a un almacenamiento externo. |
 | Inscribir la clave MOK de NVIDIA confunde la primera vez. | Guía con capturas; la pantalla de MokManager se explica paso a paso. |
 | Plasma en una VM va lento sin aceleración 3D. | Usar virtio-gpu con aceleración donde se pueda; la fluidez solo se juzga en hardware real. |

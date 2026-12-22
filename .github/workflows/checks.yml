@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Fast checks that run on every change: design tokens, tests, generated files,
+# documentation links, Uriel's Rust code, scripts, workflows and licences. The
+# image itself is built by build.yml.
+name: Comprobaciones
+
+on:
+  push:
+    branches-ignore:
+      - evidencias
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: Tokens y documentación (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Contraste y estructura de los tokens
+        run: python tools/check_contrast.py
+
+      - name: Tests de las herramientas
+        run: python -m unittest discover -s tools -v
+
+      - name: Tests de los scripts de la imagen
+        run: python -m unittest discover -s tests/image -v
+
+      - name: Tests de la prueba en máquina virtual
+        run: python -m unittest discover -s tests/vm -v
+
+      - name: Tests del laboratorio de IA (suite sintética y evaluador)
+        run: python -m unittest discover -s ia/tests -v
+
+      - name: Enlaces internos de la documentación
+        run: python tools/check_links.py
+
+      - name: Los archivos generados están al día
+        run: |
+          python tools/check_contrast.py --markdown > design/aurea/CONTRASTE.md
+          python tools/preview_tokens.py
+          git diff --exit-code -- design/aurea/CONTRASTE.md design/aurea/preview.html
+
+  dtcg:
+    name: Formato DTCG (Terrazzo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Validar las cuatro combinaciones de tokens
+        run: tools/check_dtcg.sh
+
+  rust:
+    name: Uriel (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUST_VERSION: "1.97.0"
+      CARGO_DENY_VERSION: "0.22.3"
+      # sha256 of cargo-deny-0.22.3-x86_64-unknown-linux-musl.tar.gz, as published
+      # with the release.
+      CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
+      CARGO_TERM_COLOR: always
+    defaults:
+      run:
+        working-directory: services
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
+          rustup override set "$RUST_VERSION"
+          rustc --version
+
+      - name: Formato (rustfmt)
+        run: cargo fmt --all --check
+
+      - name: Avisos (clippy)
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Tests
+        run: cargo test --workspace --locked
+
+      - name: De extremo a extremo (D-Bus, proveedor simulado, servidor falso, guardia de coste)
+        run: |
+          cargo build --workspace --locked
+          tests/e2e.sh
+
+      - name: Leer la pantalla (una ventana de GTK y un KWin de mentira)
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
+            at-spi2-core gir1.2-gtk-3.0 python3-gi xvfb > /dev/null
+          tests/atspi.sh
+
+      - name: El laboratorio escribe la pantalla igual que Uriel
+        working-directory: .
+        env:
+          URIEL_PARITY: "1"
+        run: python3 -m unittest discover -s ia/tests -p test_parity.py -v
+
+      - name: Dependencias (cargo-deny)
+        run: |
+          archive="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -sSfL -o "$RUNNER_TEMP/$archive.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/$archive.tar.gz"
+          echo "${CARGO_DENY_SHA256}  $RUNNER_TEMP/$archive.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$archive.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/$archive/cargo-deny" --manifest-path Cargo.toml check
+
+  scripts:
+    name: Scripts y workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ACTIONLINT_VERSION: v1.7.12
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Scripts de shell (ShellCheck)
+        run: |
+          shellcheck --version | head -n 2
+          shellcheck .github/scripts/*.sh image/build/*.sh tests/vm/*.sh tools/*.sh \
+            services/tests/*.sh
+
+      - name: Workflows (actionlint)
+        run: |
+          GOBIN="$RUNNER_TEMP/bin" GOTOOLCHAIN=auto \
+            go install "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}"
+          "$RUNNER_TEMP/bin/actionlint" -color
+
+  licenses:
+    name: Licencias (REUSE)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cada archivo tiene licencia y copyright
+        run: pipx run reuse==6.3.0 lint
