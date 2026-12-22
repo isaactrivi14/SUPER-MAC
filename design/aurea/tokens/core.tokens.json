@@ -1848,9 +1848,9 @@
     }
   },
   "material": {
-    "$description": "Materiales de las superficies. Se elige uno en Ajustes: Cristal, Velo (por defecto) o Sólido; los menús, avisos y diálogos usan Cristal denso con Cristal y con Velo. KWin aplica un solo desenfoque y una sola saturación a todo el escritorio: los del material elegido.",
+    "$description": "Materiales de las superficies. Se elige uno en Ajustes: Cristal, Velo (por defecto) o Sólido. Con Cristal, las superficies que solo llevan texto principal usan Cristal fino; los menús, avisos y diálogos usan Cristal denso con Cristal y con Velo. KWin aplica un solo desenfoque y una sola saturación a todo el escritorio: los del material elegido.",
     "glass": {
-      "$description": "Cristal: el más transparente. Cénit, Nimbo, widgets y paneles",
+      "$description": "Cristal: el más transparente que admite texto secundario. Lux, barras laterales y paneles",
       "tint": {
         "$value": "{color.surface.glass}",
         "$type": "color"
@@ -1867,6 +1867,36 @@
         "$value": 1.9,
         "$type": "number",
         "$description": "Multiplicador de saturación del fondo (+90 %), el «Saturation» de KWin"
+      },
+      "noise": {
+        "$value": 0.02,
+        "$type": "number",
+        "$description": "Grano para evitar bandas (2 %)"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color",
+        "$description": "Luz cenital: borde interior de 1 px en el lado superior"
+      }
+    },
+    "glass-thin": {
+      "$description": "Cristal fino: solo con Cristal y solo con texto principal. Cénit, Nimbo, widgets y la base del Centro de control",
+      "tint": {
+        "$value": "{color.surface.glass-thin}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "El mismo desenfoque que Cristal"
+      },
+      "saturation": {
+        "$value": 1.9,
+        "$type": "number",
+        "$description": "La misma saturación que Cristal"
       },
       "noise": {
         "$value": 0.02,

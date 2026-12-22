@@ -30,6 +30,19 @@
         },
         "$description": "Cristal: Nube al 70 %, con desenfoque"
       },
+      "glass-thin": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.52,
+          "hex": "#ffffff"
+        },
+        "$description": "Cristal fino: Nube al 52 %, con desenfoque. Solo texto principal"
+      },
       "glass-thick": {
         "$value": {
           "colorSpace": "srgb",

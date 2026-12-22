@@ -6,12 +6,12 @@ Mínimos de WCAG 2.2 AA: 4,5:1 para texto normal y 3:1 para texto grande y para 
 
 | Tema | Perfil | Tokens | Pares | Fallos | Peor margen |
 |---|---|---:|---:|---:|---|
-| Día | Estándar | 358 | 186 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Esencial | 358 | 186 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Luz pura | 358 | 186 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
-| Noche | Estándar | 358 | 186 | 0 | 3.34:1 (mín. 3.0) · Texto secundario sobre cristal, peor fondo (solo textos no esenciales) |
-| Noche | Esencial | 358 | 186 | 0 | 5.07:1 (mín. 4.5) · Texto del Estudio Código sobre superficie elevada |
-| Noche | Luz pura | 358 | 186 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
+| Día | Estándar | 364 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Esencial | 364 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Luz pura | 364 | 189 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
+| Noche | Estándar | 364 | 189 | 0 | 4.76:1 (mín. 4.5) · Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets) |
+| Noche | Esencial | 364 | 189 | 0 | 5.07:1 (mín. 4.5) · Texto del Estudio Código sobre superficie elevada |
+| Noche | Luz pura | 364 | 189 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
 
 Paridad Día/Noche: sin diferencias.
 
@@ -205,6 +205,9 @@ Paridad Día/Noche: sin diferencias.
 | Texto del segmento elegido en una superficie elevada | `text.primary` #16181F | `control.thumb` sobre `background.raised` #FFFFFF | ✅ 17.73:1 (mín. 4.5) |
 | Icono de acento sobre Velo, peor fondo | `accent.base` #2459D6 | `surface.veil` (peor fondo) #D6D6D6 | ✅ 4.17:1 (mín. 3.0) |
 | Icono sobre el relleno de un deslizador del Centro de control | `control.on-knob` #545A69 | `control.knob` #FFFFFF | ✅ 6.90:1 (mín. 3.0) |
+| Texto principal sobre cristal fino | `text.primary` #16181F | `surface.glass-thin` #FDFCFA | ✅ 17.24:1 (mín. 4.5) |
+| Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets) | `text.primary` #16181F | `surface.glass-thin` (peor fondo) #858585 | ✅ 4.78:1 (mín. 4.5) |
+| Anillo de foco sobre cristal fino | `focus.ring` #2459D6 | `surface.glass-thin` #FDFCFA | ✅ 5.88:1 (mín. 3.0) |
 
 ## Noche · Estándar
 
@@ -396,4 +399,7 @@ Paridad Día/Noche: sin diferencias.
 | Texto del segmento elegido en una superficie elevada | `text.primary` #F4F2FA | `control.thumb` sobre `background.raised` #3C415D | ✅ 8.96:1 (mín. 4.5) |
 | Icono de acento sobre Velo, peor fondo | `accent.base` #8FB1FF | `surface.veil` (peor fondo) #363B56 | ✅ 5.18:1 (mín. 3.0) |
 | Icono sobre el relleno de un deslizador del Centro de control | `control.on-knob` #0C1024 | `control.knob` #F4F2FA | ✅ 16.97:1 (mín. 3.0) |
+| Texto principal sobre cristal fino | `text.primary` #F4F2FA | `surface.glass-thin` #121732 | ✅ 15.83:1 (mín. 4.5) |
+| Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets) | `text.primary` #F4F2FA | `surface.glass-thin` (peor fondo) #676B7F | ✅ 4.76:1 (mín. 4.5) |
+| Anillo de foco sobre cristal fino | `focus.ring` #8FB1FF | `surface.glass-thin` #121732 | ✅ 8.28:1 (mín. 3.0) |
 

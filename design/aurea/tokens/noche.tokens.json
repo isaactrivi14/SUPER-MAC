@@ -30,6 +30,19 @@
         },
         "$description": "Cristal: Bóveda al 72 %, con desenfoque"
       },
+      "glass-thin": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
+          "alpha": 0.65,
+          "hex": "#151b3a"
+        },
+        "$description": "Cristal fino: Bóveda al 65 %, con desenfoque. Solo texto principal"
+      },
       "glass-thick": {
         "$value": {
           "colorSpace": "srgb",

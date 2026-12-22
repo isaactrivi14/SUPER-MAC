@@ -34,7 +34,7 @@ STEP = 0.005
 MAX_ROUNDS = 400
 FILLS = ("fill", "fill-hover", "fill-pressed")
 ACCENTS = ("celeste", "rosa", "violeta", "grafito", "oro")
-OPAQUE_SURFACES = ("glass", "glass-thick", "veil")
+OPAQUE_SURFACES = ("glass", "glass-thin", "glass-thick", "veil")
 THEME_TEXT = {"dia": "Día", "noche": "Noche"}
 
 

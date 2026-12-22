@@ -1143,6 +1143,25 @@
       "bg": "color.control.knob",
       "min": 3.0,
       "use": "Icono sobre el relleno de un deslizador del Centro de control"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets)",
+      "over": "worst"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.glass-thin",
+      "min": 3.0,
+      "use": "Anillo de foco sobre cristal fino"
     }
   ]
 }
