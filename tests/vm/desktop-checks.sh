@@ -211,7 +211,7 @@ window_says() { grep -qF -- "$1" <<< "$(uriel screen --compact 2> /dev/null)"; }
 
 step_about() {
     launch systemsettings kcm_about-distro
-    check about-name within 30 window_says "LUCIUS $(. /etc/os-release; echo "$VERSION_ID")"
+    check about-name within 30 window_says "LUCIUS $(sed -n 's/^VERSION_ID=//p' /etc/os-release)"
     check about-base window_says "basado en Fedora Linux"
 }
 
