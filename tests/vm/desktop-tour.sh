@@ -20,7 +20,11 @@ click_on() {
 }
 
 desktop_tour() {
+    # The night of the first-boot wizard has come to the account, and now it changes to the day.
     desktop ready
+    desktop look noche
+    shoot primer-escritorio
+    desktop change dia
     desktop look dia
     shoot escritorio-dia
 
@@ -67,7 +71,7 @@ desktop_tour() {
     shoot bloqueo-cuenta
     desktop unlock
 
-    desktop night
+    desktop change noche
     desktop look noche
     desktop open terminal arca
     desktop read arca

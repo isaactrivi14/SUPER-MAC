@@ -3,17 +3,18 @@
 #
 # Boot test for a LUCIUS image (Phase 1, acceptance criterion CA2).
 #
-# 1. Adds a test-only layer to the image (SSH and sudo for a throwaway user).
-# 2. Builds a qcow2 disk with bootc-image-builder.
+# 1. Adds a test-only layer to the image (SSH, with a throwaway key).
+# 2. Installs it on a new disk, with its own bootc (tests/vm/make-disk.sh).
 # 3. Boots it in QEMU with UEFI firmware, with KVM when available.
-# 4. Logs in over SSH with a throwaway key and checks that systemd finishes
+# 4. Logs in over SSH with that key and checks that systemd finishes
 #    booting, that there are no failed units and that graphical.target is active.
 # 5. Checks Uriel (tests/vm/uriel-checks.sh) against a fake model server on the
 #    host (services/tests/fake_openai.py), which the VM reaches at 10.0.2.2.
-# 6. Looks at what a new computer shows: the boot screen (tests/vm/boot_screen.py), the
-#    first-boot wizard, where it chooses the night, and the login screen.
-# 7. Enters the first session of a new account and takes a tour of the desktop: the theme,
-#    some applications and Uriel's bar (tests/vm/desktop-tour.sh and desktop-checks.sh).
+# 6. Does what somebody does with a new computer: it looks at the boot screen
+#    (tests/vm/boot_screen.py), goes through the first-boot wizard, where it chooses the
+#    night and makes an account, and logs in with its password (tests/vm/first-boot.sh).
+# 7. Takes a tour of the desktop in that first session: the theme, some applications and
+#    Uriel's bar (tests/vm/desktop-tour.sh and desktop-checks.sh).
 # 8. Saves report.txt, serial.log and the pictures of the screen in OUTPUT_DIR.
 #
 # Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3; with
@@ -21,7 +22,7 @@
 # Usage: sudo tests/vm/boot-test.sh IMAGE OUTPUT_DIR
 #   IMAGE       a bootc image in root's container storage, e.g. localhost/lucius:ci
 #   OUTPUT_DIR  where the results are written
-# Optional environment: WORK_DIR, BIB_IMAGE, VM_CPUS, VM_MEMORY_MB, SSH_PORT.
+# Optional environment: WORK_DIR, VM_CPUS, VM_MEMORY_MB, SSH_PORT.
 set -euo pipefail
 
 image="${1:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
@@ -29,7 +30,6 @@ out="${2:?usage: boot-test.sh IMAGE OUTPUT_DIR}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 work="$(mktemp -d "${WORK_DIR:-/var/tmp}/boot-test.XXXXXX")"
-bib_image="${BIB_IMAGE:-quay.io/centos-bootc/bootc-image-builder:latest}"
 # By default the VM gets all CPUs but one (2 to 4) and 4 GB of RAM, or less
 # on small hosts, so that the host keeps about 2.5 GB.
 host_cpus="$(nproc)"
@@ -41,8 +41,8 @@ default_memory_mb=$(( host_memory_mb - 2560 ))
 cpus="${VM_CPUS:-$default_cpus}"
 memory_mb="${VM_MEMORY_MB:-$default_memory_mb}"
 ssh_port="${SSH_PORT:-2222}"
-user=tester
-newcomer=newcomer  # the new account that uses the desktop
+tester=tester  # for the checks of Uriel, before there is anybody else
+account=alba  # who the new computer is for
 test_image=localhost/lucius-boot-test:latest
 
 mkdir -p "$out"
@@ -85,33 +85,13 @@ log "Imagen: $image"
 start=$(date +%s)
 ssh-keygen -q -t ed25519 -N '' -C boot-test -f "$work/id_ed25519"
 podman build --quiet --build-arg BASE_IMAGE="$image" --tag "$test_image" \
-    --file "$here/Containerfile" "$here" > /dev/null
-
-cat > "$work/config.toml" <<EOF
-[[customizations.user]]
-name = "$user"
-key = "$(cat "$work/id_ed25519.pub")"
-groups = ["wheel"]
-
-[[customizations.user]]
-name = "$newcomer"
-key = "$(cat "$work/id_ed25519.pub")"
+    --build-arg SSH_KEY="$(cat "$work/id_ed25519.pub")" --file "$here/Containerfile" "$here" > /dev/null
 
 # With a serial console Plymouth writes there, and draws nothing.
-[customizations.kernel]
-append = "console=tty0 console=ttyS0,115200n8 plymouth.ignore-serial-consoles"
-EOF
-
-mkdir -p "$work/output"
-podman run --rm --privileged --pull=newer \
-    --security-opt label=type:unconfined_t \
-    -v "$work/config.toml:/config.toml:ro" \
-    -v "$work/output:/output" \
-    -v /var/lib/containers/storage:/var/lib/containers/storage \
-    "$bib_image" --type qcow2 --rootfs btrfs "$test_image"
-disk="$work/output/qcow2/disk.qcow2"
-[[ -f "$disk" ]] || { log "ERROR: bootc-image-builder no generó $disk"; exit 1; }
-log "Disco qcow2 creado en $(elapsed "$start") s ($(du -h "$disk" | cut -f1) en disco)"
+disk="$work/disk.raw"
+"$here/make-disk.sh" "$test_image" "$disk" \
+    console=tty0 console=ttyS0,115200n8 plymouth.ignore-serial-consoles
+log "Sistema instalado en un disco nuevo en $(elapsed "$start") s ($(du -h "$disk" | cut -f1) en uso)"
 
 # -------------------------------------------------------------------- boot VM
 ovmf_code="$(find_file /usr/share/OVMF/OVMF_CODE_4M.fd /usr/share/OVMF/OVMF_CODE.fd \
@@ -133,7 +113,7 @@ qemu-system-x86_64 \
     -machine q35,accel="$accel" -cpu "$cpu" -smp "$cpus" -m "$memory_mb" \
     -drive if=pflash,format=raw,readonly=on,file="$ovmf_code" \
     -drive if=pflash,format=raw,file="$work/OVMF_VARS.fd" \
-    -drive file="$disk",if=virtio,format=qcow2 \
+    -drive file="$disk",if=virtio,format=raw,cache=unsafe \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:"$ssh_port"-:22 \
     -device virtio-net-pci,netdev=net0 \
     -device virtio-vga,xres=1920,yres=1080 \
@@ -148,9 +128,10 @@ watch_pid=$!
 
 ssh_opts=(-i "$work/id_ed25519" -p "$ssh_port" -o BatchMode=yes -o ConnectTimeout=10
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
-# Runs a command line inside the VM; it is expanded there, not here.
+# as ACCOUNT COMMAND: runs a command line inside the VM; it is expanded there, not here.
 # shellcheck disable=SC2029
-vm() { ssh "${ssh_opts[@]}" "$user@127.0.0.1" "$@"; }
+as() { ssh "${ssh_opts[@]}" "$1@127.0.0.1" "${@:2}"; }
+vm() { as root "$@"; }
 
 deadline=$(( start + wait_minutes * 60 ))
 until vm true 2> /dev/null; do
@@ -181,7 +162,7 @@ echo "${failed:-ninguna}" >> "$report"
 while read -r unit _; do
     [[ -n "$unit" ]] || continue
     printf '\n-- journalctl -u %s\n' "$unit" >> "$report"
-    vm "sudo journalctl -b --no-pager -o short-monotonic -n 40 -u '$unit'" >> "$report" 2>&1 || true
+    vm "journalctl -b --no-pager -o short-monotonic -n 40 -u '$unit'" >> "$report" 2>&1 || true
 done <<< "$failed"
 
 section "Sistema"
@@ -199,7 +180,7 @@ vm "rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' kernel plasma-workspa
     echo \"Union: \$(rpm -qf /usr/lib64/qt6/plugins/styles/UnionWidgetsStyle.so)\"" >> "$report" 2>&1 || true
 
 section "bootc status"
-vm 'sudo bootc status' >> "$report" 2>&1 || true
+vm 'bootc status' >> "$report" 2>&1 || true
 
 section "Tiempo de arranque"
 vm 'systemd-analyze; systemd-analyze blame | head -n 15' >> "$report" 2>&1 || true
@@ -220,7 +201,10 @@ done
 uriel_checks=""
 if [[ -s "$work/fake-port" ]]; then
     fake_port="$(cat "$work/fake-port")"
-    uriel_checks="$(vm "FAKE_PORT=$fake_port bash -s" < "$here/uriel-checks.sh" 2>&1 || true)"
+    # The account goes afterwards: a new computer has none.
+    vm "useradd --create-home --uid 1500 $tester"
+    uriel_checks="$(as "$tester" "FAKE_PORT=$fake_port bash -s" < "$here/uriel-checks.sh" 2>&1 || true)"
+    vm "loginctl terminate-user $tester; sleep 2; userdel --remove --force $tester" > /dev/null 2>&1 || true
 else
     log "ERROR: el servidor de modelos de prueba no arrancó"
 fi
@@ -276,15 +260,9 @@ dark() {
     check "$1" test "$brightness" -lt 150
 }
 keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
-# shellcheck disable=SC2029
-as_newcomer() { ssh "${ssh_opts[@]}" "$newcomer@127.0.0.1" "$@"; }
 desktop() {
     printf '\n-- desktop-checks.sh %s\n' "$*"
-    as_newcomer "bash -s -- $*" < "$here/desktop-checks.sh" 2>&1 || true
-}
-# The login manager reads its settings when it starts.
-enter_screen() {
-    vm 'sudo systemctl reset-failed display-manager.service; sudo systemctl restart display-manager.service' || true
+    as "$account" "bash -s -- $*" < "$here/desktop-checks.sh" 2>&1 || true
 }
 vm_within() {
     local end=$(( $(date +%s) + $1 ))
@@ -300,58 +278,32 @@ watch_pid=""
 watched arranque
 check boot-is-graphical vm 'grep -w rhgb /proc/cmdline | grep -w quiet'
 
-# KDE's first-boot wizard has the screen until somebody finishes it. Its first page has a
-# button, and the next ones the button of the corner; the third page is ours: Day and Night.
-check wizard-running vm_within 120 'pgrep -u plasma-setup -x plasma-setup'
-shoot asistente-bienvenida 12
-keys press ret
-sleep 3
-keys click 1276 888
-sleep 2
-keys click 1276 888
-shoot asistente-dia
-keys click 1110 500
-shoot asistente-noche 6
-check wizard-night vm 'sudo grep -x LookAndFeelPackage=org.lucius.aurea.noche /run/plasma-setup/.config/kdeglobals'
-
-vm 'sudo touch /etc/plasma-setup-done; sudo rm -f /etc/plasmalogin.conf.d/99-plasma-setup.conf' || true
-enter_screen
-vm_within 60 'pgrep -f "[p]lasma-login-greeter"' || log "AVISO: no aparece la pantalla de inicio de sesión"
-shoot inicio-de-sesion 20
-dark login-night
-# With a key, the clock leaves its place to the account and its password.
-keys press shift
-shoot inicio-de-sesion-cuenta
-
-vm "sudo mkdir -p /etc/plasmalogin.conf.d; printf '[Autologin]\nUser=$newcomer\nSession=plasma\n' \
-    | sudo tee /etc/plasmalogin.conf.d/50-boot-test.conf" > /dev/null || true
-start=$(date +%s)
-enter_screen
-if vm_within 180 "pgrep -u $newcomer -x plasmashell"; then
-    log "Sesión nueva: plasmashell en marcha a los $(elapsed "$start") s de entrar"
-    as_newcomer 'cat > session_check.py' < "$repo/shell/uriel/tests/session_check.py" || true
+# shellcheck source=tests/vm/first-boot.sh
+source "$here/first-boot.sh"
+if first_boot "$account" Alba lucius2026; then
+    as "$account" 'cat > session_check.py' < "$repo/shell/uriel/tests/session_check.py" || true
     # shellcheck source=tests/vm/desktop-tour.sh
     source "$here/desktop-tour.sh"
     desktop_tour >> "$work/desktop.txt" 2>&1 || true
 else
     log "ERROR: la cuenta nueva no llega al escritorio"
     check first-session false
-    vm 'sudo journalctl -b --no-pager -o short-monotonic -n 80 -u display-manager.service' >> "$work/desktop.txt" 2>&1 || true
+    vm 'journalctl -b --no-pager -o short-monotonic -n 80 -u display-manager.service' >> "$work/desktop.txt" 2>&1 || true
 fi
 
 section "Memoria al terminar, con el escritorio abierto (MB)"
 vm 'free -m' >> "$report" 2>&1 || true
 section "Programas que se han cerrado con un error"
 # shellcheck disable=SC2016  # expanded inside the VM
-crashes="$(vm 'sudo coredumpctl list --no-pager --no-legend | while read -r _ day time _ pid uid _ what; do
-    echo "$day $time $(id -nu "$uid") $pid $what"; done' 2> /dev/null || true)"
+crashes="$(vm 'coredumpctl list --no-pager --no-legend | while read -r _ day time _ pid uid _ what; do
+    echo "$day $time $(id -nu "$uid" 2> /dev/null || echo "$uid") $pid $what"; done' 2> /dev/null || true)"
 echo "${crashes:-ninguno}" >> "$report"
 
 # It turns off with the same screen, backwards. In a machine without discs to wait for, that
 # can take less than what there is between two looks, so it is not a condition.
 python3 "$here/boot_screen.py" "$work/qmp.sock" "$work" apagado 60 > "$work/apagado.txt" 2>&1 &
 watch_pid=$!
-vm 'sudo systemctl poweroff' > /dev/null 2>&1 || true
+vm 'systemctl poweroff' > /dev/null 2>&1 || true
 wait "$watch_pid" || true
 watch_pid=""
 watched apagado
