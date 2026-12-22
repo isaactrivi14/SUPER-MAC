@@ -30,6 +30,8 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 189 pares de contraste en cada una.
 - Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
 - El tema del escritorio (`theme/`, `docs/diseno/TEMA.md`): colores, cristal de los paneles, tema global con Cénit y Nimbo, decoración de ventanas con las tres luces, controles de las aplicaciones con Union, 24 iconos en 3D y 208 de línea, la barra de herramientas de Dolphin y la pantalla de carga con el Eclipse. Lo generan `tools/aurea_build.py`, `tools/aurea_aurorae.py` y `tools/aurea_icons.py`.
+- El sistema se llama LUCIUS: `os-release` dice «LUCIUS 45 (Alba)», con Fedora como base, y «Acerca de este sistema» enseña el icono y sus datos (`image/build/22-os-release.sh`).
+- Cénit dice en negrita qué aplicación se está usando, y Nimbo separa la papelera con una línea (`theme/plasmoids/`).
 - La imagen instala el tema, las tipografías Inter y JetBrains Mono, los fondos y la barra de Uriel (`image/build/50-aurea.sh`, `image/build/60-uriel-bar.sh`), y sale en español hasta que se elija otro idioma (`image/build/25-language.sh`).
 - La prueba de la VM pasa por el asistente del primer arranque y el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
 - ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.

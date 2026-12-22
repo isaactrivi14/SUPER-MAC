@@ -43,6 +43,7 @@ fi
 copy theme/plasma/color-schemes /usr/share/color-schemes
 copy theme/plasma/desktoptheme /usr/share/plasma/desktoptheme
 copy theme/plasma/look-and-feel /usr/share/plasma/look-and-feel
+copy theme/plasmoids /usr/share/plasma/plasmoids
 copy theme/plasma/union /usr/share/union/styles
 for decoration in "$ctx"/theme/aurorae/lucius-*; do
     copy "theme/aurorae/${decoration##*/}" "/usr/share/aurorae/themes/${decoration##*/}"

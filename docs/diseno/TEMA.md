@@ -11,6 +11,7 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 | Barra de título y las tres luces | [`theme/aurorae/`](../../theme/aurorae/README.md) | [`tools/aurea_aurorae.py`](../../tools/aurea_aurorae.py) |
 | Símbolo de LUCIUS | [`design/marca/`](../../design/marca/README.md) | [`tools/lucius_logo.py`](../../tools/lucius_logo.py) |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
+| Nombre de la aplicación en Cénit y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
 | Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
 
 ```sh
@@ -40,7 +41,7 @@ Union no tiene degradados ni sombras interiores, y una regla no distingue el pri
 
 ## Paneles
 
-- **Cénit** es un panel de Plasma de 30 px con el menú global. **Nimbo** es otro de 76 px, flotante y centrado, con los iconos cada 66 px. Los crea el tema global en la primera sesión.
+- **Cénit** es un panel de Plasma de 30 px: el logotipo, el nombre de la aplicación en uso, su menú global, la bandeja y el reloj. **Nimbo** es otro de 76 px, flotante y centrado, con los iconos cada 66 px y una línea antes de la papelera. Los crea el tema global en la primera sesión.
 - El cristal son las nueve piezas de cada SVG: tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás, y las de `solid/` cuando una ventana toca el panel.
 - Los márgenes van por cada borde de la pantalla. Sin ellos, Plasma toma el tamaño de la esquina y dibuja la papelera a 22 px.
 
@@ -67,6 +68,7 @@ Son 1053 dibujos y 2311 nombres más que apuntan a ellos. Lo que falte sale de B
 | Al entrar | El símbolo de LUCIUS y una línea que avanza | `contents/splash/` del tema global |
 | La primera sesión | Los paneles, los colores, el fondo y la decoración | `/etc/xdg/kdeglobals` elige el tema global, y Plasma aplica lo que dice su `contents/defaults` |
 | De Día a Noche | **Preferencias del sistema → Ajustes rápidos**. «Automático» cambia con el sol, y viene apagado | KDE |
+| En «Acerca de este sistema» | LUCIUS 45, el icono y «basado en Fedora Linux 45 y KDE Plasma» | `/usr/lib/os-release` y `/etc/xdg/kcm-about-distrorc`, con [`22-os-release.sh`](../../image/build/22-os-release.sh) |
 
 Los valores de fábrica están en [`image/system_files/etc/xdg/`](../../image/system_files/etc/xdg/), y lo que cada persona cambie manda sobre ellos. El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio, pero sigue en el lanzador.
 
@@ -81,6 +83,7 @@ KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba 
 | En la hoja de Union, los márgenes llevan siempre cuatro valores | Con dos, lee primero el horizontal, al revés que CSS |
 | Los colores de una ventana sin foco son un 1 % más oscuros | Si son idénticos, Qt no vuelve a pintar los controles al cambiar de ventana y quedan restos |
 | El panel de lugares de Dolphin tiene su propia regla, sin nada delante | KDE pinta esas filas sin decir a qué ventana pertenecen |
+| Los paquetes de Fedora se piden con su arquitectura: `rsms-inter-fonts.noarch` | Un nombre suelto también vale por un programa: «union» instaló EMBOSS, 481 MB de programas de biología |
 | En la barra de Dolphin, la primera palabra «version» tiene que ser el atributo | KDE toma la primera que encuentra, aunque esté en un comentario, y descarta el archivo |
 
 ## Cómo se prueba

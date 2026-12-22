@@ -73,6 +73,21 @@ class BuildTest(unittest.TestCase):
         self.assertIn("out of date: color-schemes/AureaDia.colors", report.getvalue())
         self.assertIn("out of date: color-schemes/Old.colors", report.getvalue())
 
+    def test_the_applets_of_the_panels_exist(self) -> None:
+        """Those of LUCIUS; the image has KDE's."""
+        used = set()
+        for theme in ab.GLOBAL.values():
+            used |= set(re.findall(r'addWidget\("(org\.lucius\.[^"]+)"\)', self.files[
+                f"look-and-feel/{theme}/contents/layouts/org.kde.plasma.desktop-layout.js"]))
+        applets = ab.OUT.parent / "plasmoids"
+        self.assertEqual(used, {path.name for path in applets.iterdir() if path.is_dir()})
+        for name in used:
+            applet = json.loads((applets / name / "metadata.json").read_text(encoding="utf-8"))
+            self.assertEqual(applet["KPackageStructure"], "Plasma/Applet")
+            self.assertEqual(applet["KPlugin"]["Id"], name)
+            self.assertIn("Name[es]", applet["KPlugin"])
+            self.assertTrue((applets / name / "contents/ui/main.qml").is_file())
+
     def test_frames_have_nine_pieces_inside_their_bounds(self) -> None:
         """A piece larger than its bounds would be drawn shrunk by KSvg."""
         for path, root in self.svgs.items():

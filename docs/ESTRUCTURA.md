@@ -56,7 +56,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │       └── v1/               ✅ Áurea v1 «Luz y cristal»: las primeras maquetas y los renders de iconos y Cielos
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
-│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, idioma, ajustes de hardware, Uriel, el tema y la barra de Uriel
+│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema y la barra de Uriel
 │   ├── system_files/         ✅ Archivos que se copian tal cual a /: hoy, los valores de fábrica del escritorio en /etc/xdg
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
@@ -64,6 +64,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── aurorae/              ✅ Decoración de ventanas, con las tres luces
 │   ├── icons/                ✅ Los iconos 3D en todos los tamaños; los de línea se escriben al construir la imagen
 │   ├── apps/                 ✅ Ajustes de aplicaciones de KDE: la barra de herramientas de Dolphin
+│   ├── plasmoids/            ✅ Los dos applets de los paneles: el nombre de la aplicación y la línea de la papelera
 │   ├── plymouth/             Animación de arranque
 │   ├── login/                Pantalla de inicio de sesión
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)

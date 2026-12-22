@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LUCIUS"
+            }
+        ],
+        "Category": "Miscellaneous",
+        "Description": "A thin line between the applications and the trash",
+        "Description[es]": "Una línea fina entre las aplicaciones y la papelera",
+        "Icon": "distribute-horizontal",
+        "Id": "org.lucius.separator",
+        "License": "GPL-3.0-or-later",
+        "Name": "Dock Separator",
+        "Name[es]": "Separador del dock",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

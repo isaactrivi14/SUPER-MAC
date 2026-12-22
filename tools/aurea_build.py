@@ -900,13 +900,6 @@ def layout() -> str:
     return f"""// {SPDX}: {LICENSE}
 // {GENERATED}
 
-function gap(panel, length) {{
-    var spacer = panel.addWidget("org.kde.plasma.panelspacer");
-    spacer.currentConfigGroup = ["General"];
-    spacer.writeConfig("expanding", false);
-    spacer.writeConfig("length", length);
-}}
-
 // Cénit: the menu bar, along the top edge.
 var cenit = new Panel;
 cenit.location = "top";
@@ -917,6 +910,7 @@ var launcher = cenit.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
 launcher.writeConfig("icon", "lucius-symbolic");
 
+cenit.addWidget("org.lucius.appname");
 cenit.addWidget("org.kde.plasma.appmenu");
 cenit.addWidget("org.kde.plasma.panelspacer");
 cenit.addWidget("org.kde.plasma.systemtray");
@@ -951,7 +945,7 @@ tasks.writeConfig("fill", false);
 // {NIMBO_PITCH} px instead of {NIMBO_HEIGHT}.
 tasks.writeConfig("iconSpacing", {round((NIMBO_PITCH - NIMBO_HEIGHT) / (NIMBO_PITCH - NIMBO_ICON))});
 
-gap(nimbo, 4);
+nimbo.addWidget("org.lucius.separator");
 nimbo.addWidget("org.kde.plasma.trash");
 
 for (const desktop of desktopsForActivity(currentActivity())) {{
