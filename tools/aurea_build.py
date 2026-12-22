@@ -9,8 +9,9 @@ It writes, under theme/plasma/:
   the design kit (tint, rim, highlight, reflection, edge and soft shadow) as the nine pieces
   that KSvg's FrameSvg stretches. The pieces in translucent/ are the ones Plasma uses when
   KWin blurs what is behind; the ones in solid/ are for a panel that a window touches;
-- look-and-feel/: the global themes that put everything together, with the layout of the
-  first session: Cénit, the menu bar, at the top, and Nimbo, the dock, at the bottom;
+- look-and-feel/: the global themes that put everything together, with the splash screen and
+  the layout of the first session: Cénit, the menu bar, at the top, and Nimbo, the dock, at
+  the bottom;
 - union/: the Áurea style of the Union engine, which draws the buttons, fields and lists of
   the Qt Quick, Kirigami and QtWidgets applications;
 - wallpapers/: the package of the sky, without its pictures: image/build/50-aurea.sh adds
@@ -35,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_contrast as cc  # noqa: E402  (token loading, merging and alias resolution)
+import lucius_logo as logo  # noqa: E402  (the symbol of the splash screen)
 from aurea_aurorae import (BAR_SHADE, Layer, bounds_el, ceil_grid, hexrgb, mix, num, paint, path_el,  # noqa: E402
                            phic, profile_stops, quantize, radial_stops, rect_el, shadow_layers, stop_el,
                            token_color, token_px, triplet)
@@ -883,7 +885,7 @@ def defaults(theme: str) -> str:
         "kcminputrc][Mouse": {"cursorTheme": "breeze_cursors"},
         "kwinrc][org.kde.kdecoration2": {
             "library": "org.kde.kwin.aurorae.v2", "theme": f"__aurorae__svg__{DECORATION[theme]}", "BorderSize": "NoSides"},
-        "ksplashrc][KSplash": {"Theme": GLOBAL["dia"]},
+        "ksplashrc][KSplash": {"Theme": GLOBAL[theme]},
     })
 
 
@@ -958,6 +960,96 @@ for (const desktop of desktopsForActivity(currentActivity())) {{
 """
 
 
+# ksplashqml counts the stages of the login: it starts at 3 and leaves at 6, with the desktop.
+SPLASH = """// $spdx: $license
+// $generated
+import QtQuick
+import org.kde.kirigami as Kirigami
+
+Rectangle {
+    id: splash
+
+    /// Written by ksplashqml while the session starts.
+    property int stage
+
+    color: "$background"
+
+    Item {
+        id: content
+
+        anchors.fill: parent
+        opacity: 0
+        // Without animations, the durations of KDE are 0 and it shows at once.
+        Component.onCompleted: appear.start()
+
+        OpacityAnimator {
+            id: appear
+
+            target: content
+            from: 0
+            to: 1
+            duration: Kirigami.Units.veryLongDuration
+            easing.type: Easing.OutCubic
+        }
+
+        Image {
+            id: symbol
+
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -parent.height * 0.04
+            source: "images/simbolo.svg"
+            sourceSize: Qt.size(112, 112)
+            Accessible.role: Accessible.Graphic
+            Accessible.name: "LUCIUS"
+        }
+
+        Rectangle {
+            id: track
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: symbol.bottom
+            anchors.topMargin: 72
+            width: 168
+            height: 4
+            radius: height / 2
+            color: "$track"
+
+            Rectangle {
+                width: Math.max(height, parent.width * Math.min(1, Math.max(0, splash.stage - 2) / 4))
+                height: parent.height
+                radius: parent.radius
+                color: "$fill"
+
+                Behavior on width {
+                    NumberAnimation {
+                        duration: Kirigami.Units.veryLongDuration * 3
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+        }
+    }
+}
+"""
+
+
+def splash(theme: str) -> dict:
+    """What covers the screen from the login to the desktop: the symbol and how far it is."""
+    look = Look.of(theme)
+
+    def colour(path: str, alpha: float = 1.0) -> str:
+        return "#" + "".join(f"{round(v * 255):02x}" for v in ((alpha,) if alpha < 1 else ()) + look.rgb(path))
+
+    ink, light = (logo.TINTA, logo.LUZ_DIA) if theme == "dia" else (logo.TINTA_CLARA, logo.LUZ_NOCHE)
+    return {
+        "contents/splash/Splash.qml": string.Template(SPLASH).substitute(
+            spdx=SPDX, license=LICENSE, generated=GENERATED, background=colour("background.base"),
+            track=colour("text.primary", 0.14), fill=colour("text.primary")),
+        "contents/splash/images/simbolo.svg": f"<!-- {SPDX}: {LICENSE} -->\n<!-- {GENERATED} -->\n"
+                                              + logo.symbol_svg(ink, light, "LUCIUS"),
+    }
+
+
 def global_theme(theme: str) -> dict:
     files = {
         "metadata.json": as_json({
@@ -972,6 +1064,7 @@ def global_theme(theme: str) -> dict:
         # Plasma runs the layout of the theme that is chosen at the first login.
         "contents/layouts/org.kde.plasma.desktop-layout.js": layout(),
         "contents/layouts/defaults": layout_defaults(),
+        **splash(theme),
     }
     return files
 

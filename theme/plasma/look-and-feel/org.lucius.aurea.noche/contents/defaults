@@ -33,4 +33,4 @@ theme=__aurorae__svg__lucius-noche
 BorderSize=NoSides
 
 [ksplashrc][KSplash]
-Theme=org.lucius.aurea
+Theme=org.lucius.aurea.noche

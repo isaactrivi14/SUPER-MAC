@@ -163,6 +163,19 @@ class BuildTest(unittest.TestCase):
                 licence = metadata["license"] if path.startswith("union/") else metadata["KPlugin"]["License"]
                 self.assertEqual(licence, "CC-BY-SA-4.0" if path.startswith("wallpapers/") else ab.LICENSE, path)
 
+    def test_the_splash_screen(self) -> None:
+        """ksplashqml writes the stage in the first object of the theme that ksplashrc names."""
+        for theme in ab.THEMES:
+            package = f"look-and-feel/{ab.GLOBAL[theme]}/contents"
+            named = read_config(self.files[f"{package}/defaults"])["ksplashrc][KSplash"]["Theme"]
+            self.assertEqual(named, ab.GLOBAL[theme])
+            qml = self.files[f"{package}/splash/Splash.qml"]
+            self.assertRegex(qml, r"Rectangle \{\n    id: splash\n\n(    ///.*\n)?    property int stage\n")
+            for picture in re.findall(r'source: "([^"]+)"', qml):
+                self.assertIn(f"{package}/splash/{picture}", self.files)
+            back = read_config(self.files[f"color-schemes/{ab.SCHEMES[theme]}.colors"])["Colors:Window"]["BackgroundNormal"]
+            self.assertIn('color: "#{:02x}{:02x}{:02x}"'.format(*map(int, back.split(","))), qml)
+
     def test_union_sizes_have_four_values(self) -> None:
         """With two, Union reads the horizontal one first, unlike CSS."""
         css = self.files["union/aurea/contents/css/overrides.css"]
