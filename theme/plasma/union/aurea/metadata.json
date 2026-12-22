@@ -1,0 +1,13 @@
+{
+    "authors": [
+        {
+            "name": "LUCIUS"
+        }
+    ],
+    "description": "Los controles de Áurea, con los colores del esquema de KDE",
+    "input-type": "css",
+    "input-version": 1,
+    "license": "GPL-3.0-or-later",
+    "name": "Áurea",
+    "version": "0.1.0"
+}

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LUCIUS: the icons of the list and of the side bar, with the sizes of the design.
+[DetailsMode]
+PreviewSize=22
+
+[PlacesPanel]
+IconSize=16

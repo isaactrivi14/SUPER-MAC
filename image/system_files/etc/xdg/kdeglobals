@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LUCIUS: the look of a new account (docs/diseno/TEMA.md). The global theme sets the rest.
+[KDE]
+LookAndFeelPackage=org.lucius.aurea
+DefaultLightLookAndFeel=org.lucius.aurea
+DefaultDarkLookAndFeel=org.lucius.aurea.noche
+unionStyle=aurea

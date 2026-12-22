@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LUCIUS"
+            }
+        ],
+        "Category": "",
+        "Description": "Cristal, luz y profundidad: el estilo de LUCIUS",
+        "EnabledByDefault": true,
+        "Id": "aurea-dia",
+        "License": "GPL-3.0-or-later",
+        "Name": "Áurea Día",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API": "5.0"
+}

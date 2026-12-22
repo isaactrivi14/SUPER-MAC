@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# A short look at the base image, for facts that cannot be read from outside the CI.
-# It lives only in this branch and builds nothing.
+# Tries the steps of the image on the real base, without building LUCIUS: they run, the
+# initramfs boots with our screen, and the first-boot wizard shows our page.
+# It lives only in this branch.
 name: Sonda
 
 on:
@@ -13,28 +14,40 @@ permissions:
 
 jobs:
   look:
-    name: Mirar la imagen base
+    name: Ensayo con la base real
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    env:
-      BASE: ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - name: Ejecutor
         run: |
-          uname -r; df -h /; grep . /sys/module/overlay/parameters/*
-          ls -la /etc/containers /usr/share/containers || true
-          cat /etc/containers/storage.conf /usr/share/containers/storage.conf 2>/dev/null | grep -vE '^\s*(#|$)' || true
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/hostedtoolcache/CodeQL
-          sudo podman system reset --force
-          sudo install -d /etc/containers
-          printf '[storage]\ndriver = "overlay"\ngraphroot = "/var/lib/containers/storage"\nrunroot = "/run/containers/storage"\n[storage.options.overlay]\nmountopt = "nodev,metacopy=off,redirect_dir=off"\n' | sudo tee /etc/containers/storage.conf
-          sudo podman info | grep -iE 'overlay|metacopy|graph'
-      - name: Descargar la base
-        run: time sudo podman pull --quiet "$BASE"
-      - name: Mirar
-        run: sudo podman run --rm --network=none -v "$PWD/sonda:/sonda:ro" "$BASE" bash /sonda/look.sh
-      - name: Lo que tarda en guardar una capa
+          .github/scripts/prepare-runner.sh
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool imagemagick x11-utils > /dev/null
+      - name: Pasos de la imagen
+        run: time sudo podman build --tag localhost/sonda --file sonda/Containerfile .
+      - name: Arranque con el initramfs
         run: |
-          printf 'FROM %s\nRUN touch /usr/share/one\nRUN touch /usr/share/two\n' "$BASE" > /tmp/Containerfile
-          time sudo podman build --quiet --file /tmp/Containerfile /tmp
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/boot"; out="$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/boot"
+          sudo podman run --rm --network=none -v "$PWD:/to" localhost/sonda sh -c 'cp /usr/lib/modules/*/vmlinuz /usr/lib/modules/*/initramfs.img /to; chmod 644 /to/*'
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          sudo qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 3072 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd \
+            -kernel vmlinuz -initrd initramfs.img \
+            -append "root=UUID=11111111-2222-3333-4444-555555555555 rhgb quiet plymouth.ignore-serial-consoles console=tty0 console=ttyS0,115200n8" \
+            -device virtio-vga,xres=1920,yres=1080 -display none -serial file:"$out/serial.log" -net none \
+            -qmp unix:"$PWD/qmp.sock",server=on,wait=off -pidfile qemu.pid -daemonize
+          sudo python3 "$GITHUB_WORKSPACE/tests/vm/boot_screen.py" "$PWD/qmp.sock" "$out" b1-arranque 40 || true
+          sudo python3 "$GITHUB_WORKSPACE/tests/vm/qmp.py" "$PWD/qmp.sock" screenshot "$out/b2-final.png" || true
+          sudo kill "$(sudo cat qemu.pid)"; sudo chown -R "$USER" "$out"
+          tail -n 15 "$out/serial.log" | cut -c1-200
+          for f in "$out"/*.png; do cwebp -quiet -q 90 "$f" -o "${f%.png}.webp"; rm "$f"; done
+      - name: Asistente del primer arranque
+        run: bash sonda/pictures.sh "$RUNNER_TEMP/out" localhost/sonda
+      - name: Capturas en el registro
+        if: always()
+        run: |
+          for picture in "$RUNNER_TEMP/out"/*.webp; do
+            [[ -f "$picture" ]] || continue
+            name="${picture##*/}"
+            echo "::group::$name en base64"; echo "-----BEGIN $name-----"; base64 -w 120 "$picture"; echo "-----END $name-----"; echo "::endgroup::"
+          done

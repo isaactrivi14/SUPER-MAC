@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The partitions of the system itself stay out of the file manager: they are not for files,
+# and the big one shows folders that are not the ones in use. The disks of the person show.
+SUBSYSTEM=="block", ENV{ID_PART_ENTRY_SCHEME}=="gpt", ENV{ID_FS_USAGE}=="filesystem", ENV{ID_FS_TYPE}!="vfat", ENV{ID_FS_LABEL}=="boot|root", ENV{UDISKS_IGNORE}="1"

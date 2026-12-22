@@ -10,16 +10,22 @@
 #   python tools/aurea3d.py ASSET OUTPUT.png [--width W --height H --samples N]
 #   blender --background --python tools/aurea3d.py -- ASSET OUTPUT.png [...]
 #
-# ASSET: cielo-alba, cielo-noche, aureola, or icon-<name> (see ICONS).
-# The renders in design/aurea/v1/ used --samples 128, at 512 x 512 for the icons
-# and 1440 x 900 for the wallpapers, on the CPU (about 95 s per wallpaper).
+# ASSET: cielo-alba, cielo-noche, aureola, icon-<name> (see ICONS), or logo (the icon
+# of LUCIUS, from the drawing of lucius_logo.py).
+# The renders in design/aurea/v1/ are 1024 x 1024 for the icons (--samples 256 for the first
+# thirteen, 128 for the rest) and 3840 x 2160 for the wallpapers (--samples 192: 10 minutes
+# for the dawn and 20 for the night, on 4 CPU cores).
 import argparse
 import math
 import sys
 import time
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Blender does not add it
+import lucius_logo  # noqa: E402
 
 # ---------------------------------------------------------------- utilities
 
@@ -456,7 +462,7 @@ def build_cielo(scene, night=False):
         sky_world(scene, stops=[(0.0, "#0A0A20"), (0.5, "#1C1747"), (1.0, "#0D1030")],
                   sun_dir=(0.3, 1.0, 0.2), sun_color="#3A2E8A", sun_power=4.0, strength=0.7)
         orb_color, orb_strength = "#FFB46E", 9.0
-        ring = glass("Cristal noche", tint="#F1EEFF", roughness=0.02, dispersion=0.6, film=360.0)
+        ring = glass("Cristal noche", tint="#F1EEFF", roughness=0.02, dispersion=0.0, film=360.0)
         core = emissive("Luz de noche", "#FFCB8E", 5.0)
         area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1400, "#8FA2FF")
         area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1600, "#B58BFF")
@@ -468,16 +474,19 @@ def build_cielo(scene, night=False):
         sky_world(scene, stops=[(0.0, "#FFD2C0"), (0.5, "#F4D7F2"), (1.0, "#BFD9FF")],
                   sun_dir=(0.3, 1.0, 0.2), sun_color="#FFE9D2", sun_power=4.0, strength=0.9)
         orb_color, orb_strength = "#FFE2B8", 6.0
-        ring = glass("Cristal alba", tint="#FFFFFF", roughness=0.02, dispersion=0.6, film=320.0)
+        ring = glass("Cristal alba", tint="#FFFFFF", roughness=0.02, dispersion=0.0, film=320.0)
         core = emissive("Luz de alba", "#FFE0B0", 3.0)
         area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1300, "#FFFFFF")
         area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1200, "#FFC3D6")
+    # No dispersion in the skies: Cycles picks a random wavelength for each sample, and at 4K
+    # that leaves coloured noise in the reflections. The thin film gives the iridescence.
     # The hero halo, thick glass with a faint warm core, right of centre.
     halo("Aureola", (0.85, 0.0, 0.2), (math.radians(70), math.radians(-8), math.radians(-22)),
          1.25, 0.2, ring, core, 0.035)
-    # A second, thinner halo crossing it in depth.
-    thin = glass("Cristal fino", tint="#FFFFFF", roughness=0.03, dispersion=0.5, film=280.0)
-    halo("Anillo", (0.6, 0.9, 0.35), (math.radians(52), math.radians(32), math.radians(18)),
+    # A second, thinner halo crossing it in depth: its centre line stays 0.37 away from the
+    # other one, more than their two radii (0.25), so that the glass of both never meets.
+    thin = glass("Cristal fino", tint="#FFFFFF", roughness=0.03, dispersion=0.0, film=280.0)
+    halo("Anillo", (0.8, 1.2, 0.5), (math.radians(52), math.radians(32), math.radians(18)),
          1.65, 0.05, thin)
     camera(scene, (0.0, -6.2, 0.45), (0.35, 0.0, 0.2), lens=42, dof=(6.25, 4.0))
     scene.view_settings.view_transform = "Khronos PBR Neutral"
@@ -838,12 +847,299 @@ def icon_descargas(scene):
     assign(tray, white)
 
 
+def sheet(scene, white, z, w=0.42, h=0.54, fold=0.15):
+    """A sheet of paper with its top right corner folded."""
+    x, y = w / 2, h / 2
+    page = curve_object(scene, "Hoja", [rounded_polygon([(-x, y), (-x, -y), (x, -y), (x, y - fold), (x - fold, y)],
+                                                        0.03)], 0.02, 0.01, z=z)
+    assign(page, white)
+    inset = 0.012  # the bevel grows outwards
+    corner = curve_object(scene, "Esquina", [rounded_polygon([(x - fold + inset, y - 2.4 * inset),
+                                                              (x - fold + inset, y - fold + inset),
+                                                              (x - 2.4 * inset, y - fold + inset)], 0.01)],
+                          0.008, 0.005, z=z + 0.036)
+    return corner
+
+
+def icon_documento(scene):
+    top = icon_scene(scene, "#DCE8FF", "#7F9FE6")
+    z = top + 0.03
+    corner = sheet(scene, porcelain("Hoja"), z)
+    assign(corner, porcelain("Esquina", "#9DB9F5"))
+    blue = porcelain("Texto", "#3F74E8")
+    for i, (w, y) in enumerate([(0.13, 0.13), (0.27, 0.035), (0.27, -0.06), (0.19, -0.155)]):
+        assign(curve_object(scene, f"Línea {i}", [rounded_rect(-0.135 + w / 2, y, w, 0.036, 0.018)],
+                            0.006, 0.004, z=z + 0.032), blue)
+
+
+def icon_notas(scene):
+    top = icon_scene(scene, "#FFE48A", "#F0A81C")
+    z = top + 0.03
+    white = porcelain("Nota")
+    assign(curve_object(scene, "Nota", [rounded_rect(0, 0, 0.5, 0.52, 0.06)], 0.02, 0.01, z=z), white)
+    assign(curve_object(scene, "Cabecera", [rounded_rect(0, 0.185, 0.4, 0.07, 0.03)], 0.008, 0.005, z=z + 0.032),
+           porcelain("Cabecera", "#F7B52B"))
+    grey = porcelain("Renglón", "#C3B79A")
+    for i, (w, y) in enumerate([(0.38, 0.06), (0.38, -0.04), (0.24, -0.14)]):
+        assign(curve_object(scene, f"Renglón {i}", [rounded_rect(-0.19 + w / 2, y, w, 0.03, 0.015)],
+                            0.004, 0.003, z=z + 0.032), grey)
+
+
+def icon_calculadora(scene):
+    top = icon_scene(scene, "#FFFFFF", "#CBD3E1")
+    z = top + 0.03
+    screen = curve_object(scene, "Pantalla", [rounded_rect(0, 0.205, 0.525, 0.13, 0.04)], 0.012, 0.008, z=z)
+    assign(screen, principled("Pantalla", **{"Base Color": hex_rgb("#1A2130"), "Roughness": 0.15,
+                                             "Coat Weight": 1.0})[0])
+    digit = curve_object(scene, "Cifra", [rounded_rect(0.185, 0.205, 0.075, 0.03, 0.012)], 0.004, 0.002, z=z + 0.022)
+    assign(digit, emissive("Cifra", "#BFE3FF", 3.0))
+    slate, orange = porcelain("Tecla", "#5E6B80", 0.3), porcelain("Operación", "#FF8A1E", 0.3)
+    for row in range(3):
+        for column in range(4):
+            key = curve_object(scene, f"Tecla {row}{column}",
+                               [rounded_rect(-0.2175 + 0.145 * column, 0.05 - 0.14 * row, 0.09, 0.086, 0.028)],
+                               0.018, 0.01, z=z)
+            assign(key, orange if column == 3 else slate)
+
+
+def icon_comprimido(scene):
+    top = icon_scene(scene, "#FFB98A", "#C2571A")
+    z = top + 0.035
+    white = porcelain("Caja")
+    assign(curve_object(scene, "Caja", [rounded_rect(0, -0.045, 0.5, 0.37, 0.05)], 0.028, 0.012, z=z), white)
+    assign(curve_object(scene, "Tapa", [rounded_rect(0, 0.195, 0.57, 0.12, 0.04)], 0.034, 0.012, z=z + 0.006), white)
+    brown = porcelain("Cinta", "#C2571A", 0.3)
+    assign(curve_object(scene, "Asa", [rounded_rect(0, 0.03, 0.18, 0.055, 0.027)], 0.006, 0.004, z=z + 0.044), brown)
+
+
+def icon_captura(scene):
+    top = icon_scene(scene, "#7BE8C3", "#0B8A6C")
+    z = top + 0.04
+    white = porcelain("Marco")
+    for i, (sx, sy) in enumerate([(-1, 1), (1, 1), (1, -1), (-1, -1)]):
+        corner = thick_polyline([(sx * 0.24, sy * 0.1), (sx * 0.24, sy * 0.24), (sx * 0.1, sy * 0.24)], 0.055)
+        assign(curve_object(scene, f"Esquina {i}", [corner], 0.025, 0.01, z=z), white)
+    assign(curve_object(scene, "Aro", [circle(0, 0, 0.12), list(reversed(circle(0, 0, 0.082)))], 0.025, 0.01, z=z),
+           white)
+    assign(curve_object(scene, "Punto", [circle(0, 0, 0.045)], 0.025, 0.01, z=z), white)
+
+
+def icon_monitor(scene):
+    top = icon_scene(scene, "#3A4356", "#11141C", tile_roughness=0.22)
+    pulse = thick_polyline([(-0.31, -0.02), (-0.16, -0.02), (-0.08, 0.17), (0.03, -0.2), (0.11, 0.05), (0.15, -0.02),
+                            (0.31, -0.02)], 0.042)
+    line = curve_object(scene, "Pulso", [pulse], 0.012, 0.006, z=top + 0.02)
+    assign(line, emissive("Pulso", "#5CF2A5", 3.2))
+
+
+def icon_informacion(scene):
+    top = icon_scene(scene, "#A9C6FF", "#3158D8")
+    white = porcelain("Letra")
+    z = top + 0.04
+    assign(curve_object(scene, "Punto", [circle(0, 0.2, 0.055)], 0.03, 0.012, z=z), white)
+    stem = [(-0.09, 0.08), (0.05, 0.08), (0.05, -0.185), (0.11, -0.185), (0.11, -0.255), (-0.11, -0.255),
+            (-0.11, -0.185), (-0.045, -0.185), (-0.045, 0.01), (-0.09, 0.01)]
+    assign(curve_object(scene, "Palo", [rounded_polygon(stem, 0.018)], 0.03, 0.012, z=z), white)
+
+
+def icon_enlace(scene):
+    """Two links of a chain, tilted, one through the other."""
+    top = icon_scene(scene, "#8AD8FF", "#2264F0")
+    white = porcelain("Eslabón")
+    angle = math.radians(45)
+    for i, side in enumerate((-1, 1)):
+        loops = [rounded_rect(0, 0, 0.36, 0.21, 0.105), list(reversed(rounded_rect(0, 0, 0.245, 0.095, 0.0475)))]
+        link = curve_object(scene, f"Eslabón {i}", loops, 0.022, 0.012, z=top + 0.045 + 0.02 * i)
+        link.location.x, link.location.y = side * 0.105 * math.cos(angle), side * 0.105 * math.sin(angle)
+        link.rotation_euler = (0, 0, angle)
+        assign(link, white)
+
+
+def icon_disco(scene):
+    top = icon_scene(scene, "#EEF1F6", "#A3AEC2")
+    z = top + 0.04
+    metal = principled("Aluminio", **{"Base Color": hex_rgb("#D3D9E4"), "Metallic": 1.0, "Roughness": 0.28})[0]
+    assign(curve_object(scene, "Cuerpo", [rounded_rect(0, 0, 0.6, 0.36, 0.07)], 0.04, 0.014, z=z), metal)
+    assign(curve_object(scene, "Frente", [rounded_rect(0, -0.1, 0.5, 0.075, 0.03)], 0.006, 0.004, z=z + 0.055),
+           principled("Frente", **{"Base Color": hex_rgb("#2A3244"), "Roughness": 0.25, "Coat Weight": 1.0})[0])
+    assign(curve_object(scene, "Luz", [circle(0.2, -0.1, 0.017)], 0.004, 0.002, z=z + 0.067),
+           emissive("Luz", "#6CF0A8", 6.0))
+
+
+def icon_carpeta(scene):
+    """The folder of the file manager: no tile, blue glass-like lacquer."""
+    top = icon_scene(scene, "#FFFFFF", "#FFFFFF")
+    bpy.data.objects.remove(bpy.data.objects["Tile"], do_unlink=True)
+    back = curve_object(scene, "Carpeta atrás",
+                        [rounded_polygon([(-0.42, 0.33), (-0.42, -0.31), (0.42, -0.31), (0.42, 0.24), (-0.01, 0.24),
+                                          (-0.09, 0.33)], 0.055)], 0.03, 0.012, z=top - 0.02)
+    assign(back, gradient_material("Fondo", "#2E7BF2", "#1D55CC", roughness=0.3, span=(-0.31, 0.33)))
+    paper = curve_object(scene, "Papel", [rounded_rect(0, 0.14, 0.74, 0.3, 0.035)], 0.008, 0.004, z=top + 0.025)
+    assign(paper, porcelain("Papel", "#F4F8FF"))
+    front = curve_object(scene, "Carpeta delante", [rounded_rect(0, -0.065, 0.88, 0.53, 0.075)], 0.036, 0.016,
+                         z=top + 0.07)
+    assign(front, gradient_material("Frente", "#8CC4FF", "#3C82F6", roughness=0.26, span=(-0.33, 0.2)))
+
+
 ICONS = {
     "arca": icon_arca, "uriel": icon_uriel, "terminal": icon_terminal, "ajustes": icon_ajustes,
     "eden": icon_eden, "navegador": icon_navegador, "foto": icon_foto, "video": icon_video,
     "musica": icon_musica, "codigo": icon_codigo, "juegos": icon_juegos,
-    "papelera": icon_papelera, "descargas": icon_descargas,
+    "papelera": icon_papelera, "descargas": icon_descargas, "documento": icon_documento,
+    "notas": icon_notas, "calculadora": icon_calculadora, "comprimido": icon_comprimido,
+    "captura": icon_captura, "monitor": icon_monitor, "informacion": icon_informacion,
+    "enlace": icon_enlace, "disco": icon_disco, "carpeta": icon_carpeta,
 }
+
+
+# ----------------------------------------------------------------- the logo
+
+
+LOGO_GOLD = [(0.0, "#F26A00"), (0.35, "#FF9200"), (0.7, "#FFB81C"), (1.0, "#FFDF70")]
+
+
+def object_axis(tree, axis):
+    """The object coordinate of the surface along `axis`, as a node output."""
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    sep = tree.nodes.new("ShaderNodeSeparateXYZ")
+    tree.links.new(coords.outputs["Object"], sep.inputs["Vector"])
+    return sep.outputs[axis]
+
+
+def distance_to(tree, point):
+    """Distance from the surface to a point of the plane of the tile, as a node output."""
+    flat = tree.nodes.new("ShaderNodeCombineXYZ")
+    for axis in "XY":
+        tree.links.new(object_axis(tree, axis), flat.inputs[axis])
+    distance = tree.nodes.new("ShaderNodeVectorMath")
+    distance.operation = "DISTANCE"
+    distance.inputs[1].default_value = (*point, 0)
+    tree.links.new(flat.outputs["Vector"], distance.inputs[0])
+    return distance.outputs["Value"]
+
+
+def ramp(tree, value, span, stops):
+    """Colour stops along `value`, which goes from span[0] to span[1]."""
+    rng = tree.nodes.new("ShaderNodeMapRange")
+    rng.inputs["From Min"].default_value, rng.inputs["From Max"].default_value = span
+    node = tree.nodes.new("ShaderNodeValToRGB")
+    node.color_ramp.interpolation = "B_SPLINE"  # no visible bands between colours
+    elements = node.color_ramp.elements
+    while len(elements) < len(stops):
+        elements.new(0.5)
+    for element, (position, color) in zip(elements, stops):
+        element.position = position
+        element.color = hex_rgb(color)
+    tree.links.new(value, rng.inputs["Value"])
+    tree.links.new(rng.outputs["Result"], node.inputs["Fac"])
+    return node.outputs["Color"]
+
+
+def logo_light(mark, scale, flat, steps=200):
+    """The light as a tube that follows the drawing: seen from above, its width is the
+    space between the two circles, and two spheres round the tips."""
+    x, y = mark.tip_centre
+    end = math.atan2(y, x)
+    data = bpy.data.curves.new("Luz", "CURVE")
+    data.dimensions = "3D"
+    data.bevel_depth = 1.0
+    data.bevel_resolution = 20
+    data.use_fill_caps = True
+    spline = data.splines.new("POLY")
+    spline.points.add(steps)
+    for i, point in enumerate(spline.points):
+        angle = -end + 2 * end * i / steps
+        width = max(mark.thickness(angle), 2 * mark.tip)
+        middle = mark.inner + width / 2
+        point.co = (middle * math.cos(angle) * scale, middle * math.sin(angle) * scale, 0.0, 1.0)
+        point.radius = width / 2 * scale
+    spline.use_smooth = True
+    tube = bpy.data.objects.new("Luz", data)
+    bpy.context.scene.collection.objects.link(tube)
+    tips = [sphere("Punta", mark.tip * scale, (x * scale, s * y * scale, 0)) for s in (-1, 1)]
+    turn = math.radians(-mark.angle)  # the drawing measures angles with y downwards
+    for part in (tube, *tips):
+        px, py, _ = part.location
+        part.location = (px * math.cos(turn) - py * math.sin(turn),
+                         px * math.sin(turn) + py * math.cos(turn), 0)
+        part.rotation_euler = (0, 0, turn)
+        part.scale = (1, 1, flat)
+    return [tube, *tips]
+
+
+def build_logo(scene):
+    """The icon of LUCIUS: a porcelain world and the first light behind it, at dawn."""
+    scene.render.film_transparent = True
+    sky_world(scene, stops=[(0.0, "#A48FB8"), (0.5, "#E6D9EC"), (1.0, "#FFFFFF")],
+              sun_dir=(-0.3, -0.4, 1.0), sun_color="#FFFFFF", sun_power=3.0, strength=0.5)
+    area_light(scene, "Llave", (-1.7, 1.9, 2.2), (0, 0, 0), 1.3, 58, "#FFFFFF")
+    area_light(scene, "Relleno", (1.8, -1.2, 1.8), (0, 0, 0), 2.4, 26, "#FFF4F6")
+    area_light(scene, "Contra", (0.0, 2.4, 0.7), (0, 0, 0.1), 1.2, 42, "#FFFFFF")
+    camera(scene, (0.0, -0.5, 3.2), (0, 0, 0.02), lens=85).data.sensor_width = 36
+    scene.view_settings.view_transform = "Khronos PBR Neutral"
+
+    mark, size, bevel = lucius_logo.SIMBOLO, 0.86, 0.014
+    x0, y0, x1, y1 = mark.frame()
+    scale = size * lucius_logo.ICON_SYMBOL / max(x1 - x0, y1 - y0)
+    wx, wy = -(x0 + x1) / 2 * scale, (y0 + y1) / 2 * scale
+    top = TILE_DEPTH + bevel
+
+    # The tile: the colours of dawn, curved like a horizon, and the glow of the light.
+    tile = curve_object(scene, "Tile", [superellipse(size, steps=320)], TILE_DEPTH, bevel)
+    mat, tree, bsdf = principled("Tile", **{"Roughness": 0.34, "Coat Weight": 0.2,
+                                            "Coat Roughness": 0.12})
+    drop = size * lucius_logo.HORIZON
+    stops = [(1 - position, color) for position, color in reversed(lucius_logo.ALBA)]
+    dawn = ramp(tree, distance_to(tree, (0, -drop)), (drop - size / 2, drop + size / 2), stops)
+    tree.links.new(dawn, bsdf.inputs["Base Color"])
+    turn = math.radians(-mark.angle)  # the drawing measures angles with y downwards
+    ahead = (mark.inner + mark.light * 0.35) * scale * 0.62
+    glow = tree.nodes.new("ShaderNodeMapRange")
+    glow.interpolation_type = "SMOOTHERSTEP"
+    glow.inputs["From Min"].default_value = mark.world * scale * 2.15
+    glow.inputs["From Max"].default_value = mark.world * scale
+    glow.inputs["To Max"].default_value = 0.15
+    tree.links.new(distance_to(tree, (wx + ahead * math.cos(turn), wy + ahead * math.sin(turn))),
+                   glow.inputs["Value"])
+    # Emission: some of its own colour, which keeps the shadows clean, plus the glow.
+    warm = tree.nodes.new("ShaderNodeVectorMath")
+    warm.operation = "SCALE"
+    warm.inputs[0].default_value = hex_rgb("#FFB07A")[:3]
+    tree.links.new(glow.outputs["Result"], warm.inputs["Scale"])
+    total = tree.nodes.new("ShaderNodeVectorMath")
+    total.operation = "MULTIPLY_ADD"
+    total.inputs[1].default_value = (0.25, 0.25, 0.25)
+    tree.links.new(dawn, total.inputs[0])
+    tree.links.new(warm.outputs["Vector"], total.inputs[2])
+    tree.links.new(total.outputs["Vector"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 1.0
+    assign(tile, mat)
+
+    # The light. Its colour comes from its own glow, so the base is darker; and it shines
+    # more on its surroundings than towards the camera, to light them without burning out.
+    gold, tree, bsdf = principled("Luz", **{"Roughness": 0.18, "Coat Weight": 0.7,
+                                            "Coat Roughness": 0.06})
+    color = ramp(tree, object_axis(tree, "X"), (-0.10, (mark.lift + mark.outer) * scale), LOGO_GOLD)
+    dark = tree.nodes.new("ShaderNodeVectorMath")
+    dark.operation = "SCALE"
+    dark.inputs["Scale"].default_value = 0.55
+    tree.links.new(color, dark.inputs[0])
+    tree.links.new(dark.outputs["Vector"], bsdf.inputs["Base Color"])
+    tree.links.new(color, bsdf.inputs["Emission Color"])
+    rays = tree.nodes.new("ShaderNodeLightPath")
+    power = tree.nodes.new("ShaderNodeMapRange")
+    power.inputs["To Min"].default_value = 5.5
+    power.inputs["To Max"].default_value = 0.62
+    tree.links.new(rays.outputs["Is Camera Ray"], power.inputs["Value"])
+    tree.links.new(power.outputs["Result"], bsdf.inputs["Emission Strength"])
+    for part in logo_light(mark, scale, flat=0.6):
+        part.location += Vector((wx, wy, top + 0.05))
+        assign(part, gold)
+
+    radius = mark.world * scale * 0.965  # its height hides part of the gap
+    world = sphere("Mundo", radius, (wx, wy, top + radius * 0.72 * 0.95))
+    world.scale.z = 0.72
+    assign(world, porcelain("Mundo", "#FFFFFF", 0.22))
 
 
 def main():
@@ -869,6 +1165,8 @@ def main():
         build_aureola(scene)
     elif args.asset.startswith("icon-"):
         ICONS[args.asset[5:]](scene)
+    elif args.asset == "logo":
+        build_logo(scene)
     else:
         sys.exit(f"unknown asset {args.asset}")
     scene.render.filepath = args.output

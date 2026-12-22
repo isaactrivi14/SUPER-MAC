@@ -6,7 +6,15 @@
         "$value": "{color.surface.solid}",
         "$description": "Superficie opaca del mismo tono"
       },
+      "glass-thin": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
       "glass-thick": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
+      "veil": {
         "$value": "{color.surface.solid}",
         "$description": "Superficie opaca del mismo tono"
       }
@@ -14,6 +22,20 @@
   },
   "material": {
     "glass": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "glass-thin": {
       "blur": {
         "$value": {
           "value": 0,
@@ -40,6 +62,20 @@
       "noise": {
         "$value": 0
       }
+    },
+    "veil": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
     }
   },
   "shadow": {
@@ -52,6 +88,38 @@
     "menu": {
       "$value": "{shadow.control}",
       "$description": "Sombra mínima"
+    },
+    "button": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "button-primary": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "toolbar-group": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "knob": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "sidebar": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "panel": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "dock": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "icon": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
     }
   },
   "motion": {

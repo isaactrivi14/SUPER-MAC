@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LUCIUS: the borders of the windows are the ones of the theme, not the ones that KWin recommends.
+[org.kde.kdecoration2]
+BorderSizeAuto=false

@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Plymouth only shows the boot screen if the kernel is asked for a graphical boot.
+kargs = ["rhgb", "quiet"]

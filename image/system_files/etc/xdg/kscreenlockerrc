@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The lock screen: the night of LUCIUS, whichever theme the desktop has.
+
+[Greeter]
+WallpaperPlugin=org.kde.image
+
+[Greeter][Wallpaper][org.kde.image][General]
+DynamicMode=3
+Image=file:///usr/share/wallpapers/Lucius/#dark
+PreviewImage=file:///usr/share/wallpapers/Lucius/#dark

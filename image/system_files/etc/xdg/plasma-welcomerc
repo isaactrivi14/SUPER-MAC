@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LUCIUS: the first session shows the desktop. KDE's Welcome Center opens by itself while the
+# last version that it has seen is empty, and after big updates; it is still in the launcher.
+[General]
+LastSeenVersion=6.8.0
+ShowUpdatePage=false

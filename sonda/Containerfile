@@ -1,0 +1,8 @@
+FROM scratch AS ctx
+COPY . /
+ARG BASE
+FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
+RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
+    --mount=type=cache,dst=/var/cache \
+    --mount=type=tmpfs,dst=/tmp \
+    bash /ctx/sonda/steps.sh

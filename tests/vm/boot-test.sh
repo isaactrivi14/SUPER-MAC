@@ -10,9 +10,13 @@
 #    booting, that there are no failed units and that graphical.target is active.
 # 5. Checks Uriel (tests/vm/uriel-checks.sh) against a fake model server on the
 #    host (services/tests/fake_openai.py), which the VM reaches at 10.0.2.2.
-# 6. Saves report.txt, serial.log and screenshot.png in OUTPUT_DIR.
+# 6. Goes through the first-boot wizard's screen and the login screen to the first
+#    session of a new account, and takes a tour of the desktop: the theme, some
+#    applications and Uriel's bar (tests/vm/desktop-tour.sh and desktop-checks.sh).
+# 7. Saves report.txt, serial.log and the pictures of the screen in OUTPUT_DIR.
 #
-# Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3.
+# Runs on Linux as root, with podman, qemu-system-x86_64, OVMF, ssh and python3; with
+# cwebp the pictures are WebP instead of PNG.
 # Usage: sudo tests/vm/boot-test.sh IMAGE OUTPUT_DIR
 #   IMAGE       a bootc image in root's container storage, e.g. localhost/lucius:ci
 #   OUTPUT_DIR  where the results are written
@@ -37,6 +41,7 @@ cpus="${VM_CPUS:-$default_cpus}"
 memory_mb="${VM_MEMORY_MB:-$default_memory_mb}"
 ssh_port="${SSH_PORT:-2222}"
 user=tester
+newcomer=newcomer  # the new account that uses the desktop
 test_image=localhost/lucius-boot-test:latest
 
 mkdir -p "$out"
@@ -85,6 +90,10 @@ name = "$user"
 key = "$(cat "$work/id_ed25519.pub")"
 groups = ["wheel"]
 
+[[customizations.user]]
+name = "$newcomer"
+key = "$(cat "$work/id_ed25519.pub")"
+
 [customizations.kernel]
 append = "console=tty0 console=ttyS0,115200n8"
 EOF
@@ -123,7 +132,7 @@ qemu-system-x86_64 \
     -drive file="$disk",if=virtio,format=qcow2 \
     -netdev user,id=net0,hostfwd=tcp:127.0.0.1:"$ssh_port"-:22 \
     -device virtio-net-pci,netdev=net0 \
-    -device virtio-vga \
+    -device virtio-vga,xres=1920,yres=1080 \
     -display none \
     -serial file:"$out/serial.log" \
     -qmp unix:"$work/qmp.sock",server=on,wait=off \
@@ -170,14 +179,17 @@ done <<< "$failed"
 
 section "Sistema"
 # shellcheck disable=SC2016  # $PRETTY_NAME is expanded inside the VM
-vm 'cat /usr/share/lucius/image-info.json; . /etc/os-release; echo "$PRETTY_NAME"; uname -r' \
+vm 'cat /usr/share/lucius/image-info.json /etc/locale.conf; . /etc/os-release; echo "$PRETTY_NAME"; uname -r' \
     >> "$report" 2>&1 || true
-vm "lscpu | grep -E '^(Vendor ID|Model name|Hypervisor vendor|Virtualization type):'" \
+vm "LC_ALL=C lscpu | grep -E '^(Vendor ID|Model name|Hypervisor vendor|Virtualization type):'" \
     >> "$report" 2>&1 || true
 
 section "Paquetes"
-vm "rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' kernel plasma-workspace kwin sddm \
-    plasma-login-manager mesa-dri-drivers bootc podman" >> "$report" 2>&1 || true
+vm "rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' kernel plasma-workspace kwin \
+    plasma-login-manager plasma-setup plasma-welcome mesa-dri-drivers bootc podman \
+    aurorae layer-shell-qt qt6-qtbase qt6-qtimageformats rsms-inter-fonts jetbrains-mono-fonts \
+    kde-settings kdeconnectd krdp firewalld; \
+    echo \"Union: \$(rpm -qf /usr/lib64/qt6/plugins/styles/UnionWidgetsStyle.so)\"" >> "$report" 2>&1 || true
 
 section "bootc status"
 vm 'sudo bootc status' >> "$report" 2>&1 || true
@@ -212,13 +224,73 @@ log "Uriel: $(( uriel_total - $(wc -w <<< "$uriel_failed") )) de $uriel_total co
 section "Uriel"
 echo "${uriel_checks:-sin salida}" >> "$report"
 
-# The login screen needs a few seconds to draw after graphical.target.
-sleep 30
-if python3 "$here/qmp_screendump.py" "$work/qmp.sock" "$out/screenshot.png"; then
-    log "Captura de pantalla: screenshot.png"
+# -------------------------------------------------------------------- desktop
+pictures=0
+shoot() {
+    local file
+    pictures=$(( pictures + 1 ))
+    file="$out/$(printf '%02d' "$pictures")-$1"
+    sleep "${2:-3}"
+    if ! python3 "$here/qmp.py" "$work/qmp.sock" screenshot "$file.png"; then
+        log "AVISO: no se pudo hacer la captura «$1»"
+    elif command -v cwebp > /dev/null && cwebp -quiet -q 90 "$file.png" -o "$file.webp"; then
+        rm "$file.png"
+    fi
+}
+keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
+# shellcheck disable=SC2029
+as_newcomer() { ssh "${ssh_opts[@]}" "$newcomer@127.0.0.1" "$@"; }
+desktop() {
+    printf '\n-- desktop-checks.sh %s\n' "$*"
+    as_newcomer "bash -s -- $*" < "$here/desktop-checks.sh" 2>&1 || true
+}
+# The login manager reads its settings when it starts.
+enter_screen() {
+    vm 'sudo systemctl reset-failed display-manager.service; sudo systemctl restart display-manager.service' || true
+}
+vm_within() {
+    local end=$(( $(date +%s) + $1 ))
+    until vm "$2" > /dev/null 2>&1; do
+        (( $(date +%s) < end )) || return 1
+        sleep 2
+    done
+}
+
+# KDE's first-boot wizard has the screen until somebody finishes it.
+shoot primer-arranque 20
+vm 'sudo touch /etc/plasma-setup-done; sudo rm -f /etc/plasmalogin.conf.d/99-plasma-setup.conf' || true
+enter_screen
+vm_within 60 'pgrep -f "[p]lasma-login-greeter"' || log "AVISO: no aparece la pantalla de inicio de sesión"
+shoot inicio-de-sesion 20
+
+vm "sudo mkdir -p /etc/plasmalogin.conf.d; printf '[Autologin]\nUser=$newcomer\nSession=plasma\n' \
+    | sudo tee /etc/plasmalogin.conf.d/50-boot-test.conf" > /dev/null || true
+start=$(date +%s)
+enter_screen
+desktop_checks=""
+if vm_within 180 "pgrep -u $newcomer -x plasmashell"; then
+    log "Sesión nueva: plasmashell en marcha a los $(elapsed "$start") s de entrar"
+    as_newcomer 'cat > session_check.py' < "$repo/shell/uriel/tests/session_check.py" || true
+    # shellcheck source=tests/vm/desktop-tour.sh
+    source "$here/desktop-tour.sh"
+    desktop_tour > "$work/desktop.txt" 2>&1 || true
+    desktop_checks="$(cat "$work/desktop.txt")"
 else
-    log "AVISO: no se pudo hacer la captura de pantalla"
+    log "ERROR: la cuenta nueva no llega al escritorio"
+    desktop_checks="$(vm 'sudo journalctl -b --no-pager -o short-monotonic -n 80 -u display-manager.service' 2>&1 || true)"
 fi
+desktop_total="$(grep -c '^DESKTOP-CHECK ' <<< "$desktop_checks" || true)"
+desktop_failed="$(grep '^DESKTOP-CHECK .* fail$' <<< "$desktop_checks" | awk '{print $2}' | paste -sd ' ' - || true)"
+log "Escritorio: $(( desktop_total - $(wc -w <<< "$desktop_failed") )) de $desktop_total comprobaciones bien${desktop_failed:+ (fallan: $desktop_failed)}"
+log "Capturas: $pictures"
+section "Escritorio"
+echo "${desktop_checks:-sin salida}" >> "$report"
+
+section "Memoria al terminar, con el escritorio abierto (MB)"
+vm 'free -m' >> "$report" 2>&1 || true
+section "Programas que se han cerrado con un error"
+crashes="$(vm 'sudo coredumpctl list --no-pager --no-legend' 2> /dev/null || true)"
+echo "${crashes:-ninguno}" >> "$report"
 
 vm 'sudo systemctl poweroff' > /dev/null 2>&1 || true
 for _ in $(seq 1 30); do
@@ -233,6 +305,8 @@ ok=true
 [[ "$graphical" == "active" ]] || ok=false
 (( uriel_total > 0 )) || ok=false
 [[ -z "$uriel_failed" ]] || ok=false
+(( desktop_total > 0 )) || ok=false
+[[ -z "$desktop_failed" ]] || ok=false
 
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     {
@@ -247,15 +321,17 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
         echo "| Gestor de inicio de sesión | ${display_manager:-ninguno} |"
         echo "| Uriel (servidor de prueba, coste 0) | $(( uriel_total - $(wc -w <<< "$uriel_failed") )) de $uriel_total bien${uriel_failed:+; fallan: $uriel_failed} |"
         echo "| Uriel, medidas | ${uriel_stats:-sin datos} |"
+        echo "| Escritorio de una cuenta nueva | $(( desktop_total - $(wc -w <<< "$desktop_failed") )) de $desktop_total bien${desktop_failed:+; fallan: $desktop_failed} |"
         echo
     } >> "$GITHUB_STEP_SUMMARY"
 fi
 
 if $ok; then
-    log "RESULTADO: la imagen arranca hasta la sesión gráfica sin unidades fallidas y Uriel responde"
+    log "RESULTADO: la imagen arranca sin unidades fallidas, una cuenta nueva llega al escritorio de LUCIUS y Uriel responde"
 else
     log "RESULTADO: FALLO"
     [[ -z "$failed" ]] || log "Unidades fallidas: $failed"
     [[ -z "$uriel_failed" ]] || log "Comprobaciones de Uriel fallidas: $uriel_failed"
+    [[ -z "$desktop_failed" ]] || log "Comprobaciones del escritorio fallidas: $desktop_failed"
     exit 1
 fi

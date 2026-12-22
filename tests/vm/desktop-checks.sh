@@ -1,0 +1,297 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Checks of the desktop inside the test VM: the look of LUCIUS (docs/diseno/TEMA.md) and
+# Uriel's bar (shell/uriel/README.md) in the first session of a new account.
+#
+# tests/vm/boot-test.sh runs it over SSH as that account, a step at a time, because between
+# the steps it takes pictures and presses keys:
+#
+#   ready             the session is there, with its two panels and without the splash
+#   look dia|noche    what the global theme sets, and what KWin and Plasma use
+#   open NAME...      opens applications (arca, ajustes, terminal, notas) and puts them in place
+#   read NAME...      Uriel reads their windows
+#   about             «About this System» says LUCIUS
+#   close             closes them
+#   notify            a notification
+#   shortcut          Super + U belongs to the bar, which is not running yet
+#   bar STATE         the bar gets to a state (idle, listening, thinking, hidden)
+#   set STATE [LEVEL] asks the bar for a state, with the command that people use
+#   night             changes to the night theme, as System Settings does
+#   session-check     shell/uriel/tests/session_check.py, from ~/session_check.py
+#   health            nothing has crashed or restarted
+#
+# Each check prints one line «DESKTOP-CHECK <name> ok|fail»; the rest of the output goes to
+# the report.
+set -uo pipefail
+
+bar=io.github.isaactrivi14.UrielBar1
+bar_path=/${bar//./\/}
+
+check() {
+    local name=$1
+    shift
+    if "$@"; then
+        echo "DESKTOP-CHECK $name ok"
+    else
+        echo "DESKTOP-CHECK $name fail"
+    fi
+}
+
+# Tries a command until it works, for some seconds.
+within() {
+    local end=$(( SECONDS + $1 ))
+    shift
+    until "$@"; do
+        (( SECONDS < end )) || return 1
+        sleep 0.3
+    done
+}
+
+# This comes in over SSH, but what it runs needs the environment of the graphical session.
+enter_session() {
+    local pid variable
+    pid=$(pgrep -u "$UID" -x plasmashell | head -n 1)
+    [[ -n "$pid" ]] || { echo "no hay un plasmashell de $USER"; return 1; }
+    while IFS= read -r -d '' variable; do
+        [[ "$variable" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]] && export "${variable?}"
+    done < "/proc/$pid/environ"
+}
+
+bus() { busctl --user "$@" 2> /dev/null; }
+
+# The text that a D-Bus method answers.
+answer() {
+    bus --json=short call "$@" | python3 -c 'import json, sys; print(json.load(sys.stdin)["data"][0].strip())' 2> /dev/null
+}
+
+plasma() { answer org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell evaluateScript s "$1"; }
+
+launch() { setsid --fork "$@" > /dev/null 2>&1 < /dev/null; }
+
+# ------------------------------------------------------------------- the session
+
+two_panels() { [[ "$(plasma 'print(panels().length)')" == 2 ]]; }
+no_splash() { ! pgrep -u "$UID" -x ksplashqml > /dev/null; }
+
+step_ready() {
+    check session-panels within 120 two_panels
+    check session-splash-ends within 60 no_splash
+    echo "Plasma $(plasma 'print(platformVersion)') · idioma: $(plasma 'print(languageId)') · fuente: $(fc-match Inter)"
+    for file in kdeglobals kwinrc ksplashrc plasmarc plasma-welcomerc; do
+        for folder in /etc/xdg /usr/share/kde-settings/kde-profile/default/xdg "$HOME/.config/kdedefaults"; do
+            [[ -s "$folder/$file" ]] && echo "$folder/$file: $(grep -cE '^[^#[]' "$folder/$file") valores"
+        done
+    done
+}
+
+# --------------------------------------------------------------------- the look
+
+# setting NAME VALUE FILE GROUP KEY: a value ending in * is only the start.
+setting() {
+    local value
+    value=$(kreadconfig6 --file "$3" --group "$4" --key "$5")
+    echo "$3 [$4] $5 = $value"
+    # shellcheck disable=SC2053  # the expected value is a pattern
+    check "look-$1" test "$([[ "$value" == $2 ]] && echo same)" = same
+}
+
+step_look() {
+    local time=$1 package colours windows shell
+    case $time in
+        dia) package=org.lucius.aurea colours=AureaDia ;;
+        noche) package=org.lucius.aurea.noche colours=AureaNoche ;;
+        *) echo "look: dia o noche"; return 1 ;;
+    esac
+    setting "theme-$time" "$package" kdeglobals KDE LookAndFeelPackage
+    setting "colours-$time" "$colours" kdeglobals General ColorScheme
+    setting "controls-$time" Union kdeglobals KDE widgetStyle
+    setting "controls-style-$time" aurea kdeglobals KDE unionStyle
+    setting "font-$time" 'Inter,*' kdeglobals General font
+    setting "icons-$time" aurea kdeglobals Icons Theme
+    setting "shell-$time" "aurea-$time" plasmarc Theme name
+    setting "decoration-$time" "__aurorae__svg__lucius-$time" kwinrc org.kde.kdecoration2 theme
+    setting "lights-$time" XIA kwinrc org.kde.kdecoration2 ButtonsOnLeft
+
+    # And what the programs that draw the desktop say that they use.
+    shell=$(plasma 'print(theme)')
+    windows=$(answer org.kde.KWin /KWin org.kde.KWin supportInformation)
+    echo "Plasma usa «$shell»"
+    grep -E '^(KWin version|Qt Version|Compositing Type|OpenGL renderer string|OpenGL version string|Plugin|Theme|themeName|Scale|Geometry|Refresh Rate):' <<< "$windows"
+    check "shell-in-use-$time" test "$shell" = "aurea-$time"
+    check "decoration-in-use-$time" grep -q "__aurorae__svg__lucius-$time" <<< "$windows"
+    [[ "$time" == dia ]] || return 0
+    check fonts-inter grep -qE '^Inter(,|$)' <<< "$(fc-match --format '%{family}' Inter)"
+    check blur-loaded test "$(bus call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s blur)" = "b true"
+    for icon in org.kde.dolphin org.kde.konsole systemsettings user-trash go-previous folder; do
+        file=$(kiconfinder6 "$icon" 2> /dev/null)
+        echo "icono $icon: $file"
+        check "icon-$icon" test "${file#/usr/share/icons/aurea/}" != "$file"
+    done
+}
+
+# -------------------------------------------------------------------- the windows
+
+# Files of somebody who makes things, to look at.
+sample_files() {
+    local folder="$HOME/Proyectos" file
+    mkdir -p "$folder/Referencias" "$folder/Entregas" "$folder/Sonido"
+    for file in "Aurora — montaje.mp4" "Aurora — mezcla final.wav" "Portada del sencillo.png" \
+        "Guion — versión 4.html" sombreador.glsl Notas.txt copia.zip script.py; do
+        [[ -e "$folder/$file" ]] || head -c 20000 /dev/urandom > "$folder/$file"
+    done
+    printf 'Montar el vídeo del sencillo\nEnviar la portada\nLlamar al estudio\n' > "$folder/Notas.txt"
+}
+
+# The application that a short name stands for, and where its window goes: x y width height.
+application() {
+    case $1 in
+        arca) echo "org.kde.dolphin 190 90 1010 850" ;;
+        ajustes) echo "systemsettings 940 190 860 770" ;;
+        terminal) echo "org.kde.konsole 190 90 900 620" ;;
+        notas) echo "org.kde.kwrite 860 300 860 640" ;;
+        *) return 1 ;;
+    esac
+}
+
+place() {
+    local script id
+    script=$(mktemp --suffix=.js)
+    cat > "$script" <<EOF
+for (const window of workspace.windowList()) {
+    if (window.normalWindow && window.resourceClass == "$1") {
+        window.frameGeometry = { x: $2, y: $3, width: $4, height: $5 };
+    }
+}
+EOF
+    id=$(bus call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$script" "place-$1-$RANDOM" | cut -d' ' -f2)
+    bus call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run > /dev/null
+    sleep 1
+    rm -f "$script"
+}
+
+# The program of the active window, as Uriel sees it.
+active_program() {
+    uriel screen --json 2> /dev/null | python3 -c '
+import json, sys
+print(next((w["app"] for w in json.load(sys.stdin)["windows"] if w["active"]), ""))' 2> /dev/null
+}
+program_is_active() { [[ "$(active_program)" == "$1" ]]; }
+
+step_open() {
+    local name id place program
+    sample_files
+    for name in "$@"; do
+        read -r id place <<< "$(application "$name")"
+        program=${id##*.}
+        case $name in
+            arca) launch dolphin "$HOME/Proyectos" ;;
+            notas) launch kwrite "$HOME/Proyectos/Notas.txt" ;;
+            *) launch "$program" ;;
+        esac
+        check "open-$name" within 60 program_is_active "$program"
+        # shellcheck disable=SC2086  # four numbers
+        place "$id" $place
+    done
+}
+
+# Windows of the desktop's machinery, that nobody works in (docs/asistente/FORMATO-PANTALLA.md).
+without_machinery() { ! grep -qE ' app="(plasma-keyboard|xwaylandvideobridge|uriel-bar)"' <<< "$1"; }
+
+step_read() {
+    local name id program text
+    for name in "$@"; do
+        read -r id _ <<< "$(application "$name")"
+        program=${id##*.}
+        text=$(uriel screen --compact 2>&1)
+        echo "\$ uriel screen --compact # $program en la sesión: $(wc -l <<< "$text") líneas, $(wc -c <<< "$text") bytes"
+        echo "$text"
+        check "read-$name" test "$(wc -l <<< "$text")" -ge 10
+        check "read-$name-in-front" grep -qE "^win [0-9]+ .*app=\"$program\".* active" <<< "$text"
+        check "read-$name-only-people" without_machinery "$text"
+    done
+}
+
+window_says() { grep -qF -- "$1" <<< "$(uriel screen --compact 2> /dev/null)"; }
+
+step_about() {
+    launch systemsettings kcm_about-distro
+    check about-name within 30 window_says "LUCIUS $(sed -n 's/^VERSION_ID=//p' /etc/os-release)"
+    check about-base window_says "basado en Fedora Linux"
+}
+
+step_close() {
+    local program
+    for program in dolphin systemsettings konsole kwrite; do
+        pkill -u "$UID" -x "$program"
+    done
+    sleep 1
+}
+
+step_notify() {
+    check notification bus call org.freedesktop.Notifications /org/freedesktop/Notifications \
+        org.freedesktop.Notifications Notify 'susssasa{sv}i' Arca 0 org.kde.dolphin \
+        "Copia terminada" "«Aurora — montaje.mp4» ya está en Entregas." 0 0 15000
+}
+
+# ------------------------------------------------------------------------- the bar
+
+# D-Bus starts the bar when somebody calls it: this only looks.
+bar_state() {
+    local state
+    state=$(bus --auto-start=no call "$bar" "$bar_path" org.freedesktop.DBus.Properties Get ss "$bar" State | cut -d'"' -f2)
+    echo "${state:-absent}"
+}
+bar_is() { [[ "$(bar_state)" == "$1" ]]; }
+
+step_shortcut() {
+    local component=${bar//./_}_desktop
+    check shortcut-registered grep -q "/component/$component" <<< "$(bus tree --list org.kde.kglobalaccel)"
+    bus call org.kde.kglobalaccel "/component/$component" org.kde.kglobalaccel.Component allShortcutInfos | head -c 600
+    echo
+    check bar-not-running bar_is absent
+}
+
+step_bar() {
+    check "bar-$1" within 15 bar_is "$1"
+    echo "barra: $(bar_state)"
+}
+
+step_set() {
+    uriel-bar --state "$1" ${2:+--level "$2"}
+    step_bar "$1"
+}
+
+step_session-check() {
+    pkill -u "$UID" -x uriel-bar
+    within 10 bar_is absent
+    timeout 180 python3 "$HOME/session_check.py" --software
+    check bar-session test $? = 0
+}
+
+# ---------------------------------------------------------------------------- end
+
+step_night() {
+    plasma-apply-lookandfeel -a org.lucius.aurea.noche
+    sleep 6
+}
+
+step_health() {
+    local unit restarts=0 count failed
+    for unit in plasma-kwin_wayland plasma-plasmashell plasma-kded6 urield; do
+        count=$(systemctl --user show --property=NRestarts --value "$unit.service")
+        echo "$unit: $(systemctl --user is-active "$unit.service"), $count reinicios"
+        restarts=$(( restarts + count ))
+    done
+    check nothing-restarted test "$restarts" = 0
+    failed=$(systemctl --user --failed --no-legend --plain)
+    echo "Unidades de usuario fallidas: ${failed:-ninguna}"
+    check no-failed-user-units test -z "$failed"
+    echo "-- Lo que dicen los programas sobre el tema"
+    journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40
+}
+
+step=$1
+shift
+enter_session || { echo "DESKTOP-CHECK $step-session fail"; exit 0; }
+"step_$step" "$@"

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<!-- SPDX-License-Identifier: CC-BY-SA-4.0
+     Lámina de la marca LUCIUS: usa los SVG que genera tools/lucius_logo.py y el icono 3D. -->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marca LUCIUS</title>
+<style>
+  :root { --tinta: #16181f; --suave: #545a69; --perla: #faf8f4; --noche: #0c1024; --linea: rgb(22 24 31 / .08); }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #f3f0f5; color: var(--tinta); font: 400 17px/1.5 Inter, system-ui, sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  main { max-width: 1480px; margin: 0 auto; padding: 56px 40px 64px; display: grid; gap: 28px; }
+  h2 { font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -.015em; }
+  h2 + p { color: var(--suave); margin-top: 6px; max-width: 84ch; }
+  .fila { display: grid; gap: 28px; }
+  .dos { grid-template-columns: 1.08fr 1fr; }
+  .tarjeta { border-radius: 32px; background: #fff; box-shadow: 0 0 0 1px var(--linea), 0 24px 48px -28px rgb(40 26 74 / .22);
+             overflow: hidden; }
+  .centro { display: grid; place-items: center; }
+  img { display: block; }
+  .portada { min-height: 640px; background: radial-gradient(90% 80% at 50% 42%, #ffffff 0%, #f6effa 46%, #ead9ee 100%); }
+  .noche { background: linear-gradient(#141b46, #0c1024 70%); }
+  .pilas { grid-template-rows: 1fr 1fr; }
+  .texto { padding: 40px 44px 0; }
+  .tamanos { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 40px 60px 40px 48px; }
+  .tamanos figure { display: grid; justify-items: center; gap: 18px; }
+  figcaption { font-size: 14px; color: var(--suave); font-variant-numeric: tabular-nums; }
+  .cuatro { grid-template-columns: repeat(4, 1fr); }
+  .cuatro .tarjeta { aspect-ratio: 1 / .92; }
+  .uso { grid-template-columns: 1.5fr 1fr; }
+  .arranque { aspect-ratio: 16 / 10; position: relative; background: #060816; }
+  .arranque img { position: absolute; left: 50%; top: 42%; translate: -50% -50%; }
+  .progreso { position: absolute; left: 50%; bottom: 21%; translate: -50% 0; width: 176px; height: 5px; border-radius: 9px;
+              background: rgb(255 255 255 / .16); overflow: hidden; }
+  .progreso i { display: block; width: 38%; height: 100%; border-radius: 9px; background: #f4f2fa; }
+  .cielo { display: grid; align-content: space-between; justify-items: center; padding-bottom: 44px;
+           background: radial-gradient(130% 120% at 50% 128%, #f8c7a6 0%, #da8fa7 26%, #9569ab 48%, #5a469a 68%, #343075 100%); }
+  .barra { width: 100%; height: 38px; display: flex; align-items: center; gap: 20px; padding: 0 18px; font-size: 14px; color: #fff;
+           background: rgb(20 22 52 / .34); backdrop-filter: blur(20px); }
+  .barra b { font-weight: 650; }
+  .barra span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .ventana { width: 344px; border-radius: 20px; background: rgb(255 255 255 / .93); box-shadow: 0 0 0 1px rgb(255 255 255 / .5), 0 30px 60px -18px rgb(24 12 58 / .55); }
+  .luces { display: flex; gap: 8px; padding: 14px 16px 0; }
+  .luces i { width: 13px; height: 13px; border-radius: 50%; }
+  .datos { display: grid; justify-items: center; padding: 6px 28px 26px; text-align: center; }
+  .datos img:first-child { margin: -6px 0 2px; }
+  .datos strong { font-size: 27px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
+  .datos p { font-size: 14px; color: var(--suave); }
+  .datos dl { display: grid; grid-template-columns: auto auto; gap: 5px 14px; margin-top: 16px; font-size: 14px; text-align: left; }
+  .datos dt { color: var(--suave); text-align: right; }
+  .datos dd { margin: 0; }
+  @media (max-width: 900px) { .dos, .uso { grid-template-columns: 1fr; } .cuatro { grid-template-columns: 1fr 1fr; } .tamanos { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="fila dos" id="portada">
+    <div class="tarjeta centro portada"><img src="icono.webp" width="600" height="600" alt="El icono de LUCIUS: un mundo blanco y la primera luz dorada detrás, sobre un amanecer rosa"></div>
+    <div class="fila pilas">
+      <div class="tarjeta centro"><img src="logotipo-dia.svg" width="470" alt="El símbolo y el nombre Lucius sobre blanco"></div>
+      <div class="tarjeta centro noche"><img src="logotipo-noche.svg" width="470" alt="El símbolo y el nombre Lucius sobre azul noche"></div>
+    </div>
+  </div>
+
+  <section class="tarjeta" id="tamanos">
+    <div class="texto"><h2>El icono a cada tamaño</h2>
+      <p>En 3D de 128 px en adelante, plano por debajo, y con un dibujo propio para 24 px o menos.</p></div>
+    <div class="tamanos">
+      <figure><img src="icono.webp" width="300" height="300" alt="" style="margin:-42px"><figcaption>256 px</figcaption></figure>
+      <figure><img src="icono.webp" width="150" height="150" alt="" style="margin:-21px"><figcaption>128 px</figcaption></figure>
+      <figure><img src="icono.svg" width="70" height="70" alt=""><figcaption>64 px</figcaption></figure>
+      <figure><img src="icono.svg" width="53" height="53" alt=""><figcaption>48 px</figcaption></figure>
+      <figure><img src="icono.svg" width="35" height="35" alt=""><figcaption>32 px</figcaption></figure>
+      <figure><img src="icono-16.svg" width="24" height="24" alt=""><figcaption>24 px</figcaption></figure>
+      <figure><img src="icono-16.svg" width="16" height="16" alt=""><figcaption>16 px</figcaption></figure>
+    </div>
+  </section>
+
+  <div class="fila cuatro" id="simbolo">
+    <div class="tarjeta centro"><img src="simbolo-dia.svg" width="190" alt="El símbolo de día"></div>
+    <div class="tarjeta centro noche"><img src="simbolo-noche.svg" width="190" alt="El símbolo de noche"></div>
+    <div class="tarjeta centro"><img src="simbolo-tinta.svg" width="190" alt="El símbolo en una tinta"></div>
+    <div class="tarjeta centro" style="background:#6b3fc9"><img src="simbolo-claro.svg" width="190" alt="El símbolo claro sobre un color"></div>
+  </div>
+
+  <div class="fila uso" id="uso">
+    <div class="tarjeta arranque"><img src="simbolo-noche.svg" width="132" alt="El símbolo en la pantalla de arranque"><div class="progreso"><i></i></div></div>
+    <div class="tarjeta cielo">
+      <div class="barra"><img src="simbolo-claro.svg" width="18" height="18" alt=""><b>Arca</b><span>Archivo</span><span>Edición</span><span>Ver</span><span>mar 22 dic&ensp;10:24</span></div>
+      <div class="ventana">
+        <div class="luces"><i style="background:#f26d7d"></i><i style="background:#f2c66d"></i><i style="background:#64b5f6"></i></div>
+        <div class="datos"><img src="icono.webp" width="150" height="150" alt=""><strong>Lucius</strong>
+          <p>Alba, versión 0.1</p>
+          <dl><dt>Procesador</dt><dd>8 núcleos</dd><dt>Memoria</dt><dd>16 GB</dd><dt>Disco</dt><dd>412 GB libres</dd></dl></div>
+      </div>
+    </div>
+  </div>
+</main>
+</body>
+</html>

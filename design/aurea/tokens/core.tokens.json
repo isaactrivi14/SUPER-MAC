@@ -1,5 +1,5 @@
 {
-  "$description": "Áurea v0 · primitivos y tokens compartidos por Día y Noche. Formato DTCG 2025.10. Se combina con dia.tokens.json o noche.tokens.json.",
+  "$description": "Áurea v1 · primitivos y tokens compartidos por Día y Noche. Formato DTCG 2025.10. Se combina con dia.tokens.json o noche.tokens.json.",
   "palette": {
     "$type": "color",
     "$description": "Primitivos de color. Los nombres son los de Áurea; los marcados como «derivado» se calcularon para cumplir WCAG 2.2 AA.",
@@ -27,7 +27,7 @@
           ],
           "hex": "#ffffff"
         },
-        "$description": "Superficies; al 72 % en el cristal"
+        "$description": "Superficies, y el tinte del cristal de Día"
       },
       "marfil": {
         "$value": {
@@ -45,11 +45,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1059,
-            0.102,
-            0.1686
+            0.0863,
+            0.0941,
+            0.1216
           ],
-          "hex": "#1b1a2b"
+          "hex": "#16181f"
         },
         "$description": "Texto principal"
       },
@@ -57,11 +57,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
+            0.3294,
             0.3529,
-            0.349,
-            0.4392
+            0.4118
           ],
-          "hex": "#5a5970"
+          "hex": "#545a69"
         },
         "$description": "Texto secundario"
       },
@@ -150,17 +150,17 @@
           ],
           "hex": "#151b3a"
         },
-        "$description": "Superficies; al 72 % en el cristal"
+        "$description": "Superficie elevada, y el tinte del cristal de Noche"
       },
       "tinta-clara": {
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.9333,
-            0.9412,
+            0.9569,
+            0.949,
             0.9804
           ],
-          "hex": "#eef0fa"
+          "hex": "#f4f2fa"
         },
         "$description": "Texto principal"
       },
@@ -168,11 +168,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.6549,
-            0.6784,
-            0.7843
+            0.7255,
+            0.7059,
+            0.8
           ],
-          "hex": "#a7adc8"
+          "hex": "#b9b4cc"
         },
         "$description": "Texto secundario"
       },
@@ -287,8 +287,650 @@
         "$description": "Oro de Noche: marca, halos y texto"
       }
     },
+    "acento": {
+      "$description": "Acentos de v1. Se elige uno en Ajustes; Celeste es el de por defecto. Las tonalidades de Día y de Noche cumplen WCAG 2.2 AA con su texto encima y como texto.",
+      "celeste": {
+        "$description": "Celeste, el acento por defecto",
+        "dia": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1412,
+              0.349,
+              0.8392
+            ],
+            "hex": "#2459d6"
+          },
+          "$description": "Día: relleno de botones, indicadores, enlaces y foco"
+        },
+        "dia-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.298,
+              0.7294
+            ],
+            "hex": "#1f4cba"
+          },
+          "$description": "Día: con el cursor encima"
+        },
+        "dia-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.102,
+              0.251,
+              0.6196
+            ],
+            "hex": "#1a409e"
+          },
+          "$description": "Día: al pulsar"
+        },
+        "dia-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8902,
+              0.9216,
+              0.9882
+            ],
+            "hex": "#e3ebfc"
+          },
+          "$description": "Día: fondo suave (selección y realce)"
+        },
+        "noche": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5608,
+              0.6941,
+              1.0
+            ],
+            "hex": "#8fb1ff"
+          },
+          "$description": "Noche: iconos, indicadores, enlaces y foco. En Luz pura, también el relleno"
+        },
+        "noche-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6627,
+              0.7647,
+              1.0
+            ],
+            "hex": "#a9c3ff"
+          },
+          "$description": "Noche, solo en Luz pura: relleno con el cursor encima"
+        },
+        "noche-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4784,
+              0.6157,
+              0.9412
+            ],
+            "hex": "#7a9df0"
+          },
+          "$description": "Noche, solo en Luz pura: relleno al pulsar"
+        },
+        "noche-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1098,
+              0.1647,
+              0.3216
+            ],
+            "hex": "#1c2a52"
+          },
+          "$description": "Noche: fondo suave (selección y realce)"
+        },
+        "noche-relleno": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1961,
+              0.3961,
+              0.8627
+            ],
+            "hex": "#3265dc"
+          },
+          "$description": "Noche: relleno de botones y selección, con texto blanco"
+        },
+        "noche-relleno-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2314,
+              0.4196,
+              0.8706
+            ],
+            "hex": "#3b6bde"
+          },
+          "$description": "Noche: relleno con el cursor encima"
+        },
+        "noche-relleno-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1608,
+              0.3686,
+              0.8588
+            ],
+            "hex": "#295edb"
+          },
+          "$description": "Noche: relleno al pulsar"
+        }
+      },
+      "rosa": {
+        "$description": "Rosa",
+        "dia": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7216,
+              0.1569,
+              0.2902
+            ],
+            "hex": "#b8284a"
+          },
+          "$description": "Día: relleno de botones, indicadores, enlaces y foco"
+        },
+        "dia-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6275,
+              0.1216,
+              0.251
+            ],
+            "hex": "#a01f40"
+          },
+          "$description": "Día: con el cursor encima"
+        },
+        "dia-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5255,
+              0.098,
+              0.2078
+            ],
+            "hex": "#861935"
+          },
+          "$description": "Día: al pulsar"
+        },
+        "dia-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9843,
+              0.8941,
+              0.9098
+            ],
+            "hex": "#fbe4e8"
+          },
+          "$description": "Día: fondo suave (selección y realce)"
+        },
+        "noche": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.5608,
+              0.6392
+            ],
+            "hex": "#ff8fa3"
+          },
+          "$description": "Noche: iconos, indicadores, enlaces y foco. En Luz pura, también el relleno"
+        },
+        "noche-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.6588,
+              0.7216
+            ],
+            "hex": "#ffa8b8"
+          },
+          "$description": "Noche, solo en Luz pura: relleno con el cursor encima"
+        },
+        "noche-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.4784,
+              0.5647
+            ],
+            "hex": "#f07a90"
+          },
+          "$description": "Noche, solo en Luz pura: relleno al pulsar"
+        },
+        "noche-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2275,
+              0.1098,
+              0.1569
+            ],
+            "hex": "#3a1c28"
+          },
+          "$description": "Noche: fondo suave (selección y realce)"
+        },
+        "noche-relleno": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7882,
+              0.1725,
+              0.3176
+            ],
+            "hex": "#c92c51"
+          },
+          "$description": "Noche: relleno de botones y selección, con texto blanco"
+        },
+        "noche-relleno-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8275,
+              0.2118,
+              0.3569
+            ],
+            "hex": "#d3365b"
+          },
+          "$description": "Noche: relleno con el cursor encima"
+        },
+        "noche-relleno-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7216,
+              0.1569,
+              0.2902
+            ],
+            "hex": "#b8284a"
+          },
+          "$description": "Noche: relleno al pulsar"
+        }
+      },
+      "violeta": {
+        "$description": "Violeta",
+        "dia": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4196,
+              0.2471,
+              0.7882
+            ],
+            "hex": "#6b3fc9"
+          },
+          "$description": "Día: relleno de botones, indicadores, enlaces y foco"
+        },
+        "dia-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.2,
+              0.6902
+            ],
+            "hex": "#5c33b0"
+          },
+          "$description": "Día: con el cursor encima"
+        },
+        "dia-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.302,
+              0.1608,
+              0.5882
+            ],
+            "hex": "#4d2996"
+          },
+          "$description": "Día: al pulsar"
+        },
+        "dia-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9255,
+              0.902,
+              0.9804
+            ],
+            "hex": "#ece6fa"
+          },
+          "$description": "Día: fondo suave (selección y realce)"
+        },
+        "noche": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7255,
+              0.6353,
+              1.0
+            ],
+            "hex": "#b9a2ff"
+          },
+          "$description": "Noche: iconos, indicadores, enlaces y foco. En Luz pura, también el relleno"
+        },
+        "noche-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7961,
+              0.7216,
+              1.0
+            ],
+            "hex": "#cbb8ff"
+          },
+          "$description": "Noche, solo en Luz pura: relleno con el cursor encima"
+        },
+        "noche-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.651,
+              0.549,
+              0.9608
+            ],
+            "hex": "#a68cf5"
+          },
+          "$description": "Noche, solo en Luz pura: relleno al pulsar"
+        },
+        "noche-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1647,
+              0.1255,
+              0.3137
+            ],
+            "hex": "#2a2050"
+          },
+          "$description": "Noche: fondo suave (selección y realce)"
+        },
+        "noche-relleno": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4902,
+              0.3412,
+              0.8157
+            ],
+            "hex": "#7d57d0"
+          },
+          "$description": "Noche: relleno de botones y selección, con texto blanco"
+        },
+        "noche-relleno-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5176,
+              0.3725,
+              0.8235
+            ],
+            "hex": "#845fd2"
+          },
+          "$description": "Noche: relleno con el cursor encima"
+        },
+        "noche-relleno-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4431,
+              0.2784,
+              0.7961
+            ],
+            "hex": "#7147cb"
+          },
+          "$description": "Noche: relleno al pulsar"
+        }
+      },
+      "grafito": {
+        "$description": "Grafito",
+        "dia": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2902,
+              0.3137,
+              0.3765
+            ],
+            "hex": "#4a5060"
+          },
+          "$description": "Día: relleno de botones, indicadores, enlaces y foco"
+        },
+        "dia-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2392,
+              0.2588,
+              0.3137
+            ],
+            "hex": "#3d4250"
+          },
+          "$description": "Día: con el cursor encima"
+        },
+        "dia-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1922,
+              0.2078,
+              0.251
+            ],
+            "hex": "#313540"
+          },
+          "$description": "Día: al pulsar"
+        },
+        "dia-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.9176,
+              0.9333
+            ],
+            "hex": "#e9eaee"
+          },
+          "$description": "Día: fondo suave (selección y realce)"
+        },
+        "noche": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7725,
+              0.7922,
+              0.8392
+            ],
+            "hex": "#c5cad6"
+          },
+          "$description": "Noche: iconos, indicadores, enlaces y foco. En Luz pura, también el relleno"
+        },
+        "noche-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8392,
+              0.8549,
+              0.8902
+            ],
+            "hex": "#d6dae3"
+          },
+          "$description": "Noche, solo en Luz pura: relleno con el cursor encima"
+        },
+        "noche-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.698,
+              0.7216,
+              0.7765
+            ],
+            "hex": "#b2b8c6"
+          },
+          "$description": "Noche, solo en Luz pura: relleno al pulsar"
+        },
+        "noche-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.149,
+              0.1647,
+              0.2078
+            ],
+            "hex": "#262a35"
+          },
+          "$description": "Noche: fondo suave (selección y realce)"
+        },
+        "noche-relleno": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3961,
+              0.4275,
+              0.5137
+            ],
+            "hex": "#656d83"
+          },
+          "$description": "Noche: relleno de botones y selección, con texto blanco"
+        },
+        "noche-relleno-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4118,
+              0.4471,
+              0.5333
+            ],
+            "hex": "#697288"
+          },
+          "$description": "Noche: relleno con el cursor encima"
+        },
+        "noche-relleno-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3608,
+              0.3882,
+              0.4667
+            ],
+            "hex": "#5c6377"
+          },
+          "$description": "Noche: relleno al pulsar"
+        }
+      },
+      "oro": {
+        "$description": "Oro: el de la aureola, como acento. En Día, oscurecido para que el texto blanco cumpla 4,5:1",
+        "dia": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.549,
+              0.3961,
+              0.0
+            ],
+            "hex": "#8c6500"
+          },
+          "$description": "Día: relleno de botones, indicadores, enlaces y foco"
+        },
+        "dia-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4784,
+              0.3608,
+              0.0784
+            ],
+            "hex": "#7a5c14"
+          },
+          "$description": "Día: con el cursor encima"
+        },
+        "dia-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4039,
+              0.302,
+              0.0588
+            ],
+            "hex": "#674d0f"
+          },
+          "$description": "Día: al pulsar"
+        },
+        "dia-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9647,
+              0.9255,
+              0.8235
+            ],
+            "hex": "#f6ecd2"
+          },
+          "$description": "Día: fondo suave (selección y realce)"
+        },
+        "noche": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.902,
+              0.7686,
+              0.4157
+            ],
+            "hex": "#e6c46a"
+          },
+          "$description": "Noche: relleno de botones, indicadores, enlaces y foco"
+        },
+        "noche-encima": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.8314,
+              0.5333
+            ],
+            "hex": "#f0d488"
+          },
+          "$description": "Noche: con el cursor encima"
+        },
+        "noche-pulsado": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.851,
+              0.7059,
+              0.3373
+            ],
+            "hex": "#d9b456"
+          },
+          "$description": "Noche: al pulsar"
+        },
+        "noche-suave": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2,
+              0.1608,
+              0.0588
+            ],
+            "hex": "#33290f"
+          },
+          "$description": "Noche: fondo suave (selección y realce)"
+        }
+      }
+    },
     "celeste": {
-      "$description": "Escala de Celeste. 500 es Celeste de Día y 300, Celeste de Noche.",
+      "$description": "Celeste de marca (500, el del prompt maestro) y su escala. Desde v1, el acento de la interfaz sale de palette.acento.",
       "200": {
         "$value": {
           "colorSpace": "srgb",
@@ -713,37 +1355,37 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.851,
-              0.5843,
-              0.5412
+              0.949,
+              0.4275,
+              0.4902
             ],
-            "hex": "#d9958a"
+            "hex": "#f26d7d"
           },
-          "$description": "Oro rosa"
+          "$description": "Luz rosa: cerrar"
         },
         "aro": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.6588,
-              0.4,
+              0.851,
+              0.2824,
               0.3608
             ],
-            "hex": "#a8665c"
+            "hex": "#d9485c"
           },
-          "$description": "Borde de la luz en Día"
+          "$description": "Aro de la luz rosa, para el contraste de 3:1 en Día"
         },
         "glifo": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.3686,
-              0.1647,
-              0.1333
+              0.4549,
+              0.0392,
+              0.0902
             ],
-            "hex": "#5e2a22"
+            "hex": "#740a17"
           },
-          "$description": "Símbolo al pasar el cursor"
+          "$description": "Símbolo de cerrar"
         }
       },
       "minimizar": {
@@ -751,25 +1393,25 @@
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.8863,
-              0.7608,
-              0.4941
+              0.949,
+              0.7765,
+              0.4275
             ],
-            "hex": "#e2c27e"
+            "hex": "#f2c66d"
           },
-          "$description": "Champán"
+          "$description": "Luz champán: minimizar"
         },
         "aro": {
           "$value": {
             "colorSpace": "srgb",
             "components": [
-              0.6588,
-              0.5412,
-              0.2706
+              0.6902,
+              0.4784,
+              0.0549
             ],
-            "hex": "#a88a45"
+            "hex": "#b07a0e"
           },
-          "$description": "Borde de la luz en Día"
+          "$description": "Aro de la luz champán, para el contraste de 3:1 en Día"
         },
         "glifo": {
           "$value": {
@@ -781,10 +1423,34 @@
             ],
             "hex": "#5c4512"
           },
-          "$description": "Símbolo al pasar el cursor"
+          "$description": "Símbolo de minimizar"
         }
       },
       "maximizar": {
+        "luz": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3922,
+              0.7098,
+              0.9647
+            ],
+            "hex": "#64b5f6"
+          },
+          "$description": "Luz celeste: maximizar y mosaicos"
+        },
+        "aro": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1059,
+              0.5255,
+              0.8667
+            ],
+            "hex": "#1b86dd"
+          },
+          "$description": "Aro de la luz celeste, para el contraste de 3:1 en Día"
+        },
         "glifo": {
           "$value": {
             "colorSpace": "srgb",
@@ -877,6 +1543,22 @@
         "lineHeight": 1.333
       }
     },
+    "section": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 650,
+        "letterSpacing": {
+          "value": 0.05,
+          "unit": "px"
+        },
+        "lineHeight": 1.273
+      },
+      "$description": "Encabezados de sección en barras laterales y menús"
+    },
     "footnote": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -891,6 +1573,22 @@
         },
         "lineHeight": 1.385
       }
+    },
+    "control": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": {
+          "value": -0.04,
+          "unit": "px"
+        },
+        "lineHeight": 1.385
+      },
+      "$description": "Etiquetas de botones y controles, y textos de Cénit"
     },
     "body": {
       "$value": {
@@ -922,6 +1620,22 @@
         "lineHeight": 1.429
       }
     },
+    "window-title": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.bold}",
+        "letterSpacing": {
+          "value": -0.13,
+          "unit": "px"
+        },
+        "lineHeight": 1.333
+      },
+      "$description": "Título de ventana"
+    },
     "subhead": {
       "$value": {
         "fontFamily": "{font.family.sans}",
@@ -951,6 +1665,22 @@
         },
         "lineHeight": 1.3
       }
+    },
+    "lux": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "fontWeight": "{font.weight.medium}",
+        "letterSpacing": {
+          "value": -0.4,
+          "unit": "px"
+        },
+        "lineHeight": 1.273
+      },
+      "$description": "Campo de búsqueda de Lux"
     },
     "title2": {
       "$value": {
@@ -997,6 +1727,22 @@
         "lineHeight": 1.2
       }
     },
+    "clock": {
+      "$value": {
+        "fontFamily": "{font.family.sans}",
+        "fontSize": {
+          "value": 176,
+          "unit": "px"
+        },
+        "fontWeight": 640,
+        "letterSpacing": {
+          "value": -3.92,
+          "unit": "px"
+        },
+        "lineHeight": 1.0
+      },
+      "$description": "Reloj de la pantalla de bloqueo y del inicio de sesión"
+    },
     "code": {
       "$value": {
         "fontFamily": "{font.family.mono}",
@@ -1015,7 +1761,7 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Radios de esquina. Se dibujan como esquinas continuas (superelipse).",
+    "$description": "Radios de esquina, concéntricos: el radio de dentro es el de fuera menos el margen que los separa. Se dibujan como esquinas continuas (superelipse) cuando Éter lo permita.",
     "xs": {
       "$value": {
         "value": 4,
@@ -1032,17 +1778,24 @@
     },
     "menu": {
       "$value": {
-        "value": 10,
+        "value": 12,
         "unit": "px"
       },
-      "$description": "Menús y ventanas emergentes"
+      "$description": "Menús y listas desplegables: radius.control + 4 px de margen"
     },
     "window": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Ventanas (Aurorae). Si no se dibujan limpias en M2, bajan a 12 px hasta Éter"
+    },
+    "card": {
       "$value": {
         "value": 12,
         "unit": "px"
       },
-      "$description": "Ventanas"
+      "$description": "Tarjetas y paneles dentro de una ventana: radius.window − 8 px de margen"
     },
     "sheet": {
       "$value": {
@@ -1051,12 +1804,33 @@
       },
       "$description": "Hojas, diálogos y tarjetas grandes"
     },
-    "dock": {
+    "notification": {
       "$value": {
-        "value": 24,
+        "value": 22,
         "unit": "px"
       },
-      "$description": "Nimbo"
+      "$description": "Notificaciones y avisos"
+    },
+    "widget": {
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      },
+      "$description": "Widgets y Centro de control"
+    },
+    "dock": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Nimbo, de 80 px de alto con iconos de 60 px"
+    },
+    "dock-item": {
+      "$value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "$description": "Realce de un icono de Nimbo: radius.dock − 10 px de margen"
     },
     "full": {
       "$value": {
@@ -1208,28 +1982,65 @@
         "unit": "px"
       },
       "$description": "Separación entre el control y su anillo de foco"
+    },
+    "edge": {
+      "$value": {
+        "value": 0.5,
+        "unit": "px"
+      },
+      "$description": "Contorno fino de ventanas, cristal y controles: un píxel físico a 2x"
     }
   },
   "material": {
-    "$description": "Materiales. El tinte viene del tema activo.",
+    "$description": "Materiales de las superficies. Se elige uno en Ajustes: Cristal, Velo (por defecto) o Sólido. Con Cristal, las superficies que solo llevan texto principal usan Cristal fino; los menús, avisos y diálogos usan Cristal denso con Cristal y con Velo. KWin aplica un solo desenfoque y una sola saturación a todo el escritorio: los del material elegido.",
     "glass": {
-      "$description": "Cristal celestial: paneles, Cénit, Nimbo y barras laterales",
+      "$description": "Cristal: el más transparente que admite texto secundario. Lux, barras laterales y paneles",
       "tint": {
         "$value": "{color.surface.glass}",
         "$type": "color"
       },
       "blur": {
         "$value": {
-          "value": 32,
+          "value": 26,
           "unit": "px"
         },
         "$type": "dimension",
-        "$description": "Radio del desenfoque del fondo (30–40 px)"
+        "$description": "Radio del desenfoque del fondo. KWin lo traduce a su intensidad, de 1 a 15"
       },
       "saturation": {
-        "$value": 1.3,
+        "$value": 1.9,
         "$type": "number",
-        "$description": "Multiplicador de saturación del fondo (+30 %)"
+        "$description": "Multiplicador de saturación del fondo (+90 %), el «Saturation» de KWin"
+      },
+      "noise": {
+        "$value": 0.02,
+        "$type": "number",
+        "$description": "Grano para evitar bandas (2 %)"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color",
+        "$description": "Luz cenital: borde interior de 1 px en el lado superior"
+      }
+    },
+    "glass-thin": {
+      "$description": "Cristal fino: solo con Cristal y solo con texto principal. Cénit, Nimbo, widgets y la base del Centro de control",
+      "tint": {
+        "$value": "{color.surface.glass-thin}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "El mismo desenfoque que Cristal"
+      },
+      "saturation": {
+        "$value": 1.9,
+        "$type": "number",
+        "$description": "La misma saturación que Cristal"
       },
       "noise": {
         "$value": 0.02,
@@ -1243,21 +2054,21 @@
       }
     },
     "glass-thick": {
-      "$description": "Cristal denso: menús, ventanas emergentes y notificaciones",
+      "$description": "Cristal denso: menús, notificaciones y diálogos, con Cristal y con Velo",
       "tint": {
         "$value": "{color.surface.glass-thick}",
         "$type": "color"
       },
       "blur": {
         "$value": {
-          "value": 40,
+          "value": 32,
           "unit": "px"
         },
         "$type": "dimension",
         "$description": "Radio del desenfoque del fondo"
       },
       "saturation": {
-        "$value": 1.3,
+        "$value": 1.8,
         "$type": "number",
         "$description": "Multiplicador de saturación del fondo"
       },
@@ -1269,6 +2080,66 @@
       "highlight": {
         "$value": "{color.border.glass-highlight}",
         "$type": "color"
+      }
+    },
+    "veil": {
+      "$description": "Velo, el material por defecto: cristal más opaco, con todo el texto en 4,5:1 sobre cualquier fondo",
+      "tint": {
+        "$value": "{color.surface.veil}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Radio del desenfoque del fondo"
+      },
+      "saturation": {
+        "$value": 1.8,
+        "$type": "number",
+        "$description": "Multiplicador de saturación del fondo (+80 %)"
+      },
+      "noise": {
+        "$value": 0.02,
+        "$type": "number",
+        "$description": "Grano para evitar bandas (2 %)"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color",
+        "$description": "Luz cenital: borde interior de 1 px en el lado superior"
+      }
+    },
+    "solid": {
+      "$description": "Sólido: superficies opacas, sin desenfoque; también lo usan Esencial y Luz pura",
+      "tint": {
+        "$value": "{color.surface.solid}",
+        "$type": "color"
+      },
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        },
+        "$type": "dimension",
+        "$description": "Sin desenfoque"
+      },
+      "saturation": {
+        "$value": 1,
+        "$type": "number",
+        "$description": "Sin cambio de saturación"
+      },
+      "noise": {
+        "$value": 0,
+        "$type": "number",
+        "$description": "Sin grano"
+      },
+      "highlight": {
+        "$value": "{color.border.glass-highlight}",
+        "$type": "color",
+        "$description": "Luz cenital: borde interior de 1 px en el lado superior"
       }
     },
     "nacar": {
@@ -1605,6 +2476,14 @@
         },
         "timingFunction": "{motion.easing.accelerate}"
       }
+    }
+  },
+  "opacity": {
+    "$type": "number",
+    "$description": "Opacidades de los estados",
+    "disabled": {
+      "$value": 0.4,
+      "$description": "Controles desactivados: el control entero, al 40 %"
     }
   }
 }

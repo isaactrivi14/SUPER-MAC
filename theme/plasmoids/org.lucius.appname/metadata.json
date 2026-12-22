@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LUCIUS"
+            }
+        ],
+        "Category": "Windows and Tasks",
+        "Description": "The name of the application in use, before its menus",
+        "Description[es]": "El nombre de la aplicación en uso, delante de sus menús",
+        "Icon": "preferences-system-windows",
+        "Id": "org.lucius.appname",
+        "License": "GPL-3.0-or-later",
+        "Name": "Application in Use",
+        "Name[es]": "Aplicación en uso",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
