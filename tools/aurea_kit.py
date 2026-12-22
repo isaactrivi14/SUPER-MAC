@@ -252,7 +252,9 @@ html, body { margin: 0; }
   --m-thin: var(--material-glass-thin-tint); }
 .mat-solido { --m-tint: var(--material-solid-tint); --m-thin: var(--material-solid-tint); --m-thick: var(--material-solid-tint);
   --m-blur: 0px; --m-sat: 1; --m-thick-blur: 0px; --m-thick-sat: 1; --grain: none; }
-.luz-pura { --grain: none; }
+/* Luz pura draws every edge at 4.5:1 and one pixel wide; a fill that already stands out keeps the thin one. */
+.luz-pura { --grain: none; --edge: 0 0 0 var(--border-width-hairline) var(--color-border-control); }
+.luz-pura :is(.btn.primary, .btn.danger, .box.on) { --edge: 0 0 0 var(--border-width-edge) var(--color-border-edge); }
 .i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5;
   stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .i.s12 { width: 12px; height: 12px; } .i.s14 { width: 14px; height: 14px; } .i.s18 { width: 18px; height: 18px; }
@@ -283,6 +285,7 @@ html, body { margin: 0; }
 /* A module on top of a glass panel. */
 .tile { background-color: var(--m-tint); border: var(--border-width-hairline) solid var(--color-border-glass-rim);
   box-shadow: 0 1px 2px var(--color-control-well); }
+.luz-pura .tile { border-color: var(--color-border-control); }
 
 /* ------------------------------------------------------------------ Cénit */
 .cenit { position: absolute; left: 0; top: 0; right: 0; height: 30px; padding: 0 10px; z-index: 5;
@@ -359,6 +362,8 @@ html, body { margin: 0; }
 .well.view > .tb { width: 34px; height: 26px; }
 .well > .tb.on, .seg > .on, .tabs > .on { background: var(--color-control-thumb);
   box-shadow: inset 0 var(--border-width-edge) 0 var(--color-control-highlight), var(--edge), var(--shadow-button); }
+.seg > .on { font-weight: 600; }
+.luz-pura :is(.well > .tb.on, .seg > .on, .tabs > .on, .tabs > .on .x) { background: var(--color-accent-fill); color: var(--color-text-on-accent); }
 .well > .tb.is-hover { background: var(--color-surface-hover); }
 .well > .tb.is-disabled { color: var(--color-text-disabled); opacity: 1; }
 .search { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: var(--radius-full);
@@ -400,7 +405,7 @@ html, body { margin: 0; }
 .ccslider > .fi { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: var(--radius-full);
   background: var(--color-control-knob); box-shadow: var(--shadow-knob); }
 .ccslider > .i { position: absolute; left: 10px; top: 7px; color: var(--color-control-on-knob); }
-.luz-pura .search, .luz-pura .seg, .luz-pura .tabs, .luz-pura .ccslider { box-shadow: inset 0 0 0 1px var(--color-border-control); }
+.luz-pura :is(.search, .seg, .tabs, .well, .ccslider) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control); }
 .luz-pura .ccslider > .fi { background: var(--color-accent-fill); }
 .luz-pura .ccslider > .i { color: var(--color-text-on-accent); }
 .stepper { display: inline-flex; height: 28px; border-radius: var(--radius-control); flex: none;
@@ -408,6 +413,7 @@ html, body { margin: 0; }
   box-shadow: inset 0 var(--border-width-edge) 0 var(--color-control-highlight), var(--edge), var(--shadow-button); }
 .stepper > span { width: 30px; display: grid; place-items: center; }
 .stepper > span + span { box-shadow: inset var(--border-width-edge) 0 0 var(--color-border-subtle); }
+.luz-pura .stepper > span + span { box-shadow: inset var(--border-width-hairline) 0 0 var(--color-border-control); }
 .progress { height: 6px; border-radius: 3px; background: var(--color-control-track); overflow: hidden; flex: 1; }
 .progress > i { display: block; height: 100%; width: var(--v); border-radius: 3px; background: var(--color-accent-fill); }
 .progress.ink > i { background: var(--color-text-primary); }
@@ -540,6 +546,7 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .widget.indigo { color: var(--palette-dia-nube); background-color: color-mix(in srgb, var(--palette-acento-violeta-dia-pulsado) 82%, transparent);
   border-color: rgb(255 255 255 / .16);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), var(--edge), var(--shadow-panel); }
+.mat-solido .widget.indigo, .luz-pura .widget.indigo { background-color: var(--palette-acento-violeta-dia-pulsado); }
 .widget.indigo kbd { background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
 .cc { width: 360px; padding: 10px; border-radius: var(--radius-widget); display: flex; flex-direction: column; gap: 10px; }
 .cc .tile { border-radius: var(--radius-sheet); }
@@ -553,6 +560,7 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .cc .disc.on { color: var(--color-text-on-accent); background: var(--sheen), var(--color-accent-fill); box-shadow: var(--shadow-button-primary); }
 .cc .disc.violet { color: var(--color-accent-option-violeta-on-fill); background: var(--sheen), var(--color-accent-option-violeta-fill);
   box-shadow: var(--shadow-button-primary); }
+.luz-pura .disc:not(.on, .violet) { box-shadow: inset 0 0 0 var(--border-width-hairline) var(--color-border-control); }
 .cc .half { padding: 0 11px; display: flex; align-items: center; }
 .cc .block { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
 .cc .hd { display: flex; justify-content: space-between; }
@@ -1221,7 +1229,7 @@ def kit_page() -> str:
         f'{Assets(KIT_DIR).logotype("dia", 30)}<h1>Kit de interfaz de Áurea</h1><p class="lead">Cada color, sombra, radio, tipo y material sale de los tokens, así que Día y Noche son la misma '
         'pieza con otros valores. Son maquetas de diseño, no el software final.</p>'
         + section("botones", "Botones", "Cinco estados. El brillo se apaga antes de llegar al texto.", lambda t: kit_buttons())
-        + section("controles", "Controles", "El relleno del acento y los bordes llegan a 3:1 con su fondo.", lambda t: kit_controls())
+        + section("controles", "Controles", "Casillas, interruptores, campos, deslizadores y progreso llegan a 3:1 con su fondo.", lambda t: kit_controls())
         + section("ventana", "Ventana", "La barra lateral flota dentro de la ventana, con radios concéntricos: 20 − 8 = 12 px.",
                   lambda t: kit_window(a), "50% 40%", SCENE_MATERIAL)
         + section("luces", "Las tres luces", "El símbolo aparece con el cursor encima del grupo. Sin foco, las tres son grises.", lambda t: kit_lights())
