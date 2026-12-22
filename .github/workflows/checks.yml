@@ -44,6 +44,9 @@ jobs:
       - name: Tests de los scripts de la imagen
         run: python -m unittest discover -s tests/image -v
 
+      - name: Tests del laboratorio de IA (suite sintética y evaluador)
+        run: python -m unittest discover -s ia/tests -v
+
       - name: Enlaces internos de la documentación
         run: python tools/check_links.py
 
@@ -103,6 +106,12 @@ jobs:
         run: |
           cargo build --workspace --locked
           tests/e2e.sh
+
+      - name: El laboratorio escribe la pantalla igual que Uriel
+        working-directory: .
+        env:
+          URIEL_PARITY: "1"
+        run: python3 -m unittest discover -s ia/tests -p test_parity.py -v
 
       - name: Dependencias (cargo-deny)
         run: |
