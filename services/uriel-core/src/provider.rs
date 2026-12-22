@@ -86,6 +86,9 @@ pub struct Stats {
     pub finish_reason: Option<String>,
     /// The model was asked not to reason first (`reasoning_effort: "none"`).
     pub fast: bool,
+    /// Time to read the screen, before asking, when the question took it along.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub screen_ms: Option<u64>,
 }
 
 /// Collects the timings of a streamed answer.
@@ -158,6 +161,7 @@ impl Meter {
             tokens_per_sec,
             finish_reason,
             fast,
+            screen_ms: None,
         }
     }
 }

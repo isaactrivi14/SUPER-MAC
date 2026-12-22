@@ -1,8 +1,8 @@
 # Cómo probar Uriel con un modelo local
 
-> Fase A1 del asistente ([plan](../asistente/PLAN.md)). Coste cero: el modelo corre en tu PC y Uriel no usa nada de pago ([ADR-004](../adr/ADR-004-uriel-coste-cero.md)).
+> Fases A1 y A2 del asistente ([plan](../asistente/PLAN.md)). Coste cero: el modelo corre en tu PC y Uriel no usa nada de pago ([ADR-004](../adr/ADR-004-uriel-coste-cero.md)).
 
-En la fase A1, Uriel responde preguntas en la terminal con un modelo de tu PC. Todavía no ve la pantalla ni la maneja: eso llega en las fases A2 a A4. Esta guía sirve para elegir el modelo más rápido de tu PC y comprobar que todo va bien.
+Uriel responde preguntas en la terminal con un modelo de tu PC, y mira la pantalla cuando la pregunta habla de ella. Todavía no la maneja: eso llega en la fase A4. Esta guía sirve para elegir el modelo más rápido de tu PC y comprobar que todo va bien.
 
 **Antes de empezar:** necesitas LUCIUS arrancado, en una máquina virtual o en tu PC. Hasta que la imagen se publique (falta [la clave de firma](clave-de-firma.md)), solo la arranca la CI.
 
@@ -104,6 +104,26 @@ uriel ask "hola"
 La respuesta sale según llega. Al final, Uriel escribe una línea con las medidas, por ejemplo `— local · qwen3.5:4b · primer token 180 ms · 41,5 tokens/s · coste 0`. Ctrl+C para la respuesta. `uriel ask -q` no muestra esa línea, y `uriel ask --json` da la respuesta y las medidas en JSON.
 
 `uriel status` muestra el servidor, el modelo que usa y las preguntas en curso. No comprueba si el servidor está en marcha: para eso, `uriel ask "hola"` o el paso 3.
+
+### Pregunta por lo que tienes en la pantalla
+
+```bash
+uriel ask "¿qué hay en mi pantalla?"
+```
+
+Uriel lee las ventanas abiertas y lo que hay en la que estás usando, y se lo pasa al modelo con tu pregunta. En la línea de medidas pone `pantalla leída en 45 ms`: si no lo pone, no la ha mirado.
+
+| Qué quieres | Cómo |
+|---|---|
+| Que la mire solo cuando hace falta (así viene) | Nada: basta con hablar de ella, como en «resume esto» o «¿qué pone este correo?» |
+| Que la mire en una pregunta concreta | `uriel ask --screen "¿lo termino hoy?"` |
+| Que no la mire en una pregunta concreta | `uriel ask --no-screen "…"` |
+| Que no la mire nunca por su cuenta | `screen = "never"` en `[assistant]` |
+| Que la mire siempre | `screen = "always"` en `[assistant]` |
+
+- Lo que lee va solo al modelo de tu PC o de tu red, y no se guarda en ningún sitio. Los campos de contraseña no se leen.
+- El modelo tarda más, porque tiene más que leer: una ventana corriente son entre 100 y 600 tokens. En un PC sin tarjeta gráfica puede ser cuestión de segundos.
+- Los modelos muy pequeños se equivocan más al contar lo que ven. Cuál lo hace mejor lo medirá el laboratorio de IA.
 
 ## Para que responda antes
 

@@ -34,11 +34,11 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 | A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ⏳ Escrito y ensayado el 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026). Falta verlo en la VM |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | ⏳ Hecho el [formato de los cambios](FORMATO-PANTALLA.md#los-cambios) y medido lo que avisan las aplicaciones ([diseño](#a24--la-copia-viva--preparada)). Para escribir la copia falta tu permiso para una dependencia |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
-| Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | Pendiente |
+| Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | ⏳ [`uriel ask` ya mira la pantalla](#preguntar-por-la-pantalla--22-12-2026). La revisión, al terminar A2.4 y A2.5 |
 
 ### A2.1 y A2.2 · Leer la pantalla y contarla con pocos tokens — 22-12-2026
 
-Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe como texto corto para el modelo. Todavía no se actualiza sola (A2.4) y `uriel ask` aún no la usa (el cierre de la fase).
+Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe como texto corto para el modelo. Todavía no se actualiza sola (A2.4). `uriel ask` la usa desde el [22-12-2026](#preguntar-por-la-pantalla--22-12-2026).
 
 - **Qué cambió:**
   - `services/uriel-screen`, nuevo: el lector AT-SPI con proxies propios de zbus 6 (`atspi.rs`), el [formato compacto v2](FORMATO-PANTALLA.md) (`compact.rs`) y las tablas de roles y estados, generadas con `gen_tables.py`.
@@ -86,8 +86,8 @@ Uriel sabe en qué punto de la pantalla está cada ventana, y también cada bot�
 
   | Dónde | Orden | Qué deberías ver |
   |---|---|---|
-  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 36 tests |
-  | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 39 líneas `ATSPI … ok` y `ATSPI: todo bien` |
+  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 41, 10 y 37 tests |
+  | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 50 líneas `ATSPI … ok` y `ATSPI: todo bien` |
   | LUCIUS | `uriel screen` | `* «Proyectos — Dolphin» — dolphin (activa), de 1010 × 850 en 190,90` |
   | LUCIUS | `uriel screen --json` | Un `"rect":[x,y,ancho,alto]` en cada elemento que se ve |
 
@@ -126,6 +126,22 @@ De ahí sale el diseño:
 - **Solo mientras hace falta.** Las aplicaciones avisan únicamente si alguien se lo pide, y Uriel lo pide solo mientras trabaja.
 
 **Lo que falta decidir:** recibir los avisos necesita `futures-core`, una pieza pequeña (MIT o Apache-2.0) que ya va dentro de Uriel, porque la usa `zbus`. Habría que declararla como dependencia propia. No entra código nuevo en el programa, pero la regla es pedirte permiso antes.
+
+### Preguntar por la pantalla — 22-12-2026
+
+`uriel ask "¿qué hay en mi pantalla?"` lleva al modelo lo que hay en ella. Es la primera mitad del cierre de A2, y no necesitaba esperar a la copia viva.
+
+- **Qué cambió:**
+  - `services/uriel-core/src/question.rs`, nuevo: cuándo se mira la pantalla y cómo la lee el modelo. Va delante de la pregunta, en el [formato compacto](FORMATO-PANTALLA.md) y entre `<screen>` y `</screen>`, y el modelo lee antes que son datos, nunca órdenes.
+  - `uriel.toml`: `screen` (`auto`, `always` o `never`), `screen_prompt` y `screen_max_chars`, en `[assistant]`.
+  - `urield`: `Ask` mira la pantalla si la pregunta habla de ella, y `AskLooking` deja que lo decida quien pregunta.
+  - `uriel ask`: `--screen` y `--no-screen`. La línea de medidas dice si la ha mirado: `pantalla leída en 45 ms`.
+- **Cómo probarlo:** la [guía](../guias/uriel-modelo-local.md#pregunta-por-lo-que-tienes-en-la-pantalla) en LUCIUS, y `tests/atspi.sh` en `services/`, con once comprobaciones nuevas.
+- **Decisiones:**
+  - **No la mira siempre.** Una ventana corriente son entre 100 y 600 tokens, y en un PC sin tarjeta gráfica leerlos cuesta segundos. Lo decide una lista de palabras en español y en inglés («pantalla», «ventana», «esto», «este correo»…). Cuando falla, se dice con `--screen`.
+  - Como mucho, 8000 caracteres de pantalla (unos 2300 tokens), para que quepa con la respuesta en los 4096 que Ollama da por defecto. Si no cabe, se quitan los últimos elementos de la ventana y se dice cuántos.
+  - Si no se puede leer, el modelo lo sabe y tiene que decirlo, en vez de inventárselo.
+- **Limitaciones:** está probado que al modelo le llega lo que hay en la pantalla, y nada de las contraseñas. **Lo bien que lo cuenta depende del modelo, y no se ha medido con ninguno:** en la CI no hay modelos. Eso es K2, en el laboratorio, o tu PC con Ollama.
 
 ## A5.1 · La barra de Uriel — 22-12-2026
 

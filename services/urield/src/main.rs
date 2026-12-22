@@ -21,11 +21,13 @@ use tokio::sync::watch;
 use tokio::task::AbortHandle;
 use uriel_core::config;
 use uriel_core::metrics::{self, Record};
-use uriel_core::{Engine, Event, Stats, bus};
+use uriel_core::{Engine, Event, Screen, Stats, bus};
 use zbus::{fdo, interface, message::Header};
 
 /// How long `Next` waits for more text before returning empty-handed.
 const POLL: Duration = Duration::from_secs(5);
+/// Elements of the active window that go with a question, at most.
+const NODES_TO_ANSWER: u32 = 400;
 /// Answers being written at the same time.
 const MAX_RUNNING: usize = 4;
 /// A request whose program stopped asking for its answer is dropped.
@@ -78,6 +80,65 @@ impl Shared {
         Ok(engine.clone())
     }
 
+    /// Reads the screen, and turns the accessibility of the session on if needed.
+    async fn read_screen(
+        &self,
+        connection: &zbus::Connection,
+        max_nodes: u32,
+    ) -> Result<uriel_screen::Snapshot, String> {
+        let limits = uriel_screen::Limits {
+            max_nodes: max_nodes.clamp(1, 5000),
+            ..uriel_screen::Limits::default()
+        };
+        let enabled_now = uriel_screen::ensure_enabled(connection)
+            .await
+            .map_err(|err| err.to_string())?;
+        // Without KWin, the reading only lacks the places.
+        if let Err(err) = self.desktop.attach(connection).await {
+            tracing::debug!("no places on the screen: {err}");
+        }
+        let mut reader = self.screen.lock().await;
+        let mut last_error = None;
+        // A cached connection can be stale (the accessibility bus restarted):
+        // the second attempt opens a new one.
+        for _ in 0..2 {
+            if reader.is_none() {
+                match uriel_screen::Reader::connect(connection, &limits).await {
+                    Ok(new) => *reader = Some(new),
+                    Err(err) => return Err(err.to_string()),
+                }
+            }
+            let Some(current) = reader.as_ref() else {
+                continue;
+            };
+            match current.snapshot(&limits, &self.desktop).await {
+                Ok(mut snapshot) => {
+                    snapshot.enabled_now = enabled_now;
+                    let placed = snapshot
+                        .active
+                        .as_ref()
+                        .is_some_and(|root| root.rect.is_some());
+                    tracing::info!(
+                        windows = snapshot.windows.len(),
+                        nodes = snapshot.nodes,
+                        placed,
+                        truncated = snapshot.truncated,
+                        unresponsive = snapshot.unresponsive,
+                        elapsed_ms = snapshot.elapsed_ms,
+                        "screen read"
+                    );
+                    return Ok(snapshot);
+                }
+                Err(err) => {
+                    tracing::warn!("reading the screen failed: {err}");
+                    last_error = Some(err.to_string());
+                    *reader = None;
+                }
+            }
+        }
+        Err(last_error.unwrap_or_else(|| "no pude leer la pantalla".into()))
+    }
+
     fn record(&self, record: &Record<'_>) {
         if let Some(path) = &self.metrics
             && let Err(err) = metrics::append(path, record)
@@ -121,11 +182,17 @@ fn caller(header: &Header<'_>) -> fdo::Result<String> {
         .ok_or_else(|| fdo::Error::AccessDenied("no sé qué programa pregunta".into()))
 }
 
-#[interface(name = "io.github.isaactrivi14.Uriel1")]
 impl Service {
-    /// Starts an answer and returns its number.
-    async fn ask(&self, prompt: String, #[zbus(header)] header: Header<'_>) -> fdo::Result<u64> {
-        let owner = caller(&header)?;
+    /// Starts an answer to `owner` and returns its number. `look` says whether to
+    /// look at the screen first; without it, the configuration and the question
+    /// decide.
+    async fn start(
+        &self,
+        prompt: &str,
+        look: Option<bool>,
+        owner: String,
+        connection: &zbus::Connection,
+    ) -> fdo::Result<u64> {
         let prompt = prompt.trim().to_string();
         if prompt.is_empty() {
             return Err(fdo::Error::InvalidArgs("la pregunta está vacía".into()));
@@ -162,10 +229,28 @@ impl Service {
         }
 
         let shared = self.shared.clone();
+        let connection = connection.clone();
         let task = tokio::spawn(async move {
-            let request = engine.request(&prompt);
+            let assistant = &engine.config().assistant;
+            let seen = if look.unwrap_or_else(|| assistant.screen.at_the_screen_for(&prompt)) {
+                Some(shared.read_screen(&connection, NODES_TO_ANSWER).await)
+            } else {
+                None
+            };
+            let text = match &seen {
+                Some(Ok(snapshot)) => {
+                    uriel_screen::compact_within(snapshot, assistant.screen_max_chars)
+                }
+                _ => String::new(),
+            };
+            let screen = match &seen {
+                None => Screen::NotAsked,
+                Some(Err(_)) => Screen::Unreadable,
+                Some(Ok(_)) => Screen::Seen(&text),
+            };
+            let request = engine.request(&prompt, screen);
             let writer = shared.clone();
-            let result = engine
+            let mut result = engine
                 .chat(&request, &mut move |event| {
                     if let Event::Content(piece) = event
                         && let Some(request) = writer.requests().get_mut(&id)
@@ -175,6 +260,9 @@ impl Service {
                     }
                 })
                 .await;
+            if let (Ok(stats), Some(Ok(snapshot))) = (&mut result, &seen) {
+                stats.screen_ms = Some(snapshot.elapsed_ms);
+            }
             match &result {
                 Ok(stats) => {
                     tracing::info!(
@@ -204,6 +292,32 @@ impl Service {
             request.abort = Some(task.abort_handle());
         }
         Ok(id)
+    }
+}
+
+#[interface(name = "io.github.isaactrivi14.Uriel1")]
+impl Service {
+    /// Starts an answer and returns its number. If the question is about the
+    /// screen, Uriel looks at it first.
+    async fn ask(
+        &self,
+        prompt: &str,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] connection: &zbus::Connection,
+    ) -> fdo::Result<u64> {
+        self.start(prompt, None, caller(&header)?, connection).await
+    }
+
+    /// The same, but the program that asks says whether Uriel looks at the screen.
+    async fn ask_looking(
+        &self,
+        prompt: &str,
+        look: bool,
+        #[zbus(header)] header: Header<'_>,
+        #[zbus(connection)] connection: &zbus::Connection,
+    ) -> fdo::Result<u64> {
+        self.start(prompt, Some(look), caller(&header)?, connection)
+            .await
     }
 
     /// The text since the last call, whether the answer is done and, when it
@@ -290,60 +404,12 @@ impl Service {
         max_nodes: u32,
         #[zbus(connection)] connection: &zbus::Connection,
     ) -> fdo::Result<String> {
-        let limits = uriel_screen::Limits {
-            max_nodes: max_nodes.clamp(1, 5000),
-            ..uriel_screen::Limits::default()
-        };
-        let enabled_now = uriel_screen::ensure_enabled(connection)
+        let snapshot = self
+            .shared
+            .read_screen(connection, max_nodes)
             .await
-            .map_err(|err| fdo::Error::Failed(err.to_string()))?;
-        // Without KWin, the reading only lacks the places.
-        if let Err(err) = self.shared.desktop.attach(connection).await {
-            tracing::debug!("no places on the screen: {err}");
-        }
-        let mut reader = self.shared.screen.lock().await;
-        let mut last_error = None;
-        // A cached connection can be stale (the accessibility bus restarted):
-        // the second attempt opens a new one.
-        for _ in 0..2 {
-            if reader.is_none() {
-                match uriel_screen::Reader::connect(connection, &limits).await {
-                    Ok(new) => *reader = Some(new),
-                    Err(err) => return Err(fdo::Error::Failed(err.to_string())),
-                }
-            }
-            let Some(current) = reader.as_ref() else {
-                continue;
-            };
-            match current.snapshot(&limits, &self.shared.desktop).await {
-                Ok(mut snapshot) => {
-                    snapshot.enabled_now = enabled_now;
-                    let placed = snapshot
-                        .active
-                        .as_ref()
-                        .is_some_and(|root| root.rect.is_some());
-                    tracing::info!(
-                        windows = snapshot.windows.len(),
-                        nodes = snapshot.nodes,
-                        placed,
-                        truncated = snapshot.truncated,
-                        unresponsive = snapshot.unresponsive,
-                        elapsed_ms = snapshot.elapsed_ms,
-                        "screen read"
-                    );
-                    return serde_json::to_string(&snapshot)
-                        .map_err(|err| fdo::Error::Failed(err.to_string()));
-                }
-                Err(err) => {
-                    tracing::warn!("reading the screen failed: {err}");
-                    last_error = Some(err.to_string());
-                    *reader = None;
-                }
-            }
-        }
-        Err(fdo::Error::Failed(
-            last_error.unwrap_or_else(|| "no pude leer la pantalla".into()),
-        ))
+            .map_err(fdo::Error::Failed)?;
+        serde_json::to_string(&snapshot).map_err(|err| fdo::Error::Failed(err.to_string()))
     }
 
     /// The version, the providers and the questions in progress, as JSON.

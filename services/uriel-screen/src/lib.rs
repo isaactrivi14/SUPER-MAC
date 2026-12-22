@@ -19,7 +19,7 @@ use std::fmt::Write as _;
 use serde::{Deserialize, Serialize};
 
 pub use atspi::{Error, Reader, ensure_enabled};
-pub use compact::{COMPACT_VERSION, changes, compact};
+pub use compact::{COMPACT_VERSION, changes, compact, compact_within};
 pub use kwin::{AttachError, Desktop, Inbox, WINDOWS_PATH};
 
 /// How much of the screen one reading may cover.

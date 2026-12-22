@@ -169,6 +169,25 @@ check compact-no-secret lacks "$compact" "secreto-123"
 check compact-ids-stable test "$(grep -o '^ [0-9]* button' "$compact")" = "$(grep -o '^ [0-9]* button' <<<"$("$bin/uriel" screen --compact)")"
 echo "ATSPI info: formato compacto $(wc -c <"$compact") bytes, JSON $(wc -c <"$snapshot") bytes"
 
+# A question about the screen takes it along (the end of A2). The mock provider
+# repeats what the model would read.
+printf 'cascade = ["mock"]\n[local]\nwarmup = false\n[mock]\nreply = "{prompt}"\n' >"$XDG_CONFIG_HOME/uriel/uriel.toml"
+run ask "¿Qué hay en mi pantalla?"
+check ask-sees-the-window grep -qxF 'win 1 "Prueba de Uriel" app="atspi-app.py" active' "$work/out"
+check ask-sees-the-text grep -qxE ' [0-9]+ textbox = "texto visible" focused' "$work/out"
+check ask-keeps-the-question grep -qxF '¿Qué hay en mi pantalla?' "$work/out"
+check ask-says-it-looked grep -qE '^— mock · mock · pantalla leída en [0-9]+ ms · ' "$work/err"
+check ask-no-secret lacks "$work/out" "secreto-123"
+run ask "¿Cuánto es dos y dos?"
+check ask-without-looking test "$code/$(cat "$work/out")" = "0/¿Cuánto es dos y dos?"
+check ask-says-nothing-of-it lacks "$work/err" "pantalla"
+run ask --screen Hola
+check ask-told-to-look grep -qF 'Hola desde LUCIUS' "$work/out"
+run ask --no-screen "¿Qué hay en mi pantalla?"
+check ask-told-not-to-look test "$code/$(cat "$work/out")" = "0/¿Qué hay en mi pantalla?"
+check ask-leaves-no-text lacks "$XDG_STATE_HOME/uriel/metrics.jsonl" "Prueba|LUCIUS|pantalla"
+check ask-measured grep -q '"screen_ms":' "$XDG_STATE_HOME/uriel/metrics.jsonl"
+
 run screen --json --max 3
 check limits test "$code/$(field nodes <"$work/out")/$(field truncated <"$work/out")" = "0/3/true"
 

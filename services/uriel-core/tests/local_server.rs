@@ -461,11 +461,14 @@ async fn nothing_listening_and_the_cascade() {
     let engine = Engine::new(config).await;
     let mut text = String::new();
     let stats = engine
-        .chat(&engine.request("hola"), &mut |event| {
-            if let Event::Content(piece) = event {
-                text.push_str(piece);
-            }
-        })
+        .chat(
+            &engine.request("hola", uriel_core::Screen::NotAsked),
+            &mut |event| {
+                if let Event::Content(piece) = event {
+                    text.push_str(piece);
+                }
+            },
+        )
         .await
         .unwrap();
     assert_eq!(text, "Respuesta simulada a: hola");

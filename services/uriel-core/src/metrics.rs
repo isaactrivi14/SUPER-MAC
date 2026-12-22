@@ -86,6 +86,7 @@ mod tests {
             tokens_per_sec: Some(41.5),
             finish_reason: Some("stop".into()),
             fast: true,
+            screen_ms: None,
         }
     }
 

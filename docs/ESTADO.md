@@ -155,7 +155,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 87 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 87 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 35 y 6 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
-| Uriel (Rust) | 83 tests, 23 comprobaciones de extremo a extremo y 39 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
+| Uriel (Rust) | 92 tests, 23 comprobaciones de extremo a extremo y 50 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |
 | Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
 | Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |

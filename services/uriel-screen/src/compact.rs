@@ -31,12 +31,56 @@ struct Line {
     text: String,
 }
 
+impl Line {
+    fn unread(count: usize, depth: usize) -> Self {
+        Self {
+            about: About::Rest,
+            depth,
+            text: format!("… {count} more"),
+        }
+    }
+}
+
 /// Writes a snapshot in the compact format: the active window first, followed
 /// by its elements, and then the other windows.
 pub fn compact(snapshot: &Snapshot) -> String {
+    written(&lines_of(snapshot))
+}
+
+/// The same in about `max` characters. If it does not fit, the last elements of
+/// the active window are left out and a line tells how many; the windows stay.
+pub fn compact_within(snapshot: &Snapshot, max: usize) -> String {
+    let mut lines = lines_of(snapshot);
+    let size = |line: &Line| line.depth + line.text.chars().count() + 1;
+    let mut excess = lines.iter().map(size).sum::<usize>().saturating_sub(max);
+    if excess > 0 {
+        let inside = |line: &Line| line.depth > 0;
+        let start = lines.iter().position(inside).unwrap_or(lines.len());
+        let end = lines
+            .iter()
+            .rposition(inside)
+            .map_or(start, |last| last + 1);
+        let mut keep = end;
+        while excess > 0 && keep > start {
+            keep -= 1;
+            excess = excess.saturating_sub(size(&lines[keep]));
+        }
+        let left_out = lines[keep..end]
+            .iter()
+            .filter(|line| line.about != About::Rest)
+            .count();
+        lines.drain(keep..end);
+        if left_out > 0 {
+            lines.insert(keep, Line::unread(left_out, 1));
+        }
+    }
+    written(&lines)
+}
+
+fn written(lines: &[Line]) -> String {
     let mut out = String::new();
-    for Line { depth, text, .. } in lines_of(snapshot) {
-        let _ = writeln!(out, "{:depth$}{text}", "");
+    for Line { depth, text, .. } in lines {
+        let _ = writeln!(out, "{:depth$}{text}", "", depth = *depth);
     }
     out
 }
@@ -242,11 +286,7 @@ fn node_lines(node: &Node, depth: usize, out: &mut Vec<Line>) {
 
 fn unread_line(unread: u32, depth: usize, out: &mut Vec<Line>) {
     if unread > 0 {
-        out.push(Line {
-            about: About::Rest,
-            depth,
-            text: format!("… {unread} more"),
-        });
+        out.push(Line::unread(unread as usize, depth));
     }
 }
 
@@ -700,6 +740,32 @@ mod tests {
             ])
         );
         assert_eq!(changes(&before, &Snapshot::default()), "- win 1\n");
+    }
+
+    #[test]
+    fn a_long_screen_loses_its_last_elements_and_keeps_its_windows() {
+        let children = (3..=100)
+            .map(|id| node(id, "list_item", "Canción número tal"))
+            .collect();
+        let snapshot = screen(
+            vec![
+                window(1, "Música — Dolphin", "dolphin", true),
+                window(2, "~ — Konsole", "konsole", false),
+            ],
+            children,
+        );
+        let whole = compact(&snapshot);
+        assert_eq!(compact_within(&snapshot, whole.chars().count()), whole);
+        let cut = compact_within(&snapshot, 400);
+        assert!((350..430).contains(&cut.chars().count()), "{cut}");
+        assert!(cut.starts_with("win 1 \"Música — Dolphin\" app=\"dolphin\" active\n 3 "));
+        let kept = cut.matches("listitem").count();
+        assert!(cut.ends_with(&format!(
+            "\n … {} more\nwin 2 \"~ — Konsole\" app=\"konsole\"\n",
+            98 - kept
+        )));
+        // The windows are never left out, even if they do not fit.
+        assert_eq!(compact_within(&snapshot, 10).lines().count(), 3);
     }
 
     #[test]
