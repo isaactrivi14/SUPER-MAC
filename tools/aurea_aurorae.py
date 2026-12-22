@@ -58,7 +58,9 @@ TITLE_EDGE = LIGHT_INSET - (BUTTON_WIDTH - LIGHT_DIAMETER) // 2  # the light is 
 TITLE_GAP = 12                         # between the lights and the caption
 SPACER = 3 * BUTTON_WIDTH              # "_" in the button layout: as wide as the three lights
 LIGHT_X = BUTTON_WIDTH / 2
-LIGHT_Y = TITLE_HEIGHT / 2 + 0.5       # an odd diameter on whole pixels keeps the glyphs crisp
+# Centred between the top edge and the hairline (11 px above and below); on a pixel
+# centre, the odd diameter falls on whole pixels and keeps the glyphs crisp.
+LIGHT_Y = (TITLE_HEIGHT - 1) / 2
 BOTTOM_BORDER = 1                      # BorderSize=NoSides keeps 1 to 4 px; the outline goes there
 EDGE = 40                              # length of the stretched edge pieces in decoration.svg
 SHEET_GAP = 24                         # space between the frames laid out in decoration.svg
