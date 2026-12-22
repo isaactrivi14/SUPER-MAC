@@ -46,6 +46,11 @@ IGNORED = [line.strip() for line in (ROOT / ".containerignore").read_text(encodi
 PLUGINS = ("org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so", "styles/UnionWidgetsStyle.so",
            "imageformats/libqwebp.so")
 FONTS = "Inter,Inter Medium\nInter\nJetBrains Mono,JetBrains Mono ExtraBold\nNoto Sans\n"
+FONT = "/usr/share/fonts/rsms-inter-fonts/Inter-Regular.ttf"
+# What the boot screen needs, and an initramfs: an archive that the kernel can read, and more.
+PLYMOUTH = "usr/share/plymouth"
+INITRAMFS = "usr/lib/modules/7.3.9-300.fc45.x86_64/initramfs.img"
+BASE_INITRAMFS = b"070701 what Fedora has tested"
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
@@ -144,7 +149,15 @@ class BuildScriptsTest(unittest.TestCase):
         self.dnf_log = base / "dnf.log"
         self.command("dnf5", f'echo "$@" >> "{self.dnf_log}"')
         self.command("fc-list", f"printf '{FONTS}'".replace("\n", "\\n"))
+        self.command("fc-match", f"printf '{FONT}'")
         self.command("locale", "printf 'C.utf8\\nen_US.utf8\\nes_ES.utf8\\nes_MX.utf8\\n'")
+        spinner = f"{PLYMOUTH}/themes/spinner"
+        for name, data in ((FONT[1:], b"a font"), (INITRAMFS, BASE_INITRAMFS), ("usr/lib64/plymouth/two-step.so", b""),
+                           (f"{PLYMOUTH}/plymouthd.defaults", b"[Daemon]\nTheme=bgrt\nShowDelay=0\n"),
+                           ("etc/plymouth/plymouthd.conf", b"# Administrator customizations go in this file\n"),
+                           (f"{spinner}/keyboard.png", b""), (f"{spinner}/capslock.png", b"")):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_bytes(data)
         # Stand-in for what the uriel-bar-build stage installs.
         self.bar = base / "uriel-bar"
         for relative, text in (("usr/bin/uriel-bar", "#!/bin/sh\necho 'uriel-bar 0.1.0'\n"),
@@ -467,6 +480,38 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertNotIn("kde_places_version", text)
         self.assertNotIn("<!--", text)
 
+    # -------------------------------------------------------------- boot screen
+
+    def test_the_boot_screen_is_in_the_image_and_in_its_initramfs(self) -> None:
+        self.run_script("55-system-files.sh")
+        result = self.run_script("70-boot-screen.sh")
+        self.assertIn("in 1 initramfs", result.stdout)
+        theme = self.root / PLYMOUTH / "themes/lucius"
+        settings = self.config(f"{PLYMOUTH}/themes/lucius/lucius.plymouth")
+        self.assertEqual(self.root / settings["two-step"]["ImageDir"][1:], theme)
+        self.assertEqual(self.config(f"{PLYMOUTH}/plymouthd.defaults")["Daemon"], {"Theme": "lucius", "ShowDelay": "0"})
+        self.assertEqual(os.readlink(theme / "keyboard.png"), "../spinner/keyboard.png")
+        self.assertFalse((theme / "keymap-render.png").is_symlink())  # this base has none
+        for picture in theme.glob("*.png"):
+            self.assertTrue(picture.exists(), picture)
+
+        image = (self.root / INITRAMFS).read_bytes()
+        self.assertTrue(image.startswith(BASE_INITRAMFS))
+        for name in (f"{PLYMOUTH}/plymouthd.defaults", f"{PLYMOUTH}/themes/lucius/lucius.plymouth", "usr/share/fonts/Plymouth.ttf"):
+            self.assertIn(name.encode() + b"\0", image, name)
+        self.assertIn(b"Theme=lucius\n", image)
+        self.assertIn('kargs = ["rhgb", "quiet"]', (self.root / "usr/lib/bootc/kargs.d/10-lucius.toml").read_text(encoding="utf-8"))
+
+    def test_the_boot_screen_says_what_it_misses(self) -> None:
+        for missing, said in ((f"{PLYMOUTH}/plymouthd.defaults", "which theme it uses"), (FONT[1:], "Inter is not in the image"),
+                              (INITRAMFS, "no initramfs"), ("usr/lib64/plymouth/two-step.so", "two-step plugin")):
+            (self.root / missing).unlink()
+            result = self.run_script("70-boot-screen.sh", check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(said, result.stderr)
+            self.assertFalse((self.root / PLYMOUTH / "themes/lucius").exists())
+            (self.root / missing).write_bytes(b"Theme=bgrt\n")
+
     # ----------------------------------------------------------- the build itself
 
     def test_the_look_says_everything_that_it_misses(self) -> None:
@@ -483,7 +528,8 @@ class BuildScriptsTest(unittest.TestCase):
         """The files of the repository that the image is made of."""
         parts = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "services", "design/aurea/tokens",
                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
-        parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py", "lucius_logo.py")]
+        parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py", "lucius_logo.py",
+                                                     "aurea_boot.py", "aurea_build.py", "initramfs_add.py")]
         parts.append(ROOT / "design/marca/icono.svg")
         names = [path.relative_to(ROOT) for path in parts if path.is_file()]
         names = [name.as_posix() for name in names if not {"__pycache__", "target"} & set(name.parts)]
