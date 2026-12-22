@@ -71,7 +71,7 @@ BAR_SHADE = 0.5
 LIGHT_TINT = 0.32
 LIGHT_SHADE = 0.12
 PRESSED_DARKEN = 0.16
-HOVER_TINT = 0.18                      # hover feedback where the glyphs are always shown
+HOVER_TINT = 0.25                      # hover feedback where the glyphs are always shown
 PROFILE_STYLE = {
     # flat: no gradients, gloss or drop shadow on the lights, and a flat title bar, so that
     # every colour pair is exactly the one checked in design/aurea/contrast.json.
@@ -623,16 +623,17 @@ def decoration_svg(pal: Palette, idp: str = "", standalone: bool = True) -> str:
 # --------------------------------------------------------------------------- the lights
 
 def glyph_points(kind: str) -> list:
-    """Glyph strokes, relative to the light's centre; each item is one polyline."""
+    """Glyph strokes, relative to the light's centre: (points, closed) for each polyline.
+    Whole-pixel offsets from a centre on a pixel centre keep the strokes crisp at 100 %."""
     if kind == "close":
         g = 2.25
-        return [[(-g, -g), (g, g)], [(g, -g), (-g, g)]]
+        return [([(-g, -g), (g, g)], False), ([(g, -g), (-g, g)], False)]
     if kind == "minimize":
-        return [[(-3, 0), (3, 0)]]
-    if kind == "maximize":       # two corners moving apart: the window grows
-        return [[(-3, -0.5), (-3, -3), (-0.5, -3)], [(3, 0.5), (3, 3), (0.5, 3)]]
-    if kind == "restore":        # two corners moving together: the window shrinks back
-        return [[(-3, -1), (-1, -1), (-1, -3)], [(3, 1), (1, 1), (1, 3)]]
+        return [([(-3, 0), (3, 0)], False)]
+    if kind == "maximize":       # two corners moving apart: the window takes the screen
+        return [([(-3, -0.5), (-3, -3), (-0.5, -3)], False), ([(3, 0.5), (3, 3), (0.5, 3)], False)]
+    if kind == "restore":        # a small window: back to its own size
+        return [([(-2, -2), (2, -2), (2, 2), (-2, 2)], True)]
     raise ValueError(kind)
 
 
@@ -693,9 +694,9 @@ def light_elements(sheet: Sheet, pal: Palette, kind: str, state: str, x0: float)
     else:
         out.append(f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(inner)}" {paint(look["fill"])}/>')
     if look["glyph"] is not None:
-        for line in glyph_points(kind):
+        for line, closed in glyph_points(kind):
             d = " ".join(f"{'M' if i == 0 else 'L'} {num(cx + dx)} {num(cy + dy)}"
-                         for i, (dx, dy) in enumerate(line))
+                         for i, (dx, dy) in enumerate(line)) + (" Z" if closed else "")
             out.append(f'<path d="{d}" fill="none" stroke="{hexrgb(look["glyph"])}" '
                        f'stroke-width="{num(pal.glyph_width)}" stroke-linecap="round" '
                        'stroke-linejoin="round"/>')
