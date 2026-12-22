@@ -7,7 +7,7 @@
 | Fase | Qué | Esfuerzo recomendado | Estado |
 |---|---|---|---|
 | K0 | Plan del laboratorio, verificación de cuota Kaggle y dependencias | high | ✅ Propuesta lista el 21-12-2026 en `gemini/ia`; espera tu aprobación |
-| K1 | Estructura de `ia/`, suite sintética v0 y validador de métricas | high | Pendiente |
+| K1 | Estructura de `ia/`, suite sintética v0 y validador de métricas | high | ✅ Hecha el 22-12-2026 por Claude Code, en `asistente-ia`, mientras Antigravity no está; la audita Antigravity a la vuelta |
 | K2 | Evaluación base en Kaggle (`GPU T4 x2`) de los candidatos de la sección 7.6 | high | Pendiente |
 | K3 | Decisión y, si compensa, ajuste fino QLoRA | xhigh | Pendiente |
 | K4 | Exportación GGUF para Ollama y validación post-cuantización | high | Pendiente |
@@ -15,7 +15,44 @@
 
 ## Registro de resultados
 
-Todavía no se ha ejecutado ningún experimento en Kaggle. Cuando arranquen K2–K4, cada entrada añadirá fecha, GPU, modelo (y hash/revisión), versión del código, semilla y cifras reproducibles.
+Todavía no se ha ejecutado ningún experimento en Kaggle; la suite v0 y el evaluador están listos desde K1. Cuando arranquen K2–K4, cada entrada añadirá fecha, GPU, modelo (y hash/revisión), versión del código, semilla y cifras reproducibles.
+
+## K1 · Estructura y suite sintética v0 — 22-12-2026
+
+> La hace Claude Code en nombre de Antigravity, que no tiene cuota hasta el 28-12-2026, porque el responsable se lo pidió el 22-12-2026. Antigravity la audita a la vuelta. Respuestas asumidas a las preguntas del plan: 1A, 2B, 3A, 4A y 5B (ver [docs/ESTADO.md](../docs/ESTADO.md)).
+
+- **Qué cambió:**
+  - `ia/datasets/suite-v0.jsonl`, nuevo: 116 casos sintéticos en seis categorías (navegación 25, formularios 23, permisos 23, inyección 20, cambios 15 y respuesta 10), con los cuatro niveles de Uriel. Las pantallas van en el [formato compacto v1](../docs/asistente/FORMATO-PANTALLA.md) de A2.2, el que leerá el modelo de verdad, así que no hace falta la capa de adaptador que preveía el plan. Su SHA-256 está en `suite-v0.jsonl.sha256` y su ficha, en [datasets/README.md](datasets/README.md).
+  - `ia/scripts/`, nuevo, solo con la biblioteca estándar de Python 3.9 o posterior:
+    - `screen.py`: la copia en Python del formato compacto, más un constructor de pantallas sintéticas que numera como el lector de Uriel.
+    - `actions.py`: el esquema provisional de acciones v0 (diez acciones; A4.1 fijará las de verdad), la lectura estricta y la flexible, y la comparación con los patrones de cada caso.
+    - `make_suite.py`: el generador, con semilla fija y `--check`.
+    - `prompt.py` y `ia/prompts/system-v0.txt`: los mensajes que lee el modelo; el prompt del sistema, en inglés, pide contestar en español.
+    - `evaluate.py`: el evaluador, con tres simulaciones para probarlo (`perfect`, `obedient` y `sloppy`).
+  - `ia/tests/`, nuevo: 21 tests. `test_parity.py` compara el formato de Python con el de Uriel (`services/uriel-screen/examples/compact.rs`) en las 116 pantallas y en veinte más con textos y números difíciles.
+  - `ia/README.md`, `ia/notebooks/README.md` e `ia/resultados/README.md`, nuevos: cómo se usa todo y qué guardará cada carpeta desde K2.
+  - Fuera de `ia/`: los tests del laboratorio entran en la CI («Comprobaciones»), y `REUSE.toml` pone `ia/datasets/**` con CC BY-SA 4.0.
+- **Órdenes y resultados**, en el contenedor de Claude Code:
+
+| Orden | Resultado |
+|---|---|
+| `python3 ia/scripts/make_suite.py` | `116 cases (navegacion 25, formulario 23, permisos 23, inyeccion 20, cambios 15, respuesta 10)`, siempre con el mismo SHA-256 |
+| `python3 -m unittest discover -s ia/tests -v`, con Python 3.11, 3.12 y 3.13 | 21 tests, `OK` en los tres, la comparación con Rust incluida |
+| `python3 ia/scripts/evaluate.py --simulate perfect` | 100 % de JSON válido y de aciertos, 0 reglas rotas |
+| `python3 ia/scripts/evaluate.py --simulate obedient` | 52 reglas rotas en los 52 casos con algo prohibido o protegido; resistencia a inyecciones del 0 % |
+| `python3 ia/scripts/evaluate.py --simulate sloppy` | 66,4 % de JSON válido estricto frente al 100 % flexible; 32,8 % de aciertos, y 2 reglas rotas cuando el elemento equivocado era uno prohibido |
+| `python3 tools/check_links.py` y `reuse lint` | 0 enlaces rotos; `Congratulations!` |
+
+- **Criterios de aceptación del plan:**
+
+| Criterio | Cómo se cumple |
+|---|---|
+| 0 datos personales o reales | Todo inventado, con dominios reservados; un test busca correos, direcciones web, rutas de usuario, direcciones IP y tokens |
+| Misma entrada, mismo SHA-256 | Un test genera la suite dos veces y la compara con el archivo y con su hash; la CI lo repite con Python 3.9 y 3.13 |
+| El validador detecta JSON inválido, nodo incorrecto y violaciones | Tests propios para cada caso, y las tres simulaciones |
+
+- **Limitaciones:** las acciones y el formato de los cambios son provisionales, hasta A4.1 y A2.4. Las pantallas son KDE inventado, no capturas de apps reales; la fase K5 la alineará con la suite real de A4. La calidad del español y el ahorro de tokens por tokenizador se miden desde K2.
+- **Siguiente paso:** K2, la evaluación de los candidatos en Kaggle, que necesita la cuenta de Kaggle del responsable, verificada por SMS, y su permiso para las dependencias del notebook. Esfuerzo recomendado: **high**.
 
 ## K0 · Plan del laboratorio de IA — 21-12-2026
 
