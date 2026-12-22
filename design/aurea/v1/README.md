@@ -73,8 +73,10 @@ Los cuatro cumplen WCAG 2.2 AA (4,5:1) como texto y como fondo de un botón con 
 | Carpeta | Contenido |
 |---|---|
 | [`capturas/`](capturas/) | Las cinco maquetas, a 916 × 572 px (WebP). |
-| [`iconos/`](iconos/) | Trece iconos de 512 × 512 px con fondo transparente (WebP sin pérdida): Arca, Navegador, Uriel, los Estudios Foto, Vídeo, Música, Código y Juegos, Edén, Terminal, Ajustes, Descargas y Papelera. |
-| [`cielos/`](cielos/) | `cielo-alba` y `cielo-noche`, a 1440 × 900 px (WebP, calidad 95). Los definitivos, a 2880 × 1800 px o más, llegan con el hito M3 (entregable E9). |
+| [`iconos/`](iconos/) | Veintitrés iconos de 1024 × 1024 px con fondo transparente (WebP, calidad 96). Aplicaciones: Arca, Navegador, Uriel, los Estudios Foto, Vídeo, Música, Código y Juegos, Edén, Terminal, Ajustes, Descargas, Papelera, Calculadora, Notas, Captura y Monitor. Archivos y lugares: carpeta, documento, comprimido, disco, enlace e información. |
+| [`cielos/`](cielos/) | `cielo-alba` y `cielo-noche`, a 3840 × 2160 px (WebP, calidad 96). |
+
+El tema de iconos del sistema sale de estos renders: ver [El tema Áurea en KDE](../../../docs/diseno/TEMA.md#iconos).
 
 ## Cómo se generan
 
@@ -83,11 +85,11 @@ Todo sale de [`tools/aurea3d.py`](../../../tools/aurea3d.py), que construye cada
 Desde la raíz del repositorio, con el módulo `bpy` (Blender como módulo de Python: `pip install bpy==5.3.1`, con Python 3.13):
 
 ```bash
-python3 tools/aurea3d.py icon-arca arca.png --width 512 --height 512 --samples 128
-python3 tools/aurea3d.py cielo-alba cielo-alba.png --width 1440 --height 900 --samples 128
+python3 tools/aurea3d.py icon-arca arca.png --width 1024 --height 1024 --samples 256
+python3 tools/aurea3d.py cielo-alba cielo-alba.png --width 3840 --height 2160 --samples 192
 ```
 
-Cada Cielo tarda unos 95 s en la CPU. El resultado es un PNG de 16 bits; los archivos de esta carpeta se convirtieron después a WebP.
+En 4 núcleos, el Cielo de día tarda unos 10 minutos y el de noche, unos 20. El resultado es un PNG de 16 bits; los archivos de esta carpeta se convirtieron después a WebP.
 
 ## Qué falta para adoptarla
 
