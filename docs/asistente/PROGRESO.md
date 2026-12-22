@@ -86,7 +86,7 @@ Uriel sabe en qué punto de la pantalla está cada ventana, y también cada bot�
 
   | Dónde | Orden | Qué deberías ver |
   |---|---|---|
-  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 41, 10 y 37 tests |
+  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 41, 10 y 38 tests |
   | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 50 líneas `ATSPI … ok` y `ATSPI: todo bien` |
   | LUCIUS | `uriel screen` | `* «Proyectos — Dolphin» — dolphin (activa), de 1010 × 850 en 190,90` |
   | LUCIUS | `uriel screen --json` | Un `"rect":[x,y,ancho,alto]` en cada elemento que se ve |
@@ -137,6 +137,7 @@ De ahí sale el diseño:
   - `urield`: `Ask` mira la pantalla si la pregunta habla de ella, y `AskLooking` deja que lo decida quien pregunta.
   - `uriel ask`: `--screen` y `--no-screen`. La línea de medidas dice si la ha mirado: `pantalla leída en 45 ms`.
 - **Cómo probarlo:** la [guía](../guias/uriel-modelo-local.md#pregunta-por-lo-que-tienes-en-la-pantalla) en LUCIUS, y `tests/atspi.sh` en `services/`, con once comprobaciones nuevas.
+- **Ensayo en el contenedor de Claude Code,** con KWrite sobre KWin de verdad: al modelo le llega el texto del documento, con sus menús y sus botones, y la lectura tarda 62 ms. Ahí se vio que Qt da por enfocados también cinco botones de la barra de estado; ya no salen así.
 - **Decisiones:**
   - **No la mira siempre.** Una ventana corriente son entre 100 y 600 tokens, y en un PC sin tarjeta gráfica leerlos cuesta segundos. Lo decide una lista de palabras en español y en inglés («pantalla», «ventana», «esto», «este correo»…). Cuando falla, se dice con `--screen`.
   - Como mucho, 8000 caracteres de pantalla (unos 2300 tokens), para que quepa con la respuesta en los 4096 que Ollama da por defecto. Si no cabe, se quitan los últimos elementos de la ventana y se dice cuántos.
