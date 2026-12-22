@@ -23,10 +23,13 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Guía para probar Uriel con un modelo local (`docs/guias/uriel-modelo-local.md`).
 - Trabajo en equipo de dos agentes: reglas comunes (`AGENTS.md`), el carril de Claude Code (`CLAUDE.md`) y el de Gemini en Antigravity (`GEMINI.md`), la comunicación por GitHub (la incidencia de coordinación #1 y una incidencia por entrega), las auditorías cruzadas en cada pull request, los niveles de esfuerzo por tipo de tarea y el prompt de arranque de Gemini (`prompts/LUCIUS_PROMPT_GEMINI.md`).
 - ADR-006 «Laboratorio de IA en Kaggle», aceptado: Gemini evalúa y afina con las GPUs gratuitas de Kaggle los modelos locales de Uriel, que nunca llama a Kaggle.
+- Uriel, paso A2.1 (rama `asistente-ia`): la biblioteca `uriel-screen`, que lee el árbol de accesibilidad (AT-SPI) del escritorio con zbus, sin dependencias nuevas; el método `Screen` de `urield`, que enciende la accesibilidad de la sesión, y la orden `uriel screen`. Nunca lee los campos de contraseña ni guarda texto en el registro. Con su prueba en un escritorio virtual con GTK (`services/tests/atspi.sh`) y en la VM de la CI con KWin y una app de Qt.
 
 #### Cambiado
 
 - ADR-001 «Base del sistema», aceptado.
+- Licencias: los recursos de diseño de `theme/`, la documentación de `ia/` y las reglas de los agentes pasan a CC BY-SA 4.0, como pide ADR-003; las plantillas, los scripts y los notebooks siguen con GPL (entrega #4).
+- Plan: mientras Antigravity está en pausa, hasta hacia el 28-12-2026, sus carriles esperan y Claude Code adelanta el suyo y las entregas de Gemini.
 - Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
 - Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.

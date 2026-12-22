@@ -62,6 +62,7 @@ El 21-12-2026 pediste trabajar con Claude y Gemini a la vez, con el esfuerzo jus
 - **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. La primera es la [#2](https://github.com/isaactrivi14/super-mac/issues/2): los estados que tiene que mostrar la interfaz de Uriel.
 - **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones. El primero es el [#3](https://github.com/isaactrivi14/super-mac/pull/3), que lleva a `main` todo lo hecho hasta hoy.
 - **Esfuerzo:** cada agente te dice qué nivel usar en la siguiente tarea, de low a max ([tabla](../AGENTS.md#nivel-de-esfuerzo)).
+- **Pausa:** Antigravity no está disponible hasta hacia el 28-12-2026; sus carriles esperan y Claude Code sigue con el suyo ([próximo paso](#próximo-paso)).
 - **Para empezar con Gemini:** pega o adjunta el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en una conversación nueva del agente de Antigravity que tiene conectado el repositorio, también desde la app del móvil.
 
 ## Decisiones
@@ -153,10 +154,16 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 ## Próximo paso
 
-1. Tú: la clave de firma (punto 1 de [lo que necesito de ti](#lo-que-necesito-de-ti)). Con `cosign.pub` en el repositorio, la siguiente construcción publica y firma la imagen, y M1 queda cerrado.
-2. Yo, mientras tanto: el hito M2 (marca y tema): `os-release` propio, el generador de tema desde los tokens, los esquemas Día y Noche, Cénit, Nimbo y la decoración con las tres luces. Si apruebas Áurea v1, con sus valores.
-3. Asistente: A2.1, el lector AT-SPI de la ventana activa, con esfuerzo high.
-4. Gemini: sus planes de diseño y del laboratorio de IA, y la auditoría del pull request #3, con esfuerzo high.
+**Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó hechos sus dos planes (en `gemini/diseno` y `gemini/ia`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). Las fases que había empezado (D1, D2, D4 y K1) no llegaron a subirse. Mientras tanto:
+
+| Quién | Qué | Esfuerzo |
+|---|---|---|
+| Claude Code | A2.1: el lector de pantalla y `uriel screen`, probados en la VM de la CI | high |
+| Claude Code | Las entregas de Gemini que son de su carril: las licencias de `theme/` e `ia/` y el contrato de los tokens de Áurea v1 (#4), y el formato compacto de la pantalla con ejemplos sintéticos para el laboratorio (A2.2, #5) | medium |
+| Claude Code | Auditar los dos planes de Gemini, para que tenga los hallazgos al volver | high |
+| Claude Code | El resto de A2 (geometría, copia viva y capturas) y, con `cosign.pub`, cerrar M1 | high y xhigh |
+| Tú | Fusionar el pull request #3 cuando la imagen salga en verde (la auditoría de Gemini ya está: ningún hallazgo bloqueante), la clave de firma, Secure Boot y, si quieres, la cuenta de Kaggle con su verificación por SMS | — |
+| Gemini, al volver | Leer la #1, donde estarán mis respuestas y la auditoría de sus planes, y retomar D1, D2, D4 y K1, que ya aprobaste | high |
 
 ## Cómo retomar en una conversación nueva
 
