@@ -1597,6 +1597,7 @@ html, body { margin: 0; }
   font: var(--typography-footnote); letter-spacing: var(--typography-footnote-tracking);
   -webkit-font-smoothing: antialiased; font-optical-sizing: auto; font-kerning: normal;
 }
+.mat-velo { --m-tint: var(--material-veil-tint); --m-blur: var(--material-veil-blur); --m-sat: var(--material-veil-saturation); --m-thin: var(--material-veil-tint); }
 .mat-cristal { --m-tint: var(--material-glass-tint); --m-blur: var(--material-glass-blur); --m-sat: var(--material-glass-saturation);
   --m-thin: var(--material-glass-thin-tint); }
 .mat-solido { --m-tint: var(--material-solid-tint); --m-thin: var(--material-solid-tint); --m-thick: var(--material-solid-tint);
@@ -1687,8 +1688,9 @@ html, body { margin: 0; }
 .btn.primary.is-hover { --fill: var(--color-accent-fill-hover); }
 .btn.primary.is-pressed { background: var(--color-accent-fill-pressed); box-shadow: var(--edge); }
 .btn.danger.is-hover { background: linear-gradient(var(--color-surface-hover), var(--color-surface-hover)), var(--fill); }
-.btn.danger.is-pressed { background: linear-gradient(var(--color-surface-pressed), var(--color-surface-pressed)), var(--fill);
-  box-shadow: var(--edge); }
+.btn.danger.is-pressed { background: color-mix(in srgb, var(--fill) 87%, #000); box-shadow: var(--edge); }
+/* The light fills of Luz pura Noche carry dark text, so pressing lightens them. */
+.theme-noche.luz-pura .btn.danger.is-pressed { background: color-mix(in srgb, var(--fill) 80%, #fff); }
 .btn.primary.is-focus, .btn.danger.is-focus { box-shadow: var(--edge), 0 0 var(--motion-signature-halo-blur) 3px var(--color-focus-halo); }
 .btn.lg { height: 36px; padding: 0 20px; border-radius: var(--radius-full); font: var(--typography-body-strong);
   letter-spacing: var(--typography-body-strong-tracking); }
@@ -1783,7 +1785,7 @@ html, body { margin: 0; }
 .chip.soft { background: var(--color-accent-subtle); }
 .chip.quiet { background: var(--color-control-well); font-weight: 500; }
 .chip > .i { margin-left: -2px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+.dot { display: block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
 kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--color-control-well);
   box-shadow: inset 0 0 0 var(--border-width-edge) var(--color-border-edge); }
 
@@ -1883,11 +1885,11 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 /* ------------------------------------------------------------------ widgets and Control Center */
 .widget { position: relative; border-radius: var(--radius-widget); padding: 16px; display: flex; flex-direction: column; }
 .widget.sq { width: 164px; height: 164px; }
-.widget .day { font: var(--typography-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent-option-rosa-text); }
-.widget .big { font: 300 60px/1 "Inter Display", var(--font-family-sans); letter-spacing: -.03em; margin-left: -2px; }
+/* Widgets are Cristal fino, so all their text is primary: weight and size make the hierarchy. */
+.widget .big { margin: 5px 0 0 -2px; font: 300 60px/1 "Inter Display", var(--font-family-sans); letter-spacing: -.03em; }
 .widget.indigo { color: var(--palette-dia-nube); background-color: color-mix(in srgb, var(--palette-acento-violeta-dia-pulsado) 82%, transparent);
-  border-color: rgb(255 255 255 / .22); --glass-shadow: var(--shadow-panel);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), var(--edge), var(--shadow-panel); }
+  border-color: rgb(255 255 255 / .16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), var(--edge), var(--shadow-panel); }
 .widget.indigo kbd { background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
 .cc { width: 360px; padding: 10px; border-radius: var(--radius-widget); display: flex; flex-direction: column; gap: 10px; }
 .cc .tile { border-radius: var(--radius-sheet); }
@@ -1975,7 +1977,9 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .desk { position: relative; overflow: hidden; }
 .desk > .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .login { --login-shadow: rgb(255 255 255 / .45); }
-.theme-noche .login { --login-shadow: rgb(12 6 30 / .55); }
+/* The night ring has a pale band behind the clock: a soft veil from the top keeps the digits above 3:1. */
+.theme-noche .login { --login-shadow: rgb(12 6 30 / .55); position: absolute; inset: 0;
+  background: linear-gradient(rgb(10 5 30 / .46), rgb(10 5 30 / .41) 275px, rgb(10 5 30 / .29) 350px, rgb(10 5 30 / .15) 440px, rgb(10 5 30 / .05) 530px, transparent 620px); }
 .login .clock { position: absolute; left: 0; right: 0; top: 96px; display: flex; flex-direction: column; align-items: center;
   text-shadow: 0 2px 24px var(--login-shadow); }
 .login .date { font: var(--typography-lux); }

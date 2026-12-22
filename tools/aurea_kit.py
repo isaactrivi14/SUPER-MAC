@@ -246,6 +246,7 @@ html, body { margin: 0; }
   font: var(--typography-footnote); letter-spacing: var(--typography-footnote-tracking);
   -webkit-font-smoothing: antialiased; font-optical-sizing: auto; font-kerning: normal;
 }
+.mat-velo { --m-tint: var(--material-veil-tint); --m-blur: var(--material-veil-blur); --m-sat: var(--material-veil-saturation); --m-thin: var(--material-veil-tint); }
 .mat-cristal { --m-tint: var(--material-glass-tint); --m-blur: var(--material-glass-blur); --m-sat: var(--material-glass-saturation);
   --m-thin: var(--material-glass-thin-tint); }
 .mat-solido { --m-tint: var(--material-solid-tint); --m-thin: var(--material-solid-tint); --m-thick: var(--material-solid-tint);
@@ -336,8 +337,9 @@ html, body { margin: 0; }
 .btn.primary.is-hover { --fill: var(--color-accent-fill-hover); }
 .btn.primary.is-pressed { background: var(--color-accent-fill-pressed); box-shadow: var(--edge); }
 .btn.danger.is-hover { background: linear-gradient(var(--color-surface-hover), var(--color-surface-hover)), var(--fill); }
-.btn.danger.is-pressed { background: linear-gradient(var(--color-surface-pressed), var(--color-surface-pressed)), var(--fill);
-  box-shadow: var(--edge); }
+.btn.danger.is-pressed { background: color-mix(in srgb, var(--fill) 87%, #000); box-shadow: var(--edge); }
+/* The light fills of Luz pura Noche carry dark text, so pressing lightens them. */
+.theme-noche.luz-pura .btn.danger.is-pressed { background: color-mix(in srgb, var(--fill) 80%, #fff); }
 .btn.primary.is-focus, .btn.danger.is-focus { box-shadow: var(--edge), 0 0 var(--motion-signature-halo-blur) 3px var(--color-focus-halo); }
 .btn.lg { height: 36px; padding: 0 20px; border-radius: var(--radius-full); font: var(--typography-body-strong);
   letter-spacing: var(--typography-body-strong-tracking); }
@@ -432,7 +434,7 @@ html, body { margin: 0; }
 .chip.soft { background: var(--color-accent-subtle); }
 .chip.quiet { background: var(--color-control-well); font-weight: 500; }
 .chip > .i { margin-left: -2px; }
-.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
+.dot { display: block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--c); }
 kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; background: var(--color-control-well);
   box-shadow: inset 0 0 0 var(--border-width-edge) var(--color-border-edge); }
 
@@ -532,11 +534,11 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 /* ------------------------------------------------------------------ widgets and Control Center */
 .widget { position: relative; border-radius: var(--radius-widget); padding: 16px; display: flex; flex-direction: column; }
 .widget.sq { width: 164px; height: 164px; }
-.widget .day { font: var(--typography-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--color-accent-option-rosa-text); }
-.widget .big { font: 300 60px/1 "Inter Display", var(--font-family-sans); letter-spacing: -.03em; margin-left: -2px; }
+/* Widgets are Cristal fino, so all their text is primary: weight and size make the hierarchy. */
+.widget .big { margin: 5px 0 0 -2px; font: 300 60px/1 "Inter Display", var(--font-family-sans); letter-spacing: -.03em; }
 .widget.indigo { color: var(--palette-dia-nube); background-color: color-mix(in srgb, var(--palette-acento-violeta-dia-pulsado) 82%, transparent);
-  border-color: rgb(255 255 255 / .22); --glass-shadow: var(--shadow-panel);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .34), var(--edge), var(--shadow-panel); }
+  border-color: rgb(255 255 255 / .16);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), var(--edge), var(--shadow-panel); }
 .widget.indigo kbd { background: rgb(255 255 255 / .16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22); }
 .cc { width: 360px; padding: 10px; border-radius: var(--radius-widget); display: flex; flex-direction: column; gap: 10px; }
 .cc .tile { border-radius: var(--radius-sheet); }
@@ -624,7 +626,9 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .desk { position: relative; overflow: hidden; }
 .desk > .sky { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .login { --login-shadow: rgb(255 255 255 / .45); }
-.theme-noche .login { --login-shadow: rgb(12 6 30 / .55); }
+/* The night ring has a pale band behind the clock: a soft veil from the top keeps the digits above 3:1. */
+.theme-noche .login { --login-shadow: rgb(12 6 30 / .55); position: absolute; inset: 0;
+  background: linear-gradient(rgb(10 5 30 / .46), rgb(10 5 30 / .41) 275px, rgb(10 5 30 / .29) 350px, rgb(10 5 30 / .15) 440px, rgb(10 5 30 / .05) 530px, transparent 620px); }
 .login .clock { position: absolute; left: 0; right: 0; top: 96px; display: flex; flex-direction: column; align-items: center;
   text-shadow: 0 2px 24px var(--login-shadow); }
 .login .date { font: var(--typography-lux); }
@@ -811,7 +815,7 @@ def arca_window(a: Assets, left: int, top: int, width: int, height: int, title: 
 
 def notification(a: Assets, icon: str, app: str, when: str, title: str, text: str, actions: str = "", style: str = "") -> str:
     acts = f'<div class="acts">{actions}</div>' if actions else ""
-    return (f'<section class="notif glass thick" aria-label="Aviso de {app}" style="{style}">{a.icon(icon, 38, "lift")}'
+    return (f'<section class="notif glass" aria-label="Aviso de {app}" style="{style}">{a.icon(icon, 38, "lift")}'
             f'<div class="fill"><div class="head"><span class="app">{app}</span><span class="cap sec">{when}</span></div>'
             f'<div class="ttl">{title}</div><p>{text}</p>{acts}</div></section>')
 
@@ -825,15 +829,15 @@ def calendar_widget(style: str = "") -> str:
     events = [("celeste", "Revisión del montaje", "10:30 – 11:15"), ("rosa", "Grabación de voces", "13:00 – 15:00 · Estudio B"),
               ("violeta", "Directo de desarrollo", "18:00 – 19:00")]
     rows = "".join(f'<div style="display:flex;gap:10px"><span style="margin-top:5px">{dot(accent)}</span><div style="line-height:1.3">'
-                   f'<div class="strong">{name}</div><div class="cap sec">{when}</div></div></div>' for accent, name, when in events)
-    return (f'<section class="widget glass" aria-label="Calendario" style="{style};width:344px;height:172px;padding:18px 20px;'
-            f'flex-direction:row;gap:20px"><div style="width:92px;display:flex;flex-direction:column"><span class="day">lunes</span>'
-            f'<span class="big" style="margin-top:6px">21</span><span class="sec" style="margin-top:auto">diciembre</span></div>'
+                   f'<div class="strong">{name}</div><div class="cap">{when}</div></div></div>' for accent, name, when in events)
+    return (f'<section class="widget glass thin" aria-label="Calendario" style="{style};width:344px;height:172px;padding:18px 20px;'
+            f'flex-direction:row;gap:20px"><div style="width:92px;display:flex;flex-direction:column"><b class="strong">Lunes</b>'
+            f'<span class="big">21</span><span style="margin-top:auto">diciembre</span></div>'
             f'<div class="fill" style="display:flex;flex-direction:column;justify-content:space-between">{rows}</div></section>')
 
 
 def day_widget() -> str:
-    return ('<section class="widget sq glass" aria-label="Fecha"><span class="day">lunes</span><span class="big" style="margin-top:6px">21</span>'
+    return ('<section class="widget sq glass thin" aria-label="Fecha"><b class="strong">Lunes</b><span class="big">21</span>'
             f'<span style="margin-top:auto;display:flex;align-items:center;gap:8px">{dot("celeste")}<span class="cap">Montaje a las 10:30</span></span></section>')
 
 
@@ -849,9 +853,9 @@ def cover(a: Assets, size: int, radius: int) -> str:
 
 
 def music_widget(a: Assets, style: str = "") -> str:
-    return (f'<section class="widget sq glass" aria-label="Música" style="{style}"><div style="display:flex;justify-content:space-between">'
+    return (f'<section class="widget sq glass thin" aria-label="Música" style="{style}"><div style="display:flex;justify-content:space-between">'
             f'{cover(a, 60, 12)}{a.icon("musica", 22)}</div><div class="strong" style="margin-top:auto;line-height:1.3">Aurora (demo 3)</div>'
-            '<div class="cap sec">Tu estudio · 1:38</div>'
+            '<div class="cap">Tu estudio · 1:38</div>'
             '<div class="progress ink" style="--v:58%;margin-top:9px;flex:none;height:4px"><i></i></div></section>')
 
 
@@ -876,7 +880,7 @@ def control_center(a: Assets, style: str = "") -> str:
             f'<div class="tile media">{cover(a, 52, 8)}<div class="fill"><div class="strong">Aurora (demo 3)</div>'
             f'<div class="cap sec">Estudio Música</div></div><span class="ctl">{g("prev")}</span><span class="ctl">{g("pause", "s18")}</span>'
             f'<span class="ctl">{g("next")}</span></div>'
-            f'<div class="quad">{sq("gamepad", "Modo juego", "green")}{sq("record", "Grabar")}{sq("warm", "Luz cálida")}{sq("halo", "Uriel", "on")}</div>'
+            f'<div class="quad">{sq("gamepad", "Juego", "green")}{sq("record", "Grabar")}{sq("warm", "Luz cálida")}{sq("halo", "Uriel", "on")}</div>'
             '<div class="tile block"><div class="hd"><b>Rendimiento</b><span class="sec">Equilibrado</span></div>'
             '<div class="seg pill"><span>Ahorro</span><span class="on">Equilibrado</span><span>Máximo</span></div></div>'
             '<div style="display:flex;justify-content:center;padding:2px 0 4px"><span class="btn pill">Editar controles</span></div></section>')
@@ -973,9 +977,9 @@ def video_window(a: Assets, left: int, top: int, width: int, height: int) -> str
             '<span style="font:var(--typography-body-strong)">Aurora — montaje</span><span class="sec num">3840 × 2160 a 60 fps</span>'
             f'<span class="fill"></span><span class="btn pill">Exportar</span></div><div style="display:flex;height:{upper}px">'
             f'<div style="width:300px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;box-shadow:inset -1px 0 0 {line}">{thumbs}</div>'
-            '<div class="fill" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">'
-            f'<img class="pic" src="{a.sky("dia")}" alt="" style="width:800px;height:450px;border-radius:10px;box-shadow:var(--shadow-panel)">'
-            '<span class="num sec">00:01:38:12&nbsp;&nbsp;/&nbsp;&nbsp;00:02:47:00</span></div>'
+            '<div class="fill" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px">'
+            f'<img class="pic" src="{a.sky("dia")}" alt="" style="width:880px;height:495px;border-radius:10px">'
+            '<span class="num sec">00:00:38:12&nbsp;&nbsp;/&nbsp;&nbsp;00:01:10:00</span></div>'
             f'<div style="width:300px;padding:18px;display:flex;flex-direction:column;gap:16px;box-shadow:inset 1px 0 0 {line}"><b class="strong">Inspector</b>{inspector}</div></div>'
             f'<div style="position:relative;height:288px;box-shadow:inset 0 1px 0 {line}"><div style="position:absolute;left:0;top:10px">{ruler}</div>'
             f'<div style="position:absolute;left:0;top:46px">{clips}</div>'
@@ -1008,7 +1012,8 @@ def scene_centro(a: Assets, theme: str) -> str:
 
 
 def scene_lux(a: Assets, theme: str) -> str:
-    return (cenit("Estudio Vídeo", "lun 21 dic  23:48", pressed="lux") + video_window(a, 150, 72, 1620, 880)
+    clock = "lun 21 dic  11:48" if theme == "dia" else "lun 21 dic  23:48"
+    return (cenit("Estudio Vídeo", clock, pressed="lux") + video_window(a, 150, 72, 1620, 880)
             + lux_palette(a, "position:absolute;left:580px;top:150px") + nimbo(a, style=NIMBO_TOP))
 
 
@@ -1063,7 +1068,7 @@ body.kit { padding: 44px 40px 64px; width: 1440px; background: #F6F4FA; color: #
 .k h2 { margin: 0; font: 600 19px/1.3 "Inter Display", Inter, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
 .k > header p { margin: 0; color: #545A69; font-size: 13px; text-align: right; text-wrap: balance; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.panel { position: relative; min-width: 0; border-radius: 20px; padding: 20px 24px 26px; overflow: hidden; background: var(--color-background-base);
+.panel { position: relative; min-width: 0; border-radius: 20px; padding: 20px 24px 26px; overflow: hidden; background: var(--color-background-raised);
   box-shadow: 0 0 0 .5px rgb(40 24 70 / .14), 0 10px 30px rgb(60 28 96 / .08); }
 .panel.sky { background-size: cover; background-position: var(--pos, 50% 50%); padding: 24px; }
 .panel > .theme { margin-bottom: 14px; font: var(--typography-caption); font-weight: 600; color: var(--color-text-secondary); }
@@ -1130,9 +1135,9 @@ def kit_controls() -> str:
 
 def kit_window(a: Assets) -> str:
     sections = [("Favoritos", SIDEBAR[0][1][1:5]), ("Ubicaciones", SIDEBAR[1][1][:2])]
-    window = arca_window(a, 0, 0, 624, 336, rows=[row[:4] for row in FILES[:7]], status="1 de 7 seleccionado", light_state="hover", hover="share",
+    window = arca_window(a, 0, 0, 624, 318, rows=[row[:4] for row in FILES[:5] + FILES[6:7]], status="1 de 6 seleccionado", light_state="hover", hover="share",
                          compact=True, widths=(56, 22, 22), tags=False, sections=sections)
-    return f'<div class="shot" style="height:336px">{window}</div>'
+    return f'<div class="shot" style="height:318px">{window}</div>'
 
 
 def kit_lights() -> str:
@@ -1146,7 +1151,7 @@ def kit_menu(short: bool = False) -> str:
         return (f'<div class="it {cls}">{g(lead, "s14 lead") if lead else ""}{text}'
                 f'{f"""<span class="kb">{keys}</span>""" if keys else ""}{g(tail, "s14 tail") if tail else ""}</div>')
 
-    line, ask = '<div class="line"></div>', it("Pregúntale a Uriel", "Alt Espacio", "hl", lead="halo")
+    line, ask = '<div class="line"></div>', it("Pregunta a Uriel", "Alt Espacio", "hl", lead="halo")
     if short:
         items = it("Nueva ventana", "Super N") + ask + line + it("Cerrar ventana", "Super W")
     else:
@@ -1157,7 +1162,7 @@ def kit_menu(short: bool = False) -> str:
 
 def kit_menus(a: Assets) -> str:
     actions = '<span class="btn sm primary">Subir</span><span class="btn sm">Ahora no</span>'
-    behind = '<div class="behind b1 glass thick"></div><div class="behind b2 glass thick"></div>'
+    behind = '<div class="behind b1 glass"></div><div class="behind b2 glass"></div>'
     stack = f'<div class="stack">{notification(a, "eden", "Edén", "hace 5 min", "Sistema al día", "La nueva versión se aplicará al reiniciar.")}{behind}</div>'
     tip = '<div><span class="tooltip glass thick">Compartir <kbd>Super S</kbd></span></div>'
     return f'<div class="cols">{kit_menu()}<div class="stackv">{note_uriel(a, actions)}{stack}{tip}</div></div>'
@@ -1170,7 +1175,7 @@ def kit_control_center(a: Assets) -> str:
 
 def kit_bars(a: Assets) -> str:
     strip = "position:relative;border-radius:10px;overflow:hidden;box-shadow:var(--edge)"
-    few = ["Archivo", "Edición", "Ventana"]
+    few = ["Archivo", "Edición", "Ayuda"]
     small = DOCK[:7]
     return (f'<div class="stackv" style="gap:18px">{cenit(menus=few, pressed="cc", style=strip)}{cenit(app="", menus=[], acting=True, style=strip)}'
             f'{nimbo(a, small, style="position:relative;margin-top:6px")}{nimbo(a, small, hover="foto", style="position:relative;margin-top:58px")}</div>')
@@ -1183,13 +1188,13 @@ def kit_materials(theme: str) -> str:
     def card(cls: str, glass: str, token: str, title: str, text: str, secondary: bool = True) -> str:
         blur = tokens[f"material.{token}.blur"]["value"]["value"]
         alpha = tokens[f"color.surface.{token}"]["value"].get("alpha", 1)
-        foot = f"{name} al {round(alpha * 100)} % y desenfoque de {blur} px" if blur else f"{name} opaco, sin desenfoque"
+        foot = f"{name} al {round(alpha * 100)} % y desenfoque de {blur} px" if blur else f"{name} opaca, sin desenfoque"
         return (f'<div class="{cls} glass {glass}"><b>{title}</b><span class="{"sec" if secondary else ""}">{text}</span>'
                 f'<span class="foot">{foot}</span></div>')
 
     return ('<div class="mats">'
-            + card("mat-cristal", "thin", "glass-thin", "Cristal fino", "Cénit, Nimbo y la base de los paneles. Solo lleva texto principal.", False)
-            + card("mat-cristal", "", "glass", "Cristal", "Barras laterales, widgets y Lux. Deja ver el Cielo.")
+            + card("mat-cristal", "thin", "glass-thin", "Cristal fino", "Cénit, Nimbo, widgets y la base de los paneles. Solo lleva texto principal.", False)
+            + card("mat-cristal", "", "glass", "Cristal", "Barras laterales, avisos, módulos y Lux. Deja ver el Cielo.")
             + card("mat-velo", "", "veil", "Velo", "El de por defecto: todo el texto a 4,5:1 sobre cualquier fondo.")
             + card("mat-solido", "", "solid", "Sólido", "Sin transparencia: más contraste y menos trabajo para la GPU.") + "</div>")
 
@@ -1219,7 +1224,7 @@ def kit_page() -> str:
         + section("ventana", "Ventana", "La barra lateral flota dentro de la ventana, con radios concéntricos: 20 − 8 = 12 px.",
                   lambda t: kit_window(a), "50% 40%", SCENE_MATERIAL)
         + section("luces", "Las tres luces", "El símbolo aparece con el cursor encima del grupo. Sin foco, las tres son grises.", lambda t: kit_lights())
-        + section("menus", "Menús, avisos y ayudas", "Cristal denso. Los avisos seguidos se apilan.", lambda t: kit_menus(a), "60% 30%", SCENE_MATERIAL)
+        + section("menus", "Menús, avisos y ayudas", "Los menús usan Cristal denso; los avisos, el material elegido, y se apilan.", lambda t: kit_menus(a), "60% 30%", SCENE_MATERIAL)
         + section("centro-de-control", "Centro de control y widgets", "Módulos de Cristal sobre una base de Cristal fino.",
                   lambda t: kit_control_center(a), "35% 50%", SCENE_MATERIAL)
         + section("cenit-y-nimbo", "Cénit y Nimbo", "Mientras Uriel actúa, Cénit lo dice y deja pararlo. En Nimbo, el icono crece bajo el cursor.",
