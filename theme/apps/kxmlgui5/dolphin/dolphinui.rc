@@ -6,9 +6,12 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 
     The menus of Dolphin 26.08 (src/dolphinui.rc) with the tool bar of LUCIUS: back and forward,
-    the path, the three views, the search and the menu. KXMLGUI uses the newest version it
-    finds, and this one before the built-in when both are the same: when Dolphin changes its
-    menus, its own file wins until this one is updated.
+    the path, the three views, the search and the menu. KXMLGUI uses the file with the highest
+    number in the "gui" tag, and this one before the built-in when both have the same: when
+    Dolphin changes its menus, its own file wins until this one is updated.
+
+    KXMLGUI looks for that number by the name of its attribute, also in here: do not write that
+    word in this comment, or it ignores the file.
 -->
 <gui name="dolphin" version="49">
     <MenuBar>

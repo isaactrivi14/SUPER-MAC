@@ -673,6 +673,25 @@ dock itemviewitem {
     inset: 1px 4px 1px 4px;
 }
 
+/* KDE paints the places of Dolphin and of the file dialogs without saying which window they are
+   in: a row with nothing around it is one of them. The chosen one is grey, as in the kit, under
+   the usual text, and blue while the side bar has the keyboard, when KDE writes it in white. */
+itemviewitem:highlighted {
+    color: var(--window-text-color);
+    background-color: var(--aurea-press);
+    inset: 1px 2px 1px 2px;
+
+    &:active-focus {
+        color: var(--highlight-text-color);
+        background-color: var(--highlight-color);
+    }
+}
+
+* itemviewitem:highlighted {
+    color: var(--highlight-text-color);
+    background-color: var(--highlight-color);
+}
+
 /* Dolphin's files. Breeze paints the selection at 75 %, too light under white text. */
 graphicsview itemviewitem:highlighted {
     background-color: var(--highlight-color);
@@ -681,6 +700,7 @@ graphicsview itemviewitem:highlighted {
 graphicsview focusframe {
     border: 1.5px solid var(--highlight-color);
     border-radius: 8px;
+    inset: 0px 0px 0px 0px;
 
     &:highlighted {
         border: 1.5px solid var(--highlight-color);

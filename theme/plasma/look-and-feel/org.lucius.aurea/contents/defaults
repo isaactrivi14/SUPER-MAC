@@ -22,7 +22,7 @@ Theme=aurea
 name=aurea-dia
 
 [Wallpaper]
-Image=LuciusAlba
+Image=Lucius
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
@@ -31,9 +31,6 @@ cursorTheme=breeze_cursors
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__lucius-dia
 BorderSize=NoSides
-BorderSizeAuto=false
-ButtonsOnLeft=XIA
-ButtonsOnRight=_
 
 [ksplashrc][KSplash]
 Theme=org.lucius.aurea

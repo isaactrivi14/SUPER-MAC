@@ -150,12 +150,18 @@ class BuildTest(unittest.TestCase):
             decoration = defaults["kwinrc][org.kde.kdecoration2"]["theme"].replace("__aurorae__svg__", "")
             self.assertTrue((ab.cc.ROOT / "theme" / "aurorae" / decoration / "decoration.svg").is_file())
             self.assertEqual(defaults["kdeglobals][Icons"]["Theme"], "aurea")
+            # Plasma reads the buttons of the windows from the layout, not from the defaults.
+            buttons = read_config(self.files[f"look-and-feel/{ab.GLOBAL[theme]}/contents/layouts/defaults"])
+            self.assertEqual(buttons["kwinrc][org.kde.kdecoration2"]["ButtonsOnLeft"], "XIA")
+            self.assertNotIn("ButtonsOnLeft", defaults["kwinrc][org.kde.kdecoration2"])
+            self.assertIn(f"wallpapers/{defaults['Wallpaper']['Image']}/metadata.json", self.files)
         # The names that the layout and the panels use are in the icon theme.
         self.assertIn(("svg", "lucius"), icons.theme().names)
         for path, text in self.files.items():
             if path.endswith("metadata.json"):
                 metadata = json.loads(text)
-                self.assertEqual(metadata["license"] if path.startswith("union/") else metadata["KPlugin"]["License"], ab.LICENSE, path)
+                licence = metadata["license"] if path.startswith("union/") else metadata["KPlugin"]["License"]
+                self.assertEqual(licence, "CC-BY-SA-4.0" if path.startswith("wallpapers/") else ab.LICENSE, path)
 
     def test_union_sizes_have_four_values(self) -> None:
         """With two, Union reads the horizontal one first, unlike CSS."""

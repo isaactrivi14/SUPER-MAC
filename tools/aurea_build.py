@@ -12,7 +12,9 @@ It writes, under theme/plasma/:
 - look-and-feel/: the global themes that put everything together, with the layout of the
   first session: Cénit, the menu bar, at the top, and Nimbo, the dock, at the bottom;
 - union/: the Áurea style of the Union engine, which draws the buttons, fields and lists of
-  the Qt Quick, Kirigami and QtWidgets applications.
+  the Qt Quick, Kirigami and QtWidgets applications;
+- wallpapers/: the package of the sky, without its pictures: image/build/50-aurea.sh adds
+  the dawn (Día) and the night (Noche) of design/aurea/v1/cielos/.
 
 The window decoration is written by tools/aurea_aurorae.py.
 
@@ -44,7 +46,7 @@ SCHEMES = {"dia": "AureaDia", "noche": "AureaNoche"}
 STYLES = {"dia": "aurea-dia", "noche": "aurea-noche"}
 GLOBAL = {"dia": "org.lucius.aurea", "noche": "org.lucius.aurea.noche"}
 DECORATION = {"dia": "lucius-dia", "noche": "lucius-noche"}
-WALLPAPER = {"dia": "LuciusAlba", "noche": "LuciusNoche"}
+WALLPAPER = "Lucius"                   # one package with both skies: Plasma changes them with the style
 ICONS = "aurea"                        # one theme: KDE paints its glyphs with the colour scheme
 LICENSE = "GPL-3.0-or-later"
 SPDX = "SPDX-License-Identifier"       # apart from its value, so that reuse does not read the templates
@@ -175,9 +177,11 @@ def color_scheme(theme: str) -> str:
     lines = [f"# {SPDX}: {LICENSE}", f"# {GENERATED}", "",
              "[ColorEffects:Disabled]", "Color=56,56,56", "ColorAmount=0", "ColorEffect=0",
              f"ContrastAmount={num(fade)}", "ContrastEffect=1", "IntensityAmount=0", "IntensityEffect=0", "",
-             "[ColorEffects:Inactive]", "ChangeSelectionColor=true", "Color=112,111,110", "ColorAmount=0.025",
-             "ColorEffect=2", "ContrastAmount=0.1", "ContrastEffect=2", "Enable=false", "IntensityAmount=0",
-             "IntensityEffect=0", ""]
+             # The selection stays blue, with its white text, in a window without focus. Qt repaints the
+             # window when the focus changes only if some colour does: all of them get 1 % darker.
+             "[ColorEffects:Inactive]", "ChangeSelectionColor=false", "Color=112,111,110", "ColorAmount=0",
+             "ColorEffect=0", "ContrastAmount=0", "ContrastEffect=0", "Enable=true", "IntensityAmount=0.01",
+             "IntensityEffect=2", ""]
     for group, colours in scheme_groups(look).items():
         lines += [f"[{group}]"] + [f"{key}={triplet(value)}" for key, value in colours.items()] + [""]
     lines += ["[General]", f"ColorScheme={SCHEMES[theme]}", f"Name={LABELS[theme]}", "shadeSortColumn=true", "",
@@ -802,7 +806,7 @@ def tabbar(look: Look) -> str:
 def plasmarc(look: Look) -> str:
     saturation = look.number("material.glass-thin.saturation")
     return "\n".join([f"# {SPDX}: {LICENSE}", f"# {GENERATED}", "",
-                      "[Wallpaper]", f"defaultWallpaperTheme={WALLPAPER[look.theme]}", "defaultFileSuffix=.webp",
+                      "[Wallpaper]", f"defaultWallpaperTheme={WALLPAPER}", "defaultFileSuffix=.webp",
                       "defaultWidth=3840", "defaultHeight=2160", "",
                       "[AdaptiveTransparency]", "enabled=true", "",
                       "[BlurBehindEffect]", "enabled=true", "",
@@ -857,8 +861,17 @@ LAUNCHERS = ("preferred://filemanager", "preferred://browser", "applications:org
              "applications:org.kde.discover.desktop", "applications:systemsettings.desktop")
 
 
+def settings(sections: dict) -> str:
+    lines = [f"# {SPDX}: {LICENSE}", f"# {GENERATED}", ""]
+    for name, keys in sections.items():
+        lines += [f"[{name}]"] + [f"{key}={value}" for key, value in keys.items()] + [""]
+    return "\n".join(lines)
+
+
 def defaults(theme: str) -> str:
-    sections = {
+    """What Plasma applies when the theme is chosen. It only reads the keys that it knows:
+    the rest of the defaults of LUCIUS are in image/system_files/etc/xdg."""
+    return settings({
         "kdeglobals][KDE": {"widgetStyle": "Union"},
         "kdeglobals][General": {
             "ColorScheme": SCHEMES[theme], "font": FONT.format(size=10, weight=400), "menuFont": FONT.format(size=10, weight=400),
@@ -866,17 +879,17 @@ def defaults(theme: str) -> str:
         "kdeglobals][WM": {"activeFont": FONT.format(size=11, weight=700)},
         "kdeglobals][Icons": {"Theme": ICONS},
         "plasmarc][Theme": {"name": STYLES[theme]},
-        "Wallpaper": {"Image": WALLPAPER[theme]},
+        "Wallpaper": {"Image": WALLPAPER},
         "kcminputrc][Mouse": {"cursorTheme": "breeze_cursors"},
         "kwinrc][org.kde.kdecoration2": {
-            "library": "org.kde.kwin.aurorae.v2", "theme": f"__aurorae__svg__{DECORATION[theme]}",
-            "BorderSize": "NoSides", "BorderSizeAuto": "false", "ButtonsOnLeft": "XIA", "ButtonsOnRight": "_"},
+            "library": "org.kde.kwin.aurorae.v2", "theme": f"__aurorae__svg__{DECORATION[theme]}", "BorderSize": "NoSides"},
         "ksplashrc][KSplash": {"Theme": GLOBAL["dia"]},
-    }
-    lines = [f"# {SPDX}: {LICENSE}", f"# {GENERATED}", ""]
-    for name, keys in sections.items():
-        lines += [f"[{name}]"] + [f"{key}={value}" for key, value in keys.items()] + [""]
-    return "\n".join(lines)
+    })
+
+
+def layout_defaults() -> str:
+    """The buttons of the windows belong to the layout: close, minimise and maximise, on the left."""
+    return settings({"kwinrc][org.kde.kdecoration2": {"ButtonsOnLeft": "XIA", "ButtonsOnRight": "_"}})
 
 
 def layout() -> str:
@@ -958,8 +971,17 @@ def global_theme(theme: str) -> dict:
         "contents/defaults": defaults(theme),
         # Plasma runs the layout of the theme that is chosen at the first login.
         "contents/layouts/org.kde.plasma.desktop-layout.js": layout(),
+        "contents/layouts/defaults": layout_defaults(),
     }
     return files
+
+
+def wallpaper() -> dict:
+    """The sky: Plasma shows contents/images_dark/ while the style is dark, so it changes with the theme."""
+    accents = {theme: cc.build(theme, None)["color.accent.fill"]["value"]["hex"] for theme in THEMES}
+    return {f"{WALLPAPER}/metadata.json": as_json({
+        "KPlugin": {"Authors": AUTHORS, "Id": WALLPAPER, "License": "CC-BY-SA-4.0", "Name": "Alba y Noche"},
+        "X-KDE-PlasmaImageWallpaper-AccentColor": {"Dark": accents["noche"], "Light": accents["dia"]}})}
 
 
 # --------------------------------------------------------------------------- the style of the applications
@@ -1641,6 +1663,25 @@ dock itemviewitem {
     inset: 1px 4px 1px 4px;
 }
 
+/* KDE paints the places of Dolphin and of the file dialogs without saying which window they are
+   in: a row with nothing around it is one of them. The chosen one is grey, as in the kit, under
+   the usual text, and blue while the side bar has the keyboard, when KDE writes it in white. */
+itemviewitem:highlighted {
+    color: var(--window-text-color);
+    background-color: var(--aurea-press);
+    inset: 1px 2px 1px 2px;
+
+    &:active-focus {
+        color: var(--highlight-text-color);
+        background-color: var(--highlight-color);
+    }
+}
+
+* itemviewitem:highlighted {
+    color: var(--highlight-text-color);
+    background-color: var(--highlight-color);
+}
+
 /* Dolphin's files. Breeze paints the selection at 75 %, too light under white text. */
 graphicsview itemviewitem:highlighted {
     background-color: var(--highlight-color);
@@ -1649,6 +1690,7 @@ graphicsview itemviewitem:highlighted {
 graphicsview focusframe {
     border: 1.5px solid var(--highlight-color);
     border-radius: ${control}px;
+    inset: 0px 0px 0px 0px;
 
     &:highlighted {
         border: 1.5px solid var(--highlight-color);
@@ -1824,6 +1866,8 @@ def outputs() -> dict:
             files[f"look-and-feel/{GLOBAL[theme]}/{name}"] = text
     for name, text in union_style().items():
         files[f"union/aurea/{name}"] = text
+    for name, text in wallpaper().items():
+        files[f"wallpapers/{name}"] = text
     return files
 
 

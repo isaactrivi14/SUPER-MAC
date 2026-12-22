@@ -22,7 +22,7 @@ Theme=aurea
 name=aurea-noche
 
 [Wallpaper]
-Image=LuciusNoche
+Image=Lucius
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
@@ -31,9 +31,6 @@ cursorTheme=breeze_cursors
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__lucius-noche
 BorderSize=NoSides
-BorderSizeAuto=false
-ButtonsOnLeft=XIA
-ButtonsOnRight=_
 
 [ksplashrc][KSplash]
 Theme=org.lucius.aurea
