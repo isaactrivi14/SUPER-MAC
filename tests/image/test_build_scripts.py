@@ -90,6 +90,7 @@ class BuildScriptsTest(unittest.TestCase):
         self.dnf_log = base / "dnf.log"
         self.command("dnf5", f'echo "$@" >> "{self.dnf_log}"')
         self.command("fc-list", f"printf '{FONTS}'".replace("\n", "\\n"))
+        self.command("locale", "printf 'C.utf8\\nen_US.utf8\\nes_ES.utf8\\nes_MX.utf8\\n'")
         # Stand-in for what the uriel-bar-build stage installs.
         self.bar = base / "uriel-bar"
         for relative, text in (("usr/bin/uriel-bar", "#!/bin/sh\necho 'uriel-bar 0.1.0'\n"),
@@ -294,6 +295,13 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertTrue((share / "licenses/lucius/CC-BY-SA-4.0.txt").is_file())
         self.assertEqual(self.config("etc/xdg/dolphinrc")["PlacesPanel"]["IconSize"], "16")
 
+    def test_the_first_session_shows_the_desktop(self) -> None:
+        """KDE's Welcome Center opens by itself while the version that it saw last is empty."""
+        self.run_script("50-aurea.sh")
+        welcome = self.config("etc/xdg/plasma-welcomerc")["General"]
+        self.assertRegex(welcome["LastSeenVersion"], r"\A6\.\d+\.\d+\Z")
+        self.assertEqual(welcome["ShowUpdatePage"], "false")
+
     def test_dolphin_can_read_our_tool_bar(self) -> None:
         # KXMLGUI takes the first "version" after the first "gui", comments included, and leaves
         # the file out unless it is the attribute, with its number.
@@ -323,22 +331,49 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertNotIn("Aurorae", result.stderr)
         self.assertFalse((self.root / "usr/share/icons").exists())
 
+    def parts_of_the_image(self) -> list:
+        """The files of the repository that the image is made of."""
+        parts = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "services", "design/aurea/tokens",
+                                     "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
+        parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py",
+                                                     "lucius_logo.py")]
+        names = [path.relative_to(ROOT) for path in parts if path.is_file()]
+        names = [name.as_posix() for name in names if not {"__pycache__", "target"} & set(name.parts)]
+        self.assertGreater(len(names), 100)
+        return names
+
     def test_the_build_context_has_what_the_scripts_read(self) -> None:
         """A file that .containerignore leaves out would only be missed after building for minutes."""
         ignored = [line.strip() for line in (ROOT / ".containerignore").read_text(encoding="utf-8").splitlines()
                    if line.strip() and not line.startswith("#")]
-        needed = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "design/aurea/tokens",
-                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
-        needed += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py",
-                                                      "lucius_logo.py")]
-        self.assertGreater(len(needed), 100)
-        for path in needed:
-            relative = path.relative_to(ROOT)
-            if "__pycache__" in relative.parts:
-                continue
+        for path in self.parts_of_the_image():
             for pattern in ignored:
-                for name in [relative, *relative.parents]:
-                    self.assertFalse(fnmatch.fnmatch(str(name), pattern), f"{relative}: {pattern}")
+                for name in [path, *map(str, Path(path).parents)]:
+                    self.assertFalse(fnmatch.fnmatch(name, pattern), f"{path}: {pattern}")
+
+    def test_the_image_is_built_when_one_of_its_parts_changes(self) -> None:
+        workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        push, pull_request = re.findall(r"^    paths-ignore:\n((?:^      .*\n)+)", workflow, re.MULTILINE)
+        self.assertEqual(push, pull_request)
+        ignored = re.findall(r'- "([^"]+)"', push)
+        self.assertGreater(len(ignored), 5)
+        for path in self.parts_of_the_image():
+            for pattern in ignored:
+                if not path.endswith(".md"):
+                    self.assertFalse(fnmatch.fnmatch(path, pattern.replace("**", "*")), f"{path}: {pattern}")
+
+    # ------------------------------------------------------------------- language
+
+    def test_the_system_starts_in_spanish(self) -> None:
+        self.run_script("25-language.sh")
+        self.assertEqual((self.root / "etc/locale.conf").read_text(encoding="utf-8"), "LANG=es_ES.UTF-8\n")
+
+    def test_the_language_has_to_be_in_the_image(self) -> None:
+        self.command("locale", "printf 'C.utf8\\nen_US.utf8\\n'")
+        result = self.run_script("25-language.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("es_ES.UTF-8", result.stderr)
+        self.assertFalse((self.root / "etc/locale.conf").exists())
 
     # -------------------------------------------------------------- Uriel's bar
 
