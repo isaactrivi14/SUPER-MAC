@@ -21,12 +21,16 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import setup_texts  # noqa: E402
+
 BUILD = ROOT / "image" / "build"
 CONTAINERFILE = ROOT / "image" / "Containerfile"
 # The files of Uriel that 40-uriel.sh installs, relative to the repository root.
@@ -51,6 +55,9 @@ FONT = "/usr/share/fonts/rsms-inter-fonts/Inter-Regular.ttf"
 PLYMOUTH = "usr/share/plymouth"
 INITRAMFS = "usr/lib/modules/7.3.9-300.fc45.x86_64/initramfs.img"
 BASE_INITRAMFS = b"070701 what Fedora has tested"
+# The page of KDE's first-boot wizard that is changed, and where its texts are.
+WIZARD_PAGE = "usr/share/plasma/packages/org.kde.plasmasetup.prepare/contents/ui/main.qml"
+WIZARD_TEXTS = "usr/share/locale/es/LC_MESSAGES/org.kde.plasmasetup.mo"
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
@@ -155,7 +162,8 @@ class BuildScriptsTest(unittest.TestCase):
         for name, data in ((FONT[1:], b"a font"), (INITRAMFS, BASE_INITRAMFS), ("usr/lib64/plymouth/two-step.so", b""),
                            (f"{PLYMOUTH}/plymouthd.defaults", b"[Daemon]\nTheme=bgrt\nShowDelay=0\n"),
                            ("etc/plymouth/plymouthd.conf", b"# Administrator customizations go in this file\n"),
-                           (f"{spinner}/keyboard.png", b""), (f"{spinner}/capslock.png", b"")):
+                           (f"{spinner}/keyboard.png", b""), (f"{spinner}/capslock.png", b""), (WIZARD_PAGE, b"// KDE\n"),
+                           (WIZARD_TEXTS, setup_texts.write({setup_texts.GREETING.encode(): b"Bienvenido al"}))):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(data)
         # Stand-in for what the uriel-bar-build stage installs.
@@ -410,6 +418,8 @@ class BuildScriptsTest(unittest.TestCase):
                 f"wallpapers/{theme['Wallpaper']['Image']}/contents/images/3840x2160.webp",
                 f"wallpapers/{theme['Wallpaper']['Image']}/contents/images_dark/3840x2160.webp",
             )
+            for picture in ("preview.png", "fullscreenpreview.jpg"):
+                parts += (f"plasma/look-and-feel/{chosen[key]}/contents/previews/{picture}",)
             for part in parts:
                 self.assertTrue((share / part).is_file(), part)
                 self.assertEqual((share / part).stat().st_mode & 0o777, 0o644, part)
@@ -480,6 +490,38 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertNotIn("kde_places_version", text)
         self.assertNotIn("<!--", text)
 
+    # --------------------------------------------------------------- first boot
+
+    def test_the_wizard_is_ours(self) -> None:
+        wallpapers = self.root / "usr/share/wallpapers"
+        (wallpapers / "F45/contents/images").mkdir(parents=True)
+        (wallpapers / "F45/contents/images/5120x2880.jxl").write_bytes(b"gears")
+        (wallpapers / "Default").symlink_to("F45")
+        (wallpapers / "Fedora").symlink_to("Default")
+        self.run_script("50-aurea.sh")
+        self.run_script("56-first-boot.sh")
+        # The wizard looks for its picture with this name; without metadata nobody can choose it.
+        sky = wallpapers / "Default/contents/images/5120x2880.jxl"
+        self.assertRegex(sky.read_bytes()[:12], rb"\A(\xff\x0a|\0\0\0\x0cJXL )")
+        self.assertFalse((wallpapers / "Default/metadata.json").exists())
+        self.assertEqual((wallpapers / "F45/contents/images/5120x2880.jxl").read_bytes(), b"gears")
+        self.assertTrue((wallpapers / "Fedora/contents/images_dark/3840x2160.webp").is_file())
+        texts = setup_texts.read((self.root / WIZARD_TEXTS).read_bytes())
+        self.assertIn(b"LUCIUS", texts[setup_texts.GREETING.encode()])
+        # The page applies our themes, and shows the pictures that come with them.
+        page = (self.root / WIZARD_PAGE).read_text(encoding="utf-8")
+        themes = set(re.findall(r'theme: "([^"]+)"', page))
+        self.assertEqual(len(themes), 2)
+        picture = re.search(r"file://(/usr/share/\S+?)`", page).group(1)
+        for theme in themes:
+            self.assertTrue((self.root / picture[1:].replace("${card.theme}", theme)).is_file(), theme)
+
+    def test_the_wizard_has_to_be_the_one_that_we_know(self) -> None:
+        (self.root / WIZARD_PAGE).unlink()
+        result = self.run_script("56-first-boot.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("the wizard has no", result.stderr)
+
     # -------------------------------------------------------------- boot screen
 
     def test_the_boot_screen_is_in_the_image_and_in_its_initramfs(self) -> None:
@@ -529,7 +571,7 @@ class BuildScriptsTest(unittest.TestCase):
         parts = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "services", "design/aurea/tokens",
                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
         parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py", "lucius_logo.py",
-                                                     "aurea_boot.py", "aurea_build.py", "initramfs_add.py")]
+                                                     "aurea_boot.py", "aurea_build.py", "initramfs_add.py", "setup_texts.py")]
         parts.append(ROOT / "design/marca/icono.svg")
         names = [path.relative_to(ROOT) for path in parts if path.is_file()]
         names = [name.as_posix() for name in names if not {"__pycache__", "target"} & set(name.parts)]

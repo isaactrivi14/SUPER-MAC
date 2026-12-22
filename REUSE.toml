@@ -17,7 +17,8 @@ path = [
     "design/**", "docs/**", "prompts/**", "README.md", "CHANGELOG.md",
     "AGENTS.md", "CLAUDE.md", "GEMINI.md",
     # Design assets of the theme; its templates and scripts stay GPL.
-    "theme/**.svg", "theme/**.webp", "theme/**.png", "theme/**.oga", "theme/**.ogg", "theme/**.wav", "theme/**.md",
+    "theme/**.svg", "theme/**.webp", "theme/**.png", "theme/**.jpg", "theme/**.jxl",
+    "theme/**.oga", "theme/**.ogg", "theme/**.wav", "theme/**.md",
     # Documentation and synthetic datasets of the AI lab; its code, prompts
     # and notebooks stay GPL.
     "ia/**.md", "ia/datasets/**",
