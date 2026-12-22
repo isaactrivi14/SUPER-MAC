@@ -160,7 +160,7 @@ ACTIONS = {
     "calendar": "view-calendar view-calendar-day view-calendar-week view-calendar-month view-calendar-list view-pim-calendar "
                 "office-calendar go-jump-today",
     "zoom-in": "zoom-in", "zoom-out": "zoom-out", "zoom-1": "zoom-original zoom-fit-best zoom-fit-page",
-    "window": "window output_win", "windows": "window-duplicate window-restore preferences-system-tabbox",
+    "window": "window output_win", "windows": "window-duplicate window-restore",
     "tab-plus": "tab-new tab-new-background window-new",
     # editing
     "plus": "list-add add contact-new", "minus": "list-remove remove window-minimize",
@@ -180,7 +180,7 @@ ACTIONS = {
     "printer": "document-print", "info": "document-properties help-about documentinfo", "share": "document-share emblem-shared send-to",
     "tag": "tag tag-new tag-edit tag-places", "code": "dialog-scripts code-context code-class",
     # system
-    "controls": "configure settings-configure configure-toolbars plasma-configure lighttable adjustlevels",
+    "controls": "configure settings-configure configure-toolbars plasma-configure adjustlevels",
     "keyboard": "configure-shortcuts input-keyboard-virtual input-keyboard-virtual-on input-keyboard-virtual-show",
     "wrench": "tools configure-tools", "gear": "run-build run-build-configure",
     "pin": "window-pin pin", "pin-off": "window-unpin unpin", "key": "dialog-password password-copy password-generate",
@@ -264,12 +264,12 @@ MODULES = {
     BLUE: {"wifi-4": "preferences-system-network", "bluetooth": "preferences-system-bluetooth", "user": "preferences-system-users preferences-desktop-user",
            "access": "preferences-desktop-accessibility", "globe": "preferences-online-accounts preferences-system-network-sharing",
            "desktop": "preferences-desktop-display preferences-desktop-display-randr", "arrow-r": "preferences-system-network-proxy",
-           "hotspot": "preferences-system-network-server", "shield-ok": "preferences-system-network-vpn"},
+           "hotspot": "preferences-system-network-server", "shield-ok": "preferences-system-network-vpn", "info": "ktip"},
     CYAN: {"image": "preferences-desktop-wallpaper", "clock": "preferences-system-time", "cloud": "preferences-system-network-share",
            "flag": "preferences-desktop-locale", "phone": "preferences-kde-connect"},
     GREEN: {"battery-100": "preferences-system-power-management", "gamepad": "preferences-desktop-gaming", "backup": "preferences-system-backup",
             "check": "preferences-desktop-default-applications", "leaf": "preferences-desktop-feedback", "pulse": "preferences-system-performance"},
-    AMBER: {"sun": "preferences-desktop-display-color", "font": "preferences-desktop-font preferences-desktop-font-installer",
+    AMBER: {"sun": "preferences-desktop-display-color", "font": "preferences-desktop-font preferences-desktop-font-installer kfontview",
             "star": "preferences-other", "key": "preferences-desktop-user-password preferences-desktop-cryptography"},
     ORANGE: {"rocket": "preferences-system-startup preferences-system-session-services", "sync": "preferences-system-services",
              "docs": "preferences-desktop-filetype-association", "puzzle": "preferences-plugin"},
@@ -280,12 +280,13 @@ MODULES = {
     VIOLET: {"palette": "preferences-desktop-color", "contrast": "preferences-desktop-theme preferences-desktop-theme-global "
              "preferences-desktop-theme-applications preferences-desktop-plasma-theme preferences-desktop-plasma", "grid": "preferences-desktop-icons",
              "group": "preferences-desktop-activities", "desktop": "preferences-desktop-virtual"},
-    INDIGO: {"windows": "preferences-system-windows preferences-system-windows-behavior", "window": "preferences-desktop-theme-windowdecorations",
+    INDIGO: {"windows": "preferences-system-windows preferences-system-windows-behavior preferences-system-tabbox", "moon": "lighttable",
+             "window": "preferences-desktop-theme-windowdecorations",
              "bolt": "preferences-system-windows-actions", "move": "preferences-desktop-gestures-screenedges preferences-system-windows-move "
              "preferences-desktop-navigation", "search": "preferences-desktop-search preferences-desktop-baloo krunner"},
     SLATE: {"controls": "preferences-desktop", "keyboard": "preferences-desktop-keyboard", "keyboard ": "preferences-desktop-keyboard-shortcut",
             "mouse": "preferences-desktop-mouse preferences-desktop-peripherals", "touchpad": "preferences-desktop-touchpad", "cursor": "preferences-desktop-cursors",
-            "pen": "preferences-desktop-tablet", "tablet": "preferences-desktop-touchscreen", "drive": "preferences-system-disks",
+            "pen": "preferences-desktop-tablet", "tablet": "preferences-desktop-touchscreen preferences-desktop-gestures-touch", "drive": "preferences-system-disks",
             "printer": "preferences-devices-printer", "cpu": "preferences-devices-cpu preferences-system-linux", "disc": "preferences-devices-tree",
             "camera": "preferences-devices-scanner"},
 }
