@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Checks of Uriel's dependencies with cargo-deny (CI job «Rust (Uriel)»):
+# known security advisories, licences that GPL-3.0-or-later can use (ADR-003),
+# crates.io as the only source and no wildcard versions.
+#
+#   cargo deny --manifest-path services/Cargo.toml check
+
+[graph]
+# LUCIUS runs on 64-bit x86 Linux (ADR-001).
+targets = ["x86_64-unknown-linux-gnu"]
+
+[advisories]
+# Every RustSec advisory is an error, unmaintained and unsound crates included.
+# An exception needs its reason here.
+ignore = []
+
+[licenses]
+# Only the licences that the dependencies use today. A new one is added here on
+# purpose, after checking that GPL-3.0-or-later can use it.
+allow = [
+    "Apache-2.0",
+    "GPL-3.0-or-later",
+    "MIT",
+    "Unicode-3.0",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Our own crates are not published, and their licence is checked as well.
+ignore = false
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# The path dependencies between the crates of the workspace are not wildcards.
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

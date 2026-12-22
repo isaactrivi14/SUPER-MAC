@@ -1,0 +1,74 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Configuración de Uriel, el asistente de LUCIUS (docs/asistente/PLAN.md).
+#
+# Estos son los valores por defecto. LUCIUS los instala en /usr/share/uriel/uriel.toml,
+# que es de solo lectura. Tu configuración va en ~/.config/uriel/uriel.toml y solo
+# necesita lo que quieras cambiar: lo demás sale de aquí.
+#
+# Coste cero (ADR-004): Uriel solo usa modelos gratuitos de tu lista blanca, en tu PC
+# o en tu red. No existe ninguna opción para usar modelos de pago.
+
+# Orden en que Uriel prueba los proveedores. En la fase A1 hay dos:
+#   "local"  el servidor de modelos de tu PC o de tu red (por defecto)
+#   "mock"   un proveedor simulado, para las pruebas sin red
+# La ruta sin IA llega en la fase A4 y la nube gratuita opcional, en la A6.
+cascade = ["local"]
+
+[assistant]
+# Lo que el modelo lee antes de cada pregunta. Cuanto más corto, antes responde.
+system_prompt = "Eres Uriel, el asistente de LUCIUS, un sistema operativo de escritorio. Responde en el idioma del usuario, breve y claro."
+
+[local]
+# Servidor compatible con la API de OpenAI: Ollama, llama.cpp, LM Studio o vLLM.
+# Tiene que estar en tu PC o en tu red local. Desde una máquina virtual de QEMU,
+# el PC anfitrión es 10.0.2.2 (por ejemplo, Ollama en Windows: http://10.0.2.2:11434/v1).
+base_url = "http://127.0.0.1:11434/v1"
+
+# Modelo que se usa. Vacío: el primero de la lista blanca que esté instalado en el
+# servidor. «uriel bench» mide cuál va más rápido en tu PC.
+model = ""
+
+# Respuestas rápidas: pide al servidor que el modelo no use su modo de pensar
+# (reasoning_effort = "none"). Si el servidor no lo admite, Uriel sigue sin él.
+fast = true
+
+# Precarga el modelo al arrancar el servicio, para que la primera respuesta llegue antes.
+warmup = true
+
+# Máximo de tokens de cada respuesta.
+max_tokens = 1024
+
+# Esperas, en segundos: para conectar, sin recibir nada y para la respuesta entera.
+connect_timeout_secs = 3
+idle_timeout_secs = 60
+request_timeout_secs = 300
+
+# Campos que se añaden tal cual a cada petición, para opciones propias del servidor.
+# Por ejemplo, con vLLM o llama.cpp y Qwen:
+#   [local.extra_body]
+#   chat_template_kwargs = { enable_thinking = false }
+[local.extra_body]
+
+[models]
+# Lista blanca, en orden de preferencia. Solo se usan estos modelos, y nunca los
+# «cloud» de Ollama (etiqueta «cloud» o terminada en «-cloud»), que se ejecutan
+# fuera de tu PC. Los nombres son los de Ollama; con otro servidor, pon los suyos.
+allow = [
+    "qwen3.5:4b",
+    "gemma4:e4b",
+    "gemma4:26b",
+    "qwen3.5:9b",
+    "qwen3.5:2b",
+    "gemma4:e2b",
+    "qwen3.5:0.8b",
+    "qwen3.5:27b",
+    "gemma4:31b",
+]
+
+[mock]
+# Respuesta del proveedor simulado. «{prompt}» se cambia por la pregunta.
+reply = "Hola, soy Uriel. Esta respuesta es simulada: está activo el proveedor de pruebas."
+
+# Pausa entre palabras de la respuesta simulada, en milisegundos.
+delay_ms = 0

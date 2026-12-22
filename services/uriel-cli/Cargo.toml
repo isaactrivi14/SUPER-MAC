@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[package]
+name = "uriel-cli"
+description = "The uriel command: talk to Uriel, the LUCIUS assistant, from a terminal"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "uriel"
+path = "src/main.rs"
+
+[dependencies]
+uriel-core.workspace = true
+clap.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "time", "signal"] }
+zbus = { workspace = true, features = ["proxy"] }

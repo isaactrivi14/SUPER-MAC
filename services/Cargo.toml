@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Rust services of LUCIUS (docs/ESTRUCTURA.md). Phase A1 of the assistant plan
+# (docs/asistente/PLAN.md): the uriel-core library, the urield user service and
+# the uriel command.
+[workspace]
+resolver = "3"
+members = ["uriel-core", "urield", "uriel-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+publish = false
+
+# The only dependencies allowed in phase A1 (plan, question 5). Any other needs
+# the product owner's permission first.
+[workspace.dependencies]
+uriel-core = { path = "uriel-core" }
+clap = { version = "4.6", features = ["derive"] }
+reqwest = { version = "0.13", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.55", default-features = false }
+toml = "1.2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std", "ansi"] }
+zbus = { version = "6.8", default-features = false, features = ["tokio"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

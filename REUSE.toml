@@ -1,0 +1,19 @@
+# Licensing of every file in the repository, in the REUSE format (https://reuse.software).
+# Check it with: reuse lint
+#
+# Code (tools, image, tests, CI): GPL-3.0-or-later.
+# Design, documentation and prompts: CC-BY-SA-4.0.
+# See docs/adr/ADR-003-licencias.md for the reasons.
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Los autores de LUCIUS"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = ["design/**", "docs/**", "prompts/**", "README.md", "CHANGELOG.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Los autores de LUCIUS"
+SPDX-License-Identifier = "CC-BY-SA-4.0"

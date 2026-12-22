@@ -1,1 +1,67 @@
-# SUPER-MAC
+# LUCIUS
+
+Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y la compatibilidad de Windows, y **Uriel**, un asistente de IA que ve la pantalla y actúa en tiempo real, gratis, con modelos locales o gratuitos. Su nombre viene del latín *lux*, “luz”, y su identidad es angelical.
+
+Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo con ayuda de IA, y el trabajo de cada fase.
+
+![Maqueta de Áurea v1: Cénit arriba, widgets de cristal, una notificación de Uriel, la ventana de Arca e iconos 3D en el dock Nimbo](design/aurea/v1/capturas/escritorio-dia.webp)
+
+*Maqueta de la propuesta de diseño Áurea v1 «Luz y cristal». Todavía no es el sistema real.*
+
+## Estado
+
+**Fase 1 · Alba en curso** (la Fase 0 se aprobó el 21-12-2026). La CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual; falta publicarla y firmarla. Dónde estamos, qué falta y qué necesito de ti: [docs/ESTADO.md](docs/ESTADO.md).
+
+## Archivos
+
+| Archivo | Para qué sirve |
+|---|---|
+| [prompts/LUCIUS_PROMPT_MAESTRO.md](prompts/LUCIUS_PROMPT_MAESTRO.md) | La especificación completa y el acuerdo de trabajo con la IA. Se pega entero. |
+| [prompts/LUCIUS_PROMPTS_POR_FASE.md](prompts/LUCIUS_PROMPTS_POR_FASE.md) | Prompts cortos para avanzar fase a fase, más tres extras (revisión, errores, iconos). |
+| [prompts/LUCIUS_PROMPT_ASISTENTE_IA.md](prompts/LUCIUS_PROMPT_ASISTENTE_IA.md) | La especificación del asistente Uriel: ve la pantalla, actúa y funciona gratis. |
+| [AGENTS.md](AGENTS.md) | Cómo se reparten el trabajo los dos agentes de IA: Claude Code (sistema, Uriel e integración) y Gemini en Antigravity (diseño y experiencia). |
+| [prompts/LUCIUS_PROMPT_GEMINI.md](prompts/LUCIUS_PROMPT_GEMINI.md) | El prompt que se pega en Antigravity para que Gemini empiece su carril. |
+| [docs/ESTADO.md](docs/ESTADO.md) | Dónde está el proyecto, para retomarlo en cualquier conversación. |
+| [docs/VISION.md](docs/VISION.md) | La visión en diez líneas y los supuestos. |
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | Las capas del sistema y sus componentes, con diagramas. |
+| [docs/INSPIRACION-MACOS.md](docs/INSPIRACION-MACOS.md) | Lo mejor de macOS (diseño, funciones y optimización) y cómo llega a LUCIUS. |
+| [docs/adr/](docs/adr/README.md) | Las decisiones de arquitectura, empezando por la base del sistema (ADR-001). |
+| [design/aurea/](design/aurea/README.md) | El lenguaje de diseño Áurea: tokens Día y Noche, contraste y vista previa. |
+| [design/aurea/v1/](design/aurea/v1/README.md) | La propuesta Áurea v1 «Luz y cristal»: maquetas, iconos y Cielos en 3D. |
+| [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md) | Cómo se organiza el repositorio y en qué fase aparece cada parte. |
+| [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación y el progreso. |
+| [docs/asistente/PLAN.md](docs/asistente/PLAN.md) | El plan del asistente Uriel, con sus preguntas; el avance, en [PROGRESO.md](docs/asistente/PROGRESO.md). |
+| [docs/guias/clave-de-firma.md](docs/guias/clave-de-firma.md) | Cómo crear la clave que firma las imágenes (una sola vez, en tu PC). |
+| [image/](image/Containerfile) | La receta de la imagen del sistema y los scripts que corren al construirla. |
+| [CHANGELOG.md](CHANGELOG.md) | Los cambios de cada fase y, más adelante, de cada versión. |
+
+## Cómo usarlo
+
+**Con Claude Code, para seguir construyéndolo:** abre este repositorio y escribe:
+
+> Lee prompts/LUCIUS_PROMPT_MAESTRO.md y docs/ESTADO.md y continúa donde lo dejamos.
+
+**Con Gemini en Antigravity, para el diseño:** abre este repositorio y pega el prompt de [prompts/LUCIUS_PROMPT_GEMINI.md](prompts/LUCIUS_PROMPT_GEMINI.md). Antigravity carga solo las reglas de `AGENTS.md` y `GEMINI.md`.
+
+**Con Claude en la web o en la app:** crea un proyecto llamado LUCIUS, pega el prompt maestro en sus instrucciones (o como primer mensaje) junto con `docs/ESTADO.md`, elige el modelo más capaz que tengas disponible y avanza con los prompts por fase cuando apruebes cada entrega.
+
+**Para comprobar los tokens de diseño** (en tu PC o en el contenedor, desde la raíz del repositorio, con Python 3.9 o posterior):
+
+```bash
+python3 tools/check_contrast.py
+python3 -m unittest discover -s tools -v
+```
+
+Si todo va bien, el primero termina con `Theme parity: ok` y el segundo con `OK`.
+
+## Decisiones clave
+
+- **Kernel Linux:** el único camino realista para soportar el hardware actual; es lo que hacen SteamOS, ChromeOS y Android.
+- **Fedora Atomic + KDE Plasma con bootc:** sistema inmutable con actualizaciones atómicas y vuelta atrás, y el escritorio más personalizable, transformado en el escritorio propio de LUCIUS. Detalle y alternativas en el [ADR-001](docs/adr/ADR-001-base-del-sistema.md) (aceptado).
+- **Windows:** juegos y apps con Proton y Wine; lo que no funcione (Adobe, juegos con antitrampas de kernel) mediante una máquina virtual integrada o doble arranque.
+- **Imágenes firmadas:** cada imagen se firma con cosign y el sistema instalado comprueba la firma antes de actualizarse ([ADR-002](docs/adr/ADR-002-firma-de-imagenes.md)).
+- **Diseño propio (lenguaje Áurea):** macOS es la inspiración principal, sin copiar recursos ni marcas de Apple o Microsoft ([qué se toma de macOS](docs/INSPIRACION-MACOS.md)).
+
+## Nota para la fase de Uriel
+
+Para probar Uriel con Claude necesitarás credenciales de Claude Console: `ant auth login` (inicio de sesión en el navegador) o, si lo prefieres, una clave API. Ejecútalo tú en tu terminal y no pegues claves en el chat. Si Claude Code te avisa de que su propio `/login` está caducando o ha caducado, ejecuta `/login` antes de seguir: si no, Claude Code puede pasar a usar esa sesión de Console sin preguntar, lo que envía la conversación a esa organización y la factura allí.

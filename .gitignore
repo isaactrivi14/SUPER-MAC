@@ -1,0 +1,25 @@
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Rust build outputs (services/)
+/services/target/
+
+# Build outputs (Phase 1): disk images and bootc-image-builder results
+/output/
+*.iso
+*.qcow2
+*.raw
+*.vmdk
+
+# Secrets: only cosign.pub belongs in the repository
+cosign.key
+*.key
+.env
+# Kaggle API token (docs/adr/ADR-006-laboratorio-kaggle.md)
+kaggle.json
+.kaggle/
+
+# Operating system files
+.DS_Store
+Thumbs.db
