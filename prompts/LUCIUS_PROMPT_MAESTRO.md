@@ -71,7 +71,7 @@ Lema interno: *la luz guía; la interfaz se aparta*. Áurea viene de *aureus* (d
 ### 5.4 Forma, tipografía e iconos
 
 - Esquinas continuas (superelipse): ventanas 12 px, menús 10 px, controles 8 px, dock 24 px. Rejilla de 4 px; espaciado 4, 8, 12, 16, 24, 32 y 48.
-- Tipografía: Inter (variable, licencia OFL) para la interfaz, con una escala tipográfica definida; JetBrains Mono para código. Logotipo propio inspirado en las capitales romanas (LUCIUS es un nombre latino), con una aureola sobre la “I”.
+- Tipografía: Inter (variable, licencia OFL) para la interfaz, con una escala tipográfica definida; JetBrains Mono para código. Logotipo propio: **Eclipse**, un disco con la luz que asoma detrás, solo como icono o junto al nombre “Lucius” en una sans moderna (elegido el 22-12-2026; antes, capitales romanas con una aureola).
 - Iconos: set propio Áurea, con base superelipse iluminada desde arriba, degradados suaves y glifos lineales de 1.5 px. Los iconos de terceros que no encajen se colocan sobre una placa uniforme. Cursores propios (“Pluma”: blancos, contorno suave y un leve halo).
 - Controles de ventana a la izquierda por defecto (estilo Mac) y a la derecha como opción (estilo Windows): tres luces en oro rosa (cerrar), champán (minimizar) y celeste (maximizar), con su símbolo al pasar el cursor. Al pasar sobre “maximizar” aparece el selector de Mosaicos (sección 7).
 
@@ -85,7 +85,7 @@ Lema interno: *la luz guía; la interfaz se aparta*. Áurea viene de *aureus* (d
 
 - Sonidos de sistema con celesta, arpa, campanas suaves y coro: arranque “Acorde de Luz” (menos de 2 s), notificaciones breves y todo desactivable.
 - Fondos **Cielos**, originales y dinámicos según la hora: alba, día, ocaso y noche estrellada.
-- Arranque: un punto de luz que se abre en aureola y revela el logotipo. Pantalla de bloqueo con la hora en grande sobre el cielo desenfocado.
+- Arranque: la luz asoma detrás del disco hasta formar el logotipo. Pantalla de bloqueo con la hora en grande sobre el cielo desenfocado.
 
 ### 5.7 Vocabulario de LUCIUS (úsalo siempre)
 
