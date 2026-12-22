@@ -126,6 +126,26 @@ echo "$out"
 check screen-text test "$code" = 0 -a -n "$(grep -F '(activa)' <<< "$out")"
 title=$(screen_field 'next((w["title"] for w in s["windows"] if w["active"]), "")')
 check screen-no-text-in-journal test -z "$title" -o -z "$(journalctl --user -u urield.service --no-pager 2>&1 | grep -F "$title")"
+
+# The compact format (A2.2) of typical KDE windows, for docs/asistente/FORMATO-PANTALLA.md.
+compact_of() {
+    local out
+    out=$(uriel screen --compact 2> /dev/null) || return 1
+    echo "\$ uriel screen --compact # $1: $(wc -l <<< "$out") líneas, $(wc -c <<< "$out") bytes"
+    echo "$out"
+}
+check screen-compact compact_of "$app"
+for extra in dolphin systemsettings; do
+    command -v "$extra" > /dev/null || continue
+    WAYLAND_DISPLAY=wayland-uriel QT_QPA_PLATFORM=wayland "$extra" > /dev/null 2>&1 &
+    for _ in $(seq 1 60); do
+        screen_json=$(uriel screen --json 2> /dev/null) || true
+        [[ "$(screen_field 'next((w["app"] for w in s["windows"] if w["active"]), "")')" == "$extra" ]] && break
+        sleep 0.5
+    done
+    sleep 2
+    compact_of "$extra" || echo "uriel screen --compact # $extra: sin lectura"
+done
 kill "$kwin_pid" 2> /dev/null
 wait "$kwin_pid" 2> /dev/null
 [[ "${nodes:-0}" -ge 5 ]] || { echo "-- kwin_wayland log"; tail -n 30 /tmp/uriel-kwin.log; }
