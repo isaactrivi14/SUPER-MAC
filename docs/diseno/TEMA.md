@@ -6,12 +6,12 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 
 | Qué se ve | Archivos | Generador |
 |---|---|---|
-| Colores, paneles, menús y avisos de Plasma, el tema global y los botones de las aplicaciones | [`theme/plasma/`](../../theme/plasma/README.md) | [`tools/aurea_build.py`](../../tools/aurea_build.py) |
+| Colores, paneles, menús y avisos de Plasma, el tema global, la pantalla de carga y los botones de las aplicaciones | [`theme/plasma/`](../../theme/plasma/README.md) | [`tools/aurea_build.py`](../../tools/aurea_build.py) |
 | Iconos | [`theme/icons/`](../../theme/icons/README.md) | [`tools/aurea_icons.py`](../../tools/aurea_icons.py) y [`tools/aurea_glyphs.py`](../../tools/aurea_glyphs.py) |
 | Barra de título y las tres luces | [`theme/aurorae/`](../../theme/aurorae/README.md) | [`tools/aurea_aurorae.py`](../../tools/aurea_aurorae.py) |
 | Símbolo de LUCIUS | [`design/marca/`](../../design/marca/README.md) | [`tools/lucius_logo.py`](../../tools/lucius_logo.py) |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
-| Fondos | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md) | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
+| Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
 
 ```sh
 python3 tools/aurea_build.py && python3 tools/aurea_aurorae.py   # si cambian los tokens
@@ -40,7 +40,7 @@ Union no tiene degradados ni sombras interiores, y una regla no distingue el pri
 
 ## Paneles
 
-- **Cénit** es un panel de Plasma de 30 px con el menú global. **Nimbo** es otro de 80 px, flotante y centrado, con los iconos cada 66 px. Los crea el tema global en la primera sesión.
+- **Cénit** es un panel de Plasma de 30 px con el menú global. **Nimbo** es otro de 76 px, flotante y centrado, con los iconos cada 66 px. Los crea el tema global en la primera sesión.
 - El cristal son las nueve piezas de cada SVG: tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás, y las de `solid/` cuando una ventana toca el panel.
 - Los márgenes van por cada borde de la pantalla. Sin ellos, Plasma toma el tamaño de la esquina y dibuja la papelera a 22 px.
 
@@ -57,9 +57,37 @@ Un solo tema, `aurea`, para Día y Noche: KDE tiñe los de línea con los colore
 
 Son 1051 dibujos y 2314 nombres más que apuntan a ellos. Lo que falte sale de Breeze.
 
-## Banco de pruebas
+## Del repositorio a la primera sesión
 
-Las capturas se hacen con KWin y Plasma 6.7.5 dentro de una pantalla virtual, con Union 6.8.4 compilado de su código. La imagen de LUCIUS lleva Plasma 6.8.4, así que la prueba que vale es la de la máquina virtual de la CI.
+[`image/build/50-aurea.sh`](../../image/build/50-aurea.sh) lo instala todo al construir la imagen: pone las tipografías, copia el tema y junta los iconos. Si falta algo sin lo que el tema no funciona (las tipografías, Aurorae, Union o el lector de WebP), la construcción se para y dice qué es.
+
+| Momento | Qué se ve | De dónde sale |
+|---|---|---|
+| Primer arranque | El asistente de KDE que crea la cuenta, en español | `/etc/locale.conf`, con [`25-language.sh`](../../image/build/25-language.sh). El idioma se cambia en su primera página |
+| Al entrar | El símbolo de LUCIUS y una línea que avanza | `contents/splash/` del tema global |
+| La primera sesión | Los paneles, los colores, el fondo y la decoración | `/etc/xdg/kdeglobals` elige el tema global, y Plasma aplica lo que dice su `contents/defaults` |
+| De Día a Noche | **Preferencias del sistema → Ajustes rápidos**. «Automático» cambia con el sol, y viene apagado | KDE |
+
+Los valores de fábrica están en [`image/system_files/etc/xdg/`](../../image/system_files/etc/xdg/), y lo que cada persona cambie manda sobre ellos. El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio, pero sigue en el lanzador.
+
+### Si tocas el tema
+
+KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba un test o la máquina virtual:
+
+| Qué | Por qué |
+|---|---|
+| Los botones de la ventana van en `contents/layouts/defaults`, no en `contents/defaults` | Plasma solo los lee de ahí |
+| `BorderSizeAuto` y `unionStyle` van en `/etc/xdg` | El tema global no sabe ponerlos |
+| En la hoja de Union, los márgenes llevan siempre cuatro valores | Con dos, lee primero el horizontal, al revés que CSS |
+| Los colores de una ventana sin foco son un 1 % más oscuros | Si son idénticos, Qt no vuelve a pintar los controles al cambiar de ventana y quedan restos |
+| El panel de lugares de Dolphin tiene su propia regla, sin nada delante | KDE pinta esas filas sin decir a qué ventana pertenecen |
+| En la barra de Dolphin, la primera palabra «version» tiene que ser el atributo | KDE toma la primera que encuentra, aunque esté en un comentario, y descarta el archivo |
+
+## Cómo se prueba
+
+1. **Los tests de `tools/` y de `tests/image/`**, en segundos: lo subido coincide con los tokens, los colores tienen contraste y la imagen instala todo lo que el tema nombra.
+2. **La máquina virtual de la CI**, que es la prueba que vale: arranca la imagen, entra con una cuenta nueva y recorre el escritorio con el teclado ([`tests/vm/desktop-tour.sh`](../../tests/vm/desktop-tour.sh)). Comprueba lo que usan KWin y Plasma de verdad y deja una captura de cada paso en el artefacto `prueba-de-arranque-lucius` y en el registro. No tiene tarjeta gráfica, y KWin apagaría el desenfoque: solo en esa máquina se enciende a la fuerza, para ver el cristal como en un PC.
+3. **Un banco local**, para iterar rápido: el mismo recorrido con los mismos archivos, dentro de una pantalla virtual con Plasma 6.7.5 y Union 6.8.4.
 
 ## Limitaciones
 

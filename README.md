@@ -10,7 +10,7 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 
 ## Estado
 
-**Fase 1 · Alba en curso** (la Fase 0 se aprobó el 21-12-2026). La CI ya construye la imagen de LUCIUS y la arranca en una máquina virtual; falta publicarla y firmarla. Dónde estamos, qué falta y qué necesito de ti: [docs/ESTADO.md](docs/ESTADO.md).
+**Fase 1 · Alba en curso** (la Fase 0 se aprobó el 21-12-2026). La CI construye la imagen de LUCIUS, la arranca en una máquina virtual y recorre su escritorio, que ya tiene su tema, sus iconos y la barra de Uriel. Falta publicarla y firmarla. Dónde estamos, qué falta y qué necesito de ti: [docs/ESTADO.md](docs/ESTADO.md).
 
 ## Archivos
 
@@ -27,10 +27,15 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 | [docs/INSPIRACION-MACOS.md](docs/INSPIRACION-MACOS.md) | Lo mejor de macOS (diseño, funciones y optimización) y cómo llega a LUCIUS. |
 | [docs/adr/](docs/adr/README.md) | Las decisiones de arquitectura, empezando por la base del sistema (ADR-001). |
 | [design/aurea/](design/aurea/README.md) | El lenguaje de diseño Áurea: tokens Día y Noche, contraste y vista previa. |
-| [design/aurea/v1/](design/aurea/v1/README.md) | La propuesta Áurea v1 «Luz y cristal»: maquetas, iconos y Cielos en 3D. |
+| [design/marca/](design/marca/README.md) | El Eclipse: el símbolo, el nombre y el icono de LUCIUS. |
+| [design/aurea/v1/](design/aurea/v1/README.md) | Áurea v1 «Luz y cristal»: las primeras maquetas, los iconos y los Cielos en 3D. |
+| [docs/diseno/TEMA.md](docs/diseno/TEMA.md) | Cómo se convierte el diseño en el escritorio de verdad, sobre KDE Plasma. |
 | [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md) | Cómo se organiza el repositorio y en qué fase aparece cada parte. |
 | [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación y el progreso. |
 | [docs/asistente/PLAN.md](docs/asistente/PLAN.md) | El plan del asistente Uriel, con sus preguntas; el avance, en [PROGRESO.md](docs/asistente/PROGRESO.md). |
+| [shell/uriel/](shell/uriel/README.md) | La barra de Uriel: cómo se abre, cómo se prueban sus estados y cómo se conecta. |
+| [docs/enlace/PLAN.md](docs/enlace/PLAN.md) | El plan para enviar archivos entre LUCIUS, iPhone, Mac y Android. |
+| [docs/nube/PLAN.md](docs/nube/PLAN.md) | El plan para usar LUCIUS en un PC en la nube. |
 | [docs/guias/clave-de-firma.md](docs/guias/clave-de-firma.md) | Cómo crear la clave que firma las imágenes (una sola vez, en tu PC). |
 | [image/](image/Containerfile) | La receta de la imagen del sistema y los scripts que corren al construirla. |
 | [CHANGELOG.md](CHANGELOG.md) | Los cambios de cada fase y, más adelante, de cada versión. |
@@ -61,7 +66,3 @@ Si todo va bien, el primero termina con `Theme parity: ok` y el segundo con `OK`
 - **Windows:** juegos y apps con Proton y Wine; lo que no funcione (Adobe, juegos con antitrampas de kernel) mediante una máquina virtual integrada o doble arranque.
 - **Imágenes firmadas:** cada imagen se firma con cosign y el sistema instalado comprueba la firma antes de actualizarse ([ADR-002](docs/adr/ADR-002-firma-de-imagenes.md)).
 - **Diseño propio (lenguaje Áurea):** macOS es la inspiración principal, sin copiar recursos ni marcas de Apple o Microsoft ([qué se toma de macOS](docs/INSPIRACION-MACOS.md)).
-
-## Nota para la fase de Uriel
-
-Para probar Uriel con Claude necesitarás credenciales de Claude Console: `ant auth login` (inicio de sesión en el navegador) o, si lo prefieres, una clave API. Ejecútalo tú en tu terminal y no pegues claves en el chat. Si Claude Code te avisa de que su propio `/login` está caducando o ha caducado, ejecuta `/login` antes de seguir: si no, Claude Code puede pasar a usar esa sesión de Console sin preguntar, lo que envía la conversación a esa organización y la factura allí.

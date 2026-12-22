@@ -11,7 +11,7 @@
 | A2 | Percepción viva | En curso desde el 21-12-2026, en la rama `asistente-ia` |
 | A3 | Control y seguridad | Pendiente |
 | A4 | Bucle rápido y herramientas (demo del MVP) | Pendiente |
-| A5 | Panel y overlay | Pendiente |
+| A5 | Panel y overlay | Pendiente; de A5.1 está hecha [la barra](#a51--la-barra-de-uriel--22-12-2026), que pediste el 22-12-2026 |
 | A6 | Nube gratuita opcional | Pendiente |
 | A7 | Habilidades aprendidas y Live API | Pendiente |
 | A8 | Voz | Pendiente |
@@ -66,10 +66,27 @@ Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe co
 - **Limitaciones:**
   - Una ventana con varias vistas puede tener dos elementos `focused`: pasa en Dolphin, con la lista de archivos y el panel de lugares.
   - Preferencias del sistema abre dos ventanas auxiliares sin título, que salen como `win … "" filler`. Gastan 22 tokens entre las dos y no molestan; se decide en A2.3, cuando KWin diga cuáles son ventanas de verdad.
-  - No está comprobado si los nombres de las acciones cambian con el escritorio en español: la VM habla inglés.
+  - No está comprobado si los nombres de las acciones cambian con el escritorio en español: estas medidas son con la VM en inglés. Desde el 22-12-2026 LUCIUS sale en español de fábrica, y la prueba de la VM lee ya dos aplicaciones en ese idioma.
   - Las apps que no publican su árbol de accesibilidad, como muchos juegos, no se ven. Para eso son las capturas de A2.5.
   - Los tokens son de un vocabulario de referencia. Los de Qwen y Gemma los medirá el laboratorio (K2).
+- **Para A2.3:** cuando la barra de Uriel está abierta, la ventana activa es ella. Uriel tiene que saltarse sus propias ventanas y leer la que estaba delante antes.
 - **Siguiente paso:** A2.3, la geometría de las ventanas con un script de KWin. Esfuerzo recomendado: **high**.
+
+## A5.1 · La barra de Uriel — 22-12-2026
+
+Una cápsula flotante de cristal oscuro, con un aura azul que cuenta lo que hace Uriel: espera, escucha o piensa. Se abre y se cierra con Super + U. La pediste el 22-12-2026 con una especificación propia, así que se adelanta a su fase. **Es la interfaz: todavía no contesta nadie**, y la barra lo dice si alguien pregunta.
+
+- **Qué es LUCIUS por dentro, para esto:** una imagen de Fedora Kinoite con KDE Plasma sobre Wayland, sin kernel propio, con Qt Quick y aceleración gráfica. No había ninguna capa flotante, y a Uriel solo se llegaba por la terminal. De las rutas de la especificación, es la de «entorno Linux nativo»: una capa *layer-shell* con un shader GLSL.
+- **Qué cambió:**
+  - `shell/uriel/`, nuevo: el programa `uriel-bar`, en C++ y QML, sin dependencias que Plasma no traiga ya. Cómo encaja, las órdenes y el D-Bus están en [su README](../../shell/uriel/README.md).
+  - `image/Containerfile` (etapa `uriel-bar-build`) e `image/build/60-uriel-bar.sh`: se compila, pasa sus pruebas y se instala al construir la imagen. El compilador no entra en el sistema.
+  - `tests/vm/desktop-tour.sh` la prueba en la VM con el teclado.
+- **Cómo se conecta Uriel (A5.2):** la barra avisa con la señal `Submitted` y espera; quien contesta llama a `SetState("thinking")` y, al acabar, a `SetState("idle")`. El nivel del micrófono (A8) entra por `SetLevel`.
+- **Decisiones:**
+  - El servicio `urield` no sabe nada de la barra, ni la barra de `urield`. Así se puede cambiar una sin tocar el otro, y si la barra falla, Uriel sigue.
+  - No es el indicador de confianza: eso lo dibuja Custodio ([ADR-005](../adr/ADR-005-custodio.md)).
+- **Pruebas en el contenedor de Claude Code:** 44 comprobaciones de la interfaz, el D-Bus y el contraste, 3 de la ventana y 22 del programa entero en una sesión de Plasma. Escondida gasta 0 fotogramas, 0 tiempo de procesador y 0 despertares en 10 s. Con la voz al máximo y fondo blanco, el texto mantiene 4,97:1.
+- **Falta:** contestar y enseñar la respuesta (A5.2), la voz (A8) y el icono en Cénit (A5.4).
 
 ## A1 · Modelo local, `uriel ask` y `uriel bench` — 21-12-2026
 

@@ -24,6 +24,17 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Trabajo en equipo de dos agentes: reglas comunes (`AGENTS.md`), el carril de Claude Code (`CLAUDE.md`) y el de Gemini en Antigravity (`GEMINI.md`), la comunicación por GitHub (la incidencia de coordinación #1 y una incidencia por entrega), las auditorías cruzadas en cada pull request, los niveles de esfuerzo por tipo de tarea y el prompt de arranque de Gemini (`prompts/LUCIUS_PROMPT_GEMINI.md`).
 - ADR-006 «Laboratorio de IA en Kaggle», aceptado: Gemini evalúa y afina con las GPUs gratuitas de Kaggle los modelos locales de Uriel, que nunca llama a Kaggle.
 - Uriel, paso A2.1 (rama `asistente-ia`): la biblioteca `uriel-screen`, que lee el árbol de accesibilidad (AT-SPI) del escritorio con zbus, sin dependencias nuevas; el método `Screen` de `urield`, que enciende la accesibilidad de la sesión, y la orden `uriel screen`. Nunca lee los campos de contraseña ni guarda texto en el registro. Con su prueba en un escritorio virtual con GTK (`services/tests/atspi.sh`) y en la VM de la CI con KWin y una app de Qt.
+- Uriel, paso A2.2: el formato compacto v2 de la pantalla (`docs/asistente/FORMATO-PANTALLA.md`), medido con tres aplicaciones de KDE en la VM: entre un 26 % y un 32 % menos de tokens que la v1.
+- La barra de Uriel (`shell/uriel/`): una cápsula de cristal con un aura que responde a cuatro estados (escondida, en espera, escuchando y pensando), que se abre con Super + U y se maneja por D-Bus. Es la interfaz: contestar llega en A5.2, y la voz, en A8.
+- Marca: el símbolo Eclipse y el nombre, dibujados por código, y el icono en 3D (`design/marca/`, `tools/lucius_logo.py`).
+- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 189 pares de contraste en cada una.
+- Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
+- El tema del escritorio (`theme/`, `docs/diseno/TEMA.md`): colores, cristal de los paneles, tema global con Cénit y Nimbo, decoración de ventanas con las tres luces, controles de las aplicaciones con Union, 24 iconos en 3D y 208 de línea, la barra de herramientas de Dolphin y la pantalla de carga con el Eclipse. Lo generan `tools/aurea_build.py`, `tools/aurea_aurorae.py` y `tools/aurea_icons.py`.
+- La imagen instala el tema, las tipografías Inter y JetBrains Mono, los fondos y la barra de Uriel (`image/build/50-aurea.sh`, `image/build/60-uriel-bar.sh`), y sale en español hasta que se elija otro idioma (`image/build/25-language.sh`).
+- La prueba de la VM pasa por el asistente del primer arranque y el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
+- ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.
+- Laboratorio de IA, fase K1 (`ia/`): 116 casos sintéticos con el formato real de la pantalla, el evaluador y sus tests.
+- Planes de Enlace, para enviar archivos entre LUCIUS, iPhone, Mac y Android (`docs/enlace/`), y de LUCIUS en un PC en la nube (`docs/nube/`), pendientes de aprobación.
 
 #### Cambiado
 
@@ -32,7 +43,9 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Plan: mientras Antigravity está en pausa, hasta hacia el 28-12-2026, sus carriles esperan y Claude Code adelanta el suyo y las entregas de Gemini.
 - Plan de la Fase 1: en curso; Renovate sustituye a la construcción diaria; la clave de firma la crea el responsable del producto; el gestor de inicio de sesión es Plasma Login Manager.
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
-- Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
+- Los cambios de documentación y las maquetas no lanzan la construcción de la imagen; los tokens, el tema, los fondos y las licencias, sí, porque entran en ella.
+- Los iconos 3D pasan a 1024 px, con diez nuevos, y los dos Cielos, a 4K.
+- El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio. Sigue en el lanzador.
 - Las ramas `gemini/…` no construyen la imagen en cada push: solo cuando llegan a un pull request.
 - Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
 - Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
@@ -40,6 +53,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 #### Corregido
 
 - `mcelog.service` fallaba en la máquina virtual de la CI. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual.
+- Los iconos de la barra de Uriel desaparecían al abrirla por segunda vez.
 
 ### Fase 0 · Génesis — 21-12-2026
 
