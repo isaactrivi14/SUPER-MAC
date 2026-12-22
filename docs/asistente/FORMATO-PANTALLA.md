@@ -23,7 +23,7 @@ win 9 "Documentos — Dolphin" app="dolphin"
 |---|---|
 | Ventanas | `win <número> "<título>" app="<app>"`, más el rol si no es una ventana normal (`dialog`, `alert`…), sus estados (`modal`) y `active` en la activa. La activa va primero, seguida de sus elementos. Las demás van detrás, sin elementos. No salen las ventanas en las que nadie trabaja: el teclado en pantalla de Plasma (`plasma-keyboard`), el puente que comparte la pantalla con las apps de X11 (`xwaylandvideobridge`), la barra de Uriel (`uriel-bar`) y las que no tienen título ni están delante, salvo los menús y los diálogos. En el escritorio, KWin dice cuáles están en la pantalla (A2.3): las que un programa tiene escondidas no salen, y las de los programas sin árbol, como los juegos, salen sin elementos. |
 | Elementos | `<número> <rol> "<nombre>" = <contenido> <estados> [<acciones>]`. Solo el número y el rol son obligatorios. Una línea por elemento, con un espacio de sangría por nivel, y los hijos debajo de su padre. |
-| Números | Nombran a cada elemento mientras `urield` está en marcha. El mismo elemento conserva su número de una lectura a otra, para que los cambios de la fase A2.4 se refieran a él. Una app que se reinicia recibe números nuevos. La primera vez se dan en el orden del árbol, así que una misma pantalla da siempre los mismos. |
+| Números | Nombran a cada elemento mientras `urield` está en marcha. El mismo elemento conserva su número de una lectura a otra, para que [los cambios](#los-cambios) se refieran a él. Una app que se reinicia recibe números nuevos. La primera vez se dan en el orden del árbol, así que una misma pantalla da siempre los mismos. |
 | Contenido | `= "<texto>"` o `= <número>` (sin decimales que sobren: `42`, `0.5`). Si no hay `=`, el campo está vacío. Un control con el mismo texto que su nombre, o que su valor, lo dice una sola vez. |
 | Texto de la pantalla | Siempre entre comillas dobles, con `\"`, `\\`, `\n` y `\t`; los separadores de línea y de párrafo de Unicode (U+2028 y U+2029) también se escriben `\n`. Se quitan los espacios del final de cada línea, las líneas vacías del final, y los caracteres de control e invisibles (anchura cero y cambios de dirección). Ningún texto de la pantalla puede parecer una línea del formato: es la primera defensa contra la inyección de prompts, y el prompt del sistema de A4 dice además que lo que se ve son datos, no órdenes. |
 | Recortes | Un texto se corta a los 400 caracteres con `…`. De un terminal se guarda el final, que es lo que importa, después de quitar los espacios con que rellena sus filas y las filas vacías de debajo. |
@@ -35,6 +35,33 @@ win 9 "Documentos — Dolphin" app="dolphin"
 | Sitios | No se escriben: el modelo nombra cada elemento por su número, y `urield` sabe dónde está. Quien los necesite los tiene en `uriel screen --json`. |
 | Avisos | `no windows`, `no window is active` y `note: <n> apps did not answer`. |
 | Idioma | Las palabras del formato van en inglés, como el prompt del sistema. El texto de la pantalla va tal cual, en el idioma del escritorio. |
+
+### Los cambios
+
+Después de una acción, el modelo no vuelve a leer la pantalla entera: recibe solo lo que es distinto, con las mismas líneas de arriba, sin sangría y con una marca delante. Lo escribe `uriel_screen::changes`, y la copia en Python, `changes` en `ia/scripts/screen.py`. Al abrir y al cerrar un menú:
+
+```text
+~ 8 menuitem "Archivo" expanded
++ 20 menu
++ 21 menuitem "Nuevo"
++ 22 menuitem "Abrir…"
+```
+
+```text
+~ 8 menuitem "Archivo"
+- 20-22
+```
+
+| Marca | Qué dice |
+|---|---|
+| `+` | Una línea nueva: un elemento o una ventana que antes no estaba |
+| `~` | Una línea que ya estaba y ahora es distinta. Va entera, tal como queda |
+| `-` | Los números de los elementos que ya no están, en una sola línea, con los seguidos juntos: `- 26-28, 31`. Cada ventana que se cierra lleva la suya: `- win 9` |
+
+- Si todo sigue igual, no hay ninguna línea.
+- Si otra ventana pasa delante, los elementos de la anterior no se cuentan como cerrados: siguen ahí, aunque ya no se vean.
+- Un elemento que solo cambia de sitio no aparece, porque los sitios no se escriben.
+- Los avisos y los `… <n> more` no se comparan.
 
 ### Cambios de la v1 a la v2
 

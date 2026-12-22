@@ -32,7 +32,7 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 | A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | ✅ 21-12-2026 |
 | A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | ✅ 22-12-2026: [formato v2](FORMATO-PANTALLA.md), medido en la VM con tres apps de KDE |
 | A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ⏳ Escrito y ensayado el 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026). Falta verlo en la VM |
-| A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | Pendiente |
+| A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | ⏳ Hecho el [formato de los cambios](FORMATO-PANTALLA.md#los-cambios) y medido lo que avisan las aplicaciones ([diseño](#a24--la-copia-viva--preparada)). Para escribir la copia falta tu permiso para una dependencia |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
 | Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | Pendiente |
 
@@ -86,7 +86,7 @@ Uriel sabe en qué punto de la pantalla está cada ventana, y también cada bot�
 
   | Dónde | Orden | Qué deberías ver |
   |---|---|---|
-  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 33 tests |
+  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 36 tests |
   | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 39 líneas `ATSPI … ok` y `ATSPI: todo bien` |
   | LUCIUS | `uriel screen` | `* «Proyectos — Dolphin» — dolphin (activa), de 1010 × 850 en 190,90` |
   | LUCIUS | `uriel screen --json` | Un `"rect":[x,y,ancho,alto]` en cada elemento que se ve |
@@ -106,6 +106,26 @@ Uriel sabe en qué punto de la pantalla está cada ventana, y también cada bot�
   - El centro de un elemento no siempre es la parte que responde: en el panel de lugares de Dolphin, el primero de cada grupo incluye el nombre del grupo. Por eso en A4 las acciones de accesibilidad van antes que el ratón.
   - De una ventana sin árbol se sabe que existe, su título y su sitio, pero no lo que tiene dentro. Para eso son las capturas de A2.5.
 - **Siguiente paso:** A2.4, la copia viva de la pantalla: que se actualice sola con cada cambio, en menos de 50 ms. Esfuerzo recomendado: **xhigh**.
+
+### A2.4 · La copia viva — preparada
+
+La copia tiene que cambiar sola cuando cambia la pantalla, en menos de 50 ms, para que Uriel vea enseguida lo que ha hecho su última acción. Antes de escribirla he grabado qué avisan tres aplicaciones de KDE por AT-SPI cuando se usan con el teclado y el ratón (Plasma 6.7.5 y Qt 6.11.2, en el contenedor de Claude Code):
+
+| Aplicación | Qué hice | Avisos | El primero llega a los | El último, a los |
+|---|---|---|---|---|
+| Dolphin | Moverme, abrir una carpeta, volver, buscar, abrir el menú y otra ventana | De 0 a 54 por tecla | 5–15 ms; al abrir otra ventana, 228 ms | 7–411 ms: el foco se mueve a los 105–135 ms, y la barra de estado cambia a los 345–365 ms |
+| KWrite | Escribir «hola mundo» | De 14 a 41 por letra | 6–10 ms | 7–114 ms |
+| Preferencias del sistema | Abrir una página | 651 y 1671 | 6–7 ms | 1 s |
+
+De ahí sale el diseño:
+
+- **Un aviso solo dice dónde mirar.** Se vuelve a leer esa parte del árbol, no la pantalla entera, y los avisos repetidos se juntan: Qt manda el mismo hasta tres veces.
+- **No basta con los avisos.** Dolphin no dice nada de los archivos de la carpeta que abre (solo cambia el nombre de la lista), y Qt no avisa cuando algo se mueve. Por eso, al calmarse la ráfaga, una lectura entera comprueba la copia, y los sitios se preguntan justo al usarlos.
+- **Los menús abiertos de Qt,** que no cuelgan de su ventana, sí avisan de que se muestran, y el aviso dice cuál es. Así se leerán.
+- **Con límites:** una ráfaga de miles de avisos no puede ocupar más que una lectura.
+- **Solo mientras hace falta.** Las aplicaciones avisan únicamente si alguien se lo pide, y Uriel lo pide solo mientras trabaja.
+
+**Lo que falta decidir:** recibir los avisos necesita `futures-core`, una pieza pequeña (MIT o Apache-2.0) que ya va dentro de Uriel, porque la usa `zbus`. Habría que declararla como dependencia propia. No entra código nuevo en el programa, pero la regla es pedirte permiso antes.
 
 ## A5.1 · La barra de Uriel — 22-12-2026
 
