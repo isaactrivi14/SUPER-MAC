@@ -25,22 +25,6 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xdotool imagemagick x11-utils > /dev/null
       - name: Pasos de la imagen
         run: time sudo podman build --tag localhost/sonda --file sonda/Containerfile .
-      - name: Arranque con el initramfs
-        run: |
-          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/boot"; out="$RUNNER_TEMP/out"; cd "$RUNNER_TEMP/boot"
-          sudo podman run --rm --network=none -v "$PWD:/to" localhost/sonda sh -c 'cp /usr/lib/modules/*/vmlinuz /usr/lib/modules/*/initramfs.img /to; chmod 644 /to/*'
-          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
-          sudo qemu-system-x86_64 -machine q35,accel=kvm -cpu host -smp 2 -m 3072 \
-            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd -drive if=pflash,format=raw,file=vars.fd \
-            -kernel vmlinuz -initrd initramfs.img \
-            -append "root=UUID=11111111-2222-3333-4444-555555555555 rhgb quiet plymouth.ignore-serial-consoles console=tty0 console=ttyS0,115200n8" \
-            -device virtio-vga,xres=1920,yres=1080 -display none -serial file:"$out/serial.log" -net none \
-            -qmp unix:"$PWD/qmp.sock",server=on,wait=off -pidfile qemu.pid -daemonize
-          sudo python3 "$GITHUB_WORKSPACE/tests/vm/boot_screen.py" "$PWD/qmp.sock" "$out" b1-arranque 40 || true
-          sudo python3 "$GITHUB_WORKSPACE/tests/vm/qmp.py" "$PWD/qmp.sock" screenshot "$out/b2-final.png" || true
-          sudo kill "$(sudo cat qemu.pid)"; sudo chown -R "$USER" "$out"
-          tail -n 15 "$out/serial.log" | cut -c1-200
-          for f in "$out"/*.png; do cwebp -quiet -q 90 "$f" -o "${f%.png}.webp"; rm "$f"; done
       - name: Asistente del primer arranque
         run: bash sonda/pictures.sh "$RUNNER_TEMP/out" localhost/sonda
       - name: Capturas en el registro

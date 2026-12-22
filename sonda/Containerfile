@@ -6,3 +6,5 @@ RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=cache,dst=/var/cache \
     --mount=type=tmpfs,dst=/tmp \
     bash /ctx/sonda/steps.sh
+# Only for the rehearsal: a session bus without systemd.
+RUN dnf5 install -y -q dbus-daemon
