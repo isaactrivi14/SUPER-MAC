@@ -58,13 +58,14 @@ Cinco acentos, que se eligen en Ajustes; Celeste es el de por defecto. `color.ac
 
 | Acento | Día: relleno · encima · pulsado · suave | Noche: relleno · encima · pulsado · suave |
 |---|---|---|
-| Celeste | #2459D6 · #1F4CBA · #1A409E · #E3EBFC | #8FB1FF · #A9C3FF · #7A9DF0 · #1C2A52 |
-| Rosa | #B8284A · #A01F40 · #861935 · #FBE4E8 | #FF8FA3 · #FFA8B8 · #F07A90 · #3A1C28 |
-| Violeta | #6B3FC9 · #5C33B0 · #4D2996 · #ECE6FA | #B9A2FF · #CBB8FF · #A68CF5 · #2A2050 |
-| Grafito | #4A5060 · #3D4250 · #313540 · #E9EAEE | #C5CAD6 · #D6DAE3 · #B2B8C6 · #262A35 |
+| Celeste | #2459D6 · #1F4CBA · #1A409E · #E3EBFC | #3265DC · #3B6BDE · #295EDB · #1C2A52 |
+| Rosa | #B8284A · #A01F40 · #861935 · #FBE4E8 | #C92C51 · #D3365B · #B8284A · #3A1C28 |
+| Violeta | #6B3FC9 · #5C33B0 · #4D2996 · #ECE6FA | #7D57D0 · #845FD2 · #7147CB · #2A2050 |
+| Grafito | #4A5060 · #3D4250 · #313540 · #E9EAEE | #656D83 · #697288 · #5C6377 · #262A35 |
 | Oro | #8C6500 · #7A5C14 · #674D0F · #F6ECD2 | #E6C46A · #F0D488 · #D9B456 · #33290F |
 
-- En Día, el texto sobre el acento es blanco (Nube); en Noche, oscuro (Medianoche). Todos los pares pasan 4,5:1, también como enlace sobre Velo y Cristal denso.
+- **El texto sobre el acento es blanco (Nube) en los dos temas**, como en las maquetas de v1; solo Oro en Noche lleva texto oscuro (Medianoche). Los rellenos de Noche son los de Día, un paso más claros, para llegar a 3:1 sobre Bóveda.
+- **Iconos, enlaces y foco en Noche** usan el tono claro del acento (`color.accent.base` y `text`): #8FB1FF, #FF8FA3, #B9A2FF, #C5CAD6 y #E6C46A. Todos los pares pasan 4,5:1, también como enlace sobre Velo y Cristal denso.
 - **Oro** recupera la firma dorada del [prompt maestro](../../prompts/LUCIUS_PROMPT_MAESTRO.md). En Día es un oro oscuro, porque el dorado claro (#C9A54C) no llega a 3:1 sobre Perla; el Oro aureola sigue siendo solo decorativo.
 - **La selección** usa el fondo suave del acento con el texto principal (`color.selection.*`), no el relleno fuerte, para que respire sobre el cristal. El relleno fuerte queda para el botón principal y la fila elegida de Lux.
 
@@ -129,6 +130,7 @@ Luz pura es el perfil de alto contraste («Aumentar contraste»). Aplica tambié
 - **Superficies opacas:** los tres materiales translúcidos pasan a Sólido, sin desenfoque.
 - **Mínimos más altos:** 7:1 para texto (el nivel AAA de WCAG) y 4,5:1 para texto grande y componentes. La herramienta los aplica a los 172 pares.
 - **Colores derivados:** 44 en Día y 13 en Noche. Conservan el tono y solo cambian de claridad, lo justo para pasar. Los calcula `tools/derive_luz_pura.py`, y se pueden retocar a mano: lo que manda es la comprobación.
+- **Rellenos claros en Noche:** con texto blanco, 7:1 en el texto y 4,5:1 en el control no caben en un mismo color. Por eso los botones de Luz pura en Noche usan el tono claro del acento con texto oscuro.
 - **Más visible:** separadores con el color de los bordes de control, y anillo de foco de 3 px.
 
 ## Cómo comprobarlo

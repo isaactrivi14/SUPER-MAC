@@ -6,12 +6,12 @@ Mínimos de WCAG 2.2 AA: 4,5:1 para texto normal y 3:1 para texto grande y para 
 
 | Tema | Perfil | Tokens | Pares | Fallos | Peor margen |
 |---|---|---:|---:|---:|---|
-| Día | Estándar | 364 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Esencial | 364 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Luz pura | 364 | 189 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
-| Noche | Estándar | 364 | 189 | 0 | 4.76:1 (mín. 4.5) · Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets) |
-| Noche | Esencial | 364 | 189 | 0 | 5.07:1 (mín. 4.5) · Texto del Estudio Código sobre superficie elevada |
-| Noche | Luz pura | 364 | 189 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
+| Día | Estándar | 376 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Esencial | 376 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Luz pura | 376 | 189 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
+| Noche | Estándar | 376 | 189 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
+| Noche | Esencial | 376 | 189 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
+| Noche | Luz pura | 376 | 189 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
 
 Paridad Día/Noche: sin diferencias.
 
@@ -248,14 +248,14 @@ Paridad Día/Noche: sin diferencias.
 | Texto principal sobre nácar (start) | `text.primary` #F4F2FA | `nacar.start` #231E4A | ✅ 13.96:1 (mín. 4.5) |
 | Texto principal sobre nácar (middle) | `text.primary` #F4F2FA | `nacar.middle` #151B3A | ✅ 15.14:1 (mín. 4.5) |
 | Texto principal sobre nácar (end) | `text.primary` #F4F2FA | `nacar.end` #2A2436 | ✅ 13.48:1 (mín. 4.5) |
-| Texto sobre botón principal | `text.on-accent` #0C1024 | `accent.fill` #8FB1FF | ✅ 8.88:1 (mín. 4.5) |
-| Texto sobre botón principal | `text.on-accent` #0C1024 | `accent.fill-hover` #A9C3FF | ✅ 10.70:1 (mín. 4.5) |
-| Texto sobre botón principal | `text.on-accent` #0C1024 | `accent.fill-pressed` #7A9DF0 | ✅ 7.09:1 (mín. 4.5) |
+| Texto sobre botón principal | `text.on-accent` #FFFFFF | `accent.fill` #3265DC | ✅ 5.21:1 (mín. 4.5) |
+| Texto sobre botón principal | `text.on-accent` #FFFFFF | `accent.fill-hover` #3B6BDE | ✅ 4.83:1 (mín. 4.5) |
+| Texto sobre botón principal | `text.on-accent` #FFFFFF | `accent.fill-pressed` #295EDB | ✅ 5.65:1 (mín. 4.5) |
 | Texto seleccionado | `selection.text` #F4F2FA | `selection.background` #1C2A52 | ✅ 12.60:1 (mín. 4.5) |
 | Texto de éxito sobre fondo | `state.success.text` #4CC38A | `background.base` #0C1024 | ✅ 8.50:1 (mín. 4.5) |
 | Texto de éxito sobre superficie elevada | `state.success.text` #4CC38A | `background.raised` #151B3A | ✅ 7.59:1 (mín. 4.5) |
 | Texto de éxito sobre fondo hundido | `state.success.text` #4CC38A | `background.sunken` #080B1A | ✅ 8.83:1 (mín. 4.5) |
-| Texto sobre relleno de éxito | `state.success.on-fill` #0C1024 | `state.success.fill` #4CC38A | ✅ 8.50:1 (mín. 4.5) |
+| Texto sobre relleno de éxito | `state.success.on-fill` #FFFFFF | `state.success.fill` #1E7A52 | ✅ 5.30:1 (mín. 4.5) |
 | Icono de éxito sobre fondo | `state.success.solid` #4CC38A | `background.base` #0C1024 | ✅ 8.50:1 (mín. 3.0) |
 | Icono de éxito sobre superficie elevada | `state.success.solid` #4CC38A | `background.raised` #151B3A | ✅ 7.59:1 (mín. 3.0) |
 | Texto de aviso sobre fondo | `state.warning.text` #F0B429 | `background.base` #0C1024 | ✅ 10.10:1 (mín. 4.5) |
@@ -267,7 +267,7 @@ Paridad Día/Noche: sin diferencias.
 | Texto de error sobre fondo | `state.error.text` #FF7A85 | `background.base` #0C1024 | ✅ 7.51:1 (mín. 4.5) |
 | Texto de error sobre superficie elevada | `state.error.text` #FF7A85 | `background.raised` #151B3A | ✅ 6.70:1 (mín. 4.5) |
 | Texto de error sobre fondo hundido | `state.error.text` #FF7A85 | `background.sunken` #080B1A | ✅ 7.80:1 (mín. 4.5) |
-| Texto sobre relleno de error | `state.error.on-fill` #0C1024 | `state.error.fill` #FF7A85 | ✅ 7.51:1 (mín. 4.5) |
+| Texto sobre relleno de error | `state.error.on-fill` #FFFFFF | `state.error.fill` #C23545 | ✅ 5.40:1 (mín. 4.5) |
 | Icono de error sobre fondo | `state.error.solid` #FF7A85 | `background.base` #0C1024 | ✅ 7.51:1 (mín. 3.0) |
 | Icono de error sobre superficie elevada | `state.error.solid` #FF7A85 | `background.raised` #151B3A | ✅ 6.70:1 (mín. 3.0) |
 | Texto del Estudio Foto sobre fondo | `prism.foto.text` #F2A541 | `background.base` #0C1024 | ✅ 9.18:1 (mín. 4.5) |
@@ -298,9 +298,9 @@ Paridad Día/Noche: sin diferencias.
 | Borde de campo sobre fondo | `border.control` #6E7699 | `background.base` #0C1024 | ✅ 4.23:1 (mín. 3.0) |
 | Borde de campo sobre superficie elevada | `border.control` #6E7699 | `background.raised` #151B3A | ✅ 3.77:1 (mín. 3.0) |
 | Borde de campo sobre fondo hundido | `border.control` #6E7699 | `background.sunken` #080B1A | ✅ 4.39:1 (mín. 3.0) |
-| Botón principal o casilla marcada sobre fondo | `accent.fill` #8FB1FF | `background.base` #0C1024 | ✅ 8.88:1 (mín. 3.0) |
+| Botón principal o casilla marcada sobre fondo | `accent.fill` #3265DC | `background.base` #0C1024 | ✅ 3.61:1 (mín. 3.0) |
 | Indicador de acento sobre fondo | `accent.base` #8FB1FF | `background.base` #0C1024 | ✅ 8.88:1 (mín. 3.0) |
-| Botón principal o casilla marcada sobre superficie elevada | `accent.fill` #8FB1FF | `background.raised` #151B3A | ✅ 7.92:1 (mín. 3.0) |
+| Botón principal o casilla marcada sobre superficie elevada | `accent.fill` #3265DC | `background.raised` #151B3A | ✅ 3.22:1 (mín. 3.0) |
 | Indicador de acento sobre superficie elevada | `accent.base` #8FB1FF | `background.raised` #151B3A | ✅ 7.92:1 (mín. 3.0) |
 | Luz de cerrar sobre barra de título | `window-control.close.ring` #F26D7D | `background.raised` #151B3A | ✅ 5.81:1 (mín. 3.0) |
 | Luz de cerrar sobre barra de título de cristal | `window-control.close.ring` #F26D7D | `surface.glass` #121834 | ✅ 6.02:1 (mín. 3.0) |
@@ -320,12 +320,12 @@ Paridad Día/Noche: sin diferencias.
 | Texto secundario sobre Velo, peor fondo | `text.secondary` #B9B4CC | `surface.veil` (peor fondo) #363B56 | ✅ 5.47:1 (mín. 4.5) |
 | Anillo de foco sobre Velo | `focus.ring` #8FB1FF | `surface.veil` #141937 | ✅ 8.07:1 (mín. 3) |
 | Anillo de foco sobre cristal denso | `focus.ring` #8FB1FF | `surface.glass-thick` #141A38 | ✅ 8.03:1 (mín. 3) |
-| Acento Celeste: texto sobre el botón principal | `accent-option.celeste.on-fill` #0C1024 | `accent-option.celeste.fill` #8FB1FF | ✅ 8.88:1 (mín. 4.5) |
-| Acento Celeste: texto sobre el botón, con el cursor encima | `accent-option.celeste.on-fill` #0C1024 | `accent-option.celeste.fill-hover` #A9C3FF | ✅ 10.70:1 (mín. 4.5) |
-| Acento Celeste: texto sobre el botón, al pulsar | `accent-option.celeste.on-fill` #0C1024 | `accent-option.celeste.fill-pressed` #7A9DF0 | ✅ 7.09:1 (mín. 4.5) |
-| Acento Celeste: botón o casilla marcada sobre fondo | `accent-option.celeste.fill` #8FB1FF | `background.base` #0C1024 | ✅ 8.88:1 (mín. 3) |
-| Acento Celeste: botón o casilla marcada sobre superficie elevada | `accent-option.celeste.fill` #8FB1FF | `background.raised` #151B3A | ✅ 7.92:1 (mín. 3) |
-| Acento Celeste: botón o casilla marcada sobre fondo hundido | `accent-option.celeste.fill` #8FB1FF | `background.sunken` #080B1A | ✅ 9.23:1 (mín. 3) |
+| Acento Celeste: texto sobre el botón principal | `accent-option.celeste.on-fill` #FFFFFF | `accent-option.celeste.fill` #3265DC | ✅ 5.21:1 (mín. 4.5) |
+| Acento Celeste: texto sobre el botón, con el cursor encima | `accent-option.celeste.on-fill` #FFFFFF | `accent-option.celeste.fill-hover` #3B6BDE | ✅ 4.83:1 (mín. 4.5) |
+| Acento Celeste: texto sobre el botón, al pulsar | `accent-option.celeste.on-fill` #FFFFFF | `accent-option.celeste.fill-pressed` #295EDB | ✅ 5.65:1 (mín. 4.5) |
+| Acento Celeste: botón o casilla marcada sobre fondo | `accent-option.celeste.fill` #3265DC | `background.base` #0C1024 | ✅ 3.61:1 (mín. 3) |
+| Acento Celeste: botón o casilla marcada sobre superficie elevada | `accent-option.celeste.fill` #3265DC | `background.raised` #151B3A | ✅ 3.22:1 (mín. 3) |
+| Acento Celeste: botón o casilla marcada sobre fondo hundido | `accent-option.celeste.fill` #3265DC | `background.sunken` #080B1A | ✅ 3.76:1 (mín. 3) |
 | Acento Celeste: enlace sobre fondo | `accent-option.celeste.text` #8FB1FF | `background.base` #0C1024 | ✅ 8.88:1 (mín. 4.5) |
 | Acento Celeste: enlace sobre superficie elevada | `accent-option.celeste.text` #8FB1FF | `background.raised` #151B3A | ✅ 7.92:1 (mín. 4.5) |
 | Acento Celeste: enlace sobre fondo hundido | `accent-option.celeste.text` #8FB1FF | `background.sunken` #080B1A | ✅ 9.23:1 (mín. 4.5) |
@@ -333,12 +333,12 @@ Paridad Día/Noche: sin diferencias.
 | Acento Celeste: enlace sobre cristal denso | `accent-option.celeste.text` #8FB1FF | `surface.glass-thick` #141A38 | ✅ 8.03:1 (mín. 4.5) |
 | Acento Celeste: texto principal sobre su fondo suave | `text.primary` #F4F2FA | `accent-option.celeste.subtle` #1C2A52 | ✅ 12.60:1 (mín. 4.5) |
 | Acento Celeste: texto secundario sobre su fondo suave | `text.secondary` #B9B4CC | `accent-option.celeste.subtle` #1C2A52 | ✅ 6.96:1 (mín. 4.5) |
-| Acento Rosa: texto sobre el botón principal | `accent-option.rosa.on-fill` #0C1024 | `accent-option.rosa.fill` #FF8FA3 | ✅ 8.71:1 (mín. 4.5) |
-| Acento Rosa: texto sobre el botón, con el cursor encima | `accent-option.rosa.on-fill` #0C1024 | `accent-option.rosa.fill-hover` #FFA8B8 | ✅ 10.35:1 (mín. 4.5) |
-| Acento Rosa: texto sobre el botón, al pulsar | `accent-option.rosa.on-fill` #0C1024 | `accent-option.rosa.fill-pressed` #F07A90 | ✅ 7.08:1 (mín. 4.5) |
-| Acento Rosa: botón o casilla marcada sobre fondo | `accent-option.rosa.fill` #FF8FA3 | `background.base` #0C1024 | ✅ 8.71:1 (mín. 3) |
-| Acento Rosa: botón o casilla marcada sobre superficie elevada | `accent-option.rosa.fill` #FF8FA3 | `background.raised` #151B3A | ✅ 7.77:1 (mín. 3) |
-| Acento Rosa: botón o casilla marcada sobre fondo hundido | `accent-option.rosa.fill` #FF8FA3 | `background.sunken` #080B1A | ✅ 9.05:1 (mín. 3) |
+| Acento Rosa: texto sobre el botón principal | `accent-option.rosa.on-fill` #FFFFFF | `accent-option.rosa.fill` #C92C51 | ✅ 5.30:1 (mín. 4.5) |
+| Acento Rosa: texto sobre el botón, con el cursor encima | `accent-option.rosa.on-fill` #FFFFFF | `accent-option.rosa.fill-hover` #D3365B | ✅ 4.72:1 (mín. 4.5) |
+| Acento Rosa: texto sobre el botón, al pulsar | `accent-option.rosa.on-fill` #FFFFFF | `accent-option.rosa.fill-pressed` #B8284A | ✅ 6.10:1 (mín. 4.5) |
+| Acento Rosa: botón o casilla marcada sobre fondo | `accent-option.rosa.fill` #C92C51 | `background.base` #0C1024 | ✅ 3.55:1 (mín. 3) |
+| Acento Rosa: botón o casilla marcada sobre superficie elevada | `accent-option.rosa.fill` #C92C51 | `background.raised` #151B3A | ✅ 3.17:1 (mín. 3) |
+| Acento Rosa: botón o casilla marcada sobre fondo hundido | `accent-option.rosa.fill` #C92C51 | `background.sunken` #080B1A | ✅ 3.69:1 (mín. 3) |
 | Acento Rosa: enlace sobre fondo | `accent-option.rosa.text` #FF8FA3 | `background.base` #0C1024 | ✅ 8.71:1 (mín. 4.5) |
 | Acento Rosa: enlace sobre superficie elevada | `accent-option.rosa.text` #FF8FA3 | `background.raised` #151B3A | ✅ 7.77:1 (mín. 4.5) |
 | Acento Rosa: enlace sobre fondo hundido | `accent-option.rosa.text` #FF8FA3 | `background.sunken` #080B1A | ✅ 9.05:1 (mín. 4.5) |
@@ -346,12 +346,12 @@ Paridad Día/Noche: sin diferencias.
 | Acento Rosa: enlace sobre cristal denso | `accent-option.rosa.text` #FF8FA3 | `surface.glass-thick` #141A38 | ✅ 7.87:1 (mín. 4.5) |
 | Acento Rosa: texto principal sobre su fondo suave | `text.primary` #F4F2FA | `accent-option.rosa.subtle` #3A1C28 | ✅ 13.75:1 (mín. 4.5) |
 | Acento Rosa: texto secundario sobre su fondo suave | `text.secondary` #B9B4CC | `accent-option.rosa.subtle` #3A1C28 | ✅ 7.60:1 (mín. 4.5) |
-| Acento Violeta: texto sobre el botón principal | `accent-option.violeta.on-fill` #0C1024 | `accent-option.violeta.fill` #B9A2FF | ✅ 8.68:1 (mín. 4.5) |
-| Acento Violeta: texto sobre el botón, con el cursor encima | `accent-option.violeta.on-fill` #0C1024 | `accent-option.violeta.fill-hover` #CBB8FF | ✅ 10.62:1 (mín. 4.5) |
-| Acento Violeta: texto sobre el botón, al pulsar | `accent-option.violeta.on-fill` #0C1024 | `accent-option.violeta.fill-pressed` #A68CF5 | ✅ 6.90:1 (mín. 4.5) |
-| Acento Violeta: botón o casilla marcada sobre fondo | `accent-option.violeta.fill` #B9A2FF | `background.base` #0C1024 | ✅ 8.68:1 (mín. 3) |
-| Acento Violeta: botón o casilla marcada sobre superficie elevada | `accent-option.violeta.fill` #B9A2FF | `background.raised` #151B3A | ✅ 7.74:1 (mín. 3) |
-| Acento Violeta: botón o casilla marcada sobre fondo hundido | `accent-option.violeta.fill` #B9A2FF | `background.sunken` #080B1A | ✅ 9.02:1 (mín. 3) |
+| Acento Violeta: texto sobre el botón principal | `accent-option.violeta.on-fill` #FFFFFF | `accent-option.violeta.fill` #7D57D0 | ✅ 5.06:1 (mín. 4.5) |
+| Acento Violeta: texto sobre el botón, con el cursor encima | `accent-option.violeta.on-fill` #FFFFFF | `accent-option.violeta.fill-hover` #845FD2 | ✅ 4.62:1 (mín. 4.5) |
+| Acento Violeta: texto sobre el botón, al pulsar | `accent-option.violeta.on-fill` #FFFFFF | `accent-option.violeta.fill-pressed` #7147CB | ✅ 6.06:1 (mín. 4.5) |
+| Acento Violeta: botón o casilla marcada sobre fondo | `accent-option.violeta.fill` #7D57D0 | `background.base` #0C1024 | ✅ 3.72:1 (mín. 3) |
+| Acento Violeta: botón o casilla marcada sobre superficie elevada | `accent-option.violeta.fill` #7D57D0 | `background.raised` #151B3A | ✅ 3.32:1 (mín. 3) |
+| Acento Violeta: botón o casilla marcada sobre fondo hundido | `accent-option.violeta.fill` #7D57D0 | `background.sunken` #080B1A | ✅ 3.86:1 (mín. 3) |
 | Acento Violeta: enlace sobre fondo | `accent-option.violeta.text` #B9A2FF | `background.base` #0C1024 | ✅ 8.68:1 (mín. 4.5) |
 | Acento Violeta: enlace sobre superficie elevada | `accent-option.violeta.text` #B9A2FF | `background.raised` #151B3A | ✅ 7.74:1 (mín. 4.5) |
 | Acento Violeta: enlace sobre fondo hundido | `accent-option.violeta.text` #B9A2FF | `background.sunken` #080B1A | ✅ 9.02:1 (mín. 4.5) |
@@ -359,12 +359,12 @@ Paridad Día/Noche: sin diferencias.
 | Acento Violeta: enlace sobre cristal denso | `accent-option.violeta.text` #B9A2FF | `surface.glass-thick` #141A38 | ✅ 7.84:1 (mín. 4.5) |
 | Acento Violeta: texto principal sobre su fondo suave | `text.primary` #F4F2FA | `accent-option.violeta.subtle` #2A2050 | ✅ 13.32:1 (mín. 4.5) |
 | Acento Violeta: texto secundario sobre su fondo suave | `text.secondary` #B9B4CC | `accent-option.violeta.subtle` #2A2050 | ✅ 7.36:1 (mín. 4.5) |
-| Acento Grafito: texto sobre el botón principal | `accent-option.grafito.on-fill` #0C1024 | `accent-option.grafito.fill` #C5CAD6 | ✅ 11.47:1 (mín. 4.5) |
-| Acento Grafito: texto sobre el botón, con el cursor encima | `accent-option.grafito.on-fill` #0C1024 | `accent-option.grafito.fill-hover` #D6DAE3 | ✅ 13.45:1 (mín. 4.5) |
-| Acento Grafito: texto sobre el botón, al pulsar | `accent-option.grafito.on-fill` #0C1024 | `accent-option.grafito.fill-pressed` #B2B8C6 | ✅ 9.47:1 (mín. 4.5) |
-| Acento Grafito: botón o casilla marcada sobre fondo | `accent-option.grafito.fill` #C5CAD6 | `background.base` #0C1024 | ✅ 11.47:1 (mín. 3) |
-| Acento Grafito: botón o casilla marcada sobre superficie elevada | `accent-option.grafito.fill` #C5CAD6 | `background.raised` #151B3A | ✅ 10.24:1 (mín. 3) |
-| Acento Grafito: botón o casilla marcada sobre fondo hundido | `accent-option.grafito.fill` #C5CAD6 | `background.sunken` #080B1A | ✅ 11.92:1 (mín. 3) |
+| Acento Grafito: texto sobre el botón principal | `accent-option.grafito.on-fill` #FFFFFF | `accent-option.grafito.fill` #656D83 | ✅ 5.16:1 (mín. 4.5) |
+| Acento Grafito: texto sobre el botón, con el cursor encima | `accent-option.grafito.on-fill` #FFFFFF | `accent-option.grafito.fill-hover` #697288 | ✅ 4.81:1 (mín. 4.5) |
+| Acento Grafito: texto sobre el botón, al pulsar | `accent-option.grafito.on-fill` #FFFFFF | `accent-option.grafito.fill-pressed` #5C6377 | ✅ 5.99:1 (mín. 4.5) |
+| Acento Grafito: botón o casilla marcada sobre fondo | `accent-option.grafito.fill` #656D83 | `background.base` #0C1024 | ✅ 3.65:1 (mín. 3) |
+| Acento Grafito: botón o casilla marcada sobre superficie elevada | `accent-option.grafito.fill` #656D83 | `background.raised` #151B3A | ✅ 3.26:1 (mín. 3) |
+| Acento Grafito: botón o casilla marcada sobre fondo hundido | `accent-option.grafito.fill` #656D83 | `background.sunken` #080B1A | ✅ 3.79:1 (mín. 3) |
 | Acento Grafito: enlace sobre fondo | `accent-option.grafito.text` #C5CAD6 | `background.base` #0C1024 | ✅ 11.47:1 (mín. 4.5) |
 | Acento Grafito: enlace sobre superficie elevada | `accent-option.grafito.text` #C5CAD6 | `background.raised` #151B3A | ✅ 10.24:1 (mín. 4.5) |
 | Acento Grafito: enlace sobre fondo hundido | `accent-option.grafito.text` #C5CAD6 | `background.sunken` #080B1A | ✅ 11.92:1 (mín. 4.5) |

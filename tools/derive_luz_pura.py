@@ -10,6 +10,9 @@ and saturation and moves only in HLS lightness, away from what it sits on, in st
 0.005; fills move together with their hover and pressed shades. The chosen accent,
 links and the focus ring follow Celeste, and separators take the control border.
 
+In Noche, white text at 7:1 and a fill at 4.5:1 do not fit in one colour, so the fills
+start from the light shade of each accent and state, with dark text.
+
 Usage (from the repository root):
 
     python3 tools/derive_luz_pura.py          # print the overrides it would write
@@ -36,6 +39,8 @@ FILLS = ("fill", "fill-hover", "fill-pressed")
 ACCENTS = ("celeste", "rosa", "violeta", "grafito", "oro")
 OPAQUE_SURFACES = ("glass", "glass-thin", "glass-thick", "veil")
 THEME_TEXT = {"dia": "Día", "noche": "Noche"}
+NIGHT_TEXT = "{palette.noche.medianoche}"
+NIGHT_STATES = {"success": "{palette.estado.exito.claro}", "error": "{palette.estado.error.claro}"}
 
 
 def flat_to_tree(flat: dict[str, str]) -> dict:
@@ -89,12 +94,29 @@ def with_shades(path: str) -> list[str]:
     return [f"{head}.{name}" for name in FILLS] if last in FILLS else [path]
 
 
+def starting_fills(theme: str) -> dict[str, str]:
+    """In Noche, light fills with dark text (see the module docstring)."""
+    if theme != "noche":
+        return {}
+    out = {"color.text.on-accent": NIGHT_TEXT}
+    for accent in ACCENTS:
+        head = f"color.accent-option.{accent}"
+        for name, shade in zip(FILLS, ("noche", "noche-encima", "noche-pulsado")):
+            out[f"{head}.{name}"] = "{palette.acento.%s.%s}" % (accent, shade)
+        out[f"{head}.on-fill"] = NIGHT_TEXT
+    for state, value in NIGHT_STATES.items():
+        out[f"color.state.{state}.fill"] = value
+        out[f"color.state.{state}.on-fill"] = NIGHT_TEXT
+    return out
+
+
 def derive(theme: str, spec: dict) -> dict[str, str]:
     overrides = {f"color.surface.{name}": "{color.surface.solid}" for name in OPAQUE_SURFACES}
     for name in ("base", "fill", "fill-hover", "fill-pressed", "subtle"):
         overrides[f"color.accent.{name}"] = "{color.accent-option.celeste.%s}" % name
     overrides["color.text.link"] = "{color.accent-option.celeste.text}"
     overrides["color.focus.ring"] = "{color.accent-option.celeste.base}"
+    overrides.update(starting_fills(theme))
     overrides["color.border.subtle"] = hex_of(resolve(theme, overrides), "color.border.control")
     for _ in range(MAX_ROUNDS):
         resolved, weak = weak_pairs(theme, overrides, spec)
@@ -115,7 +137,7 @@ def derive(theme: str, spec: dict) -> dict[str, str]:
                     moved.add(path)
         for accent in ACCENTS:
             fill = f"color.accent-option.{accent}.fill"
-            if fill in overrides:
+            if overrides.get(fill, "{").startswith("#"):
                 overrides[f"color.accent-option.{accent}.base"] = "{%s}" % fill
                 text = f"color.accent-option.{accent}.text"
                 if not overrides.get(text, "{").startswith("#"):
@@ -124,7 +146,7 @@ def derive(theme: str, spec: dict) -> dict[str, str]:
 
 
 def profile_tree(theme: str, overrides: dict[str, str], spec: dict) -> dict:
-    standard = resolve(theme, {})
+    start = resolve(theme, starting_fills(theme))
     # Colours in a text pair (4.5:1 in WCAG AA) are raised to 7:1; the others to 4.5:1.
     needs_text = {to_move(pair) for pair in spec["pairs"] if pair["min"] >= 4.5}
     tree = {
@@ -142,9 +164,11 @@ def profile_tree(theme: str, overrides: dict[str, str], spec: dict) -> dict:
         token = node[path.split(".")[-1]]
         if value.startswith("#"):
             ratio = "7:1" if path in needs_text else "4,5:1"
-            token["$description"] = f"Derivado para {ratio} desde {hex_of(standard, path)}"
+            token["$description"] = f"Derivado para {ratio} desde {hex_of(start, path)}"
         elif path.startswith("color.surface."):
             token["$description"] = "Superficie opaca del mismo tono"
+        elif value.startswith("{palette.") and path.endswith(".fill"):
+            token["$description"] = "Tono claro, con texto oscuro"
     tree["color"]["border"]["subtle"]["$description"] = "Separadores visibles: el borde de controles estándar"
     tree["material"] = {
         name: {"blur": {"$value": {"value": 0, "unit": "px"}}, "saturation": {"$value": 1},
@@ -161,11 +185,11 @@ def main() -> int:
     spec = cc.load_json(cc.PAIRS_FILE)
     for theme in cc.THEMES:
         overrides = derive(theme, spec)
-        standard = resolve(theme, {})
+        start = resolve(theme, starting_fills(theme))
         colours = {p: v for p, v in overrides.items() if v.startswith("#")}
         print(f"{THEME_TEXT[theme]}: {len(overrides)} overrides, {len(colours)} derived colours")
         for path, value in sorted(colours.items()):
-            print(f"  {path:45s} {hex_of(standard, path)} -> {value}")
+            print(f"  {path:45s} {hex_of(start, path)} -> {value}")
         if args.write:
             out = cc.profile_file(theme, "luz-pura")
             tree = profile_tree(theme, overrides, spec)

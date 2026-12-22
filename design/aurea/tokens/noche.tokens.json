@@ -116,7 +116,7 @@
         "$description": "Controles desactivados; WCAG no exige contraste"
       },
       "on-accent": {
-        "$value": "{palette.noche.medianoche}",
+        "$value": "{palette.dia.nube}",
         "$description": "Texto sobre accent.fill"
       },
       "link": {
@@ -130,17 +130,17 @@
     "accent": {
       "base": {
         "$value": "{palette.acento.celeste.noche}",
-        "$description": "Indicadores, interruptores activos y selección"
+        "$description": "Iconos e indicadores de acento"
       },
       "fill": {
-        "$value": "{palette.acento.celeste.noche}",
+        "$value": "{palette.acento.celeste.noche-relleno}",
         "$description": "Botón principal y elemento seleccionado"
       },
       "fill-hover": {
-        "$value": "{palette.acento.celeste.noche-encima}"
+        "$value": "{palette.acento.celeste.noche-relleno-encima}"
       },
       "fill-pressed": {
-        "$value": "{palette.acento.celeste.noche-pulsado}"
+        "$value": "{palette.acento.celeste.noche-relleno-pulsado}"
       },
       "subtle": {
         "$value": "{palette.acento.celeste.noche-suave}",
@@ -155,19 +155,19 @@
           "$value": "{palette.acento.celeste.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.celeste.noche}"
+          "$value": "{palette.acento.celeste.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.celeste.noche-encima}"
+          "$value": "{palette.acento.celeste.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.celeste.noche-pulsado}"
+          "$value": "{palette.acento.celeste.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.celeste.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.celeste.noche}"
@@ -178,19 +178,19 @@
           "$value": "{palette.acento.rosa.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.rosa.noche}"
+          "$value": "{palette.acento.rosa.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.rosa.noche-encima}"
+          "$value": "{palette.acento.rosa.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.rosa.noche-pulsado}"
+          "$value": "{palette.acento.rosa.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.rosa.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.rosa.noche}"
@@ -201,19 +201,19 @@
           "$value": "{palette.acento.violeta.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.violeta.noche}"
+          "$value": "{palette.acento.violeta.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.violeta.noche-encima}"
+          "$value": "{palette.acento.violeta.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.violeta.noche-pulsado}"
+          "$value": "{palette.acento.violeta.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.violeta.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.violeta.noche}"
@@ -224,19 +224,19 @@
           "$value": "{palette.acento.grafito.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.grafito.noche}"
+          "$value": "{palette.acento.grafito.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.grafito.noche-encima}"
+          "$value": "{palette.acento.grafito.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.grafito.noche-pulsado}"
+          "$value": "{palette.acento.grafito.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.grafito.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.grafito.noche}"
@@ -488,11 +488,11 @@
           "$description": "Texto sobre fondos"
         },
         "fill": {
-          "$value": "{palette.estado.exito.claro}",
+          "$value": "{palette.estado.exito.oscuro}",
           "$description": "Relleno de avisos y botones"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}",
+          "$value": "{palette.dia.nube}",
           "$description": "Texto sobre el relleno"
         }
       },
@@ -524,11 +524,11 @@
           "$description": "Texto sobre fondos"
         },
         "fill": {
-          "$value": "{palette.estado.error.claro}",
+          "$value": "{palette.estado.error.fuerte}",
           "$description": "Relleno de avisos y botones"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}",
+          "$value": "{palette.dia.nube}",
           "$description": "Texto sobre el relleno"
         }
       }
