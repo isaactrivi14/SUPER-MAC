@@ -467,7 +467,7 @@ class BuildScriptsTest(unittest.TestCase):
     def test_login_and_lock_show_the_night(self) -> None:
         self.run_script("50-aurea.sh")
         self.run_script("55-system-files.sh")
-        for path in ("etc/plasmalogin.conf.d/10-lucius.conf", "etc/xdg/kscreenlockerrc"):
+        for path in ("usr/lib/plasmalogin/plasmalogin.conf.d/10-lucius.conf", "etc/xdg/kscreenlockerrc"):
             config = self.config(path)
             plugin = config["Greeter"]["WallpaperPlugin"]
             picture = config[f"Greeter][Wallpaper][{plugin}][General"]["Image"]
@@ -475,6 +475,8 @@ class BuildScriptsTest(unittest.TestCase):
             self.assertEqual(variant, "dark", path)
             package = self.root / folder.replace("file:///", "")
             self.assertTrue((package / "contents/images_dark/3840x2160.webp").is_file(), folder)
+        # Fedora's /usr/lib/plasmalogin/defaults.conf wins over what is in this folder.
+        self.assertFalse((self.root / "etc/plasmalogin.conf.d").exists())
 
     def test_the_disk_of_the_system_is_hidden_and_the_places_are_not(self) -> None:
         self.run_script("55-system-files.sh")

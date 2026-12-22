@@ -76,7 +76,7 @@ Cuatro pasos lo instalan todo al construir la imagen. Si falta algo sin lo que e
 |---|---|---|
 | Al encender y al apagar | La luz sale de detrás del mundo mientras el sistema arranca, y se esconde al apagar | Plymouth, con el tema `lucius` ([detalle](#la-pantalla-de-arranque)) |
 | Primer arranque | El asistente de KDE que crea la cuenta: en español, con nuestra noche detrás, el saludo de LUCIUS y dos tarjetas para elegir Día o Noche | `/etc/locale.conf`, con [`25-language.sh`](../../image/build/25-language.sh), y `56-first-boot.sh`. El idioma se cambia en su primera página |
-| Inicio de sesión y bloqueo | El cielo de Noche, a cualquier hora | `/etc/plasmalogin.conf.d/10-lucius.conf` y `/etc/xdg/kscreenlockerrc` |
+| Inicio de sesión y bloqueo | El cielo de Noche, a cualquier hora | `/usr/lib/plasmalogin/plasmalogin.conf.d/10-lucius.conf` y `/etc/xdg/kscreenlockerrc` |
 | Al entrar | El símbolo de LUCIUS y una línea que avanza | `contents/splash/` del tema global |
 | La primera sesión | Los paneles, los colores, el fondo y la decoración | `/etc/xdg/kdeglobals` elige el tema global, y Plasma aplica lo que dice su `contents/defaults` |
 | De Día a Noche | **Preferencias del sistema → Ajustes rápidos**. «Automático» cambia con el sol, y viene apagado | KDE |
