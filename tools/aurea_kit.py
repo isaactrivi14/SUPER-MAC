@@ -11,10 +11,10 @@ as CSS custom properties:
 - design/aurea/maquetas/<escena>-<tema>.html: five desktop scenes at 1920 x 1080 CSS
   px, which is 3840 x 2160 at 2x, in Día and Noche.
 
-The 3D icons and the Cielos are read from ICONS_DIR and SKIES_DIR, the brand symbol from
-SYMBOL_SVG; every other glyph is an inline SVG drawn here. Nothing is fetched from the
-network. The pages are design mockups, not the software: Cénit, Nimbo, Lux and the
-windows arrive in Phase 2.
+The 3D icons and the Cielos are read from ICONS_DIR and SKIES_DIR, and the logo from
+tools/lucius_logo.py and BRAND_DIR; every other glyph is an inline SVG drawn here. Nothing
+is fetched from the network. The pages are design mockups, not the software: Cénit,
+Nimbo, Lux and the windows arrive in Phase 2.
 
 Usage (from the repository root):
 
@@ -34,18 +34,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_contrast as cc  # noqa: E402  (token loading, merging and alias resolution)
+import lucius_logo as logo  # noqa: E402  (the symbol of the system menu)
 import preview_tokens as pt  # noqa: E402  (token -> CSS)
 
 AUREA = cc.ROOT / "design" / "aurea"
 # One constant per asset folder: change these lines to point the pages elsewhere.
 ICONS_DIR = AUREA / "v1" / "iconos"
 SKIES_DIR = AUREA / "v1" / "cielos"
+BRAND_DIR = cc.ROOT / "design" / "marca"
 SKIES = {"dia": "cielo-alba.webp", "noche": "cielo-noche.webp"}
 # Where the tile sits inside the transparent canvas of every 3D icon: x, y, width, height.
 ICON_TILE = (0.1709, 0.1816, 0.6582, 0.6465)
-# The brand symbol, still being designed. Paste one inline <svg class="symbol"> drawn with
-# currentColor and run the tool again: every page changes. While empty, the name stands alone.
-SYMBOL_SVG = ""
 
 KIT_DIR = AUREA / "kit"
 SCENES_DIR = AUREA / "maquetas"
@@ -77,13 +76,15 @@ class Assets:
     def sky(self, theme: str) -> str:
         return self._url(SKIES_DIR / SKIES[theme])
 
+    def logotype(self, theme: str, height: int) -> str:
+        """The symbol with its golden light and the name, for the theme."""
+        return f'<img class="brand" src="{self._url(BRAND_DIR / f"logotipo-{theme}.svg")}" alt="LUCIUS" style="height:{height}px">'
 
-def brand(symbol_only: bool = False) -> str:
-    """The LUCIUS brand: symbol and name, or just the symbol, as in Cénit."""
-    name = '<span class="wordmark">LUCIUS</span>'
-    if not SYMBOL_SVG:
-        return name
-    return SYMBOL_SVG if symbol_only else SYMBOL_SVG + name
+
+def system_symbol() -> str:
+    """The LUCIUS symbol in the text colour, in its drawing for 16 px: the system menu of Cénit."""
+    world, light = logo.symbol(logo.PEQUENO, 1, 1, 14)
+    return f'<svg class="symbol" viewBox="0 0 16 16" role="img" aria-label="LUCIUS"><path d="{world.d()}{light.d()}"/></svg>'
 
 
 # --------------------------------------------------------------------------- glyphs
@@ -268,8 +269,7 @@ html, body { margin: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .strong { font-weight: 600; }
 .display { font-family: "Inter Display", var(--font-family-sans); }
-.wordmark { font-family: "Inter Display", var(--font-family-sans); font-weight: 600; letter-spacing: .01em; }
-.symbol { display: block; flex: none; width: 1.3em; height: 1.3em; }
+.symbol { display: block; flex: none; width: 16px; height: 16px; fill: currentColor; }
 
 /* ------------------------------------------------------------------ glass */
 .glass { background-color: var(--m-tint); background-image: var(--grain);
@@ -400,6 +400,7 @@ html, body { margin: 0; }
 .ccslider > .fi { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: var(--radius-full);
   background: var(--color-control-knob); box-shadow: var(--shadow-knob); }
 .ccslider > .i { position: absolute; left: 10px; top: 7px; color: var(--color-control-on-knob); }
+.luz-pura .search, .luz-pura .seg, .luz-pura .tabs, .luz-pura .ccslider { box-shadow: inset 0 0 0 1px var(--color-border-control); }
 .luz-pura .ccslider > .fi { background: var(--color-accent-fill); }
 .luz-pura .ccslider > .i { color: var(--color-text-on-accent); }
 .stepper { display: inline-flex; height: 28px; border-radius: var(--radius-control); flex: none;
@@ -649,8 +650,7 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .login .power > div { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 8px; font: var(--typography-caption); font-weight: 550;
   text-shadow: 0 1px 10px var(--login-shadow); }
 .login .power .glass { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
-.login .brand { position: absolute; left: 36px; bottom: 40px; display: flex; align-items: center; gap: 9px; font-size: 18px;
-  text-shadow: 0 1px 10px var(--login-shadow); }
+.login .brand { position: absolute; left: 34px; bottom: 36px; }
 """
 
 
@@ -673,7 +673,7 @@ def cenit(app: str = "Arca", clock: str = "lun 21 dic  10:24", pressed: str = ""
                if acting else "")
     title = f'<span class="mi app">{app}</span>' if app else ""
     clock = clock.replace("  ", "&nbsp;&nbsp;")
-    return (f'<header class="cenit" style="{style}"><nav><span class="mi">{brand(symbol_only=True)}</span>{title}{items}</nav>'
+    return (f'<header class="cenit" style="{style}"><nav><span class="mi">{system_symbol()}</span>{title}{items}</nav>'
             f'<div class="status">{capsule}{st("uriel", "halo", "Uriel", "uriel")}{st("wifi", "wifi", "Wi-Fi conectado")}'
             f'{st("volume", "volume", "Volumen")}{st("lux", "search", "Buscar con Lux")}'
             f'{st("cc", "controls", "Centro de control")}<span class="clock">{clock}</span></div></header>')
@@ -844,7 +844,7 @@ def day_widget() -> str:
 def uriel_widget(a: Assets, style: str = "") -> str:
     return (f'<section class="widget sq glass indigo" aria-label="Uriel" style="{style}">{a.icon("uriel", 36, "lift")}'
             '<div style="margin-top:auto;font:var(--typography-body-strong);font-size:15px;line-height:1.25">Pídeme lo que necesites</div>'
-            '<div class="cap" style="margin-top:10px;display:flex;align-items:center;gap:6px"><kbd>Alt</kbd>+<kbd>Espacio</kbd></div></section>')
+            '<div class="cap" style="margin-top:10px;display:flex;align-items:center;gap:6px"><kbd>Super</kbd>+<kbd>U</kbd></div></section>')
 
 
 def cover(a: Assets, size: int, radius: int) -> str:
@@ -1035,7 +1035,7 @@ def scene_login(a: Assets, theme: str) -> str:
             f'<div class="pass"><span class="fill sec">Contraseña</span><span class="go">{g("arrow-r")}</span></div>'
             '<span>Usa tu huella o escribe la contraseña</span></section>'
             f'<div class="power">{power("moon", "Suspender")}{power("restart", "Reiniciar")}{power("power", "Apagar")}</div>'
-            f'<div class="brand">{brand()}</div></div>')
+            f'{a.logotype(theme, 30)}</div>')
 
 
 SCENES = [("escritorio", "Escritorio", scene_escritorio), ("centro-de-control", "Centro de control", scene_centro),
@@ -1061,6 +1061,7 @@ def scene_page(name: str, build, theme: str) -> str:
 
 KIT_CSS = """
 body.kit { padding: 44px 40px 64px; width: 1440px; background: #F6F4FA; color: #16181F; font: 400 14px/1.45 Inter, "Inter Variable", sans-serif; }
+.kit > .brand { display: block; margin: 0 0 18px -3px; }
 .kit > h1 { margin: 0; font: 700 34px/1.15 "Inter Display", Inter, sans-serif; letter-spacing: -.02em; }
 .kit > .lead { margin: 10px 0 36px; max-width: 820px; color: #454B5A; text-wrap: pretty; }
 .k { margin: 0 -8px 24px; padding: 8px; }
@@ -1151,7 +1152,7 @@ def kit_menu(short: bool = False) -> str:
         return (f'<div class="it {cls}">{g(lead, "s14 lead") if lead else ""}{text}'
                 f'{f"""<span class="kb">{keys}</span>""" if keys else ""}{g(tail, "s14 tail") if tail else ""}</div>')
 
-    line, ask = '<div class="line"></div>', it("Pregunta a Uriel", "Alt Espacio", "hl", lead="halo")
+    line, ask = '<div class="line"></div>', it("Pregunta a Uriel", "Super U", "hl", lead="halo")
     if short:
         items = it("Nueva ventana", "Super N") + ask + line + it("Cerrar ventana", "Super W")
     else:
@@ -1217,7 +1218,7 @@ def kit_page() -> str:
         return f'<section class="k" id="{slug}"><header><h2>{title}</h2><p>{text}</p></header><div class="pair">{"".join(panels)}</div></section>'
 
     body = (
-        '<h1>Kit de interfaz de Áurea</h1><p class="lead">Cada color, sombra, radio, tipo y material sale de los tokens, así que Día y Noche son la misma '
+        f'{Assets(KIT_DIR).logotype("dia", 30)}<h1>Kit de interfaz de Áurea</h1><p class="lead">Cada color, sombra, radio, tipo y material sale de los tokens, así que Día y Noche son la misma '
         'pieza con otros valores. Son maquetas de diseño, no el software final.</p>'
         + section("botones", "Botones", "Cinco estados. El brillo se apaga antes de llegar al texto.", lambda t: kit_buttons())
         + section("controles", "Controles", "El relleno del acento y los bordes llegan a 3:1 con su fondo.", lambda t: kit_controls())

@@ -1619,8 +1619,7 @@ html, body { margin: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .strong { font-weight: 600; }
 .display { font-family: "Inter Display", var(--font-family-sans); }
-.wordmark { font-family: "Inter Display", var(--font-family-sans); font-weight: 600; letter-spacing: .01em; }
-.symbol { display: block; flex: none; width: 1.3em; height: 1.3em; }
+.symbol { display: block; flex: none; width: 16px; height: 16px; fill: currentColor; }
 
 /* ------------------------------------------------------------------ glass */
 .glass { background-color: var(--m-tint); background-image: var(--grain);
@@ -1751,6 +1750,7 @@ html, body { margin: 0; }
 .ccslider > .fi { position: absolute; left: 0; top: 0; bottom: 0; width: var(--v); border-radius: var(--radius-full);
   background: var(--color-control-knob); box-shadow: var(--shadow-knob); }
 .ccslider > .i { position: absolute; left: 10px; top: 7px; color: var(--color-control-on-knob); }
+.luz-pura .search, .luz-pura .seg, .luz-pura .tabs, .luz-pura .ccslider { box-shadow: inset 0 0 0 1px var(--color-border-control); }
 .luz-pura .ccslider > .fi { background: var(--color-accent-fill); }
 .luz-pura .ccslider > .i { color: var(--color-text-on-accent); }
 .stepper { display: inline-flex; height: 28px; border-radius: var(--radius-control); flex: none;
@@ -2000,5 +2000,4 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .login .power > div { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 8px; font: var(--typography-caption); font-weight: 550;
   text-shadow: 0 1px 10px var(--login-shadow); }
 .login .power .glass { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
-.login .brand { position: absolute; left: 36px; bottom: 40px; display: flex; align-items: center; gap: 9px; font-size: 18px;
-  text-shadow: 0 1px 10px var(--login-shadow); }
+.login .brand { position: absolute; left: 34px; bottom: 36px; }
