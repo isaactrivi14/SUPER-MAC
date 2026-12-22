@@ -4,13 +4,15 @@
 The tokens follow the DTCG 2025.10 format (https://www.designtokens.org/). This script:
 
 1. loads the core tokens plus one theme (Día or Noche) and, optionally, one profile
-   override (Esencial), merging them in that order;
+   override (Esencial, or Luz pura, the high-contrast profile), merging them in that
+   order; a profile may only change tokens that core and the theme already define;
 2. validates the structure of every token (types, colour objects, dimensions,
    durations, cubic Béziers) and resolves every alias, failing on cycles or
    references to missing tokens;
 3. checks that both themes define exactly the same token paths;
 4. computes the contrast of every pair listed in design/aurea/contrast.json,
-   compositing translucent colours over the declared backdrop.
+   compositing translucent colours over the declared backdrop. Luz pura raises the
+   minimums: 7:1 where WCAG asks for 4.5:1, and 4.5:1 where it asks for 3:1.
 
 Usage (from the repository root):
 
@@ -34,9 +36,13 @@ TOKENS_DIR = ROOT / "design" / "aurea" / "tokens"
 PAIRS_FILE = ROOT / "design" / "aurea" / "contrast.json"
 
 THEMES = ("dia", "noche")
-PROFILES = (None, "esencial")
+PROFILES = (None, "esencial", "luz-pura")
 THEME_LABELS = {"dia": "Día", "noche": "Noche"}
-PROFILE_LABELS = {None: "Estándar", "esencial": "Esencial"}
+PROFILE_LABELS = {None: "Estándar", "esencial": "Esencial", "luz-pura": "Luz pura"}
+# Esencial is one file for both themes; Luz pura has one file per theme.
+PROFILE_FILES = {"esencial": "esencial.tokens.json", "luz-pura": "luz-pura-{theme}.tokens.json"}
+# Luz pura asks for WCAG AAA text contrast (7:1) and 4.5:1 for large text and components.
+RAISED_MINIMUMS = {"luz-pura": {4.5: 7.0, 3.0: 4.5}}
 
 KNOWN_TYPES = {
     "color", "dimension", "fontFamily", "fontWeight", "duration", "cubicBezier",
@@ -287,11 +293,25 @@ def to_hex(rgb: list[float]) -> str:
 
 # --------------------------------------------------------------------------- checks
 
+def profile_file(theme: str, profile: str) -> Path:
+    return TOKENS_DIR / PROFILE_FILES[profile].format(theme=theme)
+
+
+def minimum(pair_minimum: float, profile: str | None) -> float:
+    return RAISED_MINIMUMS.get(profile, {}).get(pair_minimum, pair_minimum)
+
+
 def build(theme: str, profile: str | None) -> dict:
     tree = load_json(TOKENS_DIR / "core.tokens.json")
     tree = merge(tree, load_json(TOKENS_DIR / f"{theme}.tokens.json"))
     if profile:
-        tree = merge(tree, load_json(TOKENS_DIR / f"{profile}.tokens.json"))
+        known = set(flatten(tree))
+        override = load_json(profile_file(theme, profile))
+        tree = merge(tree, override)
+        added = sorted(set(flatten(tree)) - known)
+        if added:
+            raise TokenError(f"profile {profile_file(theme, profile).name} adds tokens that core and "
+                             f"the theme do not define: {', '.join(added)}")
     tokens = flatten(tree)
     resolved = resolve_all(tokens)
     for path, token in resolved.items():
@@ -327,7 +347,8 @@ def run_pairs(theme: str, profile: str | None, resolved: dict, spec: dict) -> li
         rows.append({
             "use": pair["use"], "fg": pair["fg"], "bg": pair["bg"],
             "over": pair.get("over", "base"), "fg_hex": to_hex(fg), "bg_hex": to_hex(bg),
-            "ratio": ratio, "min": pair["min"], "ok": ratio + 1e-9 >= pair["min"],
+            "ratio": ratio, "min": minimum(pair["min"], profile),
+            "ok": ratio + 1e-9 >= minimum(pair["min"], profile),
         })
     return rows
 
@@ -359,12 +380,14 @@ def main() -> int:
     failures = sum(not row["ok"] for rows in results.values() for row in rows)
 
     if args.markdown:
-        print("# Contraste de Áurea v0\n")
+        print("# Contraste de Áurea v1\n")
         print("Informe generado con `python3 tools/check_contrast.py --markdown`. "
               "No lo edites a mano.\n")
         print("Mínimos de WCAG 2.2 AA: 4,5:1 para texto normal y 3:1 para texto grande "
               "y para componentes de la interfaz (bordes, iconos, foco). "
-              "«Peor fondo» compone el cristal sobre negro (Día) o blanco (Noche).\n")
+              "«Peor fondo» compone el cristal sobre negro (Día) o blanco (Noche). "
+              "Luz pura, el perfil de alto contraste, sube los mínimos a 7:1 para texto "
+              "y a 4,5:1 para texto grande y componentes.\n")
         print("| Tema | Perfil | Tokens | Pares | Fallos | Peor margen |")
         print("|---|---|---:|---:|---:|---|")
         for (theme, profile), rows in results.items():

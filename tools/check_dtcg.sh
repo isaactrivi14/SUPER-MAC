@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Validate the Áurea tokens with Terrazzo, a DTCG parser independent of our own
-# checker. It checks the four combinations the system uses: core + theme, with and
-# without the Esencial profile.
+# checker. It checks the six combinations the system uses: core + theme, alone, with
+# the Esencial profile and with the theme's Luz pura (high-contrast) profile.
 #
 # Requires Node.js 20 or newer; npx downloads @terrazzo/cli the first time.
 # Usage (from the repository root): tools/check_dtcg.sh
@@ -17,7 +17,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 status=0
-for combo in "dia" "noche" "dia esencial" "noche esencial"; do
+for combo in "dia" "noche" "dia esencial" "noche esencial" "dia luz-pura-dia" "noche luz-pura-noche"; do
   files="\"$tokens/core.tokens.json\""
   for name in $combo; do
     files+=", \"$tokens/$name.tokens.json\""

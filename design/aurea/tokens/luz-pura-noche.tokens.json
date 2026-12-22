@@ -1,0 +1,287 @@
+{
+  "$description": "Perfil Luz pura (alto contraste) para Noche. También aplica «Reducir transparencia»: superficies opacas, texto a 7:1 y texto grande y componentes a 4,5:1. Se combina encima de core y de noche.tokens.json. Los colores derivados conservan el tono y solo cambian de claridad (tools/derive_luz_pura.py).",
+  "color": {
+    "surface": {
+      "glass": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
+      "glass-thick": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
+      "veil": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      }
+    },
+    "accent": {
+      "base": {
+        "$value": "{color.accent-option.celeste.base}"
+      },
+      "fill": {
+        "$value": "{color.accent-option.celeste.fill}"
+      },
+      "fill-hover": {
+        "$value": "{color.accent-option.celeste.fill-hover}"
+      },
+      "fill-pressed": {
+        "$value": "{color.accent-option.celeste.fill-pressed}"
+      },
+      "subtle": {
+        "$value": "{color.accent-option.celeste.subtle}"
+      }
+    },
+    "text": {
+      "link": {
+        "$value": "{color.accent-option.celeste.text}"
+      },
+      "secondary": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7765,
+            0.7765,
+            0.8431
+          ],
+          "hex": "#c6c6d7"
+        },
+        "$description": "Derivado para 7:1 desde #B9B4CC"
+      }
+    },
+    "focus": {
+      "ring": {
+        "$value": "{color.accent-option.celeste.base}"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.4314,
+            0.4627,
+            0.6
+          ],
+          "hex": "#6e7699"
+        },
+        "$description": "Separadores visibles: el borde de controles estándar"
+      },
+      "control": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.502,
+            0.5137,
+            0.651
+          ],
+          "hex": "#8083a6"
+        },
+        "$description": "Derivado para 4,5:1 desde #6E7699"
+      }
+    },
+    "state": {
+      "error": {
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.5137,
+              0.5451
+            ],
+            "hex": "#ff838b"
+          },
+          "$description": "Derivado para 7:1 desde #FF7A85"
+        }
+      }
+    },
+    "prism": {
+      "video": {
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.5176,
+              0.5098
+            ],
+            "hex": "#ff8482"
+          },
+          "$description": "Derivado para 7:1 desde #FF6B5E"
+        }
+      },
+      "musica": {
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6941,
+              0.6,
+              1.0
+            ],
+            "hex": "#b199ff"
+          },
+          "$description": "Derivado para 7:1 desde #9D7BFF"
+        }
+      },
+      "codigo": {
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4392,
+              0.6706,
+              1.0
+            ],
+            "hex": "#70abff"
+          },
+          "$description": "Derivado para 7:1 desde #3D8BFF"
+        }
+      },
+      "contenido": {
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4941,
+              0.702
+            ],
+            "hex": "#ff7eb3"
+          },
+          "$description": "Derivado para 7:1 desde #FF6FAE"
+        }
+      }
+    },
+    "window-control": {
+      "close": {
+        "glyph": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3843,
+              0.0392,
+              0.0824
+            ],
+            "hex": "#620a15"
+          },
+          "$description": "Derivado para 4,5:1 desde #740A17"
+        }
+      },
+      "inactive": {
+        "ring": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.502,
+              0.5137,
+              0.651
+            ],
+            "hex": "#8083a6"
+          },
+          "$description": "Derivado para 4,5:1 desde #6E7699"
+        }
+      }
+    },
+    "accent-option": {
+      "violeta": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.6588,
+              1.0
+            ],
+            "hex": "#bda8ff"
+          },
+          "$description": "Derivado para 7:1 desde #B9A2FF"
+        },
+        "fill-hover": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8118,
+              0.7451,
+              1.0
+            ],
+            "hex": "#cfbeff"
+          },
+          "$description": "Derivado para 7:1 desde #CBB8FF"
+        },
+        "fill-pressed": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6667,
+              0.5647,
+              0.9608
+            ],
+            "hex": "#aa90f5"
+          },
+          "$description": "Derivado para 7:1 desde #A68CF5"
+        },
+        "base": {
+          "$value": "{color.accent-option.violeta.fill}"
+        },
+        "text": {
+          "$value": "{color.accent-option.violeta.fill}"
+        }
+      }
+    }
+  },
+  "material": {
+    "glass": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "glass-thick": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "veil": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    }
+  },
+  "border-width": {
+    "focus": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "Anillo de foco más grueso"
+    }
+  }
+}

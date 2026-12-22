@@ -112,6 +112,21 @@ class CheckContrastTest(unittest.TestCase):
         self.edit("tokens/dia.tokens.json", change)
         self.assert_reports(1, "FAIL")
 
+    def test_luz_pura_raises_the_minimums(self) -> None:
+        # The standard secondary text passes 4.5:1 but not the 7:1 that Luz pura asks for.
+        def change(t: dict) -> None:
+            t["color"]["text"]["secondary"]["$value"] = "{palette.dia.tinta-suave}"
+
+        self.edit("tokens/luz-pura-dia.tokens.json", change)
+        self.assert_reports(1, "(min 7.0)")
+
+    def test_profile_cannot_add_tokens(self) -> None:
+        def change(t: dict) -> None:
+            t["color"]["text"]["brand-new"] = {"$value": "{palette.dia.tinta}"}
+
+        self.edit("tokens/luz-pura-noche.tokens.json", change)
+        self.assert_reports(2, "adds tokens that core and the theme do not define: color.text.brand-new")
+
     def test_token_missing_from_one_theme(self) -> None:
         def change(t: dict) -> None:
             del t["color"]["overlay"]["scrim"]
