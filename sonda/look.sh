@@ -18,6 +18,9 @@ section plasma-setup
 rpm -ql plasma-setup | grep -vE 'locale|LC_MESSAGES' | head -80
 rpm -q --changelog plasma-setup | head -12
 for f in $(rpm -ql plasma-setup | grep -vE 'LC_MESSAGES'); do [ -f "$f" ] && grep -aoE 'wallpapers/[A-Za-z0-9_.-]+/contents/[a-z_]+/|[0-9]{4}x[0-9]{4}\.[a-z]{3,4}|Plasma Desktop|Fedora[A-Za-z ]{0,20}' "$f" | sort | uniq -c | sed "s|^|$f: |"; done
+section texts of the first-boot wizard and of the login screen
+command -v python3 strings lsinitrd cpio plymouth-set-default-theme
+python3 -I /sonda/texts.py
 section plymouth
 rpm -qa 'plymouth*' | sort
 show /etc/plymouth/plymouthd.conf /usr/share/plymouth/plymouthd.defaults
@@ -42,6 +45,8 @@ ls /etc/xdg /usr/share/kde-settings/kde-profile/default/xdg /usr/share/kde-setti
 show /etc/xdg/kdeglobals /etc/xdg/kwinrc /etc/xdg/plasmarc /etc/xdg/ksplashrc /etc/xdg/kcm-about-distrorc /etc/xdg/kscreenlockerrc /etc/xdg/plasma-welcomerc /etc/xdg/plasma-org.kde.plasma.desktop-appletsrc
 for f in /usr/share/kde-settings/kde-profile/default/xdg/*; do show "$f"; done
 section disks
+show /usr/lib/ostree/prepare-root.conf /usr/lib/udev/rules.d/80-udisks2.rules
+find /etc/skel -print
 ls /usr/lib/udev/rules.d | grep -iE 'udisks|ostree|lucius'; find /etc/skel -type f | head
 section containers
 show /etc/containers/storage.conf /usr/share/containers/storage.conf
