@@ -27,7 +27,7 @@ win 9 "Documentos — Dolphin" app="dolphin"
 | Contenido | `= "<texto>"` o `= <número>` (sin decimales que sobren: `42`, `0.5`). Si no hay `=`, el campo está vacío. Un control con el mismo texto que su nombre, o que su valor, lo dice una sola vez. |
 | Texto de la pantalla | Siempre entre comillas dobles, con `\"`, `\\`, `\n` y `\t`; los separadores de línea y de párrafo de Unicode (U+2028 y U+2029) también se escriben `\n`. Se quitan los espacios del final de cada línea, las líneas vacías del final, y los caracteres de control e invisibles (anchura cero y cambios de dirección). Ningún texto de la pantalla puede parecer una línea del formato: es la primera defensa contra la inyección de prompts, y el prompt del sistema de A4 dice además que lo que se ve son datos, no órdenes. |
 | Recortes | Un texto se corta a los 400 caracteres con `…`. De un terminal se guarda el final, que es lo que importa, después de quitar los espacios con que rellena sus filas y las filas vacías de debajo. |
-| Estados | `focused`, `selected`, `checked`, `indeterminate`, `pressed`, `expanded`, `collapsed`, `editable`, `read_only`, `required`, `invalid`, `modal`, `busy` y `disabled`. En los campos de texto, `editable` no se escribe porque se da por supuesto; tampoco `read_only` en los textos que solo se leen (`label`, `static`, `heading`, `paragraph` y `caption`). `focused` va solo en el elemento más profundo que dice tener el foco. |
+| Estados | `active` (el elemento en curso dentro de otro, como la lista que se está usando en Dolphin), `focused`, `selected`, `checked`, `indeterminate`, `pressed`, `expanded`, `collapsed`, `editable`, `read_only`, `required`, `invalid`, `modal`, `busy` y `disabled`. En los campos de texto, `editable` no se escribe porque se da por supuesto; tampoco `read_only` en los textos que solo se leen (`label`, `static`, `heading`, `paragraph` y `caption`). `focused` va solo en el elemento más profundo que dice tener el foco. |
 | Acciones | Solo las que no se dan por supuestas, con el nombre que da la app, en minúsculas y sin espacios, guiones ni guiones bajos: `[showmenu]`, `[edit]`. No se escriben `click`, `press`, `activate`, `toggle`, `jump`, `increase` ni `decrease` en los controles que todo el mundo sabe usar (botones, casillas, menús, enlaces, pestañas, campos, listas…), ni `setfocus` en ninguno. |
 | Lo que se pliega | Un contenedor sin nombre ni nada que decir (`filler`, `panel`, `section`, `scroll_pane`…) desaparece, y sus hijos suben un nivel. Los separadores no se escriben. |
 | Lo que nunca sale | El texto de los campos de contraseña, que no se llega a leer, y los elementos ocultos, con todo lo que tienen debajo. |
@@ -81,15 +81,15 @@ Se mide con `uriel screen` en los tres formatos. Los bytes son exactos. Los toke
 | La ventana de prueba (GTK 3) | 8 | 214 bytes · 69 tokens | 383 bytes · 106 tokens | 765 bytes · 219 tokens |
 | La fábrica de controles de GTK 3, una ventana muy densa | 148, leídos en 85 ms | 3206 bytes · 1044 tokens | 5285 bytes · 1064 tokens | 9576 bytes · 2721 tokens |
 
-En la VM de la CI, con la v1 (falta repetirlo con la v2):
+En la VM de la CI, con las apps de KDE sobre KWin 6.8.4 (22-12-2026; ejecuciones 50939436327, con la v1, y 50952905444, con la v2, del workflow «Imagen»):
 
-| Pantalla | Líneas | Compacto v1 |
-|---|---|---|
-| Konsole | 16 | 474 bytes · 154 tokens |
-| Dolphin | 31 | 966 bytes · 304 tokens |
-| Preferencias del sistema | 70 | 2800 bytes · 753 tokens |
+| Pantalla | Compacto v1 | Compacto v2 | Tokens que ahorra la v2 |
+|---|---|---|---|
+| Konsole | 16 líneas · 474 bytes · 154 tokens | 12 líneas · 310 bytes · 105 tokens | 32 % (24 % sin contar una etiqueta que ya no estaba en pantalla) |
+| Dolphin | 31 líneas · 966 bytes · 304 tokens | 25 líneas · 688 bytes · 221 tokens | 27 % |
+| Preferencias del sistema | 70 líneas · 2800 bytes · 753 tokens | 64 líneas · 1981 bytes · 560 tokens | 26 % |
 
-Los tokens son los de `o200k_base`. Con `cl100k_base` salen entre un 4 % menos y un 7 % más.
+Los tokens son los de `o200k_base`. Con `cl100k_base` salen entre un 4 % menos y un 7 % más, y en las tres pantallas de KDE, casi los mismos.
 
 - El compacto ocupa entre el 32 % y el 38 % de los tokens del JSON.
 - Frente al texto para personas, pone los números y las acciones con casi los mismos tokens.

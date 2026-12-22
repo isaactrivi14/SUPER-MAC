@@ -30,11 +30,46 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 | Paso | Qué | Esfuerzo recomendado | Estado |
 |---|---|---|---|
 | A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | ✅ 21-12-2026 |
-| A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | En curso: la v1 se probó en la VM; la [v2](FORMATO-PANTALLA.md) corrige lo que se vio y falta medirla allí |
+| A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | ✅ 22-12-2026: [formato v2](FORMATO-PANTALLA.md), medido en la VM con tres apps de KDE |
 | A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | Pendiente |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | Pendiente |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
 | Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | Pendiente |
+
+### A2.1 y A2.2 · Leer la pantalla y contarla con pocos tokens — 22-12-2026
+
+Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe como texto corto para el modelo. Todavía no se actualiza sola (A2.4), no sabe en qué píxel está cada cosa (A2.3) y `uriel ask` aún no la usa (el cierre de la fase).
+
+- **Qué cambió:**
+  - `services/uriel-screen`, nuevo: el lector AT-SPI con proxies propios de zbus 6 (`atspi.rs`), el [formato compacto v2](FORMATO-PANTALLA.md) (`compact.rs`) y las tablas de roles y estados, generadas con `gen_tables.py`.
+  - `urield`: enciende la accesibilidad de la sesión al arrancar y lee la pantalla cuando se le pide. Su registro solo guarda cuentas y tiempos, nunca textos.
+  - `uriel screen`, con tres salidas: para personas, `--compact` y `--json`.
+  - `services/tests/atspi.sh` y `atspi-app.py`: la prueba con una ventana de GTK 3 de contenido conocido.
+  - `tests/vm/uriel-checks.sh`: Konsole, Dolphin y Preferencias del sistema dentro de un KWin virtual, en la VM de la CI.
+  - En `ia/`, la suite sintética del laboratorio usa el mismo formato, y un test compara los dos escritores.
+- **Cómo probarlo:**
+
+  | Dónde | Orden | Qué deberías ver |
+  |---|---|---|
+  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 18 tests |
+  | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 21 líneas `ATSPI … ok` y `ATSPI: todo bien` |
+  | GitHub Actions | Workflow «Imagen», paso «Prueba de arranque en máquina virtual» | `Uriel: 21 de 21 comprobaciones bien` y, en el registro, las tres pantallas en el formato compacto |
+  | LUCIUS | `uriel screen` y `uriel screen --compact` | La ventana que tengas delante, como lista de elementos |
+
+- **Resultados:**
+  - A2.1: Imagen 50931792281 (commit `6199e4a`), en verde: 20 de 20 comprobaciones en la VM. `uriel screen` lee Konsole a través de KWin 6.8.4.
+  - A2.2, formato v1: Imagen 50939436327 y Comprobaciones 50939436463 (commit `a44cbcb`), en verde. Las tres pantallas de KDE enseñaron cuatro cosas que gastaban tokens o perdían texto.
+  - A2.2, formato v2, que las corrige: Imagen 50952905444 y Comprobaciones 50952905454 (commit `03f9a15`), en verde: **21 de 21 comprobaciones** en la VM.
+- **Métricas:**
+  - Lo que ocupa cada pantalla en tokens (`o200k_base`), de la v1 a la v2: Konsole, de 154 a 105; Dolphin, de 304 a 221; Preferencias del sistema, de 753 a 560. Es entre un 26 % y un 32 % menos ([tabla](FORMATO-PANTALLA.md#lo-que-ocupa)).
+  - Lo que se tarda en leerlas en la VM de la CI, con 2 CPU y sin GPU: la primera lectura de Konsole, 300 ms, y las siguientes, de 35 a 83 ms, con alguna de 295 ms mientras la app terminaba de abrirse; Dolphin, de 17 a 68 ms; Preferencias del sistema, con 92 elementos, 39 ms.
+- **Limitaciones:**
+  - Una ventana con varias vistas puede tener dos elementos `focused`: pasa en Dolphin, con la lista de archivos y el panel de lugares.
+  - Preferencias del sistema abre dos ventanas auxiliares sin título, que salen como `win … "" filler`. Gastan 22 tokens entre las dos y no molestan; se decide en A2.3, cuando KWin diga cuáles son ventanas de verdad.
+  - No está comprobado si los nombres de las acciones cambian con el escritorio en español: la VM habla inglés.
+  - Las apps que no publican su árbol de accesibilidad, como muchos juegos, no se ven. Para eso son las capturas de A2.5.
+  - Los tokens son de un vocabulario de referencia. Los de Qwen y Gemma los medirá el laboratorio (K2).
+- **Siguiente paso:** A2.3, la geometría de las ventanas con un script de KWin. Esfuerzo recomendado: **high**.
 
 ## A1 · Modelo local, `uriel ask` y `uriel bench` — 21-12-2026
 
