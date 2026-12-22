@@ -5,6 +5,7 @@
 //! with `Ask`, then calls `Next` until the answer is done: each call returns
 //! the text that arrived since the last one, or waits a few seconds for more.
 //! Answers are never broadcast: only the program that asked can read them.
+//! `Screen` reads what is on the screen through the accessibility tree (A2).
 
 use std::collections::HashMap;
 use std::io::IsTerminal;
@@ -47,6 +48,8 @@ struct Request {
 
 struct Shared {
     engine: tokio::sync::Mutex<Arc<Engine>>,
+    /// The connection to the accessibility bus, opened on the first reading.
+    screen: tokio::sync::Mutex<Option<uriel_screen::Reader>>,
     requests: Mutex<HashMap<u64, Request>>,
     next_id: AtomicU64,
     metrics: Option<PathBuf>,
@@ -273,6 +276,61 @@ impl Service {
         Ok(())
     }
 
+    /// What is on the screen, as JSON: the open windows and the tree of the
+    /// active one, with at most `max_nodes` elements. The text never goes to
+    /// the log.
+    async fn screen(
+        &self,
+        max_nodes: u32,
+        #[zbus(connection)] connection: &zbus::Connection,
+    ) -> fdo::Result<String> {
+        let limits = uriel_screen::Limits {
+            max_nodes: max_nodes.clamp(1, 5000),
+            ..uriel_screen::Limits::default()
+        };
+        let enabled_now = uriel_screen::ensure_enabled(connection)
+            .await
+            .map_err(|err| fdo::Error::Failed(err.to_string()))?;
+        let mut reader = self.shared.screen.lock().await;
+        let mut last_error = None;
+        // A cached connection can be stale (the accessibility bus restarted):
+        // the second attempt opens a new one.
+        for _ in 0..2 {
+            if reader.is_none() {
+                match uriel_screen::Reader::connect(connection, &limits).await {
+                    Ok(new) => *reader = Some(new),
+                    Err(err) => return Err(fdo::Error::Failed(err.to_string())),
+                }
+            }
+            let Some(current) = reader.as_ref() else {
+                continue;
+            };
+            match current.snapshot(&limits).await {
+                Ok(mut snapshot) => {
+                    snapshot.enabled_now = enabled_now;
+                    tracing::info!(
+                        windows = snapshot.windows.len(),
+                        nodes = snapshot.nodes,
+                        truncated = snapshot.truncated,
+                        unresponsive = snapshot.unresponsive,
+                        elapsed_ms = snapshot.elapsed_ms,
+                        "screen read"
+                    );
+                    return serde_json::to_string(&snapshot)
+                        .map_err(|err| fdo::Error::Failed(err.to_string()));
+                }
+                Err(err) => {
+                    tracing::warn!("reading the screen failed: {err}");
+                    last_error = Some(err.to_string());
+                    *reader = None;
+                }
+            }
+        }
+        Err(fdo::Error::Failed(
+            last_error.unwrap_or_else(|| "no pude leer la pantalla".into()),
+        ))
+    }
+
     /// The version, the providers and the questions in progress, as JSON.
     async fn status(&self) -> fdo::Result<String> {
         let engine = self.shared.engine().await.map_err(fdo::Error::Failed)?;
@@ -330,6 +388,7 @@ async fn main() -> ExitCode {
     let engine = Arc::new(Engine::new(config).await);
     let shared = Arc::new(Shared {
         engine: tokio::sync::Mutex::new(engine.clone()),
+        screen: tokio::sync::Mutex::new(None),
         requests: Mutex::new(HashMap::new()),
         next_id: AtomicU64::new(1),
         metrics: metrics::default_path(),
@@ -357,6 +416,17 @@ async fn main() -> ExitCode {
         "urield ready on {}",
         bus::NAME
     );
+
+    // Uriel sees the screen through the accessibility tree, which Qt
+    // applications only publish while it is on.
+    let session = _connection.clone();
+    tokio::spawn(async move {
+        match uriel_screen::ensure_enabled(&session).await {
+            Ok(true) => tracing::info!("accessibility of the session turned on"),
+            Ok(false) => {}
+            Err(err) => tracing::warn!("{err}"),
+        }
+    });
 
     if warm_up {
         tokio::spawn(async move {

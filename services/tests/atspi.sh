@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Test of `uriel screen` on a real accessibility tree (phase A2): a private
+# session bus, a virtual X display, at-spi2-core and a GTK 3 window with known
+# content (tests/atspi-app.py), read through urield. Needs dbus-run-session,
+# Xvfb, at-spi2-core, GTK 3 and PyGObject; no desktop, no network. When the
+# default python3 cannot import gi, URIEL_TEST_PYTHON names one that can.
+#
+#   cargo build && tests/atspi.sh
+#   URIEL_BIN_DIR=target/release tests/atspi.sh
+set -euo pipefail
+
+services=$(cd "$(dirname "$0")/.." && pwd)
+bin=${URIEL_BIN_DIR:-$services/target/debug}
+
+gtk_python() {
+  local candidate
+  for candidate in "${URIEL_TEST_PYTHON:-}" python3 python3.13 python3.12 python3.11 /usr/bin/python3; do
+    if [[ -n $candidate ]] && command -v "$candidate" >/dev/null &&
+      "$candidate" -c 'import gi; gi.require_version("Gtk", "3.0"); from gi.repository import Gtk' 2>/dev/null; then
+      echo "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if [[ -z ${URIEL_ATSPI_BUS:-} ]]; then
+  for tool in dbus-run-session Xvfb busctl python3; do
+    command -v "$tool" >/dev/null || { echo "atspi.sh: falta $tool" >&2; exit 2; }
+  done
+  for binary in urield uriel; do
+    [[ -x $bin/$binary ]] || { echo "atspi.sh: falta $bin/$binary; compila antes con cargo build" >&2; exit 2; }
+  done
+  python=$(gtk_python) || { echo "atspi.sh: ningún python3 puede cargar GTK 3 con PyGObject (URIEL_TEST_PYTHON)" >&2; exit 2; }
+  exec env URIEL_ATSPI_BUS=1 URIEL_BIN_DIR="$bin" URIEL_TEST_PYTHON="$python" dbus-run-session -- "$0" "$@"
+fi
+
+work=$(mktemp -d)
+pids=()
+cleanup() {
+  local pid
+  for pid in "${pids[@]}"; do
+    kill "$pid" 2>/dev/null || true
+  done
+  wait 2>/dev/null || true
+  rm -rf "$work"
+}
+trap cleanup EXIT
+
+export HOME=$work/home XDG_CONFIG_HOME=$work/config XDG_STATE_HOME=$work/state
+mkdir -p "$HOME" "$XDG_CONFIG_HOME/uriel"
+printf 'cascade = ["mock"]\n[local]\nwarmup = false\n' >"$XDG_CONFIG_HOME/uriel/uriel.toml"
+failures=0
+
+check() {
+  local name=$1
+  shift
+  if "$@"; then
+    echo "ATSPI $name ok"
+  else
+    echo "ATSPI $name fail"
+    failures=$((failures + 1))
+  fi
+}
+
+# Runs uriel: its exit code in $code, its output in $work/out, its errors in $work/err.
+run() {
+  set +e
+  "$bin/uriel" "$@" >"$work/out" 2>"$work/err"
+  code=$?
+  set -e
+}
+
+# Exits 0 when the snapshot on stdin has a node with these fields: role=…,
+# name=…, text=…, value=…, state=… (in its states) or action=….
+has_node() {
+  python3 -c '
+import json, sys
+want = dict(arg.split("=", 1) for arg in sys.argv[1:])
+def match(node):
+    for key, value in want.items():
+        if key == "state":
+            if value not in node.get("states", []): return False
+        elif key == "action":
+            if value not in node.get("actions", []): return False
+        elif key == "value":
+            if node.get("value") != float(value): return False
+        elif node.get(key) != value:
+            return False
+    return True
+def walk(node):
+    return match(node) or any(walk(child) for child in node.get("children", []))
+snapshot = json.load(sys.stdin)
+sys.exit(0 if snapshot.get("active") and walk(snapshot["active"]) else 1)' "$@"
+}
+
+field() {
+  python3 -c 'import json,sys; v=json.load(sys.stdin)
+for k in sys.argv[1].split("."): v=v[int(k)] if k.isdigit() else v[k]
+print(v if not isinstance(v,(dict,list,bool)) else json.dumps(v))' "$1"
+}
+
+Xvfb -displayfd 3 -screen 0 1280x800x24 -nolisten tcp 3>"$work/display" 2>"$work/xvfb.log" &
+pids+=($!)
+for _ in $(seq 50); do
+  [[ -s $work/display ]] && break
+  sleep 0.1
+done
+DISPLAY=:$(cat "$work/display")
+export DISPLAY
+
+URIEL_LOG=debug "$bin/urield" 2>"$work/urield.log" &
+pids+=($!)
+"$URIEL_TEST_PYTHON" "$services/tests/atspi-app.py" 2>"$work/app.log" &
+pids+=($!)
+
+# The window takes a moment to reach the registry.
+for _ in $(seq 100); do
+  run screen --json
+  if [[ $code == 0 ]] && has_node role=frame name="Prueba de Uriel" <"$work/out"; then
+    break
+  fi
+  sleep 0.1
+done
+cp "$work/out" "$work/snapshot.json"
+snapshot=$work/snapshot.json
+
+check window test "$(field windows.0.title <"$snapshot")/$(field windows.0.active <"$snapshot")" = "Prueba de Uriel/true"
+check label has_node role=label name="Hola desde LUCIUS" <"$snapshot"
+check entry has_node role=text text="texto visible" state=editable <"$snapshot"
+check password-field has_node role=password_text name="Contraseña" <"$snapshot"
+check password-never-read bash -c '! grep -q "secreto-123" "$1"' _ "$snapshot"
+check hidden-left-out bash -c '! grep -q "No debería verse" "$1"' _ "$snapshot"
+check check-box has_node role=check_box name=Recordarme state=checked <"$snapshot"
+check spin-button has_node role=spin_button value=42 <"$snapshot"
+check button has_node role=push_button name=Aceptar action=click <"$snapshot"
+elapsed=$(field elapsed_ms <"$snapshot")
+check fast test "$elapsed" -lt 500
+echo "ATSPI info: $(field nodes <"$snapshot") elementos en $elapsed ms"
+
+run screen
+check text-render grep -qF '* «Prueba de Uriel» — atspi-app.py (activa)' "$work/out"
+check text-password grep -qF 'password_text «Contraseña» (texto oculto)' "$work/out"
+
+run screen --json --max 3
+check limits test "$code/$(field nodes <"$work/out")/$(field truncated <"$work/out")" = "0/3/true"
+
+check enabled-true grep -q '^b true$' <<<"$(busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled)"
+check no-text-in-log bash -c '! grep -qE "texto visible|Hola desde LUCIUS|Recordarme" "$1"' _ "$work/urield.log"
+
+if ((failures > 0)); then
+  echo "--- urield.log"
+  tail -n 20 "$work/urield.log"
+  echo "--- app.log"
+  tail -n 5 "$work/app.log"
+  echo "--- snapshot"
+  head -c 3000 "$snapshot"
+  echo
+  echo "ATSPI: $failures fallos"
+  exit 1
+fi
+echo "ATSPI: todo bien"
