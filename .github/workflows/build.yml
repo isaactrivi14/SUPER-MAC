@@ -16,9 +16,10 @@ on:
       - "**.md"
       - "docs/**"
       - "prompts/**"
-      - "design/aurea/preview/**"
-      - "design/aurea/preview.html"
-      - "design/aurea/v1/**"
+      # The image does not use the design or the theme yet. When the theme
+      # generator puts them in it, list here only the parts it leaves out.
+      - "design/**"
+      - "theme/**"
       - "tools/aurea3d.py"
       - "ia/**"
       - "LICENSES/**"
@@ -28,9 +29,10 @@ on:
       - "**.md"
       - "docs/**"
       - "prompts/**"
-      - "design/aurea/preview/**"
-      - "design/aurea/preview.html"
-      - "design/aurea/v1/**"
+      # The image does not use the design or the theme yet. When the theme
+      # generator puts them in it, list here only the parts it leaves out.
+      - "design/**"
+      - "theme/**"
       - "tools/aurea3d.py"
       - "ia/**"
       - "LICENSES/**"
