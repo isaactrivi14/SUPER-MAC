@@ -42,6 +42,9 @@ const MAX_ACTIONS: i32 = 8;
 const MAX_ACTION_NAME: usize = 32;
 /// Objects remembered for their identifiers; past this, numbering starts over.
 const MAX_IDS: usize = 100_000;
+/// Characters read back from the end of a terminal, at most, to find its last
+/// lines under the blank rows.
+const TAIL_READ: i32 = 65_536;
 
 /// Why the screen could not be read.
 #[derive(Debug)]
@@ -462,21 +465,40 @@ impl Reader {
         if count <= 0 {
             return None;
         }
-        let max = i32::try_from(max).unwrap_or(i32::MAX);
-        let (start, end) = if tail {
-            ((count - max).max(0), count)
+        if tail {
+            return self.last_lines(object, count, max).await;
+        }
+        let end = count.min(i32::try_from(max).unwrap_or(i32::MAX));
+        let text: String = self.call(object, TEXT, "GetText", &(0, end)).await.ok()?;
+        Some(if end < count {
+            format!("{text}…")
         } else {
-            (0, count.min(max))
-        };
-        let text: String = self
-            .call(object, TEXT, "GetText", &(start, end))
-            .await
-            .ok()?;
-        Some(match (start > 0, end < count) {
-            (true, _) => format!("…{text}"),
-            (_, true) => format!("{text}…"),
-            _ => text,
+            text
         })
+    }
+
+    /// The last `max` characters of a terminal. It pads its rows with spaces
+    /// and keeps blank rows under the prompt, so those go first: what is left
+    /// is the end of what it shows. It reads further back while that is not
+    /// enough, up to `TAIL_READ` characters.
+    async fn last_lines(&self, object: &Object, count: i32, max: u32) -> Option<String> {
+        let mut span = i32::try_from(max)
+            .unwrap_or(i32::MAX)
+            .saturating_mul(16)
+            .clamp(1, TAIL_READ);
+        loop {
+            let start = (count - span).max(0);
+            let text: String = self
+                .call(object, TEXT, "GetText", &(start, count))
+                .await
+                .ok()?;
+            let rows = trim_rows(&text);
+            let wanted = rows.chars().count() >= max as usize;
+            if wanted || start == 0 || span >= TAIL_READ {
+                return tail_of(&rows, max, start > 0);
+            }
+            span = span.saturating_mul(4).min(TAIL_READ);
+        }
     }
 
     async fn call<R>(
@@ -545,6 +567,33 @@ fn assemble(arena: Vec<(Node, Option<usize>)>) -> Option<Node> {
 }
 
 /// The fold above pushes children last first; this puts them back in order.
+/// Text without what a terminal pads it with: spaces at the end of its rows
+/// and blank rows at the end.
+fn trim_rows(text: &str) -> String {
+    let text = text.replace(['\u{2028}', '\u{2029}'], "\n");
+    let rows: Vec<&str> = text.lines().map(str::trim_end).collect();
+    let used = rows
+        .iter()
+        .rposition(|row| !row.is_empty())
+        .map_or(0, |last| last + 1);
+    rows[..used].join("\n")
+}
+
+/// The last `max` characters of `rows`, after an ellipsis when something
+/// before them is left out; nothing when there is nothing to read.
+fn tail_of(rows: &str, max: u32, earlier: bool) -> Option<String> {
+    let skip = rows.chars().count().saturating_sub(max as usize);
+    let kept: String = rows.chars().skip(skip).collect();
+    if kept.trim().is_empty() {
+        return None;
+    }
+    Some(if earlier || skip > 0 {
+        format!("…{kept}")
+    } else {
+        kept
+    })
+}
+
 fn reverse_children(node: &mut Node) {
     node.children.reverse();
     for child in &mut node.children {
@@ -605,6 +654,31 @@ mod tests {
         assert_eq!(ids.of(&button), 1);
         // The same path in another application is another object.
         assert_eq!(ids.of(&object(":1.3", "/org/a11y/atspi/accessible/7")), 3);
+    }
+
+    #[test]
+    fn terminal_padding_goes_before_the_cut() {
+        // Konsole in the CI's VM: 110 columns, the prompt on the second row
+        // and blank rows under it.
+        let screen = format!(
+            "{:<110}\n{:<110}\n{}",
+            "$ ls",
+            "tester@lucius:~$",
+            format!("{:110}\n", "").repeat(24)
+        );
+        let rows = trim_rows(&screen);
+        assert_eq!(rows, "$ ls\ntester@lucius:~$");
+        assert_eq!(tail_of(&rows, 400, false).as_deref(), Some(rows.as_str()));
+        assert_eq!(
+            tail_of(&rows, 16, false).as_deref(),
+            Some("…tester@lucius:~$")
+        );
+        assert_eq!(
+            tail_of(&rows, 400, true).as_deref(),
+            Some("…$ ls\ntester@lucius:~$")
+        );
+        assert_eq!(tail_of(&trim_rows(&" \n".repeat(300)), 400, true), None);
+        assert_eq!(trim_rows("uno\u{2028}dos  \r\n\n"), "uno\ndos");
     }
 
     #[test]
