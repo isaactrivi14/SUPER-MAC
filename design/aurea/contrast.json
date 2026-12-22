@@ -1052,6 +1052,116 @@
       "bg": "color.accent-option.oro.subtle",
       "min": 4.5,
       "use": "Acento Oro: texto secundario sobre su fondo suave"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-top",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón (arriba)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón (abajo)"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto principal sobre un botón en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.surface-bottom",
+      "min": 4.5,
+      "use": "Texto secundario sobre un botón"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto principal sobre un pozo en un fondo hundido",
+      "over": "color.background.sunken"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.text.secondary",
+      "bg": "color.control.well",
+      "min": 4.5,
+      "use": "Texto secundario sobre un pozo en un fondo hundido",
+      "over": "color.background.sunken"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.thumb",
+      "min": 4.5,
+      "use": "Texto del segmento elegido"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.control.thumb",
+      "min": 4.5,
+      "use": "Texto del segmento elegido en una superficie elevada",
+      "over": "color.background.raised"
+    },
+    {
+      "fg": "color.accent.base",
+      "bg": "color.surface.veil",
+      "min": 3.0,
+      "use": "Icono de acento sobre Velo, peor fondo",
+      "over": "worst"
+    },
+    {
+      "fg": "color.control.on-knob",
+      "bg": "color.control.knob",
+      "min": 3.0,
+      "use": "Icono sobre el relleno de un deslizador del Centro de control"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino"
+    },
+    {
+      "fg": "color.text.primary",
+      "bg": "color.surface.glass-thin",
+      "min": 4.5,
+      "use": "Texto principal sobre cristal fino, peor fondo (Cénit, Nimbo y widgets)",
+      "over": "worst"
+    },
+    {
+      "fg": "color.focus.ring",
+      "bg": "color.surface.glass-thin",
+      "min": 3.0,
+      "use": "Anillo de foco sobre cristal fino"
     }
   ]
 }

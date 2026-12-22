@@ -30,6 +30,19 @@
         },
         "$description": "Cristal: Bóveda al 72 %, con desenfoque"
       },
+      "glass-thin": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
+          "alpha": 0.65,
+          "hex": "#151b3a"
+        },
+        "$description": "Cristal fino: Bóveda al 65 %, con desenfoque. Solo texto principal"
+      },
       "glass-thick": {
         "$value": {
           "colorSpace": "srgb",
@@ -103,7 +116,7 @@
         "$description": "Controles desactivados; WCAG no exige contraste"
       },
       "on-accent": {
-        "$value": "{palette.noche.medianoche}",
+        "$value": "{palette.dia.nube}",
         "$description": "Texto sobre accent.fill"
       },
       "link": {
@@ -117,17 +130,17 @@
     "accent": {
       "base": {
         "$value": "{palette.acento.celeste.noche}",
-        "$description": "Indicadores, interruptores activos y selección"
+        "$description": "Iconos e indicadores de acento"
       },
       "fill": {
-        "$value": "{palette.acento.celeste.noche}",
+        "$value": "{palette.acento.celeste.noche-relleno}",
         "$description": "Botón principal y elemento seleccionado"
       },
       "fill-hover": {
-        "$value": "{palette.acento.celeste.noche-encima}"
+        "$value": "{palette.acento.celeste.noche-relleno-encima}"
       },
       "fill-pressed": {
-        "$value": "{palette.acento.celeste.noche-pulsado}"
+        "$value": "{palette.acento.celeste.noche-relleno-pulsado}"
       },
       "subtle": {
         "$value": "{palette.acento.celeste.noche-suave}",
@@ -142,19 +155,19 @@
           "$value": "{palette.acento.celeste.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.celeste.noche}"
+          "$value": "{palette.acento.celeste.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.celeste.noche-encima}"
+          "$value": "{palette.acento.celeste.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.celeste.noche-pulsado}"
+          "$value": "{palette.acento.celeste.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.celeste.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.celeste.noche}"
@@ -165,19 +178,19 @@
           "$value": "{palette.acento.rosa.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.rosa.noche}"
+          "$value": "{palette.acento.rosa.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.rosa.noche-encima}"
+          "$value": "{palette.acento.rosa.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.rosa.noche-pulsado}"
+          "$value": "{palette.acento.rosa.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.rosa.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.rosa.noche}"
@@ -188,19 +201,19 @@
           "$value": "{palette.acento.violeta.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.violeta.noche}"
+          "$value": "{palette.acento.violeta.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.violeta.noche-encima}"
+          "$value": "{palette.acento.violeta.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.violeta.noche-pulsado}"
+          "$value": "{palette.acento.violeta.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.violeta.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.violeta.noche}"
@@ -211,19 +224,19 @@
           "$value": "{palette.acento.grafito.noche}"
         },
         "fill": {
-          "$value": "{palette.acento.grafito.noche}"
+          "$value": "{palette.acento.grafito.noche-relleno}"
         },
         "fill-hover": {
-          "$value": "{palette.acento.grafito.noche-encima}"
+          "$value": "{palette.acento.grafito.noche-relleno-encima}"
         },
         "fill-pressed": {
-          "$value": "{palette.acento.grafito.noche-pulsado}"
+          "$value": "{palette.acento.grafito.noche-relleno-pulsado}"
         },
         "subtle": {
           "$value": "{palette.acento.grafito.noche-suave}"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}"
+          "$value": "{palette.dia.nube}"
         },
         "text": {
           "$value": "{palette.acento.grafito.noche}"
@@ -297,10 +310,163 @@
             0.9412,
             0.9804
           ],
-          "alpha": 0.1,
+          "alpha": 0.2,
           "hex": "#eef0fa"
         },
         "$description": "Luz cenital del cristal"
+      },
+      "edge": {
+        "$value": "{color.border.subtle}",
+        "$description": "Contorno de 0,5 px de ventanas, cristal y controles; en Luz pura, el borde de controles"
+      },
+      "glass-rim": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.12,
+          "hex": "#ffffff"
+        },
+        "$description": "Borde de luz de 1 px del cristal"
+      },
+      "glass-reflection": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.06,
+          "hex": "#ffffff"
+        },
+        "$description": "Reflejo de 1 px en el borde inferior del cristal"
+      }
+    },
+    "control": {
+      "$description": "Controles: caras, pozos, pistas y botones de los deslizadores",
+      "surface-top": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.14,
+          "hex": "#eef0fa"
+        },
+        "$description": "Cara de botones, menús desplegables y pasos: arriba"
+      },
+      "surface-bottom": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.1,
+          "hex": "#eef0fa"
+        },
+        "$description": "Cara de botones: abajo"
+      },
+      "highlight": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.12,
+          "hex": "#ffffff"
+        },
+        "$description": "Luz de 0,5 px en el borde superior de los controles"
+      },
+      "sheen-top": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.22,
+          "hex": "#ffffff"
+        },
+        "$description": "Brillo del botón principal: arriba; se apaga antes del texto"
+      },
+      "sheen-bottom": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "alpha": 0.08,
+          "hex": "#000000"
+        },
+        "$description": "Brillo del botón principal: sombra abajo, después del texto"
+      },
+      "well": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.08,
+          "hex": "#eef0fa"
+        },
+        "$description": "Pozo: grupos de la barra de herramientas, controles segmentados, búsqueda y pestañas"
+      },
+      "track": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.16,
+          "hex": "#eef0fa"
+        },
+        "$description": "Pista de interruptores apagados, deslizadores y progreso"
+      },
+      "thumb": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9333,
+            0.9412,
+            0.9804
+          ],
+          "alpha": 0.18,
+          "hex": "#eef0fa"
+        },
+        "$description": "Segmento elegido y pestaña activa"
+      },
+      "knob": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.949,
+            0.9804
+          ],
+          "hex": "#f4f2fa"
+        },
+        "$description": "Botón de interruptores y deslizadores"
+      },
+      "on-knob": {
+        "$value": "{color.background.base}",
+        "$description": "Iconos sobre el relleno claro de los deslizadores del Centro de control"
       }
     },
     "selection": {
@@ -322,11 +488,11 @@
           "$description": "Texto sobre fondos"
         },
         "fill": {
-          "$value": "{palette.estado.exito.claro}",
+          "$value": "{palette.estado.exito.oscuro}",
           "$description": "Relleno de avisos y botones"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}",
+          "$value": "{palette.dia.nube}",
           "$description": "Texto sobre el relleno"
         }
       },
@@ -358,11 +524,11 @@
           "$description": "Texto sobre fondos"
         },
         "fill": {
-          "$value": "{palette.estado.error.claro}",
+          "$value": "{palette.estado.error.fuerte}",
           "$description": "Relleno de avisos y botones"
         },
         "on-fill": {
-          "$value": "{palette.noche.medianoche}",
+          "$value": "{palette.dia.nube}",
           "$description": "Texto sobre el relleno"
         }
       }
@@ -523,7 +689,7 @@
                 0.0,
                 0.0
               ],
-              "alpha": 0.5,
+              "alpha": 0.3,
               "hex": "#000000"
             },
             "offsetX": {
@@ -531,11 +697,100 @@
               "unit": "px"
             },
             "offsetY": {
-              "value": 16,
+              "value": 1,
               "unit": "px"
             },
             "blur": {
-              "value": 48,
+              "value": 2,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.3,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 10,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 24,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          },
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.55,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 40,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 100,
+              "unit": "px"
+            },
+            "spread": {
+              "value": 0,
+              "unit": "px"
+            }
+          }
+        ],
+        "$description": "Ventana con foco: contacto, cercana y lejana"
+      },
+      "inactive": {
+        "$value": [
+          {
+            "color": {
+              "colorSpace": "srgb",
+              "components": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "alpha": 0.25,
+              "hex": "#000000"
+            },
+            "offsetX": {
+              "value": 0,
+              "unit": "px"
+            },
+            "offsetY": {
+              "value": 1,
+              "unit": "px"
+            },
+            "blur": {
+              "value": 2,
               "unit": "px"
             },
             "spread": {
@@ -559,44 +814,11 @@
               "unit": "px"
             },
             "offsetY": {
-              "value": 2,
-              "unit": "px"
-            },
-            "blur": {
-              "value": 6,
-              "unit": "px"
-            },
-            "spread": {
-              "value": 0,
-              "unit": "px"
-            }
-          }
-        ],
-        "$description": "Ventana con foco"
-      },
-      "inactive": {
-        "$value": [
-          {
-            "color": {
-              "colorSpace": "srgb",
-              "components": [
-                0.0,
-                0.0,
-                0.0
-              ],
-              "alpha": 0.3,
-              "hex": "#000000"
-            },
-            "offsetX": {
-              "value": 0,
-              "unit": "px"
-            },
-            "offsetY": {
               "value": 8,
               "unit": "px"
             },
             "blur": {
-              "value": 28,
+              "value": 18,
               "unit": "px"
             },
             "spread": {
@@ -612,7 +834,7 @@
                 0.0,
                 0.0
               ],
-              "alpha": 0.2,
+              "alpha": 0.4,
               "hex": "#000000"
             },
             "offsetX": {
@@ -620,11 +842,11 @@
               "unit": "px"
             },
             "offsetY": {
-              "value": 1,
+              "value": 24,
               "unit": "px"
             },
             "blur": {
-              "value": 3,
+              "value": 60,
               "unit": "px"
             },
             "spread": {
@@ -633,7 +855,7 @@
             }
           }
         ],
-        "$description": "Ventana sin foco"
+        "$description": "Ventana sin foco: la misma forma, más baja y más suave"
       }
     },
     "menu": {
@@ -646,35 +868,7 @@
               0.0,
               0.0
             ],
-            "alpha": 0.4,
-            "hex": "#000000"
-          },
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 12,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 32,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          }
-        },
-        {
-          "color": {
-            "colorSpace": "srgb",
-            "components": [
-              0.0,
-              0.0,
-              0.0
-            ],
-            "alpha": 0.2,
+            "alpha": 0.3,
             "hex": "#000000"
           },
           "offsetX": {
@@ -693,11 +887,7 @@
             "value": 0,
             "unit": "px"
           }
-        }
-      ]
-    },
-    "dock": {
-      "$value": [
+        },
         {
           "color": {
             "colorSpace": "srgb",
@@ -706,7 +896,7 @@
               0.0,
               0.0
             ],
-            "alpha": 0.4,
+            "alpha": 0.35,
             "hex": "#000000"
           },
           "offsetX": {
@@ -718,7 +908,96 @@
             "unit": "px"
           },
           "blur": {
-            "value": 40,
+            "value": 24,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.45,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 30,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 60,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -12,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Menús y ventanas emergentes"
+    },
+    "dock": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.25,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.45,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 18,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 44,
             "unit": "px"
           },
           "spread": {
@@ -761,6 +1040,433 @@
         }
       ],
       "$description": "Botones y campos"
+    },
+    "button": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.3,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0.5,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 1,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.25,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Botones, menús desplegables y pasos"
+    },
+    "button-primary": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.35,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.3,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 6,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -1,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Botón principal"
+    },
+    "toolbar-group": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.25,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.35,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -4,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Grupos de cristal de la barra de herramientas sobre el contenido"
+    },
+    "knob": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.35,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 0.5,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 1,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.3,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 2,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 4,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.2,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 3,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Botón de interruptores y deslizadores"
+    },
+    "sidebar": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.25,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 2,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.4,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 6,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 18,
+            "unit": "px"
+          },
+          "spread": {
+            "value": -6,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Barra lateral flotante de las ventanas"
+    },
+    "panel": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.2,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 1,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 3,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        },
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.4,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 18,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 44,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Widgets, avisos, Centro de control y Lux"
+    },
+    "icon": {
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "alpha": 0.45,
+            "hex": "#000000"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 5,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 8,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ],
+      "$description": "Iconos 3D de Nimbo y del escritorio: una sola capa, para drop-shadow"
     }
   }
 }

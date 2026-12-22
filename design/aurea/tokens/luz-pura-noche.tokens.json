@@ -6,6 +6,10 @@
         "$value": "{color.surface.solid}",
         "$description": "Superficie opaca del mismo tono"
       },
+      "glass-thin": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
+      },
       "glass-thick": {
         "$value": "{color.surface.solid}",
         "$description": "Superficie opaca del mismo tono"
@@ -36,6 +40,9 @@
       "link": {
         "$value": "{color.accent-option.celeste.text}"
       },
+      "on-accent": {
+        "$value": "{palette.noche.medianoche}"
+      },
       "secondary": {
         "$value": {
           "colorSpace": "srgb",
@@ -52,6 +59,147 @@
     "focus": {
       "ring": {
         "$value": "{color.accent-option.celeste.base}"
+      }
+    },
+    "accent-option": {
+      "celeste": {
+        "fill": {
+          "$value": "{palette.acento.celeste.noche}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.celeste.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.celeste.noche-pulsado}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        }
+      },
+      "rosa": {
+        "fill": {
+          "$value": "{palette.acento.rosa.noche}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.rosa.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.rosa.noche-pulsado}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        }
+      },
+      "violeta": {
+        "fill": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7412,
+              0.6588,
+              1.0
+            ],
+            "hex": "#bda8ff"
+          },
+          "$description": "Derivado para 7:1 desde #B9A2FF"
+        },
+        "fill-hover": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8118,
+              0.7451,
+              1.0
+            ],
+            "hex": "#cfbeff"
+          },
+          "$description": "Derivado para 7:1 desde #CBB8FF"
+        },
+        "fill-pressed": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6667,
+              0.5647,
+              0.9608
+            ],
+            "hex": "#aa90f5"
+          },
+          "$description": "Derivado para 7:1 desde #A68CF5"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "base": {
+          "$value": "{color.accent-option.violeta.fill}"
+        },
+        "text": {
+          "$value": "{color.accent-option.violeta.fill}"
+        }
+      },
+      "grafito": {
+        "fill": {
+          "$value": "{palette.acento.grafito.noche}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.grafito.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.grafito.noche-pulsado}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        }
+      },
+      "oro": {
+        "fill": {
+          "$value": "{palette.acento.oro.noche}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.oro.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.oro.noche-pulsado}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        }
+      }
+    },
+    "state": {
+      "success": {
+        "fill": {
+          "$value": "{palette.estado.exito.claro}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        }
+      },
+      "error": {
+        "fill": {
+          "$value": "{palette.estado.error.claro}",
+          "$description": "Tono claro, con texto oscuro"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.5137,
+              0.5451
+            ],
+            "hex": "#ff838b"
+          },
+          "$description": "Derivado para 7:1 desde #FF7A85"
+        }
       }
     },
     "border": {
@@ -78,22 +226,6 @@
           "hex": "#8083a6"
         },
         "$description": "Derivado para 4,5:1 desde #6E7699"
-      }
-    },
-    "state": {
-      "error": {
-        "text": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              1.0,
-              0.5137,
-              0.5451
-            ],
-            "hex": "#ff838b"
-          },
-          "$description": "Derivado para 7:1 desde #FF7A85"
-        }
       }
     },
     "prism": {
@@ -183,56 +315,24 @@
           "$description": "Derivado para 4,5:1 desde #6E7699"
         }
       }
-    },
-    "accent-option": {
-      "violeta": {
-        "fill": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.7412,
-              0.6588,
-              1.0
-            ],
-            "hex": "#bda8ff"
-          },
-          "$description": "Derivado para 7:1 desde #B9A2FF"
-        },
-        "fill-hover": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.8118,
-              0.7451,
-              1.0
-            ],
-            "hex": "#cfbeff"
-          },
-          "$description": "Derivado para 7:1 desde #CBB8FF"
-        },
-        "fill-pressed": {
-          "$value": {
-            "colorSpace": "srgb",
-            "components": [
-              0.6667,
-              0.5647,
-              0.9608
-            ],
-            "hex": "#aa90f5"
-          },
-          "$description": "Derivado para 7:1 desde #A68CF5"
-        },
-        "base": {
-          "$value": "{color.accent-option.violeta.fill}"
-        },
-        "text": {
-          "$value": "{color.accent-option.violeta.fill}"
-        }
-      }
     }
   },
   "material": {
     "glass": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "glass-thin": {
       "blur": {
         "$value": {
           "value": 0,
