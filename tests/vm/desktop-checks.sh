@@ -11,9 +11,11 @@
 #   look dia|noche    what the global theme sets, and what KWin and Plasma use
 #   open NAME...      opens applications (arca, ajustes, terminal, notas) and puts them in place
 #   read NAME...      Uriel reads their windows
+#   places            the side bar of the file manager, that is in front
 #   about             «About this System» says LUCIUS
 #   close             closes them
 #   notify            a notification
+#   lock, unlock      the lock screen
 #   shortcut          Super + U belongs to the bar, which is not running yet
 #   bar STATE         the bar gets to a state (idle, listening, thinking, hidden)
 #   set STATE [LEVEL] asks the bar for a state, with the command that people use
@@ -128,6 +130,11 @@ step_look() {
         echo "icono $icon: $file"
         check "icon-$icon" test "${file#/usr/share/icons/aurea/}" != "$file"
     done
+    echo "Iconos de las aplicaciones y las preferencias que no son de Áurea:"
+    sed -n 's/^Icon=//p' /usr/share/applications/*.desktop | sort -u | while read -r icon; do
+        file=$(kiconfinder6 "$icon" 2> /dev/null)
+        [[ "$file" == /usr/share/icons/aurea/* ]] || echo "  $icon: ${file:-no está}"
+    done
 }
 
 # -------------------------------------------------------------------- the windows
@@ -212,6 +219,17 @@ step_read() {
     done
 }
 
+# The partitions of the system are not a place to go to, and the usual folders are. Without
+# a name, the disk of the system is an empty line of the list.
+step_places() {
+    local text
+    text=$(uriel screen --compact 2> /dev/null)
+    grep -E '^ +[0-9]+ listitem' <<< "$text"
+    check places-usual test "$(grep -cE ' listitem "(Carpeta personal|Descargas|Papelera)"' <<< "$text")" = 3
+    check places-without-the-system test "$(grep -cE ' listitem( "(boot|root)")?$' <<< "$text")" = 0
+    udevadm info --export-db | grep -E '^E: (DEVNAME|ID_FS_LABEL|ID_FS_TYPE|ID_PART_ENTRY_SCHEME|UDISKS_IGNORE)=' | grep -B4 'UDISKS_IGNORE'
+}
+
 window_says() { grep -qF -- "$1" <<< "$(uriel screen --compact 2> /dev/null)"; }
 
 step_about() {
@@ -232,6 +250,20 @@ step_notify() {
     check notification bus call org.freedesktop.Notifications /org/freedesktop/Notifications \
         org.freedesktop.Notifications Notify 'susssasa{sv}i' Arca 0 org.kde.dolphin \
         "Copia terminada" "«Aurora — montaje.mp4» ya está en Entregas." 0 0 15000
+}
+
+lock_screen() { pgrep -u "$UID" -x kscreenlocker_g > /dev/null; }  # the kernel keeps 15 letters
+no_lock_screen() { ! lock_screen; }
+
+step_lock() {
+    bus call org.freedesktop.ScreenSaver /ScreenSaver org.freedesktop.ScreenSaver Lock
+    check lock-screen within 20 lock_screen
+    sleep 3
+}
+
+step_unlock() {
+    loginctl unlock-session "$(loginctl show-user "$UID" --property=Display --value)"
+    check unlock within 20 no_lock_screen
 }
 
 # ------------------------------------------------------------------------- the bar
@@ -286,6 +318,9 @@ step_health() {
     check nothing-restarted test "$restarts" = 0
     failed=$(systemctl --user --failed --no-legend --plain)
     echo "Unidades de usuario fallidas: ${failed:-ninguna}"
+    while read -r unit _; do
+        [[ -n "$unit" ]] && journalctl --user -b --no-pager -o short-monotonic -n 20 -u "$unit"
+    done <<< "$failed"
     check no-failed-user-units test -z "$failed"
     echo "-- Lo que dicen los programas sobre el tema"
     journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40

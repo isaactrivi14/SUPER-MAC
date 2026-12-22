@@ -19,7 +19,9 @@ desktop_tour() {
     shoot lanzador-dia
     keys press esc
 
-    desktop open arca ajustes
+    desktop open arca
+    desktop places
+    desktop open ajustes
     desktop read ajustes
     shoot ventanas-dia
     desktop about
@@ -56,6 +58,9 @@ desktop_tour() {
     desktop close
     desktop notify
     shoot escritorio-noche
+    desktop lock
+    shoot bloqueo
+    desktop unlock
 
     desktop session-check
     desktop health
