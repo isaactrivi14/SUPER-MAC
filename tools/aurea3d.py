@@ -461,7 +461,7 @@ def build_cielo(scene, night=False):
         sky_world(scene, stops=[(0.0, "#0A0A20"), (0.5, "#1C1747"), (1.0, "#0D1030")],
                   sun_dir=(0.3, 1.0, 0.2), sun_color="#3A2E8A", sun_power=4.0, strength=0.7)
         orb_color, orb_strength = "#FFB46E", 9.0
-        ring = glass("Cristal noche", tint="#F1EEFF", roughness=0.02, dispersion=0.6, film=360.0)
+        ring = glass("Cristal noche", tint="#F1EEFF", roughness=0.02, dispersion=0.0, film=360.0)
         core = emissive("Luz de noche", "#FFCB8E", 5.0)
         area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1400, "#8FA2FF")
         area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1600, "#B58BFF")
@@ -473,16 +473,19 @@ def build_cielo(scene, night=False):
         sky_world(scene, stops=[(0.0, "#FFD2C0"), (0.5, "#F4D7F2"), (1.0, "#BFD9FF")],
                   sun_dir=(0.3, 1.0, 0.2), sun_color="#FFE9D2", sun_power=4.0, strength=0.9)
         orb_color, orb_strength = "#FFE2B8", 6.0
-        ring = glass("Cristal alba", tint="#FFFFFF", roughness=0.02, dispersion=0.6, film=320.0)
+        ring = glass("Cristal alba", tint="#FFFFFF", roughness=0.02, dispersion=0.0, film=320.0)
         core = emissive("Luz de alba", "#FFE0B0", 3.0)
         area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1300, "#FFFFFF")
         area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1200, "#FFC3D6")
+    # No dispersion in the skies: Cycles picks a random wavelength for each sample, and at 4K
+    # that leaves coloured noise in the reflections. The thin film gives the iridescence.
     # The hero halo, thick glass with a faint warm core, right of centre.
     halo("Aureola", (0.85, 0.0, 0.2), (math.radians(70), math.radians(-8), math.radians(-22)),
          1.25, 0.2, ring, core, 0.035)
-    # A second, thinner halo crossing it in depth.
-    thin = glass("Cristal fino", tint="#FFFFFF", roughness=0.03, dispersion=0.5, film=280.0)
-    halo("Anillo", (0.6, 0.9, 0.35), (math.radians(52), math.radians(32), math.radians(18)),
+    # A second, thinner halo crossing it in depth: its centre line stays 0.37 away from the
+    # other one, more than their two radii (0.25), so that the glass of both never meets.
+    thin = glass("Cristal fino", tint="#FFFFFF", roughness=0.03, dispersion=0.0, film=280.0)
+    halo("Anillo", (0.8, 1.2, 0.5), (math.radians(52), math.radians(32), math.radians(18)),
          1.65, 0.05, thin)
     camera(scene, (0.0, -6.2, 0.45), (0.35, 0.0, 0.2), lens=42, dof=(6.25, 4.0))
     scene.view_settings.view_transform = "Khronos PBR Neutral"
