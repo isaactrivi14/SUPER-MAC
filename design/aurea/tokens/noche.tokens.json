@@ -1,5 +1,5 @@
 {
-  "$description": "Áurea v0 · tema Noche (oscuro). Mismas rutas en Día y en Noche.",
+  "$description": "Áurea v1 · tema Noche (oscuro). Mismas rutas en Día y en Noche.",
   "color": {
     "$type": "color",
     "background": {
@@ -38,10 +38,23 @@
             0.1059,
             0.2275
           ],
+          "alpha": 0.9,
+          "hex": "#151b3a"
+        },
+        "$description": "Cristal denso: Bóveda al 90 %"
+      },
+      "veil": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0824,
+            0.1059,
+            0.2275
+          ],
           "alpha": 0.86,
           "hex": "#151b3a"
         },
-        "$description": "Cristal denso: Bóveda al 86 %"
+        "$description": "Velo: Bóveda al 86 %, con desenfoque"
       },
       "solid": {
         "$value": "{palette.noche.boveda}",
@@ -94,7 +107,7 @@
         "$description": "Texto sobre accent.fill"
       },
       "link": {
-        "$value": "{palette.celeste.300}"
+        "$value": "{palette.acento.celeste.noche}"
       },
       "gold": {
         "$value": "{palette.oro.noche}",
@@ -103,28 +116,146 @@
     },
     "accent": {
       "base": {
-        "$value": "{palette.celeste.300}",
+        "$value": "{palette.acento.celeste.noche}",
         "$description": "Indicadores, interruptores activos y selección"
       },
       "fill": {
-        "$value": "{palette.celeste.300}",
+        "$value": "{palette.acento.celeste.noche}",
         "$description": "Botón principal y elemento seleccionado"
       },
       "fill-hover": {
-        "$value": "{palette.celeste.200}"
+        "$value": "{palette.acento.celeste.noche-encima}"
       },
       "fill-pressed": {
-        "$value": "{palette.celeste.400}"
+        "$value": "{palette.acento.celeste.noche-pulsado}"
       },
       "subtle": {
-        "$value": "{palette.noche.acento-suave}",
+        "$value": "{palette.acento.celeste.noche-suave}",
         "$description": "Fondo de acento suave"
+      }
+    },
+    "accent-option": {
+      "$type": "color",
+      "$description": "Los cinco acentos que se eligen en Ajustes. color.accent es el elegido; por defecto, Celeste.",
+      "celeste": {
+        "base": {
+          "$value": "{palette.acento.celeste.noche}"
+        },
+        "fill": {
+          "$value": "{palette.acento.celeste.noche}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.celeste.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.celeste.noche-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.celeste.noche-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": "{palette.acento.celeste.noche}"
+        }
+      },
+      "rosa": {
+        "base": {
+          "$value": "{palette.acento.rosa.noche}"
+        },
+        "fill": {
+          "$value": "{palette.acento.rosa.noche}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.rosa.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.rosa.noche-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.rosa.noche-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": "{palette.acento.rosa.noche}"
+        }
+      },
+      "violeta": {
+        "base": {
+          "$value": "{palette.acento.violeta.noche}"
+        },
+        "fill": {
+          "$value": "{palette.acento.violeta.noche}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.violeta.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.violeta.noche-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.violeta.noche-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": "{palette.acento.violeta.noche}"
+        }
+      },
+      "grafito": {
+        "base": {
+          "$value": "{palette.acento.grafito.noche}"
+        },
+        "fill": {
+          "$value": "{palette.acento.grafito.noche}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.grafito.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.grafito.noche-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.grafito.noche-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": "{palette.acento.grafito.noche}"
+        }
+      },
+      "oro": {
+        "base": {
+          "$value": "{palette.acento.oro.noche}"
+        },
+        "fill": {
+          "$value": "{palette.acento.oro.noche}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.oro.noche-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.oro.noche-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.oro.noche-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.noche.medianoche}"
+        },
+        "text": {
+          "$value": "{palette.acento.oro.noche}"
+        }
       }
     },
     "focus": {
       "ring": {
-        "$value": "{palette.celeste.300}",
-        "$description": "Anillo de foco"
+        "$value": "{palette.acento.celeste.noche}"
       },
       "halo": {
         "$value": {
@@ -174,8 +305,7 @@
     },
     "selection": {
       "background": {
-        "$value": "{palette.noche.seleccion}",
-        "$description": "Selección de texto"
+        "$value": "{palette.acento.celeste.noche-suave}"
       },
       "text": {
         "$value": "{palette.noche.tinta-clara}"
@@ -334,10 +464,10 @@
       },
       "maximize": {
         "fill": {
-          "$value": "{palette.celeste.300}"
+          "$value": "{palette.ventana.maximizar.luz}"
         },
         "ring": {
-          "$value": "{palette.celeste.300}"
+          "$value": "{palette.ventana.maximizar.luz}"
         },
         "glyph": {
           "$value": "{palette.ventana.maximizar.glifo}"

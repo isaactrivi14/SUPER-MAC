@@ -9,6 +9,10 @@
       "glass-thick": {
         "$value": "{color.surface.solid}",
         "$description": "Superficie opaca del mismo tono"
+      },
+      "veil": {
+        "$value": "{color.surface.solid}",
+        "$description": "Superficie opaca del mismo tono"
       }
     }
   },
@@ -28,6 +32,20 @@
       }
     },
     "glass-thick": {
+      "blur": {
+        "$value": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "saturation": {
+        "$value": 1
+      },
+      "noise": {
+        "$value": 0
+      }
+    },
+    "veil": {
       "blur": {
         "$value": {
           "value": 0,

@@ -1,5 +1,5 @@
 {
-  "$description": "Áurea v0 · tema Día (claro). Mismas rutas en Día y en Noche.",
+  "$description": "Áurea v1 · tema Día (claro). Mismas rutas en Día y en Noche.",
   "color": {
     "$type": "color",
     "background": {
@@ -25,10 +25,10 @@
             1.0,
             1.0
           ],
-          "alpha": 0.72,
+          "alpha": 0.7,
           "hex": "#ffffff"
         },
-        "$description": "Cristal: Nube al 72 %, con desenfoque"
+        "$description": "Cristal: Nube al 70 %, con desenfoque"
       },
       "glass-thick": {
         "$value": {
@@ -38,10 +38,23 @@
             1.0,
             1.0
           ],
-          "alpha": 0.86,
+          "alpha": 0.88,
           "hex": "#ffffff"
         },
-        "$description": "Cristal denso: Nube al 86 %"
+        "$description": "Cristal denso: Nube al 88 %"
+      },
+      "veil": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "alpha": 0.84,
+          "hex": "#ffffff"
+        },
+        "$description": "Velo: Nube al 84 %, con desenfoque"
       },
       "solid": {
         "$value": "{palette.dia.nube}",
@@ -55,12 +68,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1059,
-            0.102,
-            0.1686
+            0.0863,
+            0.0941,
+            0.1216
           ],
           "alpha": 0.06,
-          "hex": "#1b1a2b"
+          "hex": "#16181f"
         },
         "$description": "Capa al pasar el cursor"
       },
@@ -68,12 +81,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1059,
-            0.102,
-            0.1686
+            0.0863,
+            0.0941,
+            0.1216
           ],
           "alpha": 0.1,
-          "hex": "#1b1a2b"
+          "hex": "#16181f"
         },
         "$description": "Capa al pulsar"
       }
@@ -94,7 +107,7 @@
         "$description": "Texto sobre accent.fill"
       },
       "link": {
-        "$value": "{palette.celeste.700}"
+        "$value": "{palette.acento.celeste.dia}"
       },
       "gold": {
         "$value": "{palette.oro.profundo}",
@@ -103,28 +116,146 @@
     },
     "accent": {
       "base": {
-        "$value": "{palette.celeste.500}",
+        "$value": "{palette.acento.celeste.dia}",
         "$description": "Indicadores, interruptores activos y selección"
       },
       "fill": {
-        "$value": "{palette.celeste.600}",
+        "$value": "{palette.acento.celeste.dia}",
         "$description": "Botón principal y elemento seleccionado"
       },
       "fill-hover": {
-        "$value": "{palette.celeste.700}"
+        "$value": "{palette.acento.celeste.dia-encima}"
       },
       "fill-pressed": {
-        "$value": "{palette.celeste.800}"
+        "$value": "{palette.acento.celeste.dia-pulsado}"
       },
       "subtle": {
-        "$value": "{palette.dia.alba}",
+        "$value": "{palette.acento.celeste.dia-suave}",
         "$description": "Fondo de acento suave"
+      }
+    },
+    "accent-option": {
+      "$type": "color",
+      "$description": "Los cinco acentos que se eligen en Ajustes. color.accent es el elegido; por defecto, Celeste.",
+      "celeste": {
+        "base": {
+          "$value": "{palette.acento.celeste.dia}"
+        },
+        "fill": {
+          "$value": "{palette.acento.celeste.dia}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.celeste.dia-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.celeste.dia-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.celeste.dia-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.dia.nube}"
+        },
+        "text": {
+          "$value": "{palette.acento.celeste.dia}"
+        }
+      },
+      "rosa": {
+        "base": {
+          "$value": "{palette.acento.rosa.dia}"
+        },
+        "fill": {
+          "$value": "{palette.acento.rosa.dia}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.rosa.dia-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.rosa.dia-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.rosa.dia-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.dia.nube}"
+        },
+        "text": {
+          "$value": "{palette.acento.rosa.dia}"
+        }
+      },
+      "violeta": {
+        "base": {
+          "$value": "{palette.acento.violeta.dia}"
+        },
+        "fill": {
+          "$value": "{palette.acento.violeta.dia}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.violeta.dia-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.violeta.dia-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.violeta.dia-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.dia.nube}"
+        },
+        "text": {
+          "$value": "{palette.acento.violeta.dia}"
+        }
+      },
+      "grafito": {
+        "base": {
+          "$value": "{palette.acento.grafito.dia}"
+        },
+        "fill": {
+          "$value": "{palette.acento.grafito.dia}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.grafito.dia-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.grafito.dia-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.grafito.dia-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.dia.nube}"
+        },
+        "text": {
+          "$value": "{palette.acento.grafito.dia}"
+        }
+      },
+      "oro": {
+        "base": {
+          "$value": "{palette.acento.oro.dia}"
+        },
+        "fill": {
+          "$value": "{palette.acento.oro.dia}"
+        },
+        "fill-hover": {
+          "$value": "{palette.acento.oro.dia-encima}"
+        },
+        "fill-pressed": {
+          "$value": "{palette.acento.oro.dia-pulsado}"
+        },
+        "subtle": {
+          "$value": "{palette.acento.oro.dia-suave}"
+        },
+        "on-fill": {
+          "$value": "{palette.dia.nube}"
+        },
+        "text": {
+          "$value": "{palette.acento.oro.dia}"
+        }
       }
     },
     "focus": {
       "ring": {
-        "$value": "{palette.celeste.500}",
-        "$description": "Anillo de foco"
+        "$value": "{palette.acento.celeste.dia}"
       },
       "halo": {
         "$value": {
@@ -145,12 +276,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1059,
-            0.102,
-            0.1686
+            0.0863,
+            0.0941,
+            0.1216
           ],
           "alpha": 0.1,
-          "hex": "#1b1a2b"
+          "hex": "#16181f"
         },
         "$description": "Separadores (decorativos)"
       },
@@ -174,8 +305,7 @@
     },
     "selection": {
       "background": {
-        "$value": "{palette.dia.alba}",
-        "$description": "Selección de texto"
+        "$value": "{palette.acento.celeste.dia-suave}"
       },
       "text": {
         "$value": "{palette.dia.tinta}"
@@ -334,10 +464,10 @@
       },
       "maximize": {
         "fill": {
-          "$value": "{palette.celeste.300}"
+          "$value": "{palette.ventana.maximizar.luz}"
         },
         "ring": {
-          "$value": "{palette.celeste.500}"
+          "$value": "{palette.ventana.maximizar.aro}"
         },
         "glyph": {
           "$value": "{palette.ventana.maximizar.glifo}"
@@ -368,12 +498,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.1059,
-            0.102,
-            0.1686
+            0.0863,
+            0.0941,
+            0.1216
           ],
           "alpha": 0.32,
-          "hex": "#1b1a2b"
+          "hex": "#16181f"
         },
         "$description": "Fondo de los diálogos modales"
       }
@@ -389,12 +519,12 @@
             "color": {
               "colorSpace": "srgb",
               "components": [
-                0.1059,
-                0.102,
-                0.1686
+                0.0863,
+                0.0941,
+                0.1216
               ],
               "alpha": 0.2,
-              "hex": "#1b1a2b"
+              "hex": "#16181f"
             },
             "offsetX": {
               "value": 0,
@@ -417,12 +547,12 @@
             "color": {
               "colorSpace": "srgb",
               "components": [
-                0.1059,
-                0.102,
-                0.1686
+                0.0863,
+                0.0941,
+                0.1216
               ],
               "alpha": 0.1,
-              "hex": "#1b1a2b"
+              "hex": "#16181f"
             },
             "offsetX": {
               "value": 0,
@@ -450,12 +580,12 @@
             "color": {
               "colorSpace": "srgb",
               "components": [
-                0.1059,
-                0.102,
-                0.1686
+                0.0863,
+                0.0941,
+                0.1216
               ],
               "alpha": 0.12,
-              "hex": "#1b1a2b"
+              "hex": "#16181f"
             },
             "offsetX": {
               "value": 0,
@@ -478,12 +608,12 @@
             "color": {
               "colorSpace": "srgb",
               "components": [
-                0.1059,
-                0.102,
-                0.1686
+                0.0863,
+                0.0941,
+                0.1216
               ],
               "alpha": 0.08,
-              "hex": "#1b1a2b"
+              "hex": "#16181f"
             },
             "offsetX": {
               "value": 0,
@@ -512,12 +642,12 @@
           "color": {
             "colorSpace": "srgb",
             "components": [
-              0.1059,
-              0.102,
-              0.1686
+              0.0863,
+              0.0941,
+              0.1216
             ],
             "alpha": 0.16,
-            "hex": "#1b1a2b"
+            "hex": "#16181f"
           },
           "offsetX": {
             "value": 0,
@@ -540,12 +670,12 @@
           "color": {
             "colorSpace": "srgb",
             "components": [
-              0.1059,
-              0.102,
-              0.1686
+              0.0863,
+              0.0941,
+              0.1216
             ],
             "alpha": 0.08,
-            "hex": "#1b1a2b"
+            "hex": "#16181f"
           },
           "offsetX": {
             "value": 0,
@@ -572,12 +702,12 @@
           "color": {
             "colorSpace": "srgb",
             "components": [
-              0.1059,
-              0.102,
-              0.1686
+              0.0863,
+              0.0941,
+              0.1216
             ],
             "alpha": 0.16,
-            "hex": "#1b1a2b"
+            "hex": "#16181f"
           },
           "offsetX": {
             "value": 0,
@@ -605,12 +735,12 @@
           "color": {
             "colorSpace": "srgb",
             "components": [
-              0.1059,
-              0.102,
-              0.1686
+              0.0863,
+              0.0941,
+              0.1216
             ],
             "alpha": 0.1,
-            "hex": "#1b1a2b"
+            "hex": "#16181f"
           },
           "offsetX": {
             "value": 0,
