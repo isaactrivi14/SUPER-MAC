@@ -71,6 +71,7 @@ BAR_SHADE = 0.5
 LIGHT_TINT = 0.32
 LIGHT_SHADE = 0.12
 PRESSED_DARKEN = 0.16
+PRESSED_GLYPH = 0.5                    # the glyph darkens more, to keep its contrast
 HOVER_TINT = 0.25                      # hover feedback where the glyphs are always shown
 PROFILE_STYLE = {
     # flat: no gradients, gloss or drop shadow on the lights, and a flat title bar, so that
@@ -652,7 +653,8 @@ def light_look(state: str, pal: Palette, light: Light) -> dict:
     if kind == "pressed":
         return {"fill": quantize(mix(light.fill, BLACK, PRESSED_DARKEN)),
                 "ring": quantize(mix(light.ring, BLACK, PRESSED_DARKEN)),
-                "glyph": light.glyph, "depth": not pal.flat, "gloss": 0.35}
+                "glyph": quantize(mix(light.glyph, BLACK, PRESSED_GLYPH)),
+                "depth": not pal.flat, "gloss": 0.35}
     if kind == "hover" and pal.glyphs_always:
         return {"fill": quantize(mix(light.fill, WHITE, HOVER_TINT)), "ring": light.ring,
                 "glyph": light.glyph, "depth": not pal.flat, "gloss": 0.6}
