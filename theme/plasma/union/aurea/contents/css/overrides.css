@@ -11,6 +11,9 @@
 
     --aurea-hover: modify-color(var(--window-text-color) set-alpha 0.07);
     --aurea-press: modify-color(var(--window-text-color) set-alpha 0.11);
+    --aurea-tint: modify-color(var(--highlight-color) set-alpha 0.16);
+    --aurea-tint-text: custom-color("kcolorscheme", "active", "window", "foreground", "link");
+    --aurea-well: modify-color(var(--window-text-color) set-alpha 0.07);
     --aurea-edge: modify-color(var(--window-text-color) set-alpha 0.11);
     --aurea-outline: modify-color(var(--window-text-color) set-alpha 0.5);
     --aurea-track: modify-color(var(--window-text-color) set-alpha 0.14);
@@ -150,6 +153,55 @@ toolbutton {
     padding: 4px;
 }
 
+/* The tool bars of the QtWidgets applications. The design kit groups their buttons in pills;
+   a rule cannot tell the first button of a group from the last, so each one is a pill. */
+
+applicationwindow toolbar toolbutton
+{
+    width: 34px;
+    height: 28px;
+    padding: 4px 6px 4px 6px;
+    border-radius: 14px;
+    border: none;
+    background-color: var(--aurea-well);
+
+    &:hovered {
+        border: none;
+        background-color: var(--aurea-press);
+    }
+
+    &:checked {
+        border: none;
+        color: var(--aurea-tint-text);
+        icon-color: var(--aurea-tint-text);
+        background-color: var(--aurea-tint);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--aurea-track);
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--aurea-well);
+    }
+
+    /* A menu that only opens on a long press, as in Back and Forward, gets no arrow. */
+    &.with-inline-arrow > indicator {
+        width: 0px;
+        height: 0px;
+        padding: 0px;
+        color: transparent;
+    }
+}
+
+applicationwindow toolbar {
+    height: 44px;
+    padding: 8px 10px 8px 10px;
+    spacing: 6px;
+}
+
 /* ---- text fields ---- */
 
 textfield,
@@ -175,6 +227,57 @@ searchfield
 
     &:disabled {
         border: 1px solid var(--aurea-edge);
+    }
+}
+
+/* The search of a tool bar: a pill like its buttons, with the outline only while it has the
+   focus. */
+applicationwindow toolbar textfield {
+    padding: 5px 12px 5px 12px;
+    border-radius: 14px;
+    border: none;
+    background-color: var(--aurea-well);
+
+    &:hovered {
+        border: none;
+    }
+
+    &:active-focus,
+    &:visual-focus {
+        border: 1px solid var(--highlight-color);
+        background-color: var(--view-background-color);
+        outline: var(--aurea-halo);
+    }
+}
+
+/* The location bar of Dolphin. It is a plain widget that asks for the frame of a text field and
+   nothing else, and Union reads its parents before it is in the tool bar, so all that a rule can
+   see is the frame around it. A real QLineEdit is always drawn as pressed, which tells the two
+   apart: the second rule gives the fields of a page their own look back. */
+frame > textfield {
+    border-radius: 14px;
+    border: 1px solid var(--aurea-edge);
+
+    &:hovered {
+        border: 1px solid var(--aurea-outline);
+    }
+
+    &:pressed {
+        border-radius: 8px;
+        border: 1px solid var(--aurea-outline);
+
+        &:hovered {
+            border: 1px solid var(--aurea-thumb-hover);
+        }
+
+        &:active-focus,
+        &:visual-focus {
+            border: 1px solid var(--highlight-color);
+        }
+
+        &:disabled {
+            border: 1px solid var(--aurea-edge);
+        }
     }
 }
 
@@ -560,9 +663,28 @@ itemviewitem
     }
 }
 
+/* Rows as tall as the ones of the kit, and the places of a side bar a little closer. */
+itemviewitem {
+    height: 30px;
+}
+
+dock itemviewitem {
+    height: 28px;
+    inset: 1px 4px 1px 4px;
+}
+
+/* Dolphin's files. Breeze paints the selection at 75 %, too light under white text. */
+graphicsview itemviewitem:highlighted {
+    background-color: var(--highlight-color);
+}
+
 graphicsview focusframe {
     border: 1.5px solid var(--highlight-color);
     border-radius: 8px;
+
+    &:highlighted {
+        border: 1.5px solid var(--highlight-color);
+    }
 }
 
 /* ---- tabs: a raised thumb, as in a segmented control ---- */

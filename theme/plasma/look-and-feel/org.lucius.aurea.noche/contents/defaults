@@ -16,7 +16,7 @@ fixed=JetBrains Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 activeFont=Inter,11,-1,5,700,0,0,0,0,0,0,0,0,0,0,1
 
 [kdeglobals][Icons]
-Theme=aurea-noche
+Theme=aurea
 
 [plasmarc][Theme]
 name=aurea-noche

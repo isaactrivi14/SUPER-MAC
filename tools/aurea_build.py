@@ -45,7 +45,7 @@ STYLES = {"dia": "aurea-dia", "noche": "aurea-noche"}
 GLOBAL = {"dia": "org.lucius.aurea", "noche": "org.lucius.aurea.noche"}
 DECORATION = {"dia": "lucius-dia", "noche": "lucius-noche"}
 WALLPAPER = {"dia": "LuciusAlba", "noche": "LuciusNoche"}
-ICONS = "aurea"
+ICONS = "aurea"                        # one theme: KDE paints its glyphs with the colour scheme
 LICENSE = "GPL-3.0-or-later"
 SPDX = "SPDX-License-Identifier"       # apart from its value, so that reuse does not read the templates
 VERSION = "0.1.0"
@@ -60,6 +60,7 @@ GAP = 8                                # space between the elements laid out in 
 CENIT_HEIGHT = 30
 NIMBO_HEIGHT = 76
 NIMBO_ICON = 64
+NIMBO_PITCH = 66                       # from one icon to the next
 PANEL_PADDING = 10                     # at both ends of the panels
 PLASMA_SPACING = 4                     # what Panel.qml adds to the padding of the theme
 BUTTON_HEIGHT = 28
@@ -119,7 +120,8 @@ def whole_offsets(tokens: dict, path: str) -> dict:
 # --------------------------------------------------------------------------- colour schemes
 
 FOREGROUNDS = ("Active", "Inactive", "Link", "Negative", "Neutral", "Normal", "Positive", "Visited")
-INACTIVE_ON_ACCENT = 0.82              # secondary text on a selected row
+INACTIVE_ON_ACCENT = 0.9               # secondary text on a selected row: 4.5:1 or more in both themes
+TINT = 0.16                            # the accent behind a tool button that is on, under text.link
 
 
 def foregrounds(look: Look) -> dict:
@@ -329,11 +331,13 @@ class Frame:
         """A gradient from the top to the bottom of the frame."""
         return self.sheet.linear((0, self.oy), (0, self.oy + self.h), stops)
 
-    def pill(self, width: float, height: float, gap: float, fill, alpha: float = 1.0) -> "Frame":
-        """A rounded mark in the middle of the bottom piece, `gap` pixels above the edge."""
-        x, y = self.ox + (self.w - width) / 2, self.oy + self.h - gap - height
-        self.content["bottom"].append(f'<rect x="{num(x)}" y="{num(y)}" width="{num(width)}" height="{num(height)}" '
-                                      f'rx="{num(height / 2)}" {paint(fill, alpha)}/>')
+    def pill(self, length: float, thickness: float, gap: float, fill, alpha: float = 1.0, side: str = "bottom") -> "Frame":
+        """A rounded mark in the middle of one side, `gap` pixels from its edge."""
+        width, height = (length, thickness) if side == "bottom" else (thickness, length)
+        x = {"left": gap, "right": self.w - gap - width}.get(side, (self.w - width) / 2)
+        y = self.h - gap - height if side == "bottom" else (self.h - height) / 2
+        self.content[side].append(f'<rect x="{num(self.ox + x)}" y="{num(self.oy + y)}" width="{num(width)}" height="{num(height)}" '
+                                  f'rx="{num(thickness / 2)}" {paint(fill, alpha)}/>')
         return self
 
     def done(self) -> "Frame":
@@ -494,10 +498,14 @@ def panel_background(look: Look, version: str) -> str:
         mask_frame(sheet, side, dock)
     shadow_frame(sheet, look.shadow("sidebar"), dock, look.rgba("border.edge"))
     sheet.hints("", "margin", 4, 4, 4, 4)
+    # An applet of Nimbo that is not the task manager, such as the bin, has these margins: its
+    # icon measures what the others do.
+    around, ends = (NIMBO_HEIGHT - NIMBO_ICON) / 2, PANEL_PADDING - PLASMA_SPACING
+    sheet.hints("south-", "margin", around, ends, around, ends)
+    for side in ("west-", "east-"):
+        sheet.hints(side, "margin", ends, around, ends, around)
     Frame(sheet, "thick-", 0, 4).done()
-    ends = PANEL_PADDING - PLASMA_SPACING
-    sheet.hints("thick-", "margin", (NIMBO_HEIGHT - NIMBO_ICON) / 2 - PLASMA_SPACING, ends,
-                (NIMBO_HEIGHT - NIMBO_ICON) / 2 - PLASMA_SPACING, ends)
+    sheet.hints("thick-", "margin", around - PLASMA_SPACING, ends, around - PLASMA_SPACING, ends)
     return sheet.text()
 
 
@@ -524,15 +532,15 @@ def widget_background(look: Look, version: str) -> str:
 # --------------------------------------------------------------------------- the controls of Plasma
 
 def tasks(look: Look) -> str:
-    """The icons of Nimbo. Nothing but the icon at rest; a mark below it while it runs."""
+    """The icons of Nimbo. Nothing but the icon at rest; a mark beside it while it runs.
+
+    The artwork without an edge is for the bottom of the screen; `west-` and `east-`, for a
+    vertical Nimbo, whose marks are on the edge of the screen.
+    """
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: task manager"))
     ink = look.rgb("text.primary")
     radius = look.radius("dock-item")
-    margin = (NIMBO_HEIGHT - NIMBO_ICON) // 2
     corner = 24
-    # The bottom piece keeps its natural size at the default height of Nimbo, so the mark is
-    # not stretched there.
-    mid = (NIMBO_HEIGHT - 2 * corner, NIMBO_HEIGHT - 2 * corner)
     marks = {
         "normal": (4, ink, 0.85),
         "minimized": (4, ink, 0.4),
@@ -541,22 +549,29 @@ def tasks(look: Look) -> str:
         "launcher": None,
     }
     hover, hover_alpha = look.rgba("surface.hover")
-    for state, mark in marks.items():
-        for hovered in (False, True):
-            frame = Frame(sheet, f"{state}{'-hover' if hovered else ''}-", radius, corner, mid)
-            if hovered or state == "attention":
-                frame.fill(hover, hover_alpha, inset=3)
-            if mark:
-                frame.pill(mark[0], 4, 2, mark[1], mark[2])
-            frame.done()
-    Frame(sheet, "hover-", radius, corner, mid).fill(hover, hover_alpha, inset=3).done()
-    Frame(sheet, "progress-", radius, corner, mid).fill(look.rgb("accent.base"), 0.22, inset=3).done()
-    for state in [s + h for s in marks for h in ("", "-hover")] + ["hover", "progress"]:
-        sheet.hints(f"{state}-", "margin", margin, margin, margin, margin)
+    along, across = (NIMBO_PITCH - NIMBO_ICON) / 2, (NIMBO_HEIGHT - NIMBO_ICON) / 2
+    for edge in ("", "west-", "east-"):
+        # The pieces keep their natural size at the default size of Nimbo, so the marks are not
+        # stretched there.
+        flat = not edge
+        mid = tuple(side - 2 * corner for side in ((NIMBO_PITCH, NIMBO_HEIGHT) if flat else (NIMBO_HEIGHT, NIMBO_PITCH)))
+        states = []
+        for state, mark in marks.items():
+            for hovered in ("", "-hover"):
+                frame = Frame(sheet, f"{edge}{state}{hovered}-", radius, corner, mid)
+                if hovered or state == "attention":
+                    frame.fill(hover, hover_alpha, inset=3)
+                if mark:
+                    frame.pill(mark[0], 4, 2, mark[1], mark[2], {"": "bottom", "west-": "left", "east-": "right"}[edge])
+                frame.done()
+                states.append(state + hovered)
+        Frame(sheet, f"{edge}hover-", radius, corner, mid).fill(hover, hover_alpha, inset=3).done()
+        Frame(sheet, f"{edge}progress-", radius, corner, mid).fill(look.rgb("accent.base"), 0.22, inset=3).done()
+        for state in states + ["hover", "progress"]:
+            sheet.hints(f"{edge}{state}-", "margin", *((across, along, across, along) if flat else (along, across, along, across)))
     # The mark of a group of windows sits where the others do.
     for side in ("bottom", "top", "left", "right"):
-        flat = side in ("bottom", "top")
-        size = (10, 4) if flat else (4, 10)
+        size = (10, 4) if side in ("bottom", "top") else (4, 10)
         sheet.element(f"group-expander-{side}", *size,
                       lambda x, y, w=size[0], h=size[1]: f'<rect x="{num(x)}" y="{num(y)}" width="{w}" height="{h}" rx="2" '
                                                          f'{paint(ink, 0.85)}/>')
@@ -849,7 +864,7 @@ def defaults(theme: str) -> str:
             "ColorScheme": SCHEMES[theme], "font": FONT.format(size=10, weight=400), "menuFont": FONT.format(size=10, weight=400),
             "toolBarFont": FONT.format(size=10, weight=500), "smallestReadableFont": FONT.format(size=9, weight=400), "fixed": MONO},
         "kdeglobals][WM": {"activeFont": FONT.format(size=11, weight=700)},
-        "kdeglobals][Icons": {"Theme": ICONS if theme == "dia" else f"{ICONS}-noche"},
+        "kdeglobals][Icons": {"Theme": ICONS},
         "plasmarc][Theme": {"name": STYLES[theme]},
         "Wallpaper": {"Image": WALLPAPER[theme]},
         "kcminputrc][Mouse": {"cursorTheme": "breeze_cursors"},
@@ -869,6 +884,13 @@ def layout() -> str:
     launchers = ",\n    ".join(f'"{name}"' for name in LAUNCHERS)
     return f"""// {SPDX}: {LICENSE}
 // {GENERATED}
+
+function gap(panel, length) {{
+    var spacer = panel.addWidget("org.kde.plasma.panelspacer");
+    spacer.currentConfigGroup = ["General"];
+    spacer.writeConfig("expanding", false);
+    spacer.writeConfig("length", length);
+}}
 
 // Cénit: the menu bar, along the top edge.
 var cenit = new Panel;
@@ -910,9 +932,12 @@ tasks.writeConfig("launchers", [
     {launchers}
 ]);
 tasks.writeConfig("fill", false);
-tasks.writeConfig("iconSpacing", 0);
+// Plasma gives each icon the height of the panel plus its margins times this number: here,
+// {NIMBO_PITCH} px instead of {NIMBO_HEIGHT}.
+tasks.writeConfig("iconSpacing", {round((NIMBO_PITCH - NIMBO_HEIGHT) / (NIMBO_PITCH - NIMBO_ICON))});
 
-var bin = nimbo.addWidget("org.kde.plasma.trash");
+gap(nimbo, 4);
+nimbo.addWidget("org.kde.plasma.trash");
 
 for (const desktop of desktopsForActivity(currentActivity())) {{
     desktop.wallpaperPlugin = "org.kde.image";
@@ -954,6 +979,9 @@ UNION_CSS = """/* $spdx: $license */
 
     --aurea-hover: modify-color(var(--window-text-color) set-alpha $hover);
     --aurea-press: modify-color(var(--window-text-color) set-alpha $pressed);
+    --aurea-tint: modify-color(var(--highlight-color) set-alpha $tint);
+    --aurea-tint-text: custom-color("kcolorscheme", "active", "window", "foreground", "link");
+    --aurea-well: modify-color(var(--window-text-color) set-alpha $well);
     --aurea-edge: modify-color(var(--window-text-color) set-alpha $edge);
     --aurea-outline: modify-color(var(--window-text-color) set-alpha 0.5);
     --aurea-track: modify-color(var(--window-text-color) set-alpha $track);
@@ -1093,6 +1121,55 @@ toolbutton {
     padding: 4px;
 }
 
+/* The tool bars of the QtWidgets applications. The design kit groups their buttons in pills;
+   a rule cannot tell the first button of a group from the last, so each one is a pill. */
+
+applicationwindow toolbar toolbutton
+{
+    width: 34px;
+    height: 28px;
+    padding: 4px 6px 4px 6px;
+    border-radius: 14px;
+    border: none;
+    background-color: var(--aurea-well);
+
+    &:hovered {
+        border: none;
+        background-color: var(--aurea-press);
+    }
+
+    &:checked {
+        border: none;
+        color: var(--aurea-tint-text);
+        icon-color: var(--aurea-tint-text);
+        background-color: var(--aurea-tint);
+    }
+
+    &:pressed {
+        border: none;
+        background-color: var(--aurea-track);
+    }
+
+    &:disabled {
+        border: none;
+        background-color: var(--aurea-well);
+    }
+
+    /* A menu that only opens on a long press, as in Back and Forward, gets no arrow. */
+    &.with-inline-arrow > indicator {
+        width: 0px;
+        height: 0px;
+        padding: 0px;
+        color: transparent;
+    }
+}
+
+applicationwindow toolbar {
+    height: 44px;
+    padding: 8px 10px 8px 10px;
+    spacing: 6px;
+}
+
 /* ---- text fields ---- */
 
 textfield,
@@ -1118,6 +1195,57 @@ searchfield
 
     &:disabled {
         border: 1px solid var(--aurea-edge);
+    }
+}
+
+/* The search of a tool bar: a pill like its buttons, with the outline only while it has the
+   focus. */
+applicationwindow toolbar textfield {
+    padding: 5px 12px 5px 12px;
+    border-radius: 14px;
+    border: none;
+    background-color: var(--aurea-well);
+
+    &:hovered {
+        border: none;
+    }
+
+    &:active-focus,
+    &:visual-focus {
+        border: 1px solid var(--highlight-color);
+        background-color: var(--view-background-color);
+        outline: var(--aurea-halo);
+    }
+}
+
+/* The location bar of Dolphin. It is a plain widget that asks for the frame of a text field and
+   nothing else, and Union reads its parents before it is in the tool bar, so all that a rule can
+   see is the frame around it. A real QLineEdit is always drawn as pressed, which tells the two
+   apart: the second rule gives the fields of a page their own look back. */
+frame > textfield {
+    border-radius: 14px;
+    border: 1px solid var(--aurea-edge);
+
+    &:hovered {
+        border: 1px solid var(--aurea-outline);
+    }
+
+    &:pressed {
+        border-radius: ${control}px;
+        border: 1px solid var(--aurea-outline);
+
+        &:hovered {
+            border: 1px solid var(--aurea-thumb-hover);
+        }
+
+        &:active-focus,
+        &:visual-focus {
+            border: 1px solid var(--highlight-color);
+        }
+
+        &:disabled {
+            border: 1px solid var(--aurea-edge);
+        }
     }
 }
 
@@ -1503,9 +1631,28 @@ itemviewitem
     }
 }
 
+/* Rows as tall as the ones of the kit, and the places of a side bar a little closer. */
+itemviewitem {
+    height: 30px;
+}
+
+dock itemviewitem {
+    height: 28px;
+    inset: 1px 4px 1px 4px;
+}
+
+/* Dolphin's files. Breeze paints the selection at 75 %, too light under white text. */
+graphicsview itemviewitem:highlighted {
+    background-color: var(--highlight-color);
+}
+
 graphicsview focusframe {
     border: 1.5px solid var(--highlight-color);
     border-radius: ${control}px;
+
+    &:highlighted {
+        border: 1.5px solid var(--highlight-color);
+    }
 }
 
 /* ---- tabs: a raised thumb, as in a segmented control ---- */
@@ -1646,7 +1793,7 @@ def union_overrides() -> str:
     return string.Template(UNION_CSS).substitute(
         spdx=SPDX, license=LICENSE, generated=GENERATED, control=num(day.radius("control")), menu=num(menu), item=num(menu - 5),
         sheet=num(day.radius("sheet")), check=4, button=BUTTON_HEIGHT, hover=both("surface.hover"),
-        pressed=both("surface.pressed"), edge=both("border.edge"), track=both("control.track"))
+        pressed=both("surface.pressed"), well=both("control.well"), tint=num(TINT), edge=both("border.edge"), track=both("control.track"))
 
 
 def union_style() -> dict:
@@ -1680,29 +1827,39 @@ def outputs() -> dict:
     return files
 
 
-def main() -> int:
+def stale(files: dict, out: Path = OUT) -> list:
+    """Generated files that are missing or differ, and files that nothing generates any more."""
+    names = [name for name, text in files.items()
+             if not (out / name).is_file() or (out / name).read_text(encoding="utf-8") != text]
+    present = [path.relative_to(out).as_posix() for path in sorted(out.rglob("*")) if path.is_file()]
+    return names + [name for name in present if name not in files and name != "README.md"]
+
+
+def main(argv: list | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="exit 1 if a generated file is missing or out of date")
     parser.add_argument("--out", type=Path, default=OUT, help="output folder (default: theme/plasma)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         files = outputs()
     except cc.TokenError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
-    stale = [name for name, text in files.items()
-             if not (args.out / name).is_file() or (args.out / name).read_text(encoding="utf-8") != text]
+    names = stale(files, args.out)
     if args.check:
-        for name in stale:
+        for name in names:
             print(f"out of date: {name}", file=sys.stderr)
-        print("Run: python3 tools/aurea_build.py" if stale else f"{len(files)} files up to date",
-              file=sys.stderr if stale else sys.stdout)
-        return 1 if stale else 0
-    for name in stale:
+        print("Run: python3 tools/aurea_build.py" if names else f"{len(files)} files up to date",
+              file=sys.stderr if names else sys.stdout)
+        return 1 if names else 0
+    for name in names:
         path = args.out / name
+        if name not in files:
+            print(f"not generated, left in place: {path}", file=sys.stderr)
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(files[name], encoding="utf-8")
-    print(f"wrote {len(stale)} of {len(files)} files to {args.out}")
+    print(f"wrote {len([name for name in names if name in files])} of {len(files)} files to {args.out}")
     return 0
 
 

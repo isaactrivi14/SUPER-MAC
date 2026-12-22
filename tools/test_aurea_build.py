@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Tests for aurea_build.py, the generator of the Plasma look.
+
+They check that the committed files under theme/plasma/ are the generated ones, that the
+frames have the nine pieces KSvg's FrameSvg looks up and stay inside their bounds, that the
+dock gives its icons the size and the pitch of the design, that the colour schemes keep the
+contrast of the tokens, and that the parts of the global theme name each other.
+
+Usage (from the repository root, Python 3.9 or newer, standard library only):
+
+    python3 -m unittest discover -s tools -v
+"""
+from __future__ import annotations
+
+import configparser
+import contextlib
+import io
+import json
+import re
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import aurea_build as ab  # noqa: E402
+import aurea_icons as icons  # noqa: E402
+from test_aurea_aurorae import SVG, bounds, groups, points  # noqa: E402
+
+PIECE = re.compile(r"^(.*?)(topleft|topright|bottomleft|bottomright|top|bottom|left|right|center)$")
+
+
+def read_config(text: str) -> configparser.ConfigParser:
+    parser = configparser.ConfigParser(interpolation=None, comment_prefixes=("#",))
+    parser.optionxform = str
+    # KConfig nests groups as [a][b]; a section name can hold the inner brackets.
+    parser.SECTCRE = re.compile(r"^\[(?P<header>.+)\]$")
+    parser.read_string(text)
+    return parser
+
+
+def luminance(rgb: tuple) -> float:
+    channels = [c / 255 for c in rgb]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(a: str, b: str) -> float:
+    one, two = (luminance(tuple(int(v) for v in colour.split(","))) for colour in (a, b))
+    return (max(one, two) + 0.05) / (min(one, two) + 0.05)
+
+
+class BuildTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.files = ab.outputs()
+        cls.svgs = {path: ET.fromstring(text) for path, text in cls.files.items() if path.endswith(".svg")}
+
+    def test_committed_files_are_up_to_date(self) -> None:
+        self.assertEqual(ab.stale(self.files), [], "run python3 tools/aurea_build.py and commit the result")
+
+    def test_check_mode_reports_a_stale_file(self) -> None:
+        report = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(report):
+            out = Path(tmp)
+            self.assertEqual(ab.main(["--out", str(out)]), 0)
+            self.assertEqual(ab.main(["--check", "--out", str(out)]), 0)
+            (out / "color-schemes" / "AureaDia.colors").write_text("[General]\n", encoding="utf-8")
+            (out / "color-schemes" / "Old.colors").write_text("[General]\n", encoding="utf-8")
+            self.assertEqual(ab.main(["--check", "--out", str(out)]), 1)
+        self.assertIn("out of date: color-schemes/AureaDia.colors", report.getvalue())
+        self.assertIn("out of date: color-schemes/Old.colors", report.getvalue())
+
+    def test_frames_have_nine_pieces_inside_their_bounds(self) -> None:
+        """A piece larger than its bounds would be drawn shrunk by KSvg."""
+        for path, root in self.svgs.items():
+            found = groups(root)
+            prefixes = {}
+            for name in found:
+                match = PIECE.match(name)
+                if match and "expander" not in name and "hint" not in name:
+                    prefixes.setdefault(match.group(1), set()).add(match.group(2))
+            for prefix, pieces in prefixes.items():
+                if len(pieces) < 4:            # a plain element that ends like a piece
+                    continue
+                missing = set(ab.PIECES) - pieces - ({"center"} if prefix.endswith("shadow-") else set())
+                self.assertEqual(missing, set(), f"{path}: {prefix}")
+                for piece in pieces:
+                    x0, y0, x1, y1 = bounds(found[prefix + piece])
+                    for element in list(found[prefix + piece])[1:]:
+                        for x, y in points(element):
+                            self.assertTrue(x0 - 0.02 <= x <= x1 + 0.02 and y0 - 0.02 <= y <= y1 + 0.02,
+                                            f"{path}: {prefix}{piece} draws ({x}, {y}) outside {x0, y0, x1, y1}")
+
+    def hint(self, path: str, name: str, size: str) -> float:
+        for element in self.svgs[path].iter():
+            if element.get("id") == name:
+                rect = element if element.tag == f"{SVG}rect" else list(element)[0]
+                return float(rect.get(size))
+        raise AssertionError(f"{path}: no {name}")
+
+    def test_the_icons_of_the_dock(self) -> None:
+        """Plasma gives a task the height of the panel plus its side margins times iconSpacing."""
+        for theme in ab.THEMES:
+            layout = self.files[f"look-and-feel/{ab.GLOBAL[theme]}/contents/layouts/org.kde.plasma.desktop-layout.js"]
+            spacing = int(re.search(r'writeConfig\("iconSpacing", (-?\d+)\)', layout).group(1))
+            tasks = f"desktoptheme/{ab.STYLES[theme]}/widgets/tasks.svg"
+            for prefix, along, across in (("", ("left", "right"), ("top", "bottom")), ("west-", ("top", "bottom"), ("left", "right")),
+                                          ("east-", ("top", "bottom"), ("left", "right"))):
+                read = {side: self.hint(tasks, f"{prefix}normal-hint-{side}-margin", "width" if side in ("left", "right") else "height")
+                        for side in along + across}
+                pitch = ab.NIMBO_HEIGHT + spacing * sum(read[side] for side in along)
+                self.assertEqual(pitch, ab.NIMBO_PITCH, prefix)
+                self.assertEqual(pitch - sum(read[side] for side in along), ab.NIMBO_ICON, prefix)
+                self.assertEqual(ab.NIMBO_HEIGHT - sum(read[side] for side in across), ab.NIMBO_ICON, prefix)
+            for version in ("", "solid/", "translucent/"):     # the bin
+                panel = f"desktoptheme/{ab.STYLES[theme]}/{version}widgets/panel-background.svg"
+                margins = self.hint(panel, "south-hint-top-margin", "height") + self.hint(panel, "south-hint-bottom-margin", "height")
+                self.assertEqual(ab.NIMBO_HEIGHT - margins, ab.NIMBO_ICON, panel)
+
+    def test_colour_schemes_can_be_read(self) -> None:
+        for theme in ab.THEMES:
+            scheme = read_config(self.files[f"color-schemes/{ab.SCHEMES[theme]}.colors"])
+            for group in ("Window", "View", "Button", "Tooltip", "Complementary", "Header", "Selection"):
+                colours = scheme[f"Colors:{group}"]
+                for name, least in (("ForegroundNormal", 4.5), ("ForegroundLink", 4.5), ("ForegroundInactive", 4.5),
+                                    ("ForegroundNegative", 4.5), ("ForegroundNeutral", 4.5), ("ForegroundPositive", 4.5)):
+                    ratio = contrast(colours[name], colours["BackgroundNormal"])
+                    self.assertGreaterEqual(ratio, least, f"{theme} {group} {name}: {ratio:.2f}")
+
+    def test_a_tool_button_that_is_on_is_readable(self) -> None:
+        """Its icon and text are the link colour, over a tint of the accent on the bar."""
+        for theme in ab.THEMES:
+            scheme = read_config(self.files[f"color-schemes/{ab.SCHEMES[theme]}.colors"])
+            accent, link, bar = ([int(v) / 255 for v in scheme[f"Colors:{group}"][key].split(",")]
+                                 for group, key in (("Selection", "BackgroundNormal"), ("Window", "ForegroundLink"),
+                                                    ("Header", "BackgroundNormal")))
+            tint = ab.over(accent, ab.TINT, bar)
+            ratio = contrast(",".join(str(round(v * 255)) for v in link), ",".join(str(round(v * 255)) for v in tint))
+            self.assertGreaterEqual(ratio, 4.5, f"{theme}: {ratio:.2f}")
+
+    def test_the_global_theme_names_its_parts(self) -> None:
+        for theme in ab.THEMES:
+            defaults = read_config(self.files[f"look-and-feel/{ab.GLOBAL[theme]}/contents/defaults"])
+            scheme = defaults["kdeglobals][General"]["ColorScheme"]
+            self.assertIn(f"color-schemes/{scheme}.colors", self.files)
+            self.assertIn(f"desktoptheme/{defaults['plasmarc][Theme']['name']}/metadata.json", self.files)
+            decoration = defaults["kwinrc][org.kde.kdecoration2"]["theme"].replace("__aurorae__svg__", "")
+            self.assertTrue((ab.cc.ROOT / "theme" / "aurorae" / decoration / "decoration.svg").is_file())
+            self.assertEqual(defaults["kdeglobals][Icons"]["Theme"], "aurea")
+        # The names that the layout and the panels use are in the icon theme.
+        self.assertIn(("svg", "lucius"), icons.theme().names)
+        for path, text in self.files.items():
+            if path.endswith("metadata.json"):
+                metadata = json.loads(text)
+                self.assertEqual(metadata["license"] if path.startswith("union/") else metadata["KPlugin"]["License"], ab.LICENSE, path)
+
+    def test_union_sizes_have_four_values(self) -> None:
+        """With two, Union reads the horizontal one first, unlike CSS."""
+        css = self.files["union/aurea/contents/css/overrides.css"]
+        self.assertEqual(css.count("{"), css.count("}"))
+        plain = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+        for name, value in re.findall(r"\b(padding|margin|inset)\s*:\s*([^;]+);", plain):
+            self.assertIn(len(value.split()), (1, 4), f"{name}: {value}")
+        for name in set(re.findall(r"var\((--aurea-[\w-]+)\)", plain)):
+            self.assertRegex(plain, rf"{name}\s*:", name)
+        for image in re.findall(r'url\("?\.\./images/([^)"]+)"?\)', plain):
+            self.assertIn(f"union/aurea/contents/images/{image}", self.files)
+
+
+if __name__ == "__main__":
+    unittest.main()
