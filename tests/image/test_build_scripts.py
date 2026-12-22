@@ -261,6 +261,8 @@ class BuildScriptsTest(unittest.TestCase):
         """A KDE settings file; like KDE, the last value of a repeated key wins."""
         parser = configparser.RawConfigParser(strict=False)
         parser.optionxform = str  # type: ignore[assignment,method-assign]
+        # KConfig nests groups as [a][b]: Python 3.9 ends the name at the first bracket.
+        parser.SECTCRE = re.compile(r"^\[(?P<header>.+)\]$")
         parser.read(self.root / path, encoding="utf-8")
         return parser
 
