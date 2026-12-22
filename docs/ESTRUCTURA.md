@@ -56,8 +56,8 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │       └── v1/               ✅ Áurea v1 «Luz y cristal»: las primeras maquetas y los renders de iconos y Cielos
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
-│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema y la barra de Uriel
-│   ├── system_files/         ✅ Archivos que se copian tal cual a /: hoy, los valores de fábrica del escritorio en /etc/xdg
+│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel y la pantalla de arranque
+│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
 │   ├── plasma/               ✅ Colores, estilo de Plasma, tema global, controles de las aplicaciones y fondo
@@ -65,8 +65,8 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── icons/                ✅ Los iconos 3D en todos los tamaños; los de línea se escriben al construir la imagen
 │   ├── apps/                 ✅ Ajustes de aplicaciones de KDE: la barra de herramientas de Dolphin
 │   ├── plasmoids/            ✅ Los dos applets de los paneles: el nombre de la aplicación y la línea de la papelera
-│   ├── plymouth/             Animación de arranque
-│   ├── login/                Pantalla de inicio de sesión
+│   ├── setup/                ✅ El asistente del primer arranque: la página «Día o Noche» y el cielo de detrás
+│   ├── previews/             ✅ Las miniaturas del tema, sacadas de capturas reales
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)
 ├── shell/                    Shell propio: Cénit, Nimbo, Lux, Mosaicos (Fase 2)
 │   └── uriel/                ✅ La barra de Uriel, en C++ y QML
@@ -76,10 +76,10 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
 ├── ia/                       ✅ Laboratorio de IA en Kaggle: evaluación y afinado de los modelos locales de Uriel (ADR-006)
-├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración e iconos, con sus tests
+├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos y pantalla de arranque, con sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
-    ├── vm/                   ✅ Arranque automático en QEMU, con informe, las comprobaciones de Uriel y un recorrido por el escritorio con capturas
+    ├── vm/                   ✅ Arranque automático en QEMU, con informe, las comprobaciones de Uriel y un recorrido con capturas desde que se enciende hasta que se apaga
     └── visual/               Capturas de referencia para detectar cambios visuales (Fase 2)
 ```
 

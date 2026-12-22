@@ -9,7 +9,7 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | Empezada: el tema de iconos, dos Cielos en 4K y la pantalla de carga de la sesión. Faltan Plymouth, el inicio de sesión, los cursores, los sonidos y dos Cielos |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K y [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026). Faltan los cursores, los sonidos y dos Cielos |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
 | D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
@@ -73,6 +73,19 @@ La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable duran
   3. El título de las ventanas va en 15 px con peso 700 y se ve algo cargado. Recomiendo 600.
   4. Aprobar [ADR-007](../adr/ADR-007-estilo-de-aplicaciones.md) (Union), con Breeze como salida si diera problemas.
 - **Siguiente paso:** lo que queda de D3, con nivel **high**.
+
+## D3 · Del encendido al escritorio — 22-12-2026
+
+La primera parte de D3 (E8 del [plan de la Fase 1](../fases/FASE-1-ALBA.md)): desde que se pulsa el botón hasta el escritorio, todo es de LUCIUS. La hizo Claude Code en `asistente-ia`, y Antigravity la audita a su vuelta.
+
+- **Qué cambió:**
+  - **Pantalla de arranque y de apagado:** la luz del Eclipse sale de detrás del mundo mientras el sistema arranca, y se esconde al apagar. Son 24 imágenes dibujadas con la misma geometría que el logotipo.
+  - **Inicio de sesión, bloqueo y asistente del primer arranque**, con el Cielo de Noche a cualquier hora.
+  - **El asistente** saluda con «Te damos la bienvenida a LUCIUS» y deja elegir entre Día y Noche con dos tarjetas. Se aplica al momento, y la cuenta nueva se queda con lo elegido.
+  - **Las miniaturas del tema** en Preferencias del sistema, y los iconos que faltaban allí: la cartera, los emojis y el corrector ortográfico.
+  - Cómo está hecho cada cosa y sus límites: [El tema Áurea en KDE](TEMA.md#la-pantalla-de-arranque).
+- **Lo que no puede ser igual que la maqueta:** la pantalla de inicio de sesión de KDE lleva la disposición dentro del programa. Se cambian el fondo, los colores, los iconos y la tipografía, pero no el sitio de cada cosa.
+- **Siguiente paso:** los cursores Pluma, los sonidos y los dos Cielos que faltan, con nivel **high**.
 
 ## Cómo retomar
 

@@ -4,14 +4,14 @@
 
 ## En una frase
 
-La **Fase 1 · Alba está en curso** y LUCIUS ya tiene su propia cara: enciende en español, enseña el Eclipse al entrar y abre un escritorio con Cénit, Nimbo, los iconos en 3D y los botones de las maquetas (hito M2, en la rama `asistente-ia`). El asistente **Uriel** contesta en la terminal con un modelo local, a coste 0, lee la pantalla (**fase A2, en curso**) y tiene su barra, que se abre con **Super + U** y todavía no contesta. Para publicar y firmar la imagen (M1) falta la clave de firma, que creas tú. Trabajan **dos agentes**: Claude Code y Gemini en Antigravity, que está en pausa hasta hacia el 28-12-2026 ([equipo](#equipo-de-agentes)).
+La **Fase 1 · Alba está en curso** y LUCIUS ya tiene su propia cara: enciende con la luz del Eclipse, saluda en español y abre un escritorio con Cénit, Nimbo, los iconos en 3D y los botones de las maquetas (hitos M2 y M3, en la rama `asistente-ia`). El asistente **Uriel** contesta en la terminal con un modelo local, a coste 0, lee la pantalla (**fase A2, en curso**) y tiene su barra, que se abre con **Super + U** y todavía no contesta. Para publicar y firmar la imagen (M1) falta la clave de firma, que creas tú. Trabajan **dos agentes**: Claude Code y Gemini en Antigravity, que está en pausa hasta hacia el 28-12-2026 ([equipo](#equipo-de-agentes)).
 
 ## Fases
 
 | Fase | Nombre | Estado | Plan |
 |---|---|---|---|
 | 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
-| 1 | Alba | En curso: M1 espera tu clave y M2 está en curso | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
+| 1 | Alba | En curso: M1 espera tu clave; M2, tu aprobación, y M3 está en curso | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
 | 2 | Cielo | Pendiente | — |
 | 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 (terminada) y A2 (en curso), y la barra de A5 | [Progreso del asistente](asistente/PROGRESO.md) |
 | 4 | Estudios | Pendiente | — |
@@ -151,8 +151,8 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Qué | Resultado del 22-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 189 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
-| Tests de los tokens, el logotipo, el kit, el tema y los iconos | 67 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 67 tests» y «OK» |
-| Tests de los scripts de la imagen | 24 tests, OK | `python3 -m unittest discover -s tests/image -v`: «Ran 24 tests» y «OK» |
+| Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 87 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 87 tests» y «OK» |
+| Tests de los scripts de la imagen y de la prueba en la VM | 35 y 3 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
 | Uriel (Rust) | 68 tests, 23 comprobaciones de extremo a extremo y 21 de accesibilidad, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |

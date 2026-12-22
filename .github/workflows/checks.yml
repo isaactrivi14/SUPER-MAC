@@ -44,6 +44,9 @@ jobs:
       - name: Tests de los scripts de la imagen
         run: python -m unittest discover -s tests/image -v
 
+      - name: Tests de la prueba en máquina virtual
+        run: python -m unittest discover -s tests/vm -v
+
       - name: Tests del laboratorio de IA (suite sintética y evaluador)
         run: python -m unittest discover -s ia/tests -v
 

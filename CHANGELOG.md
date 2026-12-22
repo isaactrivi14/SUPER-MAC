@@ -33,7 +33,10 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - El sistema se llama LUCIUS: `os-release` dice «LUCIUS 45 (Alba)», con Fedora como base, y «Acerca de este sistema» enseña el icono y sus datos (`image/build/22-os-release.sh`).
 - Cénit dice en negrita qué aplicación se está usando, y Nimbo separa la papelera con una línea (`theme/plasmoids/`).
 - La imagen instala el tema, las tipografías Inter y JetBrains Mono, los fondos y la barra de Uriel (`image/build/50-aurea.sh`, `image/build/60-uriel-bar.sh`), y sale en español hasta que se elija otro idioma (`image/build/25-language.sh`).
-- La prueba de la VM pasa por el asistente del primer arranque y el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
+- La pantalla de arranque de LUCIUS: la luz sale de detrás del mundo mientras el sistema arranca y se esconde al apagar. La dibuja `tools/aurea_boot.py` al construir la imagen, y va también al final del initramfs, sin volver a crearlo (`tools/initramfs_add.py`, `image/build/70-boot-screen.sh`).
+- El inicio de sesión, el bloqueo y el asistente del primer arranque llevan nuestro cielo de Noche. El asistente saluda con el nombre de LUCIUS en once idiomas y deja elegir entre Día y Noche con dos capturas del escritorio real (`image/build/56-first-boot.sh`, `theme/setup/`, `tools/setup_texts.py`).
+- Los temas Áurea Día y Áurea Noche tienen su miniatura en Preferencias del sistema (`theme/previews/`).
+- La prueba de la VM vigila la pantalla de arranque, recorre el asistente del primer arranque con el ratón, pasa por el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/boot_screen.py`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
 - ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.
 - Laboratorio de IA, fase K1 (`ia/`): 116 casos sintéticos con el formato real de la pantalla, el evaluador y sus tests.
 - Planes de Enlace, para enviar archivos entre LUCIUS, iPhone, Mac y Android (`docs/enlace/`), y de LUCIUS en un PC en la nube (`docs/nube/`), pendientes de aprobación.
@@ -48,6 +51,8 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Los cambios de documentación y las maquetas no lanzan la construcción de la imagen; los tokens, el tema, los fondos y las licencias, sí, porque entran en ella.
 - Los iconos 3D pasan a 1024 px, con diez nuevos, y los dos Cielos, a 4K.
 - El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio. Sigue en el lanzador.
+- El gestor de archivos ya no enseña el disco del sistema ni sus particiones de arranque; los discos que se conectan sí salen.
+- La CI guarda cada capa de la imagen en un segundo; antes tardaba cinco minutos, porque Podman comparaba el sistema entero (`.github/scripts/prepare-runner.sh`).
 - Las ramas `gemini/…` no construyen la imagen en cada push: solo cuando llegan a un pull request.
 - Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
 - Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
@@ -56,6 +61,9 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 
 - `mcelog.service` fallaba en la máquina virtual de la CI. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual.
 - Los iconos de la barra de Uriel desaparecían al abrirla por segunda vez.
+- Uriel creía que el teclado en pantalla de KDE era la ventana en uso. Ahora no cuenta las ventanas de la maquinaria del escritorio, ni las vacías.
+- `grub-boot-success.service` fallaba en cada sesión, dos minutos después de entrar. Se apaga, porque aquí nadie lee lo que apunta.
+- La cuenta que creaba el asistente del primer arranque con el «Tema oscuro» se quedaba con el tema de Fedora.
 
 ### Fase 0 · Génesis — 21-12-2026
 

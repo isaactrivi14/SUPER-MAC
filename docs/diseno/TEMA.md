@@ -2,7 +2,7 @@
 
 > Cómo llega el diseño al escritorio real: qué archivos hay, quién los genera y cómo se prueban. Última revisión: 22-12-2026.
 
-Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de verdad. Cuatro generadores los convierten en los archivos que lee KDE, y nada de lo generado se edita a mano.
+Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de verdad. Cinco generadores los convierten en los archivos que leen KDE y el arranque, y nada de lo generado se edita a mano.
 
 | Qué se ve | Archivos | Generador |
 |---|---|---|
@@ -10,6 +10,9 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 | Iconos | [`theme/icons/`](../../theme/icons/README.md) | [`tools/aurea_icons.py`](../../tools/aurea_icons.py) y [`tools/aurea_glyphs.py`](../../tools/aurea_glyphs.py) |
 | Barra de título y las tres luces | [`theme/aurorae/`](../../theme/aurorae/README.md) | [`tools/aurea_aurorae.py`](../../tools/aurea_aurorae.py) |
 | Símbolo de LUCIUS | [`design/marca/`](../../design/marca/README.md) | [`tools/lucius_logo.py`](../../tools/lucius_logo.py) |
+| Pantalla de arranque y de apagado | No se suben: se dibujan al construir la imagen | [`tools/aurea_boot.py`](../../tools/aurea_boot.py) |
+| La página «Día o Noche» del primer arranque y su cielo | [`theme/setup/`](../../theme/setup/) | Escrita a mano |
+| Las miniaturas del tema | [`theme/previews/`](../../theme/previews/) | Capturas de la máquina virtual de la CI |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
 | Nombre de la aplicación en Cénit y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
 | Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
@@ -60,17 +63,33 @@ Son 1060 dibujos y 2328 nombres más que apuntan a ellos. Lo que falte sale de B
 
 ## Del repositorio a la primera sesión
 
-[`image/build/50-aurea.sh`](../../image/build/50-aurea.sh) lo instala todo al construir la imagen: pone las tipografías, copia el tema y junta los iconos. Si falta algo sin lo que el tema no funciona (las tipografías, Aurorae, Union o el lector de WebP), la construcción se para y dice qué es.
+Cuatro pasos lo instalan todo al construir la imagen. Si falta algo sin lo que el diseño no funciona, la construcción se para y dice qué es.
+
+| Paso | Qué hace |
+|---|---|
+| [`50-aurea.sh`](../../image/build/50-aurea.sh) | Pone las tipografías, copia el tema y junta los iconos |
+| [`55-system-files.sh`](../../image/build/55-system-files.sh) | Copia [`image/system_files/`](../../image/system_files/): los valores de fábrica, el cielo del inicio de sesión y del bloqueo, y lo que esconde los discos del sistema |
+| [`56-first-boot.sh`](../../image/build/56-first-boot.sh) | Cambia el fondo, el saludo y una página del asistente del primer arranque |
+| [`70-boot-screen.sh`](../../image/build/70-boot-screen.sh) | Dibuja la pantalla de arranque y la mete en el initramfs |
 
 | Momento | Qué se ve | De dónde sale |
 |---|---|---|
-| Primer arranque | El asistente de KDE que crea la cuenta, en español | `/etc/locale.conf`, con [`25-language.sh`](../../image/build/25-language.sh). El idioma se cambia en su primera página |
+| Al encender y al apagar | La luz sale de detrás del mundo mientras el sistema arranca, y se esconde al apagar | Plymouth, con el tema `lucius` ([detalle](#la-pantalla-de-arranque)) |
+| Primer arranque | El asistente de KDE que crea la cuenta: en español, con nuestra noche detrás, el saludo de LUCIUS y dos tarjetas para elegir Día o Noche | `/etc/locale.conf`, con [`25-language.sh`](../../image/build/25-language.sh), y `56-first-boot.sh`. El idioma se cambia en su primera página |
+| Inicio de sesión y bloqueo | El cielo de Noche, a cualquier hora | `/etc/plasmalogin.conf.d/10-lucius.conf` y `/etc/xdg/kscreenlockerrc` |
 | Al entrar | El símbolo de LUCIUS y una línea que avanza | `contents/splash/` del tema global |
 | La primera sesión | Los paneles, los colores, el fondo y la decoración | `/etc/xdg/kdeglobals` elige el tema global, y Plasma aplica lo que dice su `contents/defaults` |
 | De Día a Noche | **Preferencias del sistema → Ajustes rápidos**. «Automático» cambia con el sol, y viene apagado | KDE |
 | En «Acerca de este sistema» | LUCIUS 45, el icono y «basado en Fedora Linux 45 y KDE Plasma» | `/usr/lib/os-release` y `/etc/xdg/kcm-about-distrorc`, con [`22-os-release.sh`](../../image/build/22-os-release.sh) |
 
-Los valores de fábrica están en [`image/system_files/etc/xdg/`](../../image/system_files/etc/xdg/), y lo que cada persona cambie manda sobre ellos. El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio, pero sigue en el lanzador.
+Los valores de fábrica están en [`image/system_files/etc/xdg/`](../../image/system_files/etc/xdg/), y lo que cada persona cambie manda sobre ellos. El centro de bienvenida de KDE ya no se abre solo encima del primer escritorio, pero sigue en el lanzador. El gestor de archivos no enseña el disco del sistema ni sus particiones de arranque; los discos que conectes sí salen.
+
+### La pantalla de arranque
+
+- La dibuja Plymouth con el complemento que usa Fedora: 24 imágenes de 360 px que se funden una con otra según avanza el arranque. Son la misma geometría que el logotipo, con el fondo de Áurea Noche y sin dientes ni bandas de color.
+- Plymouth arranca antes de que haya disco, así que el tema va también dentro del initramfs. No se vuelve a crear el de Fedora, que está probado: el tema se añade al final, donde el núcleo también lo encuentra ([`tools/initramfs_add.py`](../../tools/initramfs_add.py)).
+- Tiene además la pantalla de la contraseña de un disco cifrado y las de actualización, con la tipografía Inter.
+- El asistente del primer arranque trae un interruptor «Tema oscuro» que aplicaba el tema de Fedora, y la cuenta nueva se quedaba con él. Por eso su página es nuestra.
 
 ### Si tocas el tema
 
@@ -94,6 +113,9 @@ KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba 
 
 ## Limitaciones
 
+- En una pantalla 4K, Plymouth amplía sus imágenes al doble: la luz del arranque se ve algo más suave que el resto.
+- La copia del initramfs con el tema ocupa unos 240 MB en cada actualización de LUCIUS, hasta que la imagen se reparta en capas más finas.
+- En inglés de Estados Unidos, el asistente del primer arranque saluda con el texto de KDE: es el idioma en el que está escrito y no tiene traducción que cambiar.
 - KDE avisa de que Union está en desarrollo. Si algo falla, basta con poner `widgetStyle=Breeze` en `/etc/xdg/kdeglobals`: los colores y los iconos se mantienen.
 - Las esquinas de abajo de las ventanas son rectas: Aurorae no puede recortarlas. Hace falta una decoración propia en C++.
 - La barra lateral de cristal de las maquetas, con las tres luces dentro, necesita un gestor de archivos propio. Está previsto para una fase posterior.

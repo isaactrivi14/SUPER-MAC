@@ -81,7 +81,7 @@ Para una persona a tiempo parcial (10–15 h por semana) con ayuda de Claude Cod
 |---|---|---|
 | M1 · Imagen mínima | **En curso.** La CI construye `lucius`, pasa `bootc container lint` y la arranca en QEMU/KVM hasta la pantalla gráfica del primer arranque. Falta publicarla y firmarla, que necesita la clave de firma. | Workflow «Imagen» de GitHub Actions: informe y captura de la prueba de arranque como artefacto de cada ejecución. |
 | M2 · Marca y tema | **En curso**, en la rama `asistente-ia`. Hecho: el generador del tema (E5), los paneles, las tipografías y los botones (E6), la decoración con las tres luces (E7), el logotipo, los iconos, dos Cielos, la pantalla de carga, el español de fábrica, y `os-release` y «Acerca de este sistema» con el nombre de LUCIUS (E4). Falta tu aprobación. | [El tema Áurea en KDE](../diseno/TEMA.md); el recorrido por el escritorio de una cuenta nueva en la VM, con sus capturas, en el workflow «Imagen». |
-| M3 · Arranque, cursores, sonidos y Cielos | Empezado: solo los iconos y dos Cielos | — |
+| M3 · Arranque, cursores, sonidos y Cielos | **En curso**, en la rama `asistente-ia`. Hecho: la pantalla de arranque y de apagado, el inicio de sesión, el bloqueo y el asistente del primer arranque con nuestra noche (E8), los iconos y dos Cielos. Faltan los cursores, los sonidos y dos Cielos (E9). | [Del encendido a la primera sesión](../diseno/TEMA.md#del-repositorio-a-la-primera-sesión); las capturas del workflow «Imagen». |
 | M4 · ISO y NVIDIA | Pendiente | — |
 
 Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI: 2 CPU, 4 GB de RAM y sin GPU, sobre un AMD EPYC 7763):
@@ -91,7 +91,7 @@ Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI
 - **Base:** kernel 7.3.9, Plasma y KWin 6.8.4, Plasma Login Manager 6.8.4 (sin SDDM), Mesa 26.2.8, bootc 1.17.1 y Podman 6.2.1. La imagen ocupa 8,5 GB.
 - **Servicios:** zram, systemd-oomd, tuned y RealtimeKit arrancan sin errores.
 - **Un fallo, ya corregido:** en la primera prueba, `mcelog.service` falló porque solo entiende los procesadores Intel y el ejecutor de la CI usa uno de AMD. Ahora solo arranca en procesadores Intel y fuera de una máquina virtual (`image/build/30-hardware-quirks.sh`); la segunda prueba, sobre el commit `2e8fbea`, terminó sin unidades fallidas.
-- **Para M2:** el primer arranque abre el asistente de Plasma que crea el primer usuario («Welcome to Plasma Desktop · Begin Setup»), en inglés y con «Powered by Fedora Remix» al pie. Ese asistente hace falta. **En M2 ya sale en español.** El pie toma el nombre de `os-release`, así que con E4 dice LUCIUS; el título «Plasma Desktop» está escrito dentro del programa de KDE y no se puede cambiar sin modificarlo. La Bienvenida propia llega en la Fase 2.
+- **Para M2:** el primer arranque abre el asistente de Plasma que crea el primer usuario («Welcome to Plasma Desktop · Begin Setup»), en inglés y con «Powered by Fedora Remix» al pie. Ese asistente hace falta. **En M2 ya sale en español.** El pie toma el nombre de `os-release`, así que con E4 dice LUCIUS. El título «Plasma Desktop» está escrito dentro del programa de KDE, pero sus traducciones no: el saludo con el nombre de LUCIUS está en once idiomas, y en inglés de Estados Unidos se queda el de KDE. La Bienvenida propia llega en la Fase 2.
 
 **Diseño.** Áurea v1 «Luz y cristal» ([propuesta](../../design/aurea/v1/README.md)) ya está en los tokens, de los que sale el tema: materiales Cristal, Velo y Sólido, cinco acentos, iconos y Cielos en 3D. Espera tu aprobación.
 
