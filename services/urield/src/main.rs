@@ -5,7 +5,8 @@
 //! with `Ask`, then calls `Next` until the answer is done: each call returns
 //! the text that arrived since the last one, or waits a few seconds for more.
 //! Answers are never broadcast: only the program that asked can read them.
-//! `Screen` reads what is on the screen through the accessibility tree (A2).
+//! `Screen` reads what is on the screen through the accessibility tree (A2),
+//! and KWin says where each window is, through a script that urield loads in it.
 
 use std::collections::HashMap;
 use std::io::IsTerminal;
@@ -31,6 +32,9 @@ const MAX_RUNNING: usize = 4;
 const ABANDONED_AFTER: Duration = Duration::from_secs(30);
 /// A finished answer that nobody collects is dropped.
 const UNCOLLECTED_AFTER: Duration = Duration::from_secs(60);
+/// Seconds between the tries to reach KWin when urield starts: it comes a little
+/// later than urield in a session, and never in one without a screen.
+const KWIN_TRIES: [u64; 8] = [0, 1, 1, 2, 3, 5, 10, 20];
 
 struct Request {
     /// The unique bus name of the program that asked.
@@ -50,6 +54,8 @@ struct Shared {
     engine: tokio::sync::Mutex<Arc<Engine>>,
     /// The connection to the accessibility bus, opened on the first reading.
     screen: tokio::sync::Mutex<Option<uriel_screen::Reader>>,
+    /// Where the windows are, as KWin tells it.
+    desktop: Arc<uriel_screen::Desktop>,
     requests: Mutex<HashMap<u64, Request>>,
     next_id: AtomicU64,
     metrics: Option<PathBuf>,
@@ -291,6 +297,10 @@ impl Service {
         let enabled_now = uriel_screen::ensure_enabled(connection)
             .await
             .map_err(|err| fdo::Error::Failed(err.to_string()))?;
+        // Without KWin, the reading only lacks the places.
+        if let Err(err) = self.shared.desktop.attach(connection).await {
+            tracing::debug!("no places on the screen: {err}");
+        }
         let mut reader = self.shared.screen.lock().await;
         let mut last_error = None;
         // A cached connection can be stale (the accessibility bus restarted):
@@ -305,12 +315,17 @@ impl Service {
             let Some(current) = reader.as_ref() else {
                 continue;
             };
-            match current.snapshot(&limits).await {
+            match current.snapshot(&limits, &self.shared.desktop).await {
                 Ok(mut snapshot) => {
                     snapshot.enabled_now = enabled_now;
+                    let placed = snapshot
+                        .active
+                        .as_ref()
+                        .is_some_and(|root| root.rect.is_some());
                     tracing::info!(
                         windows = snapshot.windows.len(),
                         nodes = snapshot.nodes,
+                        placed,
                         truncated = snapshot.truncated,
                         unresponsive = snapshot.unresponsive,
                         elapsed_ms = snapshot.elapsed_ms,
@@ -344,6 +359,23 @@ impl Service {
         status["running"] = json!(running);
         Ok(status.to_string())
     }
+}
+
+/// Asks KWin to tell its windows as soon as it is there, so that Uriel knows
+/// which one was in use before its own bar opened.
+async fn reach_kwin(desktop: &uriel_screen::Desktop, session: &zbus::Connection) {
+    for wait in KWIN_TRIES {
+        tokio::time::sleep(Duration::from_secs(wait)).await;
+        match desktop.attach(session).await {
+            Ok(()) => {
+                tracing::info!("KWin tells where the windows are");
+                return;
+            }
+            Err(uriel_screen::AttachError::NoKwin) => {}
+            Err(err) => tracing::warn!("no places on the screen: {err}"),
+        }
+    }
+    tracing::debug!("no KWin in this session yet; each reading looks for it again");
 }
 
 fn init_logging() {
@@ -389,6 +421,7 @@ async fn main() -> ExitCode {
     let shared = Arc::new(Shared {
         engine: tokio::sync::Mutex::new(engine.clone()),
         screen: tokio::sync::Mutex::new(None),
+        desktop: Arc::default(),
         requests: Mutex::new(HashMap::new()),
         next_id: AtomicU64::new(1),
         metrics: metrics::default_path(),
@@ -402,9 +435,10 @@ async fn main() -> ExitCode {
                 shared: shared.clone(),
             },
         )
+        .serve_at(uriel_screen::WINDOWS_PATH, shared.desktop.inbox())
         .build()
         .await;
-    let _connection = match connection {
+    let connection = match connection {
         Ok(connection) => connection,
         Err(err) => {
             tracing::error!("cannot own {} on the session bus: {err}", bus::NAME);
@@ -419,7 +453,7 @@ async fn main() -> ExitCode {
 
     // Uriel sees the screen through the accessibility tree, which Qt
     // applications only publish while it is on.
-    let session = _connection.clone();
+    let session = connection.clone();
     tokio::spawn(async move {
         match uriel_screen::ensure_enabled(&session).await {
             Ok(true) => tracing::info!("accessibility of the session turned on"),
@@ -427,6 +461,8 @@ async fn main() -> ExitCode {
             Err(err) => tracing::warn!("{err}"),
         }
     });
+    let (session, desktop) = (connection.clone(), shared.desktop.clone());
+    tokio::spawn(async move { reach_kwin(&desktop, &session).await });
 
     if warm_up {
         tokio::spawn(async move {
@@ -464,5 +500,6 @@ async fn main() -> ExitCode {
         _ = tokio::signal::ctrl_c() => {}
     }
     tracing::info!("urield stopping");
+    shared.desktop.detach(&connection).await;
     ExitCode::SUCCESS
 }

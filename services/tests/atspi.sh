@@ -3,7 +3,8 @@
 #
 # Test of `uriel screen` on a real accessibility tree (phase A2): a private
 # session bus, a virtual X display, at-spi2-core and a GTK 3 window with known
-# content (tests/atspi-app.py), read through urield. Needs dbus-run-session,
+# content (tests/atspi-app.py), read through urield. A KWin without a screen
+# (tests/fake_kwin.py) says where the window is. Needs dbus-run-session,
 # Xvfb, at-spi2-core, GTK 3 and PyGObject; no desktop, no network. When the
 # default python3 cannot import gi, URIEL_TEST_PYTHON names one that can.
 #
@@ -50,7 +51,9 @@ cleanup() {
 trap cleanup EXIT
 
 export HOME=$work/home XDG_CONFIG_HOME=$work/config XDG_STATE_HOME=$work/state
+export XDG_RUNTIME_DIR=$work/run
 mkdir -p "$HOME" "$XDG_CONFIG_HOME/uriel"
+mkdir -m 0700 "$XDG_RUNTIME_DIR"
 printf 'cascade = ["mock"]\n[local]\nwarmup = false\n' >"$XDG_CONFIG_HOME/uriel/uriel.toml"
 failures=0
 
@@ -117,9 +120,11 @@ DISPLAY=:$(cat "$work/display")
 export DISPLAY
 
 URIEL_LOG=debug "$bin/urield" 2>"$work/urield.log" &
-pids+=($!)
-"$URIEL_TEST_PYTHON" "$services/tests/atspi-app.py" 2>"$work/app.log" &
-pids+=($!)
+urield=$!
+pids+=("$urield")
+URIEL_APP_PLACES=$work/places.json "$URIEL_TEST_PYTHON" "$services/tests/atspi-app.py" 2>"$work/app.log" &
+app=$!
+pids+=("$app")
 
 # The window takes a moment to reach the registry.
 for _ in $(seq 100); do
@@ -143,6 +148,7 @@ check spin-button has_node role=spin_button value=42 <"$snapshot"
 check button has_node role=push_button name=Aceptar action=click <"$snapshot"
 elapsed=$(field elapsed_ms <"$snapshot")
 check fast test "$elapsed" -lt 500
+check no-places-without-kwin lacks "$snapshot" '"rect"'
 echo "ATSPI info: $(field nodes <"$snapshot") elementos en $elapsed ms"
 
 run screen
@@ -163,12 +169,120 @@ echo "ATSPI info: formato compacto $(wc -c <"$compact") bytes, JSON $(wc -c <"$s
 run screen --json --max 3
 check limits test "$code/$(field nodes <"$work/out")/$(field truncated <"$work/out")" = "0/3/true"
 
+# Where things are (A2.3). The fake KWin puts the window at 100,80 under a title
+# bar of 36 pixels, and the rest of the desktop as each check needs it.
+#   kwin_shows WHICH_IS_ACTIVE [minimized]
+kwin_shows() {
+  python3 - "$work/places.json" "$app" "$@" >"$work/windows.json.new" <<'EOF'
+import json, sys
+places, app, active = json.load(open(sys.argv[1])), int(sys.argv[2]), sys.argv[3]
+width, height = places["window"][2:]
+def window(id, pid, title, program, kind, client, bar=0):
+    x, y, w, h = client
+    return {"id": id, "pid": pid, "title": title, "app": program, "program": program, "kind": kind,
+            "frame": [x, y - bar, w, h + bar], "client": client, "buffer": client,
+            "active": id == active, "visible": True}
+windows = [window("desktop", 1, "", "plasmashell", "desktop", [0, 0, 1280, 800]),
+           window("test", app, "Prueba de Uriel", "atspi-app.py", "window", [100, 80, width, height], 36),
+           window("game", 2, "Juego sin árbol", "juego", "window", [700, 200, 320, 240]),
+           window("bar", 3, "Uriel", "uriel-bar", "window", [280, 700, 720, 56])]
+windows[1]["visible"] = "minimized" not in sys.argv[4:]
+json.dump(windows, sys.stdout)
+EOF
+  mv "$work/windows.json.new" "$work/windows.json"
+}
+
+# start_kwin LOG [OPTION…]
+start_kwin() {
+  local log=$1
+  shift
+  "$URIEL_TEST_PYTHON" "$services/tests/fake_kwin.py" "$work/windows.json" "$@" >"$log" 2>&1 &
+  kwin=$!
+  pids+=("$kwin")
+  for _ in $(seq 50); do
+    grep -qx ready "$log" && break
+    sleep 0.1
+  done
+}
+
+# KWin sends the list again. Exits 0 when `uriel screen` has the line given
+# within a second.
+then_says() {
+  kill -USR1 "$kwin"
+  for _ in $(seq 10); do
+    run screen
+    grep -qxF -- "$1" "$work/out" && return 0
+    sleep 0.1
+  done
+  head -n 6 "$work/out"
+  return 1
+}
+
+# Whether what Uriel says of the first element of a role is where GTK put it.
+in_its_place() {
+  python3 - "$work/out" "$work/places.json" "$@" <<'EOF'
+import json, sys
+snapshot, places = (json.load(open(name)) for name in sys.argv[1:3])
+role, widget = sys.argv[3:5]
+def find(node):
+    if node["role"] == role: return node
+    return next(filter(None, map(find, node.get("children", []))), None)
+x, y, width, height = places[widget]
+said, expected = find(snapshot["active"]).get("rect"), [100 + x, 80 + y, width, height]
+if said != expected:
+    sys.exit(f"{role}: Uriel dice {said} y está en {expected}")
+EOF
+}
+
+width=$(field window.2 <"$work/places.json")
+height=$(($(field window.3 <"$work/places.json") + 36))
+in_place="  * «Prueba de Uriel» — atspi-app.py (activa), de $width × $height en 100,44"
+kwin_shows test
+start_kwin "$work/kwin.log"
+run screen --json
+check places-window test "$(field windows.0.rect <"$work/out")" = "[100, 44, $width, $height]"
+check places-frame in_its_place frame window
+check places-entry in_its_place text entry
+check places-button in_its_place push_button accept
+check window-without-tree test "$(field windows.1.title <"$work/out")" = "Juego sin árbol"
+check bar-left-out lacks "$work/out" '"uriel-bar"'
+check script-not-left-on-disk test -z "$(find "$XDG_RUNTIME_DIR" -name '*.js')"
+check places-for-people then_says "$in_place"
+
+# Uriel's bar takes the place of the active window, and the reading does not change.
+kwin_shows bar
+check in-front-of-the-bar then_says "$in_place"
+kwin_shows game
+check in-use-without-tree then_says "  * «Juego sin árbol» — juego (activa), de 320 × 240 en 700,200"
+kwin_shows bar minimized
+check minimized-has-no-place then_says "    «Prueba de Uriel» — atspi-app.py"
+
+# Nobody else can say where the windows are.
+LC_ALL=C busctl --user call io.github.isaactrivi14.Uriel1 /io/github/isaactrivi14/Uriel1/Windows \
+  io.github.isaactrivi14.Uriel1.Windows Update s '{"visit":1,"serial":99,"windows":[]}' >"$work/stranger" 2>&1 || true
+check strangers-refused grep -qx 'Call failed: Access denied' "$work/stranger"
+
+# KWin starts again, and one of its scripts has the number of ours.
+kill "$kwin"
+wait "$kwin" 2>/dev/null || true
+kwin_shows test
+run screen --json
+check kwin-gone test "$code/$(grep -c '"rect"' "$work/out")" = "0/0"
+start_kwin "$work/kwin2.log" --same-number
+run screen --json
+check kwin-again in_its_place push_button accept
+
 check enabled-true grep -q '^b true$' <<<"$(busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled)"
-check no-text-in-log lacks "$work/urield.log" "texto visible|Hola desde LUCIUS|Recordarme"
+check no-text-in-log lacks "$work/urield.log" "texto visible|Hola desde LUCIUS|Recordarme|Prueba de Uriel|Juego sin"
+kill "$urield"
+wait "$urield" 2>/dev/null || true
+check script-out-of-kwin test "$(tail -n 1 "$work/kwin2.log")" = unloadScript
 
 if ((failures > 0)); then
   echo "--- urield.log"
   tail -n 20 "$work/urield.log"
+  echo "--- kwin.log"
+  paste -s "$work/kwin.log" "$work/kwin2.log"
   echo "--- app.log"
   tail -n 5 "$work/app.log"
   echo "--- snapshot"

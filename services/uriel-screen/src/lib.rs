@@ -4,11 +4,14 @@
 //!
 //! [`Reader`] lists the open windows and reads the tree of the active one into
 //! a [`Snapshot`], within the [`Limits`] given. Password fields are never read,
-//! and nothing that is hidden is kept. [`render`] writes a snapshot as text for
-//! a person, and [`compact`] in the format the model reads.
+//! and nothing that is hidden is kept. [`Desktop`] knows from KWin where the
+//! windows are, and with it a snapshot says where each element is on the
+//! screen. [`render`] writes a snapshot as text for a person, and [`compact`]
+//! in the format the model reads.
 
 mod atspi;
 mod compact;
+mod kwin;
 mod tables;
 
 use std::fmt::Write as _;
@@ -17,6 +20,7 @@ use serde::{Deserialize, Serialize};
 
 pub use atspi::{Error, Reader, ensure_enabled};
 pub use compact::{COMPACT_VERSION, compact};
+pub use kwin::{AttachError, Desktop, Inbox, WINDOWS_PATH};
 
 /// How much of the screen one reading may cover.
 #[derive(Clone, Debug)]
@@ -48,8 +52,52 @@ impl Default for Limits {
     }
 }
 
+/// A rectangle on the screen, in the logical pixels of the desktop: on a screen
+/// scaled to 150 %, each of them is one and a half real pixels. All the screens
+/// share the same coordinates. In JSON it is `[x, y, width, height]`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(from = "[i32; 4]", into = "[i32; 4]")]
+pub struct Rect {
+    pub x: i32,
+    pub y: i32,
+    pub width: i32,
+    pub height: i32,
+}
+
+impl Rect {
+    /// The nearest rectangle of whole pixels, or nothing if none is left.
+    pub(crate) fn from_edges(left: f64, top: f64, right: f64, bottom: f64) -> Option<Self> {
+        let (x, y) = (left.round() as i32, top.round() as i32);
+        let width = (right.round() as i32).saturating_sub(x);
+        let height = (bottom.round() as i32).saturating_sub(y);
+        (width > 0 && height > 0).then_some(Self {
+            x,
+            y,
+            width,
+            height,
+        })
+    }
+}
+
+impl From<[i32; 4]> for Rect {
+    fn from([x, y, width, height]: [i32; 4]) -> Self {
+        Self {
+            x,
+            y,
+            width,
+            height,
+        }
+    }
+}
+
+impl From<Rect> for [i32; 4] {
+    fn from(rect: Rect) -> Self {
+        [rect.x, rect.y, rect.width, rect.height]
+    }
+}
+
 /// A top-level window of an application.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Window {
     /// The number of its element, the same as the root of its tree.
     #[serde(default, skip_serializing_if = "is_zero")]
@@ -58,13 +106,23 @@ pub struct Window {
     pub app: String,
     pub title: String,
     pub role: String,
+    /// Whether somebody is working in it. Only one window is, at most.
     pub active: bool,
+    /// Where it is, with its title bar. Nothing when it cannot be seen, or when
+    /// there is no KWin to say it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rect: Option<Rect>,
 }
 
 /// Programs whose windows belong to the desktop's machinery, by the name they give themselves:
 /// the on-screen keyboard, which always says that it is the active window; the invisible window
-/// that shares the screen with X11 programs; and Uriel's own bar.
-const MACHINERY: [&str; 3] = ["plasma-keyboard", "xwaylandvideobridge", "uriel-bar"];
+/// that shares the screen with X11 programs; and Uriel's own bar, with its name for KWin too.
+const MACHINERY: [&str; 4] = [
+    "plasma-keyboard",
+    "xwaylandvideobridge",
+    "uriel-bar",
+    "io.github.isaactrivi14.UrielBar1",
+];
 
 impl Window {
     /// Whether somebody can be working in this window. Some programs also keep empty windows
@@ -101,6 +159,10 @@ pub struct Node {
     /// What can be done with it, as the application names it: `click`…
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub actions: Vec<String>,
+    /// Where it is on the screen: the part of it that is inside its window.
+    /// Nothing when it is not known.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rect: Option<Rect>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<Node>,
     /// Children left unread because of the limits.
@@ -227,7 +289,13 @@ pub fn render(snapshot: &Snapshot) -> String {
                 format!("«{}»", window.title)
             };
             let active = if window.active { " (activa)" } else { "" };
-            let _ = writeln!(out, "  {mark} {title} — {}{active}", window.app);
+            let place = window.rect.map_or_else(String::new, |rect| {
+                format!(
+                    ", de {} × {} en {},{}",
+                    rect.width, rect.height, rect.x, rect.y
+                )
+            });
+            let _ = writeln!(out, "  {mark} {title} — {}{active}{place}", window.app);
         }
     }
     match &snapshot.active {
@@ -349,6 +417,7 @@ mod tests {
             title: title.into(),
             role: role.into(),
             active,
+            rect: None,
         };
         for (expected, window) in [
             (
@@ -403,6 +472,7 @@ mod tests {
                     title: "Prueba de Uriel".into(),
                     role: "frame".into(),
                     active: true,
+                    rect: Some([320, 100, 1280, 800].into()),
                 },
                 Window {
                     id: 9,
@@ -410,6 +480,7 @@ mod tests {
                     title: String::new(),
                     role: "frame".into(),
                     active: false,
+                    rect: None,
                 },
             ],
             active: Some(Node {
@@ -431,6 +502,7 @@ mod tests {
                     Node {
                         role: "spin_button".into(),
                         value: Some(42.0),
+                        rect: Some([340, 600, 120, 28].into()),
                         ..Node::default()
                     },
                 ],
@@ -450,7 +522,7 @@ mod tests {
         assert_eq!(
             text,
             "Ventanas abiertas (2):\n\
-             \x20 * «Prueba de Uriel» — atspi-app.py (activa)\n\
+             \x20 * «Prueba de Uriel» — atspi-app.py (activa), de 1280 × 800 en 320,100\n\
              \x20   sin título — dolphin\n\
              \n\
              frame «Prueba de Uriel» [active]\n\
@@ -465,11 +537,30 @@ mod tests {
     }
 
     #[test]
+    fn rectangles_keep_to_whole_pixels() {
+        let rect = |edges: [f64; 4]| {
+            Rect::from_edges(edges[0], edges[1], edges[2], edges[3]).map(<[i32; 4]>::from)
+        };
+        assert_eq!(
+            rect([680.0, 340.5, 1440.0, 890.5]),
+            Some([680, 341, 760, 550])
+        );
+        // Neighbours stay together: one ends where the next starts.
+        assert_eq!(rect([0.0, 0.0, 10.4, 5.0]), Some([0, 0, 10, 5]));
+        assert_eq!(rect([10.4, 0.0, 20.0, 5.0]), Some([10, 0, 10, 5]));
+        assert_eq!(rect([10.0, 0.0, 10.2, 5.0]), None);
+        assert_eq!(rect([10.0, 0.0, 5.0, 5.0]), None);
+        assert_eq!(rect([f64::NAN, 0.0, 0.0, 5.0]), None);
+    }
+
+    #[test]
     fn json_round_trip_leaves_out_empty_fields() {
         let snapshot = sample();
         let json = serde_json::to_string(&snapshot).unwrap();
         assert!(!json.contains("\"actions\""));
         assert!(!json.contains("enabled_now"));
+        assert!(!json.contains("null"));
+        assert!(json.contains("\"rect\":[340,600,120,28]"));
         let back: Snapshot = serde_json::from_str(&json).unwrap();
         assert_eq!(back, snapshot);
     }

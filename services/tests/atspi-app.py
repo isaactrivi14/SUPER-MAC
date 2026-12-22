@@ -7,13 +7,19 @@ button set to 42, a button and a terminal whose last lines are under padding, pl
 a label that stays hidden. The tests check
 that Uriel reads what is shown, skips what is hidden and never reads the
 password.
+
+With URIEL_APP_PLACES, it writes there where it put its window and some of its
+widgets, inside the window, to compare them with what Uriel says.
 """
+
+import json
+import os
 
 import gi
 
 gi.require_version("Atk", "1.0")
 gi.require_version("Gtk", "3.0")
-from gi.repository import Atk, Gtk  # noqa: E402
+from gi.repository import Atk, GLib, Gtk  # noqa: E402
 
 window = Gtk.Window(title="Prueba de Uriel")
 box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -32,7 +38,8 @@ box.add(check)
 spin = Gtk.SpinButton.new_with_range(0, 100, 1)
 spin.set_value(42)
 box.add(spin)
-box.add(Gtk.Button(label="Aceptar"))
+accept = Gtk.Button(label="Aceptar")
+box.add(accept)
 # As Konsole does: rows padded to 110 columns and blank rows under the prompt.
 rows = ["fila-%02d" % i for i in range(1, 61)] + ["tester@lucius:~$"] + [""] * 24
 terminal = Gtk.TextView(editable=False)
@@ -49,4 +56,18 @@ window.connect("destroy", Gtk.main_quit)
 window.show_all()
 hidden.hide()
 window.present()
+
+
+def write_places(file):
+    places = {}
+    for name, widget in (("window", window), ("entry", entry), ("accept", accept)):
+        x, y = widget.translate_coordinates(window, 0, 0)
+        places[name] = [x, y, widget.get_allocated_width(), widget.get_allocated_height()]
+    with open(file + ".new", "w", encoding="utf-8") as out:
+        json.dump(places, out)
+    os.replace(file + ".new", file)
+
+
+if os.environ.get("URIEL_APP_PLACES"):
+    GLib.idle_add(write_places, os.environ["URIEL_APP_PLACES"])
 Gtk.main()

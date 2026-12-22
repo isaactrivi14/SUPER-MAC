@@ -333,6 +333,7 @@ mod tests {
             title: title.into(),
             role: "frame".into(),
             active,
+            rect: None,
         }
     }
 
