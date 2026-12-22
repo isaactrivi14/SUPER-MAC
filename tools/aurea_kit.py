@@ -639,13 +639,13 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
 .login { --login-shadow: rgb(255 255 255 / .45); }
 /* The night ring has a pale band behind the clock: a soft veil from the top keeps the digits above 3:1. */
 .theme-noche .login { --login-shadow: rgb(12 6 30 / .55); position: absolute; inset: 0;
-  background: linear-gradient(rgb(10 5 30 / .46), rgb(10 5 30 / .41) 275px, rgb(10 5 30 / .29) 350px, rgb(10 5 30 / .15) 440px, rgb(10 5 30 / .05) 530px, transparent 620px); }
+  background: linear-gradient(rgb(10 5 30 / .48) 285px, rgb(10 5 30 / .35) 360px, rgb(10 5 30 / .18) 450px, rgb(10 5 30 / .06) 540px, transparent 630px); }
 .login .clock { position: absolute; left: 0; right: 0; top: 96px; display: flex; flex-direction: column; align-items: center;
   text-shadow: 0 2px 24px var(--login-shadow); }
 .login .date { font: var(--typography-lux); }
 .login .time { margin-top: -2px; font: var(--typography-clock); letter-spacing: var(--typography-clock-tracking); font-variant-numeric: tabular-nums; }
 .login .card { position: absolute; left: 50%; top: 664px; width: 328px; margin-left: -164px; padding: 26px 24px 22px; border-radius: 30px;
-  display: flex; flex-direction: column; align-items: center; gap: 12px; --glass-shadow: var(--shadow-window-active); }
+  display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .login .avatar { width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font: 600 36px/1 "Inter Display", var(--font-family-sans);
   color: var(--palette-dia-nube); background: linear-gradient(140deg, var(--palette-acento-rosa-dia), var(--palette-acento-violeta-dia) 55%, var(--palette-acento-celeste-dia));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-control-knob) 70%, transparent), var(--shadow-panel); }
@@ -920,7 +920,7 @@ def uriel_panel(a: Assets, style: str = "") -> str:
     marks = {"ok": f'<span class="mk ok">{g("check")}</span>', "now": '<span class="spinner gold"></span>', "todo": '<span class="mk todo"></span>'}
     steps = "".join(f'<div class="step">{marks[kind]}<span>{text}</span><span class="meta cap sec num">{meta}</span></div>' for kind, text, meta in (
         ("ok", "Leer las 24 capturas del escritorio", "0,4 s"), ("ok", "Agruparlas por proyecto", "1,1 s"),
-        ("now", "Moverlas a «Capturas/Diciembre»", "12 de 24"), ("todo", "Dejar el resumen en Notas", "")))
+        ("now", "Moverlas a «Capturas/Diciembre»", "19 de 24"), ("todo", "Dejar el resumen en Notas", "")))
     folders = "".join(f'<span class="chip quiet">{g("folder", "s14")}{name}<span class="sec num">{count}</span></span>'
                       for name, count in (("Aurora", 11), ("Santuario", 8), ("Otros", 5)))
     return (f'<section class="uriel glass thick" aria-label="Uriel" style="{style}"><div class="top">{a.icon("uriel", 36, "lift")}'
