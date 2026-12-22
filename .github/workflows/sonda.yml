@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# A short look at the base image, for facts that cannot be read from outside the CI.
+# It lives only in this branch and builds nothing.
+name: Sonda
+
+on:
+  push:
+    branches: ["claude/blissful-babbage-skcwgu"]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Mirar la imagen base
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BASE: ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ejecutor
+        run: |
+          uname -r; df -h /; grep . /sys/module/overlay/parameters/*
+          ls -la /etc/containers /usr/share/containers || true
+          cat /etc/containers/storage.conf /usr/share/containers/storage.conf 2>/dev/null | grep -vE '^\s*(#|$)' || true
+          sudo podman info | grep -iE 'overlay|metacopy|graph'
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo install -d /etc/containers
+          printf '[storage]\ndriver = "overlay"\ngraphroot = "/var/lib/containers/storage"\nrunroot = "/run/containers/storage"\n[storage.options.overlay]\nmountopt = "nodev,metacopy=off,redirect_dir=off"\n' | sudo tee /etc/containers/storage.conf
+          sudo podman info | grep -iE 'overlay|metacopy|graph'
+      - name: Descargar la base
+        run: time sudo podman pull --quiet "$BASE"
+      - name: Mirar
+        run: sudo podman run --rm --network=none -v "$PWD/sonda:/sonda:ro" "$BASE" bash /sonda/look.sh
+      - name: Lo que tarda en guardar una capa
+        run: |
+          printf 'FROM %s\nRUN touch /usr/share/one\nRUN touch /usr/share/two\n' "$BASE" > /tmp/Containerfile
+          time sudo podman build --quiet --file /tmp/Containerfile /tmp
