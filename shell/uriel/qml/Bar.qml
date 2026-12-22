@@ -12,7 +12,8 @@ Item {
     required property BarController controller
     property bool demo: false
     property bool reducedMotion: MotionPreference.reduced
-    /// Whether the compositor blurs what is behind. Without it, the glass is almost opaque.
+    /// Whether the compositor blurs what is behind. Without it, the glass is opaque: the text
+    /// of a window would show through and mix with the one of the bar.
     property bool blurred: true
     property alias text: field.text
     readonly property rect pill: Qt.rect(glass.x, glass.y, glass.width, glass.height)
@@ -59,7 +60,7 @@ Item {
             bottomMargin: 36
         }
         radius: height / 2
-        color: Qt.rgba(18 / 255, 22 / 255, 32 / 255, bar.blurred ? 0.72 : 0.94)
+        color: Qt.rgba(18 / 255, 22 / 255, 32 / 255, bar.blurred ? 0.72 : 1)
     }
 
     Aura {

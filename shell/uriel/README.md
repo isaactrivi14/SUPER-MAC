@@ -17,7 +17,7 @@ LUCIUS no tiene un kernel propio: es una imagen de Fedora Kinoite con KDE Plasma
 
 ## Probarla
 
-En LUCIUS se abre y se cierra con **Super + U**. No arranca con la sesión: D-Bus la enciende la primera vez que hace falta. Los estados se cambian desde cualquier terminal, y la barra que ya está abierta obedece:
+En LUCIUS se abre y se cierra con **Super + U**. No arranca con la sesión: KDE la enciende por D-Bus la primera vez que hace falta. Los estados se cambian desde cualquier terminal, y la barra que ya está abierta obedece:
 
 | Orden | Qué hace |
 |---|---|
@@ -82,6 +82,7 @@ Cuando llegue la voz (fase A8), quien grabe el micrófono con PipeWire hará est
 | Escondida | 0 fotogramas, 0 tiempo de procesador y 0 despertares en 10 s | `session_check.py` |
 | Al abrirla | Unos 0,3 s desde la orden hasta el primer fotograma, sin tarjeta gráfica | `session_check.py` |
 | Fotogramas por segundo | 20 en espera y menos de 60 escuchando o pensando. En espera se para a los 12 s | `tst_motion.qml` y `session_check.py` |
+| Esconderla y volver a abrirla | Se dibuja entera otra vez, iconos incluidos | `tst_barwindow.cpp` |
 | Movimiento reducido | Con la velocidad de animación de KDE en «instantánea», la luz cambia de brillo pero no se mueve. Obedece al momento, sin reiniciar | Las dos |
 | Contraste, sobre fondo blanco y con la voz al máximo | Texto, 4,97:1 (mínimo, 4,5:1). Iconos, 6,88:1 (mínimo, 3:1) | `tst_bar.qml` |
 | Teclado y lectores de pantalla | Todo se alcanza con Tab, y cada botón dice su nombre | `tst_bar.qml` |
@@ -92,12 +93,15 @@ Las pruebas:
 # Las unitarias. Las de contraste necesitan OpenGL (vale por software) y si no, se saltan.
 ctest --test-dir build/uriel-bar --output-on-failure
 
-# El programa entero, en una sesión de Plasma sin otra barra en marcha.
+# El programa entero, en una sesión de Plasma sin otra barra en marcha. Sin tarjeta gráfica, con
+# --software: los fotogramas por segundo solo tienen máximo.
 python3 shell/uriel/tests/session_check.py build/uriel-bar/uriel-bar
 ```
+
+La máquina virtual de la CI la prueba además en una cuenta nueva, con el teclado: [`tests/vm/desktop-tour.sh`](../../tests/vm/desktop-tour.sh) la abre con Super + U, la pasa por sus estados, escribe en ella, la cierra con Esc y guarda una captura de cada paso.
 
 ## Límites
 
 - **Todavía no contesta nadie.** El campo de texto, el micrófono, el «+» y el contexto avisan de que no están disponibles, y la pregunta no se pierde. El servicio `urield` se conecta en A5.2, junto con el sitio donde se lee la respuesta, y la voz en A8.
-- **El desenfoque es de KWin y común a todo el escritorio:** un programa puede pedirlo, pero no elegir sus píxeles. Sin tarjeta gráfica KWin lo apaga y el cristal se vuelve casi opaco para que se siga leyendo.
+- **El desenfoque es de KWin y común a todo el escritorio:** un programa puede pedirlo, pero no elegir sus píxeles. Sin tarjeta gráfica KWin lo apaga, y el cristal se vuelve opaco para que no se mezclen dos textos.
 - **No es el indicador de confianza.** Que Uriel controla el ratón y el teclado, el botón Stop de verdad y las confirmaciones los dibuja Custodio dentro de KWin ([ADR-005](../../docs/adr/ADR-005-custodio.md)). Cualquier programa de la sesión puede cambiar el estado de esta barra, así que nunca debe usarse para dar permisos.
