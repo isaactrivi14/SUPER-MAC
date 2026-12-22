@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LUCIUS"
+            }
+        ],
+        "Category": "",
+        "Description": "El escritorio de LUCIUS: Cénit arriba, Nimbo abajo y cristal entre los dos",
+        "Id": "org.lucius.aurea",
+        "License": "GPL-3.0-or-later",
+        "Name": "Áurea Día",
+        "Version": "0.1.0"
+    },
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;",
+    "Keywords[es]": "Escritorio;Apariencia;Aspecto;Día;Noche;",
+    "X-Plasma-APIVersion": "2"
+}
