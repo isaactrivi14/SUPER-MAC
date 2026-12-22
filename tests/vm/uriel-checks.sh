@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Checks of Uriel inside the test VM (phase A1 of docs/asistente/PLAN.md).
+# Checks of Uriel inside the test VM (phases A1 and A2 of docs/asistente/PLAN.md).
 # tests/vm/boot-test.sh runs it over SSH as the test user, with
 #   FAKE_PORT  the port of services/tests/fake_openai.py on the host, which
 #              the VM reaches at 10.0.2.2 (QEMU user networking).
@@ -81,6 +81,55 @@ check guard-cloud-model test "$code" = 1 -a -n "$(grep 'modelo «cloud»' /tmp/u
 metrics="$HOME/.local/state/uriel/metrics.jsonl"
 check metrics-without-text test -s "$metrics" -a -z "$(grep -E 'hola|Hola' "$metrics")"
 rm -f "$config"
+
+# 5. Reading the screen (phase A2): a nested KWin with a Qt application, read
+# through the accessibility tree. urield turned the accessibility of the
+# session on when it started, so the application publishes its tree by itself.
+a11y_on() {
+    grep -q '^b true$' <<< "$(busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled 2> /dev/null)"
+}
+check screen-a11y-on a11y_on
+app=""
+for candidate in konsole kdialog systemsettings; do
+    if command -v "$candidate" > /dev/null; then
+        app=$candidate
+        break
+    fi
+done
+echo "kwin: $(kwin_wayland --version 2>&1 | head -n 1) · app: ${app:-ninguna}"
+check screen-app test -n "$app"
+QT_QPA_PLATFORM=wayland kwin_wayland --virtual --no-lockscreen --no-global-shortcuts \
+    --width 1280 --height 800 --socket wayland-uriel "$app" > /tmp/uriel-kwin.log 2>&1 &
+kwin_pid=$!
+screen_json=""
+for _ in $(seq 1 80); do
+    screen_json=$(uriel screen --json 2> /tmp/uriel-err) || true
+    if grep -q '"active":true' <<< "$screen_json"; then
+        break
+    fi
+    sleep 0.5
+done
+screen_field() {
+    python3 -c 'import json,sys; s=json.load(sys.stdin); print(eval(sys.argv[1]))' "$1" <<< "$screen_json" 2> /dev/null
+}
+check screen-kwin kill -0 "$kwin_pid"
+check screen-active-window test "$(screen_field 'next((w["app"] for w in s["windows"] if w["active"]), "")')" = "$app"
+nodes=$(screen_field 's["nodes"]')
+elapsed=$(screen_field 's["elapsed_ms"]')
+echo "uriel screen: ${nodes:-?} elementos en ${elapsed:-?} ms"
+check screen-tree test "${nodes:-0}" -ge 5
+check screen-fast test "${elapsed:-9999}" -lt 1000
+out=$(uriel screen --max 60 2> /tmp/uriel-err)
+code=$?
+echo "\$ uriel screen --max 60 → $code"
+echo "$out"
+check screen-text test "$code" = 0 -a -n "$(grep -F '(activa)' <<< "$out")"
+title=$(screen_field 'next((w["title"] for w in s["windows"] if w["active"]), "")')
+check screen-no-text-in-journal test -z "$title" -o -z "$(journalctl --user -u urield.service --no-pager 2>&1 | grep -F "$title")"
+kill "$kwin_pid" 2> /dev/null
+wait "$kwin_pid" 2> /dev/null
+[[ "${nodes:-0}" -ge 5 ]] || { echo "-- kwin_wayland log"; tail -n 30 /tmp/uriel-kwin.log; }
+
 check service-still-running systemctl --user is-active --quiet urield.service
 echo "-- journalctl --user -u urield.service"
 journal=$(journalctl --user -u urield.service --no-pager -o short-monotonic -n 40 2>&1)
