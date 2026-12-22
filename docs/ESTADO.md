@@ -56,7 +56,7 @@ El 21-12-2026 me pasaste la [especificación del asistente](../prompts/LUCIUS_PR
 - Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI), mantiene una copia viva que se actualiza sola y solo pide capturas cuando hace falta.
 - **Custodio** ([ADR-005](adr/ADR-005-custodio.md)), un complemento de KWin, pausa al agente con tu ratón o tu teclado, lo para con Esc dos veces y dibuja el indicador, el Stop y los diálogos de confirmación, que solo aceptan input físico.
 - **Fase A1, terminada** el 21-12-2026 en la rama `asistente-ia`: `uriel ask`, `uriel status` y `uriel bench` con un modelo local, la guardia de coste y la prueba en la VM ([detalle](asistente/PROGRESO.md), [cómo probarlo](guias/uriel-modelo-local.md)).
-- **Fase A2, en curso:** la percepción viva ([decisiones y pasos](asistente/PROGRESO.md#a2--percepción-viva--en-curso)). Hechos A2.1, el lector de la pantalla, y A2.2, un formato corto que gasta entre un 26 % y un 32 % menos de tokens. Lo siguiente es A2.3, la geometría de las ventanas.
+- **Fase A2, en curso:** la percepción viva ([decisiones y pasos](asistente/PROGRESO.md#a2--percepción-viva--en-curso)). Hechos A2.1, el lector de la pantalla; A2.2, un formato corto que gasta entre un 26 % y un 32 % menos de tokens, y A2.3, dónde está cada cosa en la pantalla, que está escrito y ensayado y se prueba en la VM con la siguiente construcción. Lo siguiente es A2.4, la copia que se actualiza sola.
 - **La barra de Uriel**, que pediste el 22-12-2026: una cápsula de cristal con un aura que responde a lo que hace Uriel ([cómo se prueba](../shell/uriel/README.md)). De momento es la interfaz: contestar llega en A5.2, y la voz, en A8.
 
 ## Equipo de agentes
@@ -110,7 +110,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 7 | Decidir sobre [Enlace](enlace/PLAN.md) (enviar archivos entre LUCIUS, iPhone y Android) y [LUCIUS en la nube](nube/PLAN.md) | En el chat | Los dos planes están listos y no empiezan sin tu visto bueno. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
 
-Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda entre 40 y 60 minutos.
+Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 30 minutos (antes del 22-12-2026, entre 40 y 75).
 
 ## El PC de pruebas
 
@@ -133,8 +133,9 @@ Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el model
 | Escritorio | Plasma y KWin 6.8.4; gestor de inicio de sesión: Plasma Login Manager 6.8.4 (sin SDDM) | Prueba de arranque, 21-12-2026 |
 | Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
 | Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
-| Arranque en la VM de la CI | Entre 50,7 y 73,4 s hasta `graphical.target` en las dos primeras pruebas (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763); unos 2 GB de RAM en uso | Pruebas de arranque, 21-12-2026 |
-| Uriel en la VM de la CI | 21 de 21 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4 | Ejecución 50952905444 del workflow «Imagen», 22-12-2026 |
+| Arranque en la VM de la CI | Entre 50,7 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 y el 22-12-2026 |
+| Uriel en la VM de la CI | 21 de 21 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4 | Ejecución 51168335495 del workflow «Imagen», 22-12-2026 |
+| El escritorio en la VM de la CI | 66 de 66 comprobaciones, del arranque al apagado, con una cuenta nueva: el tema de Día y de Noche, los iconos, la barra de Uriel con su desenfoque, el asistente del primer arranque y los discos del sistema escondidos | La misma ejecución, con [sus capturas](../README.md) |
 | Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
 | Repositorio | Privado | API de GitHub, 21-12-2026 |
 
@@ -152,20 +153,20 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 189 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
 | Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 87 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 87 tests» y «OK» |
-| Tests de los scripts de la imagen y de la prueba en la VM | 35 y 3 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
+| Tests de los scripts de la imagen y de la prueba en la VM | 35 y 6 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
-| Uriel (Rust) | 68 tests, 23 comprobaciones de extremo a extremo y 21 de accesibilidad, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
+| Uriel (Rust) | 83 tests, 23 comprobaciones de extremo a extremo y 39 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |
 | Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
 | Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |
 | Scripts y workflows | Sin avisos | `shellcheck` y `actionlint` (job «Scripts y workflows» de la CI) |
-| Imagen | Construcción, lint y prueba de arranque en verde; en la rama `asistente-ia`, con Uriel: 12 de 12 comprobaciones en la VM | Workflow «Imagen» de GitHub Actions |
+| Imagen | Construcción, lint y prueba en la VM en verde, en la rama `asistente-ia`: Uriel, 21 de 21 comprobaciones; el escritorio, 66 de 66 | Workflow «Imagen» de GitHub Actions |
 
 ## Próximo paso
 
 **Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó sus dos planes, que ya están fusionados en `asistente-ia` (`docs/diseno/PLAN.md` e `ia/PLAN.md`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). **El 22-12-2026 pediste que Claude Code haga también sus tareas mientras no está.**
 
-Desde entonces están hechos A2.2, K1, D1 y D2.
+Desde entonces están hechos A2.2, A2.3, K1, D1, D2 y la primera parte de D3: el arranque, el inicio de sesión y el asistente del primer arranque.
 
 Estas son las respuestas que aplico a las preguntas de sus planes. Son las recomendaciones de Gemini, salvo en el laboratorio, donde sigo mi auditoría. Puedes cambiar cualquiera:
 
@@ -184,9 +185,9 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 
 | Quién | Qué | Esfuerzo |
 |---|---|---|
-| Claude Code | A2.3: la geometría de las ventanas, con un script de KWin, para que Uriel sepa dónde está cada cosa | high |
-| Claude Code | A2.4 (la copia viva) y A2.5 (las capturas), y el cierre de A2 | xhigh y high |
-| Claude Code, por Gemini | D3: arranque con Plymouth, inicio de sesión, cursores Pluma, sonidos y los dos Cielos que faltan | high |
+| Claude Code | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
+| Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
+| Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |
 | Claude Code, por Gemini | D4: la experiencia de Uriel en un prototipo. Después, D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |

@@ -31,14 +31,14 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 |---|---|---|---|
 | A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | ✅ 21-12-2026 |
 | A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | ✅ 22-12-2026: [formato v2](FORMATO-PANTALLA.md), medido en la VM con tres apps de KDE |
-| A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | Pendiente |
+| A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ⏳ Escrito y ensayado el 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026). Falta verlo en la VM |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | Pendiente |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
 | Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | Pendiente |
 
 ### A2.1 y A2.2 · Leer la pantalla y contarla con pocos tokens — 22-12-2026
 
-Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe como texto corto para el modelo. Todavía no se actualiza sola (A2.4), no sabe en qué píxel está cada cosa (A2.3) y `uriel ask` aún no la usa (el cierre de la fase).
+Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe como texto corto para el modelo. Todavía no se actualiza sola (A2.4) y `uriel ask` aún no la usa (el cierre de la fase).
 
 - **Qué cambió:**
   - `services/uriel-screen`, nuevo: el lector AT-SPI con proxies propios de zbus 6 (`atspi.rs`), el [formato compacto v2](FORMATO-PANTALLA.md) (`compact.rs`) y las tablas de roles y estados, generadas con `gen_tables.py`.
@@ -65,12 +65,47 @@ Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe co
   - Lo que se tarda en leerlas en la VM de la CI, con 2 CPU y sin GPU: la primera lectura de Konsole, 300 ms, y las siguientes, de 35 a 83 ms, con alguna de 295 ms mientras la app terminaba de abrirse; Dolphin, de 17 a 68 ms; Preferencias del sistema, con 92 elementos, 39 ms.
 - **Limitaciones:**
   - Una ventana con varias vistas puede tener dos elementos `focused`: pasa en Dolphin, con la lista de archivos y el panel de lugares.
-  - Preferencias del sistema abre dos ventanas auxiliares sin título, que salen como `win … "" filler`. Gastan 22 tokens entre las dos y no molestan; se decide en A2.3, cuando KWin diga cuáles son ventanas de verdad.
+  - Preferencias del sistema abre dos ventanas auxiliares sin título, que salían como `win … "" filler`. Desde A2.3 no salen, porque KWin no las tiene en la pantalla.
   - No está comprobado si los nombres de las acciones cambian con el escritorio en español: estas medidas son con la VM en inglés. Desde el 22-12-2026 LUCIUS sale en español de fábrica, y la prueba de la VM lee ya dos aplicaciones en ese idioma.
   - Las apps que no publican su árbol de accesibilidad, como muchos juegos, no se ven. Para eso son las capturas de A2.5.
   - Los tokens son de un vocabulario de referencia. Los de Qwen y Gemma los medirá el laboratorio (K2).
-- **Para A2.3:** cuando la barra de Uriel está abierta, la ventana activa es ella. Uriel tiene que saltarse sus propias ventanas y leer la que estaba delante antes.
-- **Siguiente paso:** A2.3, la geometría de las ventanas con un script de KWin. Esfuerzo recomendado: **high**.
+### A2.3 · Dónde está cada cosa — 22-12-2026
+
+Uriel sabe en qué punto de la pantalla está cada ventana, y también cada botón, texto o archivo de la que se está usando. En Wayland una aplicación no sabe dónde está su ventana: solo lo sabe KWin. Por eso `urield` le pone a KWin un guion pequeño que le cuenta las ventanas cada vez que algo cambia, y suma las dos cosas. Es lo que necesita A4 para usar el ratón.
+
+- **Qué cambió:**
+  - `services/uriel-screen/src/kwin.js`, nuevo: el guion. Solo mira: no mueve, no cierra ni activa nada. `urield` lo quita al terminar.
+  - `services/uriel-screen/src/kwin.rs`, nuevo: carga el guion, guarda la última lista, une cada ventana del árbol de accesibilidad con la de KWin (por el proceso, el título, el tamaño y si está activa) y pasa los sitios de dentro de la ventana a sitios de la pantalla. Si los tamaños no cuadran, no da ninguno: mejor ninguno que uno equivocado.
+  - `atspi.rs` pregunta además el rectángulo de cada elemento. Qt cuenta los de un diálogo dibujado dentro de la ventana desde la esquina del diálogo, y eso también está resuelto.
+  - `uriel screen` dice el tamaño y el sitio de cada ventana, y con `--json`, el `rect` de cada elemento: `[x, y, ancho, alto]` en píxeles lógicos del escritorio, los mismos para todas las pantallas. El [formato compacto](FORMATO-PANTALLA.md) no cambia, porque el modelo nombra los elementos por su número.
+  - **Con la barra de Uriel abierta, Uriel lee la ventana en la que estabas trabajando**, no su propia barra. Lo mismo con el teclado en pantalla.
+  - La lista de ventanas es lo que hay de verdad en la pantalla: entran las de las aplicaciones sin árbol, como los juegos, y salen las que Plasma tiene preparadas y escondidas.
+  - `services/tests/atspi.sh` tiene un KWin de mentira (`fake_kwin.py`) y se ejecuta ya en la CI, en el job «Uriel (Rust)».
+  - En la VM, `tests/vm/desktop-tour.sh` pregunta a Uriel dónde está una carpeta y **hace clic allí con el ratón de la máquina virtual**, también con la pantalla al 150 %.
+- **Cómo probarlo:**
+
+  | Dónde | Orden | Qué deberías ver |
+  |---|---|---|
+  | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 33 tests |
+  | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 39 líneas `ATSPI … ok` y `ATSPI: todo bien` |
+  | LUCIUS | `uriel screen` | `* «Proyectos — Dolphin» — dolphin (activa), de 1010 × 850 en 190,90` |
+  | LUCIUS | `uriel screen --json` | Un `"rect":[x,y,ancho,alto]` en cada elemento que se ve |
+
+- **Ensayo en el contenedor de Claude Code,** con Plasma 6.7.5 y KWin de verdad: los rectángulos caen encima de cada botón, archivo y carpeta de Dolphin, y de los botones de un diálogo dentro de otra ventana, al 100 % y al 150 %. Cuatro clics de cuatro abren lo que Uriel dijo. La prueba en la VM, con Plasma 6.8.4, va en la siguiente construcción de la imagen.
+- **Métricas** (KWin 6.7.5, 4 CPU, sin GPU):
+  - La primera lista llega 10 ms después de pedirla, y un cambio, a los 16 ms.
+  - Cada lista le cuesta a KWin 0,18 ms con 10 ventanas y 0,45 ms con 20. Mientras se arrastra una ventana se envían 20 por segundo, así que son como mucho 9 ms de procesador por segundo. Sin cambios no se envía nada.
+- **Decisiones:**
+  - Sin dependencias nuevas. `urield` no vigila si KWin se reinicia: se lo pregunta al bus antes de cada lectura, que tarda menos de un milisegundo.
+  - `urield` solo escucha al KWin en el que cargó el guion. Si otro programa intenta decir dónde están las ventanas, recibe «Access denied».
+- **Limitaciones:**
+  - **No es una frontera de seguridad:** cualquier programa de la sesión puede cargar guiones en KWin. Custodio lo sustituye en A3 ([ADR-005](../adr/ADR-005-custodio.md)).
+  - Los sitios son los del momento de la lectura. Que se actualicen solos es A2.4.
+  - Los menús abiertos de las aplicaciones de Qt no están entre sus ventanas, así que aún no se leen. Va en A2.4, con los eventos.
+  - Una aplicación en Flatpak se une con su ventana solo por el título, porque habla con el bus de accesibilidad a través de otro proceso.
+  - El centro de un elemento no siempre es la parte que responde: en el panel de lugares de Dolphin, el primero de cada grupo incluye el nombre del grupo. Por eso en A4 las acciones de accesibilidad van antes que el ratón.
+  - De una ventana sin árbol se sabe que existe, su título y su sitio, pero no lo que tiene dentro. Para eso son las capturas de A2.5.
+- **Siguiente paso:** A2.4, la copia viva de la pantalla: que se actualice sola con cada cambio, en menos de 50 ms. Esfuerzo recomendado: **xhigh**.
 
 ## A5.1 · La barra de Uriel — 22-12-2026
 
@@ -86,6 +121,7 @@ Una cápsula flotante de cristal oscuro, con un aura azul que cuenta lo que hace
   - El servicio `urield` no sabe nada de la barra, ni la barra de `urield`. Así se puede cambiar una sin tocar el otro, y si la barra falla, Uriel sigue.
   - No es el indicador de confianza: eso lo dibuja Custodio ([ADR-005](../adr/ADR-005-custodio.md)).
 - **Pruebas en el contenedor de Claude Code:** 44 comprobaciones de la interfaz, el D-Bus y el contraste, 3 de la ventana y 22 del programa entero en una sesión de Plasma. Escondida gasta 0 fotogramas, 0 tiempo de procesador y 0 despertares en 10 s. Con la voz al máximo y fondo blanco, el texto mantiene 4,97:1.
+- **En la VM de la CI** (Imagen 51168335495, en verde): se abre con Super + U encima de las ventanas, con el cristal desenfocado de verdad; espera a 20 fotogramas por segundo, escucha a 50 y piensa a 58, y escondida no gasta nada ([captura](../capturas/barra-de-uriel.webp)).
 - **Falta:** contestar y enseñar la respuesta (A5.2), la voz (A8) y el icono en Cénit (A5.4).
 
 ## A1 · Modelo local, `uriel ask` y `uriel bench` — 21-12-2026

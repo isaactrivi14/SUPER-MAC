@@ -4,9 +4,16 @@ Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y 
 
 Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo con ayuda de IA, y el trabajo de cada fase.
 
-![Maqueta de Áurea v1: Cénit arriba, widgets de cristal, una notificación de Uriel, la ventana de Arca e iconos 3D en el dock Nimbo](design/aurea/v1/capturas/escritorio-dia.webp)
+![El escritorio de LUCIUS de día: la barra Cénit arriba, el gestor de archivos y las preferencias con las tres luces a la izquierda, y el dock Nimbo con los iconos en 3D](docs/capturas/escritorio-dia.webp)
 
-*Maqueta de la propuesta de diseño Áurea v1 «Luz y cristal». Todavía no es el sistema real.*
+*LUCIUS de verdad, el 22-12-2026: capturas de la prueba en una máquina virtual que la CI hace en cada cambio.*
+
+| | |
+|---|---|
+| ![La pantalla de arranque: el Eclipse sobre un fondo índigo](docs/capturas/arranque.webp) | ![El asistente del primer arranque, con las tarjetas de Día y Noche](docs/capturas/primer-arranque.webp) |
+| Al encender | La primera vez: Día o Noche |
+| ![El escritorio de noche, con el gestor de archivos](docs/capturas/escritorio-noche.webp) | ![La barra de Uriel, pensando, sobre las ventanas](docs/capturas/barra-de-uriel.webp) |
+| De noche | La barra de Uriel, con Super + U |
 
 ## Estado
 

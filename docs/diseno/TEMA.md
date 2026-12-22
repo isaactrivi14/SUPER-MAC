@@ -102,6 +102,7 @@ KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba 
 | En la hoja de Union, los márgenes llevan siempre cuatro valores | Con dos, lee primero el horizontal, al revés que CSS |
 | Los colores de una ventana sin foco son un 1 % más oscuros | Si son idénticos, Qt no vuelve a pintar los controles al cambiar de ventana y quedan restos |
 | El panel de lugares de Dolphin tiene su propia regla, sin nada delante | KDE pinta esas filas sin decir a qué ventana pertenecen |
+| La configuración del inicio de sesión va en `/usr/lib/plasmalogin/plasmalogin.conf.d/`, no en `/etc/plasmalogin.conf.d/` | Los valores de Fedora se leen después de los de `/etc/plasmalogin.conf.d/`, y ganan |
 | Los paquetes de Fedora se piden con su arquitectura: `rsms-inter-fonts.noarch` | Un nombre suelto también vale por un programa: «union» instaló EMBOSS, 481 MB de programas de biología |
 | En la barra de Dolphin, la primera palabra «version» tiene que ser el atributo | KDE toma la primera que encuentra, aunque esté en un comentario, y descarta el archivo |
 

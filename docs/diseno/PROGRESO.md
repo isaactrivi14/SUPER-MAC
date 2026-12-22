@@ -66,6 +66,7 @@ La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable duran
   - El nombre del sistema: LUCIUS en `os-release` y en «Acerca de este sistema», con el icono.
   - [ADR-007](../adr/ADR-007-estilo-de-aplicaciones.md), propuesto: los controles de las aplicaciones los dibuja Union, el motor nuevo de KDE.
 - **Cómo probarlo:** `python3 -m unittest discover -s tools -v` y `python3 -m unittest discover -s tests/image -v` en la raíz del repositorio. Para verlo, las capturas de la prueba de arranque en el workflow «Imagen».
+- **Evidencia:** Imagen 51168335495, en verde, con 66 de 66 comprobaciones del escritorio en la VM. Las capturas de [Día](../capturas/escritorio-dia.webp) y de [Noche](../capturas/escritorio-noche.webp) son de esa ejecución.
 - **Lo que no puede ser igual que la maqueta**, porque depende de programas de KDE: el gestor de archivos lleva la barra lateral lisa y las tres luces encima, no dentro del cristal; los botones de una barra de herramientas van sueltos, no agrupados, y las esquinas de abajo de las ventanas son rectas.
 - **Decisiones para el responsable:**
   1. El contorno de los botones y los buscadores es suave (1,4:1) en el perfil Estándar, como en macOS; Luz pura lo refuerza. Recomiendo dejarlo.
@@ -84,6 +85,7 @@ La primera parte de D3 (E8 del [plan de la Fase 1](../fases/FASE-1-ALBA.md)): de
   - **El asistente** saluda con «Te damos la bienvenida a LUCIUS» y deja elegir entre Día y Noche con dos tarjetas. Se aplica al momento, y la cuenta nueva se queda con lo elegido.
   - **Las miniaturas del tema** en Preferencias del sistema, y los iconos que faltaban allí: la cartera, los emojis y el corrector ortográfico.
   - Cómo está hecho cada cosa y sus límites: [El tema Áurea en KDE](TEMA.md#la-pantalla-de-arranque).
+- **Evidencia:** en la misma ejecución, la pantalla de arranque se ve desde el segundo 17 hasta el 55, y la de apagado, hasta que la máquina se para ([arranque](../capturas/arranque.webp), [asistente](../capturas/primer-arranque.webp)). Las capturas enseñaron un fallo que las comprobaciones no veían: el inicio de sesión salía de día, porque los valores de Fedora se leen después de `/etc/plasmalogin.conf.d/`. Está corregido, y ahora la prueba mide que el inicio de sesión y el bloqueo salgan de noche.
 - **Lo que no puede ser igual que la maqueta:** la pantalla de inicio de sesión de KDE lleva la disposición dentro del programa. Se cambian el fondo, los colores, los iconos y la tipografía, pero no el sitio de cada cosa.
 - **Siguiente paso:** los cursores Pluma, los sonidos y los dos Cielos que faltan, con nivel **high**.
 

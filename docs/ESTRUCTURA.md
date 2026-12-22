@@ -42,6 +42,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── diseno/               ✅ Carril de diseño: plan, progreso y cómo es el tema del escritorio (TEMA.md)
 │   ├── enlace/               ✅ Plan para enviar archivos entre LUCIUS, iPhone, Mac y Android
 │   ├── nube/                 ✅ Plan para usar LUCIUS en un PC en la nube
+│   ├── capturas/             ✅ LUCIUS de verdad, en la máquina virtual de la CI (las enseña el README)
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
 ├── prompts/                  ✅ Prompt maestro, prompts por fase, especificación del asistente y arranque de Gemini
 ├── design/

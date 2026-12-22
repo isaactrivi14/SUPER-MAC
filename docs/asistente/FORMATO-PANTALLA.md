@@ -21,7 +21,7 @@ win 9 "Documentos — Dolphin" app="dolphin"
 
 | Qué | Cómo se escribe |
 |---|---|
-| Ventanas | `win <número> "<título>" app="<app>"`, más el rol si no es una ventana normal (`dialog`, `alert`…), sus estados (`modal`) y `active` en la activa. La activa va primero, seguida de sus elementos. Las demás van detrás, sin elementos. No salen las ventanas en las que nadie trabaja: el teclado en pantalla de Plasma (`plasma-keyboard`), el puente que comparte la pantalla con las apps de X11 (`xwaylandvideobridge`), la barra de Uriel (`uriel-bar`) y las que no tienen título ni están delante, salvo los menús y los diálogos. |
+| Ventanas | `win <número> "<título>" app="<app>"`, más el rol si no es una ventana normal (`dialog`, `alert`…), sus estados (`modal`) y `active` en la activa. La activa va primero, seguida de sus elementos. Las demás van detrás, sin elementos. No salen las ventanas en las que nadie trabaja: el teclado en pantalla de Plasma (`plasma-keyboard`), el puente que comparte la pantalla con las apps de X11 (`xwaylandvideobridge`), la barra de Uriel (`uriel-bar`) y las que no tienen título ni están delante, salvo los menús y los diálogos. En el escritorio, KWin dice cuáles están en la pantalla (A2.3): las que un programa tiene escondidas no salen, y las de los programas sin árbol, como los juegos, salen sin elementos. |
 | Elementos | `<número> <rol> "<nombre>" = <contenido> <estados> [<acciones>]`. Solo el número y el rol son obligatorios. Una línea por elemento, con un espacio de sangría por nivel, y los hijos debajo de su padre. |
 | Números | Nombran a cada elemento mientras `urield` está en marcha. El mismo elemento conserva su número de una lectura a otra, para que los cambios de la fase A2.4 se refieran a él. Una app que se reinicia recibe números nuevos. La primera vez se dan en el orden del árbol, así que una misma pantalla da siempre los mismos. |
 | Contenido | `= "<texto>"` o `= <número>` (sin decimales que sobren: `42`, `0.5`). Si no hay `=`, el campo está vacío. Un control con el mismo texto que su nombre, o que su valor, lo dice una sola vez. |
@@ -32,6 +32,7 @@ win 9 "Documentos — Dolphin" app="dolphin"
 | Lo que se pliega | Un contenedor sin nombre ni nada que decir (`filler`, `panel`, `section`, `scroll_pane`…) desaparece, y sus hijos suben un nivel. Los separadores no se escriben. |
 | Lo que nunca sale | El texto de los campos de contraseña, que no se llega a leer, y los elementos ocultos, con todo lo que tienen debajo. |
 | Límites | `… <n> more` donde quedan hijos sin leer por los límites (400 elementos, 40 niveles, 200 hijos por elemento y 1,5 s por lectura). |
+| Sitios | No se escriben: el modelo nombra cada elemento por su número, y `urield` sabe dónde está. Quien los necesite los tiene en `uriel screen --json`. |
 | Avisos | `no windows`, `no window is active` y `note: <n> apps did not answer`. |
 | Idioma | Las palabras del formato van en inglés, como el prompt del sistema. El texto de la pantalla va tal cual, en el idioma del escritorio. |
 
