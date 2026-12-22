@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Los autores de LUCIUS
 // SPDX-License-Identifier: GPL-3.0-or-later
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Shapes
 
 /// One of the line glyphs of Áurea (tools/aurea_kit.py and tools/aurea_glyphs.py), drawn on
 /// their grid of 16 px.
-Shape {
+Item {
     id: glyph
 
     property string name
@@ -23,19 +25,28 @@ Shape {
 
     implicitWidth: size
     implicitHeight: size
-    preferredRendererType: Shape.CurveRenderer
     Accessible.ignored: true
 
-    ShapePath {
-        fillColor: "transparent"
-        strokeColor: glyph.color
-        strokeWidth: 1.5
-        capStyle: ShapePath.RoundCap
-        joinStyle: ShapePath.RoundJoin
-        scale: Qt.size(glyph.size / 16, glyph.size / 16)
+    // The window leaves the graphics card when it hides, and then Qt does not draw a Shape
+    // again: every time that the window shows, the glyph is a new one.
+    Loader {
+        anchors.fill: parent
+        active: glyph.Window.visibility !== Window.Hidden
+        sourceComponent: Shape {
+            preferredRendererType: Shape.CurveRenderer
 
-        PathSvg {
-            path: glyph.paths[glyph.name] ?? ""
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: glyph.color
+                strokeWidth: 1.5
+                capStyle: ShapePath.RoundCap
+                joinStyle: ShapePath.RoundJoin
+                scale: Qt.size(glyph.size / 16, glyph.size / 16)
+
+                PathSvg {
+                    path: glyph.paths[glyph.name] ?? ""
+                }
+            }
         }
     }
 }

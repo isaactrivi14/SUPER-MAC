@@ -14,7 +14,7 @@ qt_standard_project_setup(REQUIRES 6.8)
 
 add_compile_definitions(QT_NO_CAST_FROM_ASCII QT_NO_CAST_TO_ASCII)
 
-# The bar without its window, so that the tests can load it.
+# The bar without its window, so that the tests can load it on its own.
 qt_add_library(urielbar STATIC)
 qt_add_qml_module(urielbar
     URI Lucius.UrielBar
@@ -50,22 +50,31 @@ target_link_libraries(urielbar
         Qt6::DBus
 )
 
+qt_add_library(urielbarwindow STATIC
+    src/barwindow.cpp
+    src/barwindow.h
+)
+target_link_libraries(urielbarwindow
+    PUBLIC
+        Qt6::Quick
+        urielbar
+    PRIVATE
+        KF6::WindowSystem
+        LayerShellQt::Interface
+)
+
 qt_add_executable(uriel-bar
     src/barservice.cpp
     src/barservice.h
-    src/barwindow.cpp
-    src/barwindow.h
     src/main.cpp
 )
 target_compile_definitions(uriel-bar PRIVATE URIELBAR_VERSION="${PROJECT_VERSION}")
 target_link_libraries(uriel-bar
     PRIVATE
-        KF6::WindowSystem
-        LayerShellQt::Interface
         Qt6::DBus
         Qt6::Quick
-        urielbar
         urielbarplugin
+        urielbarwindow
 )
 
 install(TARGETS uriel-bar RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

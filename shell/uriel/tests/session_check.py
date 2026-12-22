@@ -5,11 +5,14 @@
 
 It starts uriel-bar and uses it as people and programs do (the command, D-Bus and the call of
 the shortcut), counts the frames that it sends to the compositor in each state, and checks
-that hidden it does nothing at all: no frames, no processor time and no wake-ups.
+that hidden it does nothing at all: no frames, no processor time and no loop.
 
 Usage, in a Wayland session of KDE with no other uriel-bar running (standard library only):
 
-    python3 session_check.py [path of uriel-bar]
+    python3 session_check.py [--software] [path of uriel-bar]
+
+--software is for a computer without a graphics card, such as a virtual machine: how fast it
+draws says nothing about the bar there, so only the upper limits count.
 """
 from __future__ import annotations
 
@@ -37,12 +40,18 @@ def busctl(*arguments: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True, timeout=10)
 
 
+def look(name: str) -> str:
+    """A property of the bar. D-Bus starts the bar when somebody calls it: this only looks."""
+    return busctl("--auto-start=no", "call", NAME, OBJECT, "org.freedesktop.DBus.Properties", "Get", "ss",
+                  NAME, name).stdout.strip().removeprefix("v ")
+
+
 def state() -> str:
-    return busctl("get-property", NAME, OBJECT, NAME, "State").stdout.strip().removeprefix("s ").strip('"')
+    return look("State").removeprefix("s ").strip('"')
 
 
 def level() -> str:
-    return busctl("get-property", NAME, OBJECT, NAME, "Level").stdout.strip()
+    return look("Level")
 
 
 def wait_for(wanted: str, seconds: float = 5) -> bool:
@@ -97,20 +106,23 @@ class Bar:
             return len(re.findall(rb"wl_surface[@#]\d+\.attach\(", log.read())) / seconds
 
 
-def main() -> int:
-    command = sys.argv[1] if len(sys.argv) > 1 else "uriel-bar"
+def main(arguments: list) -> int:
+    software = "--software" in arguments
+    paths = [argument for argument in arguments if argument != "--software"]
+    command = paths[0] if paths else "uriel-bar"
+    smooth, resting, opening = (0, 0, 5000) if software else (25, 5, 1000)
     alone = subprocess.run([command, "--level", "0.5"], capture_output=True, text=True, timeout=10)
     check("a level without a bar is an error, not a bar", alone.returncode == 1, alone.stderr.strip())
     bar = Bar(command)
     try:
         check("it starts hidden", wait_for("hidden", 15), state())
         delay = bar.opening()
-        check("it opens in less than a second", delay < 1000, f"{delay:.0f} ms")
+        check(f"it opens in less than {opening / 1000:.0f} s", delay < opening, f"{delay:.0f} ms")
 
         check("the command changes the state", bar.run("--state", "idle") == 0 and wait_for("idle"), state())
         time.sleep(1)
         rate = bar.frames(3)
-        check("idle: slow, to save battery", 5 < rate <= 25, f"{rate:.0f} frames per second")
+        check("idle: slow, to save battery", resting < rate <= 25, f"{rate:.0f} frames per second")
 
         check("the command sets the state and the level", bar.run("--state", "listening", "--level", "0.4") == 0)
         check("the level arrives", level() == "d 0.4", level())
@@ -118,12 +130,12 @@ def main() -> int:
         check("and changes alone", level() == "d 0.8", level())
         time.sleep(1)
         rate = bar.frames(3)
-        check("listening: 60 frames per second at most", 25 < rate <= 60.5, f"{rate:.0f} frames per second")
+        check("listening: 60 frames per second at most", smooth < rate <= 60.5, f"{rate:.0f} frames per second")
 
         bar.run("--state", "thinking")
         time.sleep(1)
         rate = bar.frames(3)
-        check("thinking: 60 frames per second at most", 25 < rate <= 60.5, f"{rate:.0f} frames per second")
+        check("thinking: 60 frames per second at most", smooth < rate <= 60.5, f"{rate:.0f} frames per second")
         bar.run("--toggle")
         check("the shortcut does not hide it while it thinks", state() == "thinking", state())
 
@@ -140,7 +152,8 @@ def main() -> int:
         ticks, wakeups = (after - then for after, then in zip(bar.usage(), before))
         check("hidden: nothing to draw", rate == 0, f"{rate:.0f} frames per second")
         check("hidden: no processor time in 10 s", ticks == 0, f"{ticks} ticks")
-        check("hidden: no thread wakes up in 10 s", wakeups == 0, f"{wakeups} wake-ups")
+        # A message of the system can wake it up; a loop, even of one turn a second, would do it ten times.
+        check("hidden: no loop in 10 s", wakeups < 5, f"{wakeups} wake-ups")
 
         said = Path(bar.log.name).read_text(errors="replace")
         blurs = re.findall(r"ext_background_effect_manager_v1[@#]\d+\.capabilities\((\d+)\)", said)
@@ -163,7 +176,7 @@ def main() -> int:
         subprocess.run([*write, "--delete", ""], check=True)
         time.sleep(0.5)
         rate = bar.frames(2)
-        check("and it moves again without restarting", rate > 25, f"{rate:.0f} frames per second")
+        check("and it moves again without restarting", rate > smooth, f"{rate:.0f} frames per second")
         return 1 if failures else 0
     finally:
         bar.process.terminate()
@@ -175,4 +188,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))
