@@ -56,7 +56,7 @@ Un solo tema, `aurea`, para Día y Noche: KDE tiñe los de línea con los colore
 | Acciones, estados y bandeja | De línea, en el color del texto | Buscar, copiar, Wi-Fi, volumen |
 | Módulos de los Ajustes | Baldosa de color con el símbolo en blanco | Pantalla, Bluetooth, Energía |
 
-Son 1053 dibujos y 2311 nombres más que apuntan a ellos. Lo que falte sale de Breeze.
+Son 1060 dibujos y 2328 nombres más que apuntan a ellos. Lo que falte sale de Breeze.
 
 ## Del repositorio a la primera sesión
 
