@@ -121,7 +121,7 @@ step_look() {
     check "shell-in-use-$time" test "$shell" = "aurea-$time"
     check "decoration-in-use-$time" grep -q "__aurorae__svg__lucius-$time" <<< "$windows"
     [[ "$time" == dia ]] || return 0
-    check fonts-inter test "$(fc-match --format '%{family}' Inter)" = Inter
+    check fonts-inter grep -qE '^Inter(,|$)' <<< "$(fc-match --format '%{family}' Inter)"
     check blur-loaded test "$(bus call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s blur)" = "b true"
     for icon in org.kde.dolphin org.kde.konsole systemsettings user-trash go-previous folder; do
         file=$(kiconfinder6 "$icon" 2> /dev/null)

@@ -187,8 +187,9 @@ vm "LC_ALL=C lscpu | grep -E '^(Vendor ID|Model name|Hypervisor vendor|Virtualiz
 section "Paquetes"
 vm "rpm -q --queryformat '%{NAME} %{VERSION}-%{RELEASE}\n' kernel plasma-workspace kwin \
     plasma-login-manager plasma-setup plasma-welcome mesa-dri-drivers bootc podman \
-    union aurorae layer-shell-qt qt6-qtbase qt6-qtimageformats rsms-inter-fonts jetbrains-mono-fonts \
-    kde-settings kdeconnectd krdp firewalld" >> "$report" 2>&1 || true
+    aurorae layer-shell-qt qt6-qtbase qt6-qtimageformats rsms-inter-fonts jetbrains-mono-fonts \
+    kde-settings kdeconnectd krdp firewalld; \
+    echo \"Union: \$(rpm -qf /usr/lib64/qt6/plugins/styles/UnionWidgetsStyle.so)\"" >> "$report" 2>&1 || true
 
 section "bootc status"
 vm 'sudo bootc status' >> "$report" 2>&1 || true
