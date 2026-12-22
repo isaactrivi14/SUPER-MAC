@@ -20,10 +20,11 @@ copy() {
     cp -R --no-preserve=mode,ownership "$ctx/$1/." "$root$2/"
 }
 
-# Inter and JetBrains Mono are the fonts of Áurea. The other packages come with Kinoite;
-# they are named because the theme does not work without them.
+# Inter and JetBrains Mono are the fonts of Áurea; everything else comes with Kinoite and is
+# only checked. With their architecture, dnf takes the names for packages and nothing else: a
+# plain "union" is also a program, and it brings EMBOSS, half a gigabyte of biology.
 dnf5 -y install --setopt=install_weak_deps=False --skip-unavailable \
-    rsms-inter-fonts jetbrains-mono-fonts aurorae union qt6-qtimageformats
+    rsms-inter-fonts.noarch jetbrains-mono-fonts.noarch
 
 missing=()
 families="$(fc-list : family)"

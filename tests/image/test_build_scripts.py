@@ -38,6 +38,9 @@ URIEL_BUS_NAME = "io.github.isaactrivi14.Uriel1"
 BAR_NAME = "io.github.isaactrivi14.UrielBar1"
 # The folders of the repository that 50-aurea.sh reads.
 LOOK_SOURCES = ("theme", "design", "tools", "LICENSES", "image/system_files")
+# What the build context of the image leaves out.
+IGNORED = [line.strip() for line in (ROOT / ".containerignore").read_text(encoding="utf-8").splitlines()
+           if line.strip() and not line.startswith("#")]
 # What the look needs from the packages of the image.
 PLUGINS = ("org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so", "styles/UnionWidgetsStyle.so",
            "imageformats/libqwebp.so")
@@ -84,7 +87,34 @@ BASE_POLICY = {
 }
 
 
+def in_the_context(path: Path) -> bool:
+    """Whether the build of the image has this file of the repository (a path relative to it)."""
+    for place in (path, *path.parents):
+        for pattern in IGNORED:
+            anywhere = pattern.startswith("**/")
+            if fnmatch.fnmatch(place.name if anywhere else place.as_posix(), pattern[3:] if anywhere else pattern):
+                return False
+    return True
+
+
+def build_context(target: Path, folders: tuple = LOOK_SOURCES) -> None:
+    """Copies the folders as the build of the image gets them: without what .containerignore says."""
+    for folder in folders:
+        for path in (ROOT / folder).rglob("*"):
+            relative = path.relative_to(ROOT)
+            if path.is_file() and in_the_context(relative):
+                (target / relative).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, target / relative)
+
+
 class BuildScriptsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.sources = Path(tmp.name)
+        build_context(cls.sources)
+
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
@@ -102,7 +132,7 @@ class BuildScriptsTest(unittest.TestCase):
             (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, self.ctx / relative)
         for relative in LOOK_SOURCES:
-            (self.ctx / relative).symlink_to(ROOT / relative, target_is_directory=True)
+            (self.ctx / relative).symlink_to(self.sources / relative, target_is_directory=True)
         # Stand-ins for the packages of the image and for the programs of Fedora.
         self.plugins = self.root / "usr" / "lib64" / "qt6" / "plugins"
         for name in PLUGINS:
@@ -336,9 +366,9 @@ class BuildScriptsTest(unittest.TestCase):
     def test_the_look_is_installed(self) -> None:
         result = self.run_script("50-aurea.sh")
         self.assertIn("Look installed", result.stdout)
-        install = self.dnf_log.read_text(encoding="utf-8")
-        for package in ("rsms-inter-fonts", "jetbrains-mono-fonts"):
-            self.assertIn(package, install.split())
+        install = self.dnf_log.read_text(encoding="utf-8").split()
+        packages = [word for word in install[install.index("install"):] if not word.startswith("-")][1:]
+        self.assertEqual(packages, ["rsms-inter-fonts.noarch", "jetbrains-mono-fonts.noarch"])
 
         share = self.root / "usr" / "share"
         chosen = self.config("etc/xdg/kdeglobals")["KDE"]
@@ -414,12 +444,8 @@ class BuildScriptsTest(unittest.TestCase):
 
     def test_the_build_context_has_what_the_scripts_read(self) -> None:
         """A file that .containerignore leaves out would only be missed after building for minutes."""
-        ignored = [line.strip() for line in (ROOT / ".containerignore").read_text(encoding="utf-8").splitlines()
-                   if line.strip() and not line.startswith("#")]
         for path in self.parts_of_the_image():
-            for pattern in ignored:
-                for name in [path, *map(str, Path(path).parents)]:
-                    self.assertFalse(fnmatch.fnmatch(name, pattern), f"{path}: {pattern}")
+            self.assertTrue(in_the_context(Path(path)), path)
 
     def test_the_image_is_built_when_one_of_its_parts_changes(self) -> None:
         workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")

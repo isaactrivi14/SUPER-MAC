@@ -134,7 +134,8 @@ jobs:
             echo "Tamaño: $(sudo podman image ls --format '{{.Size}}' "$LOCAL_IMAGE")"
             sudo podman run --rm "$LOCAL_IMAGE" sh -c 'cat /usr/share/lucius/image-info.json;
               rpm -q kernel plasma-workspace kwin plasma-login-manager mesa-dri-drivers bootc podman \
-                union aurorae layer-shell-qt qt6-qtbase rsms-inter-fonts jetbrains-mono-fonts || true'
+                aurorae layer-shell-qt qt6-qtbase rsms-inter-fonts jetbrains-mono-fonts || true;
+              rpm -qf /usr/lib64/qt6/plugins/styles/UnionWidgetsStyle.so || true'
             echo '```'
             echo
           } | tee -a "$GITHUB_STEP_SUMMARY"

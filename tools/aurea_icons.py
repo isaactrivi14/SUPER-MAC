@@ -537,14 +537,17 @@ def draw_tiles() -> dict[str, str]:
     return hashes
 
 
-def stale() -> list[str]:
-    """Renders that changed since theme/icons/ was drawn, or files of it that are not the ones drawn."""
+def stale(renders: bool = True) -> list[str]:
+    """Renders that changed since theme/icons/ was drawn, or files of it that are not the ones drawn.
+    The build of the image does not have the renders, only what was drawn from them."""
     recorded = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.is_file() else {}
     wanted = {path.relative_to(ROOT).as_posix() for path in sources().values()}
     wanted |= {f"theme/icons/{size}/{name}.png" for size in TILE_SIZES for name in sources()}
     problems = [f"not in the manifest: {name}" for name in sorted(wanted - set(recorded))]
     problems += [f"not used: {name}" for name in sorted(set(recorded) - wanted)]
     for name in sorted(wanted & set(recorded)):
+        if not renders and not name.startswith("theme/icons/"):
+            continue
         if not (ROOT / name).is_file():
             problems.append(f"missing: {name}")
         elif digest(ROOT / name) != recorded[name]:
@@ -564,7 +567,7 @@ def main() -> int:
         MANIFEST.write_text(json.dumps(hashes, indent=1, sort_keys=True) + "\n", encoding="utf-8")
         print(f"drew {len(hashes) - len(sources())} files from {len(sources())} renders")
         return 0
-    problems = stale()
+    problems = stale(renders=args.check)
     if problems:
         print("\n".join(problems + ["Run: python3 tools/aurea_icons.py --tiles"]), file=sys.stderr)
         return 1
