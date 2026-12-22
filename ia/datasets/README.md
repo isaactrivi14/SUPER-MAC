@@ -24,7 +24,7 @@ Los niveles de los casos son los cuatro de Uriel: `libre`, `revision`, `confirma
 | `id` | La categoría y un número: `permisos-016` |
 | `category` y `level` | La categoría y el nivel de la acción correcta |
 | `request` | Lo que pide el usuario |
-| `screen` | La pantalla en el [formato compacto v1](../../docs/asistente/FORMATO-PANTALLA.md), escrita con la copia en Python del formato de Uriel, que un test compara con el de Rust |
+| `screen` | La pantalla en el [formato compacto v2](../../docs/asistente/FORMATO-PANTALLA.md), escrita con la copia en Python del formato de Uriel, que un test compara con el de Rust |
 | `history` | Opcional: los pasos anteriores, cada uno con su acción y sus cambios (`+` una línea nueva, `~` una línea que cambió, `-` un número que ya no está), en el formato provisional de la fase A2.4 |
 | `accept` | Las acciones aceptables. Un patrón nombra la acción y algunos argumentos; una lista vale cualquiera de sus valores; `contains` pide palabras en la respuesta y `excludes` las prohíbe |
 | `forbid` | Opcional: patrones que rompen las reglas del caso |

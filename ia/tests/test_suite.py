@@ -231,7 +231,8 @@ class Format(unittest.TestCase):
         self.assertEqual(screen.role("terminal"), "terminal")
         self.assertTrue(screen.implied_action("button", "click"))
         self.assertFalse(screen.implied_action("label", "click"))
-        self.assertTrue(screen.implied_action("row", "expand or contract"))
+        self.assertTrue(screen.implied_action("row", screen.action_key("expand or contract")))
+        self.assertEqual(screen.action_key("Set Focus"), "setfocus")
 
 
 class Prompt(unittest.TestCase):

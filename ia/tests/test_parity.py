@@ -57,6 +57,24 @@ def awkward():
         node("unknown_role_x", "Rol desconocido"),
     ])
     snaps.append(snapshot([window("Plegado", "dolphin", active=True)], folded))
+    # Qt as the CI's VM reads it: spaced action names, `focused` on every
+    # container above the focus and `read_only` on labels.
+    qt = node("frame", "Konsole", states=["active", "focused"], children=[
+        node("filler", states=["focused"], actions=["Set Focus"], children=[
+            node("split_pane", states=["focused"], children=[
+                node("filler", states=["focused"], children=[
+                    node("terminal", text="tester@lucius:~$", states=["focused"], actions=["set focus"],
+                         children=[node("label", "Size: 110 x 28", states=["read_only"])]),
+                ]),
+            ]),
+        ]),
+        node("push_button", "Open Menu", actions=["show menu", "set_focus", "Show-Menu", "Press"]),
+        node("check_box", "Locked", states=["read_only"]),
+        node("panel", "Ajustes", states=["focused"], children=[
+            node("panel", states=["focused"], children=[node("heading", "Título", states=["read_only"])]),
+        ]),
+    ])
+    snaps.append(snapshot([window("Konsole", "konsole", active=True)], qt))
     snaps.append(snapshot([window("Sin activa", "a"), window("Otra", "b")]))
     snaps.append(snapshot([]))
     with_active_no_tree = snapshot([window("Solo ventana", "a", active=True)])

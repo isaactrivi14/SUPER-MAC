@@ -29,8 +29,8 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 
 | Paso | Qué | Esfuerzo recomendado | Estado |
 |---|---|---|---|
-| A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | Siguiente |
-| A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | Pendiente |
+| A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | ✅ 21-12-2026 |
+| A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | En curso: la v1 se probó en la VM; la [v2](FORMATO-PANTALLA.md) corrige lo que se vio y falta medirla allí |
 | A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | Pendiente |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | Pendiente |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |

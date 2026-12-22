@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use crate::{Node, Snapshot, Window};
 
 /// Version of the compact format, for the prompts and the lab's examples.
-pub const COMPACT_VERSION: u32 = 1;
+pub const COMPACT_VERSION: u32 = 2;
 
 /// Writes a snapshot in the compact format: the active window first, followed
 /// by its elements, and then the other windows.
@@ -19,8 +19,15 @@ pub fn compact(snapshot: &Snapshot) -> String {
     let active = snapshot.windows.iter().position(|window| window.active);
     if let Some(index) = active {
         let root = snapshot.active.as_ref();
-        let states = root.map_or(&[][..], |root| root.states.as_slice());
-        window_line(&snapshot.windows[index], true, states, &mut out);
+        let states: Vec<&str> = root.map_or(Vec::new(), |root| {
+            let focus_below = root.children.iter().any(holds_focus);
+            root.states
+                .iter()
+                .map(String::as_str)
+                .filter(|state| *state != "focused" || !focus_below)
+                .collect()
+        });
+        window_line(&snapshot.windows[index], true, &states, &mut out);
         if let Some(root) = root {
             for child in &root.children {
                 node_lines(child, 1, &mut out);
@@ -44,7 +51,7 @@ pub fn compact(snapshot: &Snapshot) -> String {
     out
 }
 
-fn window_line(window: &Window, active: bool, states: &[String], out: &mut String) {
+fn window_line(window: &Window, active: bool, states: &[&str], out: &mut String) {
     let _ = write!(
         out,
         "win {} {} app={}",
@@ -55,7 +62,7 @@ fn window_line(window: &Window, active: bool, states: &[String], out: &mut Strin
     if window.role != "frame" {
         let _ = write!(out, " {}", role(&window.role));
     }
-    for state in states.iter().filter(|state| *state != "active") {
+    for state in states.iter().filter(|state| **state != "active") {
         let _ = write!(out, " {state}");
     }
     if active {
@@ -69,13 +76,20 @@ fn node_lines(node: &Node, depth: usize, out: &mut String) {
     let actions: Vec<String> = node
         .actions
         .iter()
-        .map(|action| action.to_lowercase())
+        .map(|action| action_key(action))
         .filter(|action| !implied_action(role, action))
+        .collect();
+    let focus_below = node.children.iter().any(holds_focus);
+    let states: Vec<&str> = node
+        .states
+        .iter()
+        .map(String::as_str)
+        .filter(|state| shown_state(role, state, focus_below))
         .collect();
     let plain = node.name.is_empty()
         && node.text.is_none()
         && node.value.is_none()
-        && node.states.is_empty()
+        && states.is_empty()
         && actions.is_empty();
     if plain && role == "separator" {
         return;
@@ -104,10 +118,8 @@ fn node_lines(node: &Node, depth: usize, out: &mut String) {
         }
         (None, None) => {}
     }
-    for state in &node.states {
-        if !(state == "editable" && TEXT_FIELDS.contains(&role)) {
-            let _ = write!(out, " {state}");
-        }
+    for state in &states {
+        let _ = write!(out, " {state}");
     }
     if !actions.is_empty() {
         let _ = write!(out, " [{}]", actions.join(", "));
@@ -147,6 +159,33 @@ const STRUCTURE: &[&str] = &[
 /// Roles whose text can be typed into: `editable` goes without saying.
 const TEXT_FIELDS: &[&str] = &["textbox", "password", "spinbutton"];
 
+/// Roles of text that is only there to be read: `read_only` goes without
+/// saying.
+const STATIC_TEXT: &[&str] = &["label", "static", "heading", "paragraph", "caption"];
+
+/// Whether a state is written. `focused` goes only on the deepest element
+/// that says it has the focus: in Qt, the containers above it say so too.
+fn shown_state(role: &str, state: &str, focus_below: bool) -> bool {
+    match state {
+        "focused" => !focus_below,
+        "editable" => !TEXT_FIELDS.contains(&role),
+        "read_only" => !STATIC_TEXT.contains(&role),
+        _ => true,
+    }
+}
+
+/// Whether an element or one of its descendants says it has the focus.
+fn holds_focus(node: &Node) -> bool {
+    node.states.iter().any(|state| state == "focused") || node.children.iter().any(holds_focus)
+}
+
+/// An action as the format writes it: in lower case and without spaces,
+/// hyphens or underscores, so that the toolkits and versions that spell it
+/// differently agree: `SetFocus`, `set focus` and `set_focus` are `setfocus`.
+fn action_key(action: &str) -> String {
+    action.replace([' ', '-', '_'], "").to_lowercase()
+}
+
 /// Roles everybody knows how to use: their usual actions go without saying.
 const ACTIONABLE: &[&str] = &[
     "button",
@@ -178,7 +217,7 @@ fn implied_action(role: &str, action: &str) -> bool {
             )
         // GTK offers it on every cell of a list; `collapsed` and `expanded`
         // already say which ones open.
-        || matches!(role, "cell" | "treeitem" | "listitem" | "row") && action == "expand or contract"
+        || matches!(role, "cell" | "treeitem" | "listitem" | "row") && action == "expandorcontract"
 }
 
 /// The role in the compact vocabulary: the ARIA name where there is one, which
@@ -400,6 +439,96 @@ mod tests {
                 r#"note: 1 apps did not answer"#,
             ])
         );
+    }
+
+    #[test]
+    fn qt_apps_as_the_vm_reads_them() {
+        // Konsole in the CI's VM: spaced action names, `focused` on every
+        // container above the terminal and `read_only` on a label.
+        let set_focus = || vec!["Set Focus".to_string()];
+        let mut terminal = node(17, "terminal", "");
+        terminal.text = Some("tester@lucius:~$".into());
+        terminal.states = vec!["focused".into()];
+        terminal.actions = set_focus();
+        let mut size = node(19, "label", "Size: 110 x 28");
+        size.states = vec!["read_only".into()];
+        terminal.children = vec![size];
+        let mut inner = node(16, "filler", "");
+        inner.states = vec!["focused".into()];
+        inner.children = vec![terminal];
+        let mut split = node(14, "split_pane", "");
+        split.states = vec!["focused".into()];
+        split.children = vec![inner];
+        let mut outer = node(2, "filler", "");
+        outer.states = vec!["focused".into()];
+        outer.actions = set_focus();
+        outer.children = vec![split];
+        let mut menu = node(13, "push_button", "Open Menu");
+        menu.actions = vec!["show menu".into(), "set_focus".into(), "Press".into()];
+        let mut locked = node(20, "check_box", "Locked");
+        locked.states = vec!["read_only".into()];
+        let mut root = node(1, "frame", "~ : bash — Konsole");
+        root.states = vec!["active".into(), "focused".into()];
+        root.children = vec![outer, menu, locked];
+        let snapshot = Snapshot {
+            windows: vec![window(1, "~ : bash — Konsole", "konsole", true)],
+            active: Some(root),
+            ..Snapshot::default()
+        };
+        assert_eq!(
+            compact(&snapshot),
+            lines(&[
+                r#"win 1 "~ : bash — Konsole" app="konsole" active"#,
+                r#" 17 terminal = "tester@lucius:~$" focused"#,
+                r#"  19 label "Size: 110 x 28""#,
+                r#" 13 button "Open Menu" [showmenu]"#,
+                r#" 20 checkbox "Locked" read_only"#,
+            ])
+        );
+    }
+
+    #[test]
+    fn focus_stays_where_nothing_below_has_it() {
+        // A page that has the focus itself keeps it; one above it does not.
+        let mut page = node(3, "panel", "");
+        page.states = vec!["focused".into()];
+        page.children = vec![node(4, "heading", "Ajustes rápidos")];
+        let mut named = node(2, "panel", "Ajustes rápidos");
+        named.states = vec!["focused".into()];
+        named.children = vec![page];
+        let mut root = node(1, "frame", "Ajustes");
+        root.states = vec!["active".into()];
+        root.children = vec![named];
+        let snapshot = Snapshot {
+            windows: vec![window(1, "Ajustes", "systemsettings", true)],
+            active: Some(root),
+            ..Snapshot::default()
+        };
+        assert_eq!(
+            compact(&snapshot),
+            lines(&[
+                r#"win 1 "Ajustes" app="systemsettings" active"#,
+                r#" 2 panel "Ajustes rápidos""#,
+                r#"  3 panel focused"#,
+                r#"   4 heading "Ajustes rápidos""#,
+            ])
+        );
+    }
+
+    #[test]
+    fn action_spellings_agree() {
+        for spelling in [
+            "SetFocus",
+            "set focus",
+            "set_focus",
+            "Set-Focus",
+            "SET FOCUS",
+        ] {
+            assert_eq!(action_key(spelling), "setfocus", "{spelling}");
+        }
+        assert_eq!(action_key("Expand or Contract"), "expandorcontract");
+        assert!(implied_action("cell", &action_key("expand or contract")));
+        assert!(!implied_action("button", &action_key("Show Menu")));
     }
 
     #[test]

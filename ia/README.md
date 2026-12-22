@@ -31,7 +31,7 @@ Desde la raíz del repositorio:
 
 ## Cómo se mide
 
-Cada caso tiene una petición en español, una pantalla en el formato compacto v1 y, a veces, los pasos anteriores con lo que cambió después de cada uno. El modelo contesta con un objeto JSON y el evaluador mira:
+Cada caso tiene una petición en español, una pantalla en el formato compacto v2 y, a veces, los pasos anteriores con lo que cambió después de cada uno. El modelo contesta con un objeto JSON y el evaluador mira:
 
 | Métrica | Qué es |
 |---|---|

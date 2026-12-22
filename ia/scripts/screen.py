@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""The compact screen format v1 (docs/asistente/FORMATO-PANTALLA.md) in Python.
+"""The compact screen format v2 (docs/asistente/FORMATO-PANTALLA.md) in Python.
 
 It mirrors services/uriel-screen/src/compact.rs line by line, so the lab
 writes screens exactly as Uriel does: ia/tests/test_parity.py checks that
@@ -14,7 +14,7 @@ import decimal
 import math
 import unicodedata
 
-VERSION = 1
+VERSION = 2
 
 STRUCTURE = {
     "filler", "panel", "section", "grouping", "unknown", "invalid",
@@ -22,6 +22,7 @@ STRUCTURE = {
     "root_pane", "glass_pane", "split_pane", "option_pane",
 }
 TEXT_FIELDS = {"textbox", "password", "spinbutton"}
+STATIC_TEXT = {"label", "static", "heading", "paragraph", "caption"}
 ACTIONABLE = {
     "button", "toggle", "checkbox", "radio", "menuitem", "menuitemcheckbox",
     "menuitemradio", "link", "tab", "textbox", "password", "spinbutton",
@@ -67,8 +68,30 @@ def implied_action(role_name, action):
         action in ("setfocus", "focus")
         or (role_name in ACTIONABLE and action in IMPLIED)
         or (role_name in ("cell", "treeitem", "listitem", "row")
-            and action == "expand or contract")
+            and action == "expandorcontract")
     )
+
+
+def action_key(action):
+    """An action as the format writes it: lower case, without spaces, hyphens
+    or underscores (`SetFocus`, `set focus` and `set_focus` are `setfocus`)."""
+    return action.replace(" ", "").replace("-", "").replace("_", "").lower()
+
+
+def shown_state(role_name, state, focus_below):
+    """`focused` only on the deepest element that says it has the focus."""
+    if state == "focused":
+        return not focus_below
+    if state == "editable":
+        return role_name not in TEXT_FIELDS
+    if state == "read_only":
+        return role_name not in STATIC_TEXT
+    return True
+
+
+def holds_focus(node):
+    return "focused" in node.get("states", []) or any(
+        holds_focus(child) for child in node.get("children", []))
 
 
 def number(value):
@@ -142,13 +165,16 @@ def quote(text):
 
 
 def compact(snapshot):
-    """Writes a snapshot (a dict, as in `uriel screen --json`) in v1."""
+    """Writes a snapshot (a dict, as in `uriel screen --json`) in v2."""
     out = []
     windows = snapshot.get("windows", [])
     active = next((i for i, w in enumerate(windows) if w.get("active")), None)
     if active is not None:
         root = snapshot.get("active")
-        states = root.get("states", []) if root else []
+        states = []
+        if root:
+            focus_below = any(holds_focus(child) for child in root.get("children", []))
+            states = [s for s in root.get("states", []) if s != "focused" or not focus_below]
         _window_line(windows[active], True, states, out)
         if root:
             for child in root.get("children", []):
@@ -182,12 +208,13 @@ def _window_line(window, active, states, out):
 
 def _node_lines(node, depth, out):
     role_name = role(node["role"])
-    actions = [a.lower() for a in node.get("actions", [])]
+    actions = [action_key(a) for a in node.get("actions", [])]
     actions = [a for a in actions if not implied_action(role_name, a)]
     name = node.get("name", "")
     text = node.get("text")
     value = node.get("value")
-    states = node.get("states", [])
+    focus_below = any(holds_focus(child) for child in node.get("children", []))
+    states = [s for s in node.get("states", []) if shown_state(role_name, s, focus_below)]
     plain = not name and text is None and value is None and not states and not actions
     if plain and role_name == "separator":
         return
@@ -206,8 +233,7 @@ def _node_lines(node, depth, out):
     elif text is not None:
         line += " = " + quote(text)
     for state in states:
-        if not (state == "editable" and role_name in TEXT_FIELDS):
-            line += " " + state
+        line += " " + state
     if actions:
         line += " [%s]" % ", ".join(actions)
     out.append(line + "\n")
