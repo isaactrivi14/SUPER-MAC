@@ -64,8 +64,8 @@ def css_value(token_type: str, value: object) -> str | None:
     return None
 
 
-def theme_css(theme: str) -> tuple[str, dict]:
-    tokens = cc.build(theme, None)
+def theme_css(theme: str, profile: str | None = None) -> tuple[str, dict]:
+    tokens = cc.build(theme, profile)
     lines = []
     for path, token in sorted(tokens.items()):
         css = css_value(token["type"], token["value"])
@@ -75,7 +75,8 @@ def theme_css(theme: str) -> tuple[str, dict]:
         lines.append(f"  {name}: {css};")
         if token["type"] == "typography":
             lines.append(f"  {name}-tracking: {css_unit(token['value']['letterSpacing'])};")
-    return f".theme-{theme} {{\n" + "\n".join(lines) + "\n}", tokens
+    selector = f".theme-{theme}" + (f".{profile}" if profile else "")
+    return f"{selector} {{\n" + "\n".join(lines) + "\n}", tokens
 
 
 # --------------------------------------------------------------------------- page parts
@@ -92,9 +93,10 @@ DOCK = [("Arca", "var(--palette-celeste-500)", True), ("Edén", "var(--palette-o
         ("IA", "var(--palette-prisma-ia-base)", False), ("Ajustes", "#8d8b9e", False)]
 
 
-def desktop(theme: str) -> str:
+def desktop(theme: str, profile: str | None = None) -> str:
     dia = theme == "dia"
-    label = "Día" if dia else "Noche"
+    label = ("Día" if dia else "Noche") + (f" · {cc.PROFILE_LABELS[profile]}" if profile else "")
+    classes = f"theme-{theme}" + (f" {profile}" if profile else "")
     sidebar = "".join(
         f'<li class="{"sel" if name == "Documentos" else ""}">{name}</li>'
         for name in ("Inicio", "Escritorio", "Documentos", "Imágenes", "Música", "Videos"))
@@ -123,11 +125,11 @@ def desktop(theme: str) -> str:
           <div class="lux-row">Abrir Resolve con el proyecto «Alba»</div>
         </div>""")
     return f"""
-<section class="theme-{theme}">
+<section class="{classes}">
   <h2>{label}</h2>
   <div class="desk">
     <div class="sky sky-{theme}"></div>
-    <header class="cenit glass">
+    <header class="cenit veil">
       <b class="logo">LUC<span class="i">I</span>US</b><b>Arca</b><span>Archivo</span><span>Edición</span>
       <span>Ver</span><span>Ir</span><span>Ventana</span><span>Ayuda</span>
       <span class="spacer"></span><span class="status">Wi-Fi</span><span class="status">100 %</span>
@@ -161,7 +163,7 @@ def desktop(theme: str) -> str:
       <p>He creado los proxies de 12 clips y los he guardado en «Alba/Proxies».</p>
       <button class="btn primary sm">Abrir Resolve</button>
     </div>
-    <nav class="nimbo glass">{dock}</nav>
+    <nav class="nimbo veil">{dock}</nav>
   </div>
 </section>"""
 
@@ -171,7 +173,7 @@ def swatches(tokens: dict, theme: str) -> str:
     for path, token in tokens.items():
         if not path.startswith("color.") or token["type"] != "color":
             continue
-        if path.split(".")[1] in ("prism", "window-control", "nacar"):
+        if path.split(".")[1] in ("prism", "window-control", "nacar", "accent-option"):
             continue
         value = token["value"]
         alpha = value.get("alpha", 1)
@@ -182,15 +184,68 @@ def swatches(tokens: dict, theme: str) -> str:
 
 
 def type_scale() -> str:
-    names = ["display", "title1", "title2", "title3", "subhead", "body-strong", "body",
-             "footnote", "caption", "code"]
+    names = ["clock", "display", "title1", "title2", "lux", "title3", "subhead", "window-title",
+             "body-strong", "body", "control", "footnote", "caption", "section", "code"]
     prose = "La luz guía; la interfaz se aparta"
     code = "let luz = uriel.ask(&quot;¿por qué va lento?&quot;)"
+    samples = {"code": code, "clock": "18:42", "section": "Favoritos · Estudios"}
     rows = "".join(
         f'<div class="ts"><span class="tn">{n}</span>'
         f'<span style="font:var(--typography-{n});letter-spacing:var(--typography-{n}-tracking)">'
-        f'{code if n == "code" else prose}</span></div>' for n in names)
+        f'{samples.get(n, prose)}</span></div>' for n in names)
     return f'<div class="theme-dia typescale">{rows}</div>'
+
+
+MATERIALS = [("glass", "Cristal", "El más transparente: deja ver el Cielo"),
+             ("veil", "Velo", "Por defecto: todo el texto, a 4,5:1 sobre cualquier fondo"),
+             ("glass-thick", "Cristal denso", "Menús, avisos y diálogos"),
+             ("solid", "Sólido", "Opaco; también Esencial y Luz pura")]
+
+
+def materials(tokens: dict, theme: str) -> str:
+    def numbers(key: str) -> str:
+        blur = tokens[f"material.{key}.blur"]["value"]["value"]
+        saturation = tokens[f"material.{key}.saturation"]["value"]
+        alpha = tokens[f"material.{key}.tint"]["value"].get("alpha", 1)
+        if not blur:
+            return "opaco · sin desenfoque"
+        return f"tinte al {round(alpha * 100)} % · desenfoque {blur:g} px · saturación {round(saturation * 100)} %"
+    cards = "".join(
+        f'<div class="mat {key}"><b>{name}</b><span class="meta">{text}</span>'
+        f'<span class="matnum">{numbers(key)}</span></div>'
+        for key, name, text in MATERIALS)
+    return (f'<div class="theme-{theme} matrow"><div class="sky sky-{theme}"></div>'
+            f'<div class="stripes"></div>{cards}</div>')
+
+
+ACCENTS = [("celeste", "Celeste"), ("rosa", "Rosa"), ("violeta", "Violeta"), ("grafito", "Grafito"), ("oro", "Oro")]
+
+
+def accents(theme: str) -> str:
+    rows = "".join(
+        f'<div class="acc" style="--a-fill:var(--color-accent-option-{k}-fill);'
+        f'--a-hover:var(--color-accent-option-{k}-fill-hover);--a-pressed:var(--color-accent-option-{k}-fill-pressed);'
+        f'--a-on:var(--color-accent-option-{k}-on-fill);--a-text:var(--color-accent-option-{k}-text);'
+        f'--a-subtle:var(--color-accent-option-{k}-subtle)">'
+        f'<span class="an">{n}</span><button class="ab">Compartir</button><button class="ab hover">Encima</button>'
+        f'<button class="ab pressed">Pulsado</button><i class="abox"></i><a class="alink" href="#">Ver en Lux</a>'
+        f'<span class="achip">Seleccionado</span></div>' for k, n in ACCENTS)
+    return f'<div class="theme-{theme} accrow">{rows}</div>'
+
+
+def radii() -> str:
+    return (
+        '<div class="theme-dia radrow">'
+        '<div class="rad" style="border-radius:var(--radius-window);padding:8px"><span>ventana 20</span>'
+        '<div class="rad in" style="border-radius:var(--radius-card);padding:4px"><span>tarjeta 12</span>'
+        '<div class="rad in2" style="border-radius:var(--radius-control)">control 8</div></div></div>'
+        '<div class="rad" style="border-radius:var(--radius-dock);padding:10px"><span>Nimbo 28</span>'
+        '<div class="rad in2" style="border-radius:var(--radius-dock-item);height:60px">icono 18</div></div>'
+        '<div class="rad" style="border-radius:var(--radius-menu);padding:4px"><span>menú 12</span>'
+        '<div class="rad in2" style="border-radius:var(--radius-control)">elemento 8</div></div>'
+        '<div class="rad" style="border-radius:var(--radius-widget);padding:12px"><span>widget 26</span>'
+        '<div class="rad in2" style="border-radius:14px">dentro 14</div></div>'
+        '</div>')
 
 
 CSS = """
@@ -221,6 +276,10 @@ section { margin-bottom: 36px; }
 .glass { background: var(--material-glass-tint);
   backdrop-filter: blur(var(--material-glass-blur)) saturate(var(--material-glass-saturation));
   box-shadow: inset 0 1px 0 var(--material-glass-highlight); }
+.veil { background: var(--material-veil-tint);
+  backdrop-filter: blur(var(--material-veil-blur)) saturate(var(--material-veil-saturation));
+  box-shadow: inset 0 1px 0 var(--material-veil-highlight); }
+.solid { background: var(--material-solid-tint); box-shadow: inset 0 1px 0 var(--material-solid-highlight); }
 .glass-thick { background: var(--material-glass-thick-tint);
   backdrop-filter: blur(var(--material-glass-thick-blur)) saturate(var(--material-glass-thick-saturation));
   box-shadow: inset 0 1px 0 var(--material-glass-thick-highlight), var(--shadow-menu); }
@@ -254,7 +313,7 @@ section { margin-bottom: 36px; }
   margin: var(--space-3) var(--space-2) var(--space-1); }
 ul { list-style: none; }
 li { padding: 5px var(--space-2); border-radius: var(--radius-control); display: flex; align-items: center; gap: 8px; }
-li.sel { background: var(--color-accent-fill); color: var(--color-text-on-accent); }
+li.sel { background: var(--color-selection-background); color: var(--color-selection-text); font-weight: 600; }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .content { padding: var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); }
 .toolbar { display: flex; align-items: baseline; gap: var(--space-3); }
@@ -333,6 +392,36 @@ a { color: var(--color-text-link); text-decoration: none; font-weight: 500; }
 .ts { display: flex; align-items: baseline; gap: 20px; padding: 6px 0; }
 .tn { width: 110px; flex: none; font: var(--typography-caption); color: var(--color-text-secondary); }
 .note { color: #5a5970; font-size: 13px; margin-top: 8px; }
+.matrow { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; width: 1200px;
+  padding: 28px; border-radius: 14px; overflow: hidden; }
+.stripes { position: absolute; inset: 0; background:
+  repeating-linear-gradient(90deg, #000 0 136px, #fff 136px 272px); }
+.mat { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 120px; padding: 16px;
+  border-radius: var(--radius-widget); color: var(--color-text-primary); font: var(--typography-body); }
+.mat b { font: var(--typography-title3); letter-spacing: var(--typography-title3-tracking); }
+.mat .meta, .mat .matnum { color: var(--color-text-secondary); font: var(--typography-footnote); }
+.mat.glass-thick { box-shadow: inset 0 1px 0 var(--material-glass-thick-highlight); }
+.accrow { display: flex; flex-direction: column; gap: 10px; width: 1200px; padding: 16px 20px; border-radius: 14px;
+  background: var(--color-background-base); color: var(--color-text-primary); }
+.acc { display: flex; align-items: center; gap: 14px; }
+.an { width: 80px; font: var(--typography-body-strong); }
+.ab { border: 0; border-radius: var(--radius-control); padding: 6px 14px; background: var(--a-fill); color: var(--a-on);
+  font: var(--typography-control); letter-spacing: var(--typography-control-tracking); }
+.ab.hover { background: var(--a-hover); }
+.ab.pressed { background: var(--a-pressed); }
+.abox { width: 16px; height: 16px; border-radius: 4px; background: var(--a-fill); display: inline-grid; place-items: center; }
+.abox::after { content: ""; width: 8px; height: 4px; margin-top: -3px; border-left: 2px solid var(--a-on);
+  border-bottom: 2px solid var(--a-on); transform: rotate(-45deg); }
+.alink { color: var(--a-text); font: var(--typography-body); text-decoration: none; }
+.achip { padding: 3px 10px; border-radius: var(--radius-full); background: var(--a-subtle); color: var(--color-text-primary);
+  font: var(--typography-footnote); }
+.radrow { display: flex; gap: 24px; align-items: flex-start; width: 1200px; padding: 20px; border-radius: 14px;
+  background: var(--color-background-sunken); color: var(--color-text-primary); }
+.rad { display: flex; flex-direction: column; gap: 6px; min-width: 210px; background: var(--color-background-raised);
+  box-shadow: 0 0 0 1px var(--color-border-subtle); font: var(--typography-footnote); }
+.rad > span { color: var(--color-text-secondary); padding-left: 4px; }
+.rad.in { min-width: 0; background: var(--color-background-sunken); }
+.rad.in2 { min-width: 0; padding: 10px; background: var(--color-accent-subtle); box-shadow: none; }
 """
 
 
@@ -340,6 +429,8 @@ def main() -> int:
     try:
         css_dia, tokens_dia = theme_css("dia")
         css_noche, tokens_noche = theme_css("noche")
+        css_dia_luz, _ = theme_css("dia", "luz-pura")
+        css_noche_luz, _ = theme_css("noche", "luz-pura")
     except cc.TokenError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
@@ -348,21 +439,36 @@ def main() -> int:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Áurea v0 · vista previa</title>
+<title>Áurea v1 · vista previa</title>
 <!-- Generated by tools/preview_tokens.py from design/aurea/tokens. Do not edit by hand. -->
 <style>
 {css_dia}
 {css_noche}
+{css_dia_luz}
+{css_noche_luz}
 {CSS}
 </style>
 </head>
 <body>
-<h1>Áurea v0 · vista previa</h1>
+<h1>Áurea v1 · vista previa</h1>
 <p class="lead">Escritorio de muestra construido solo con los tokens de diseño: colores, tipografía, radios,
-sombras, cristal y duraciones. Los cielos del fondo son provisionales: los Cielos reales llegan en la Fase 1.
-Cénit, Nimbo, Lux y las ventanas son maquetas, no el software final.</p>
+sombras, materiales y duraciones. Cénit y Nimbo usan Velo, el material por defecto. Los cielos del fondo son
+provisionales hasta los Cielos reales. Cénit, Nimbo, Lux y las ventanas son maquetas, no el software final.</p>
 {desktop("dia")}
 {desktop("noche")}
+<section><h2>Materiales · Día</h2>{materials(tokens_dia, "dia")}
+<p class="note">Sobre negro y blanco puros: en Día el peor fondo es el negro, y en Noche, el blanco. Velo, Cristal denso y Sólido mantienen
+todo el texto a 4,5:1; en Cristal, el texto secundario baja hasta 3:1 y solo se usa para textos no esenciales.</p></section>
+<section><h2>Materiales · Noche</h2>{materials(tokens_noche, "noche")}</section>
+<section><h2>Acentos · Día</h2>{accents("dia")}</section>
+<section><h2>Acentos · Noche</h2>{accents("noche")}</section>
+<section><h2>Radios concéntricos</h2>{radii()}
+<p class="note">El radio de dentro es el de fuera menos el margen que los separa: ventana 20 − 8 = tarjeta 12;
+tarjeta 12 − 4 = control 8; Nimbo 28 − 10 = icono 18.</p></section>
+{desktop("dia", "luz-pura")}
+{desktop("noche", "luz-pura")}
+<p class="note">Luz pura es el perfil de alto contraste: superficies opacas, texto a 7:1 y texto grande y
+componentes a 4,5:1, con el anillo de foco más grueso y los separadores visibles.</p>
 <section><h2>Colores con función · Día</h2>{swatches(tokens_dia, "dia")}</section>
 <section><h2>Colores con función · Noche</h2>{swatches(tokens_noche, "noche")}</section>
 <section><h2>Escala tipográfica</h2>{type_scale()}
