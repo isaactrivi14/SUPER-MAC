@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Installs the look of LUCIUS (docs/diseno/TEMA.md): fonts, KDE theme, window decoration,
-# icons, sky and the defaults of a new account.
+# icons and sky. The defaults of a new account are in image/system_files/.
 #
 # Everything comes ready from theme/ and design/, except the icons, which are put together
 # here: they are thousands of small files that would only be a burden in the repository.
@@ -64,19 +64,6 @@ copy theme/plasma/wallpapers /usr/share/wallpapers
 sky="$root/usr/share/wallpapers/Lucius/contents"
 install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-alba.webp" "$sky/images/3840x2160.webp"
 install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-noche.webp" "$sky/images_dark/3840x2160.webp"
-
-# KDE joins the groups that a file repeats and the last value wins, so the defaults of
-# LUCIUS go after the ones that the base image may have.
-install -d -m 0755 "$root/etc/xdg"
-for file in "$ctx"/image/system_files/etc/xdg/*; do
-    target="$root/etc/xdg/${file##*/}"
-    if [[ -s "$target" ]]; then
-        echo "/etc/xdg/${file##*/} is also in the base image: added at the end"
-        echo >> "$target"
-    fi
-    cat "$file" >> "$target"
-    chmod 0644 "$target"
-done
 
 install -D -m 0644 -t "$root/usr/share/licenses/lucius" "$ctx"/LICENSES/*.txt
 echo "Look installed: $(find "$root/usr/share/icons/aurea" -type f | wc -l) icon files, theme org.lucius.aurea"

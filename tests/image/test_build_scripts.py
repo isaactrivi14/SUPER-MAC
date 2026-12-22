@@ -24,6 +24,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILD = ROOT / "image" / "build"
@@ -302,10 +303,18 @@ class BuildScriptsTest(unittest.TestCase):
                       "/proc/cpuinfo\n", text)
         self.assertEqual(dropin.stat().st_mode & 0o777, 0o644)
 
-    def test_without_mcelog_nothing_is_written(self) -> None:
+    def test_grub_does_not_leave_a_failed_unit_in_every_session(self) -> None:
+        timer = self.root / "usr/lib/systemd/user/grub-boot-success.timer"
+        timer.parent.mkdir(parents=True)
+        timer.write_text("[Timer]\nOnActiveSec=2min\n", encoding="utf-8")
+        self.run_script("30-hardware-quirks.sh")
+        self.assertEqual(os.readlink(self.root / "etc/systemd/user/grub-boot-success.timer"), "/dev/null")
+
+    def test_without_those_units_nothing_is_written(self) -> None:
         result = self.run_script("30-hardware-quirks.sh")
-        self.assertIn("nothing to change", result.stdout)
-        self.assertFalse((self.root / "usr" / "lib" / "systemd").exists())
+        self.assertEqual(result.stdout.count("nothing to change"), 2)
+        for folder in ("usr/lib/systemd", "etc/systemd"):
+            self.assertFalse((self.root / folder).exists())
 
     # ------------------------------------------------------------------ Uriel
 
@@ -366,6 +375,7 @@ class BuildScriptsTest(unittest.TestCase):
     def test_the_look_is_installed(self) -> None:
         result = self.run_script("50-aurea.sh")
         self.assertIn("Look installed", result.stdout)
+        self.run_script("55-system-files.sh")
         install = self.dnf_log.read_text(encoding="utf-8").split()
         packages = [word for word in install[install.index("install"):] if not word.startswith("-")][1:]
         self.assertEqual(packages, ["rsms-inter-fonts.noarch", "jetbrains-mono-fonts.noarch"])
@@ -398,7 +408,7 @@ class BuildScriptsTest(unittest.TestCase):
 
     def test_the_first_session_shows_the_desktop(self) -> None:
         """KDE's Welcome Center opens by itself while the version that it saw last is empty."""
-        self.run_script("50-aurea.sh")
+        self.run_script("55-system-files.sh")
         welcome = self.config("etc/xdg/plasma-welcomerc")["General"]
         self.assertRegex(welcome["LastSeenVersion"], r"\A6\.\d+\.\d+\Z")
         self.assertEqual(welcome["ShowUpdatePage"], "false")
@@ -415,12 +425,49 @@ class BuildScriptsTest(unittest.TestCase):
         kwinrc.parent.mkdir(parents=True)
         base = "[org.kde.kdecoration2]\nBorderSizeAuto=true\n\n[Windows]\nPlacement=Centered\n"
         kwinrc.write_text(base, encoding="utf-8")
-        result = self.run_script("50-aurea.sh")
+        result = self.run_script("55-system-files.sh")
         self.assertIn("/etc/xdg/kwinrc is also in the base image", result.stdout)
         self.assertTrue(kwinrc.read_text(encoding="utf-8").startswith(base))
         config = self.config("etc/xdg/kwinrc")
         self.assertEqual(config["org.kde.kdecoration2"]["BorderSizeAuto"], "false")
         self.assertEqual(config["Windows"]["Placement"], "Centered")
+
+    def test_a_file_of_the_base_image_is_not_overwritten(self) -> None:
+        rules = self.root / "usr/lib/udev/rules.d/90-lucius-disks.rules"
+        rules.parent.mkdir(parents=True)
+        rules.write_text("somebody else's\n", encoding="utf-8")
+        result = self.run_script("55-system-files.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("/usr/lib/udev/rules.d/90-lucius-disks.rules is also in the base image", result.stderr)
+        self.assertEqual(rules.read_text(encoding="utf-8"), "somebody else's\n")
+
+    def test_login_and_lock_show_the_night(self) -> None:
+        self.run_script("50-aurea.sh")
+        self.run_script("55-system-files.sh")
+        for path in ("etc/plasmalogin.conf.d/10-lucius.conf", "etc/xdg/kscreenlockerrc"):
+            config = self.config(path)
+            plugin = config["Greeter"]["WallpaperPlugin"]
+            picture = config[f"Greeter][Wallpaper][{plugin}][General"]["Image"]
+            folder, _, variant = picture.partition("#")
+            self.assertEqual(variant, "dark", path)
+            package = self.root / folder.replace("file:///", "")
+            self.assertTrue((package / "contents/images_dark/3840x2160.webp").is_file(), folder)
+
+    def test_the_disk_of_the_system_is_hidden_and_the_places_are_not(self) -> None:
+        self.run_script("55-system-files.sh")
+        path = self.root / "etc/skel/.local/share/user-places.xbel"
+        self.assertEqual(path.stat().st_mode & 0o777, 0o644)
+        places = ElementTree.parse(path).getroot()
+        self.assertEqual([child.tag for child in places], ["separator"])
+        data = {item.tag: item.text for item in places.iter() if item.text and item.text.strip()}
+        self.assertEqual(data, {"UDI": "/org/kde/fstab/overlay/", "isSystemItem": "true", "IsHidden": "true"})
+        # With the number of its version KDE would take the list for complete, and add nothing. A
+        # comment before the list would leave the file with two XML declarations when KDE saves it.
+        text = path.read_text(encoding="utf-8")
+        self.assertNotIn("kde_places_version", text)
+        self.assertNotIn("<!--", text)
+
+    # ----------------------------------------------------------- the build itself
 
     def test_the_look_says_everything_that_it_misses(self) -> None:
         (self.plugins / PLUGINS[1]).unlink()
@@ -436,8 +483,7 @@ class BuildScriptsTest(unittest.TestCase):
         """The files of the repository that the image is made of."""
         parts = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "services", "design/aurea/tokens",
                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
-        parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py",
-                                                     "lucius_logo.py")]
+        parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py", "lucius_logo.py")]
         parts.append(ROOT / "design/marca/icono.svg")
         names = [path.relative_to(ROOT) for path in parts if path.is_file()]
         names = [name.as_posix() for name in names if not {"__pycache__", "target"} & set(name.parts)]
