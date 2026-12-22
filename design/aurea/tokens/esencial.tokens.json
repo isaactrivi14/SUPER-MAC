@@ -70,6 +70,38 @@
     "menu": {
       "$value": "{shadow.control}",
       "$description": "Sombra mínima"
+    },
+    "button": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "button-primary": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "toolbar-group": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "knob": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "sidebar": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "panel": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "dock": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
+    },
+    "icon": {
+      "$value": "{shadow.control}",
+      "$description": "Una sola sombra, la de los controles"
     }
   },
   "motion": {

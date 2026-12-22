@@ -1838,6 +1838,13 @@
         "unit": "px"
       },
       "$description": "Separación entre el control y su anillo de foco"
+    },
+    "edge": {
+      "$value": {
+        "value": 0.5,
+        "unit": "px"
+      },
+      "$description": "Contorno fino de ventanas, cristal y controles: un píxel físico a 2x"
     }
   },
   "material": {

@@ -6,12 +6,12 @@ Mínimos de WCAG 2.2 AA: 4,5:1 para texto normal y 3:1 para texto grande y para 
 
 | Tema | Perfil | Tokens | Pares | Fallos | Peor margen |
 |---|---|---:|---:|---:|---|
-| Día | Estándar | 337 | 172 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Esencial | 337 | 172 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Luz pura | 337 | 172 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
-| Noche | Estándar | 337 | 172 | 0 | 3.34:1 (mín. 3.0) · Texto secundario sobre cristal, peor fondo (solo textos no esenciales) |
-| Noche | Esencial | 337 | 172 | 0 | 5.07:1 (mín. 4.5) · Texto del Estudio Código sobre superficie elevada |
-| Noche | Luz pura | 337 | 172 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
+| Día | Estándar | 358 | 186 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Esencial | 358 | 186 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Luz pura | 358 | 186 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
+| Noche | Estándar | 358 | 186 | 0 | 3.34:1 (mín. 3.0) · Texto secundario sobre cristal, peor fondo (solo textos no esenciales) |
+| Noche | Esencial | 358 | 186 | 0 | 5.07:1 (mín. 4.5) · Texto del Estudio Código sobre superficie elevada |
+| Noche | Luz pura | 358 | 186 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
 
 Paridad Día/Noche: sin diferencias.
 
@@ -191,6 +191,20 @@ Paridad Día/Noche: sin diferencias.
 | Acento Oro: enlace sobre cristal denso | `accent-option.oro.text` #8C6500 | `surface.glass-thick` #FEFEFE | ✅ 5.24:1 (mín. 4.5) |
 | Acento Oro: texto principal sobre su fondo suave | `text.primary` #16181F | `accent-option.oro.subtle` #F6ECD2 | ✅ 15.07:1 (mín. 4.5) |
 | Acento Oro: texto secundario sobre su fondo suave | `text.secondary` #545A69 | `accent-option.oro.subtle` #F6ECD2 | ✅ 5.86:1 (mín. 4.5) |
+| Texto principal sobre un botón (arriba) | `text.primary` #16181F | `control.surface-top` #FFFFFF | ✅ 17.73:1 (mín. 4.5) |
+| Texto principal sobre un botón (abajo) | `text.primary` #16181F | `control.surface-bottom` #F7F5F9 | ✅ 16.36:1 (mín. 4.5) |
+| Texto principal sobre un botón en una superficie elevada | `text.primary` #16181F | `control.surface-bottom` sobre `background.raised` #F7F5F9 | ✅ 16.36:1 (mín. 4.5) |
+| Texto secundario sobre un botón | `text.secondary` #545A69 | `control.surface-bottom` #F7F5F9 | ✅ 6.37:1 (mín. 4.5) |
+| Texto principal sobre un pozo | `text.primary` #16181F | `control.well` #EFEDEA | ✅ 15.16:1 (mín. 4.5) |
+| Texto principal sobre un pozo en una superficie elevada | `text.primary` #16181F | `control.well` sobre `background.raised` #F3F4F4 | ✅ 16.07:1 (mín. 4.5) |
+| Texto principal sobre un pozo en un fondo hundido | `text.primary` #16181F | `control.well` sobre `background.sunken` #EAE7E2 | ✅ 14.40:1 (mín. 4.5) |
+| Texto secundario sobre un pozo | `text.secondary` #545A69 | `control.well` #EFEDEA | ✅ 5.90:1 (mín. 4.5) |
+| Texto secundario sobre un pozo en una superficie elevada | `text.secondary` #545A69 | `control.well` sobre `background.raised` #F3F4F4 | ✅ 6.26:1 (mín. 4.5) |
+| Texto secundario sobre un pozo en un fondo hundido | `text.secondary` #545A69 | `control.well` sobre `background.sunken` #EAE7E2 | ✅ 5.61:1 (mín. 4.5) |
+| Texto del segmento elegido | `text.primary` #16181F | `control.thumb` #FFFFFF | ✅ 17.73:1 (mín. 4.5) |
+| Texto del segmento elegido en una superficie elevada | `text.primary` #16181F | `control.thumb` sobre `background.raised` #FFFFFF | ✅ 17.73:1 (mín. 4.5) |
+| Icono de acento sobre Velo, peor fondo | `accent.base` #2459D6 | `surface.veil` (peor fondo) #D6D6D6 | ✅ 4.17:1 (mín. 3.0) |
+| Icono sobre el relleno de un deslizador del Centro de control | `control.on-knob` #545A69 | `control.knob` #FFFFFF | ✅ 6.90:1 (mín. 3.0) |
 
 ## Noche · Estándar
 
@@ -368,4 +382,18 @@ Paridad Día/Noche: sin diferencias.
 | Acento Oro: enlace sobre cristal denso | `accent-option.oro.text` #E6C46A | `surface.glass-thick` #141A38 | ✅ 10.11:1 (mín. 4.5) |
 | Acento Oro: texto principal sobre su fondo suave | `text.primary` #F4F2FA | `accent-option.oro.subtle` #33290F | ✅ 12.92:1 (mín. 4.5) |
 | Acento Oro: texto secundario sobre su fondo suave | `text.secondary` #B9B4CC | `accent-option.oro.subtle` #33290F | ✅ 7.14:1 (mín. 4.5) |
+| Texto principal sobre un botón (arriba) | `text.primary` #F4F2FA | `control.surface-top` #2C2F42 | ✅ 11.86:1 (mín. 4.5) |
+| Texto principal sobre un botón (abajo) | `text.primary` #F4F2FA | `control.surface-bottom` #232639 | ✅ 13.40:1 (mín. 4.5) |
+| Texto principal sobre un botón en una superficie elevada | `text.primary` #F4F2FA | `control.surface-bottom` sobre `background.raised` #2B304D | ✅ 11.56:1 (mín. 4.5) |
+| Texto secundario sobre un botón | `text.secondary` #B9B4CC | `control.surface-bottom` #232639 | ✅ 7.41:1 (mín. 4.5) |
+| Texto principal sobre un pozo | `text.primary` #F4F2FA | `control.well` #1E2235 | ✅ 14.18:1 (mín. 4.5) |
+| Texto principal sobre un pozo en una superficie elevada | `text.primary` #F4F2FA | `control.well` sobre `background.raised` #262C49 | ✅ 12.28:1 (mín. 4.5) |
+| Texto principal sobre un pozo en un fondo hundido | `text.primary` #F4F2FA | `control.well` sobre `background.sunken` #1A1D2C | ✅ 15.02:1 (mín. 4.5) |
+| Texto secundario sobre un pozo | `text.secondary` #B9B4CC | `control.well` #1E2235 | ✅ 7.84:1 (mín. 4.5) |
+| Texto secundario sobre un pozo en una superficie elevada | `text.secondary` #B9B4CC | `control.well` sobre `background.raised` #262C49 | ✅ 6.79:1 (mín. 4.5) |
+| Texto secundario sobre un pozo en un fondo hundido | `text.secondary` #B9B4CC | `control.well` sobre `background.sunken` #1A1D2C | ✅ 8.30:1 (mín. 4.5) |
+| Texto del segmento elegido | `text.primary` #F4F2FA | `control.thumb` #35384B | ✅ 10.39:1 (mín. 4.5) |
+| Texto del segmento elegido en una superficie elevada | `text.primary` #F4F2FA | `control.thumb` sobre `background.raised` #3C415D | ✅ 8.96:1 (mín. 4.5) |
+| Icono de acento sobre Velo, peor fondo | `accent.base` #8FB1FF | `surface.veil` (peor fondo) #363B56 | ✅ 5.18:1 (mín. 3.0) |
+| Icono sobre el relleno de un deslizador del Centro de control | `control.on-knob` #0C1024 | `control.knob` #F4F2FA | ✅ 16.97:1 (mín. 3.0) |
 
