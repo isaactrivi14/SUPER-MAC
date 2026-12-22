@@ -9,7 +9,8 @@ design/aurea/preview.html
 # The skies of v1 are in the image; the rest is not.
 design/aurea/v1/capturas
 design/aurea/v1/iconos
-design/marca
+design/marca/capturas
+design/marca/index.html
 ia
 tools/aurea3d.py
 **/__pycache__

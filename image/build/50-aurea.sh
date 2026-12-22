@@ -49,6 +49,14 @@ done
 copy theme/apps/kxmlgui5 /usr/share/kxmlgui5
 python3 -B "$ctx/tools/aurea_icons.py" --out "$root/usr/share/icons/aurea"
 
+# The logo, which os-release names, is also where every other icon theme looks. The files of
+# an installed system all have the same date, so an old cache would never look out of date.
+hicolor="$root/usr/share/icons/hicolor"
+install -D -m 0644 "$ctx/design/marca/icono.svg" "$hicolor/scalable/apps/lucius-logo.svg"
+if [[ -e "$hicolor/icon-theme.cache" ]]; then
+    gtk-update-icon-cache --quiet --force "$hicolor" || rm "$hicolor/icon-theme.cache"
+fi
+
 # The sky has two pictures, and Plasma shows the one of the theme: dawn or night.
 copy theme/plasma/wallpapers /usr/share/wallpapers
 sky="$root/usr/share/wallpapers/Lucius/contents"

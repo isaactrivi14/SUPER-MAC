@@ -11,6 +11,7 @@
 #   look dia|noche    what the global theme sets, and what KWin and Plasma use
 #   open NAME...      opens applications (arca, ajustes, terminal, notas) and puts them in place
 #   read NAME...      Uriel reads their windows
+#   about             «About this System» says LUCIUS
 #   close             closes them
 #   notify            a notification
 #   shortcut          Super + U belongs to the bar, which is not running yet
@@ -204,6 +205,14 @@ step_read() {
         echo "$text"
         check "read-$name" test "$(wc -l <<< "$text")" -ge 10
     done
+}
+
+window_says() { grep -qF -- "$1" <<< "$(uriel screen --compact 2> /dev/null)"; }
+
+step_about() {
+    launch systemsettings kcm_about-distro
+    check about-name within 30 window_says "LUCIUS $(. /etc/os-release; echo "$VERSION_ID")"
+    check about-base window_says "basado en Fedora Linux"
 }
 
 step_close() {

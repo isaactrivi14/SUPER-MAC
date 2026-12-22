@@ -22,6 +22,8 @@ desktop_tour() {
     desktop open arca ajustes
     desktop read ajustes
     shoot ventanas-dia
+    desktop about
+    shoot acerca-de
 
     # Uriel's bar: Super + U starts it, over the windows, and it answers to its command.
     desktop shortcut

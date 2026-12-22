@@ -18,6 +18,7 @@ import fnmatch
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import tempfile
@@ -44,6 +45,29 @@ FONTS = "Inter,Inter Medium\nInter\nJetBrains Mono,JetBrains Mono ExtraBold\nNot
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
+
+# What a Fedora system says that it is, quotes and all.
+BASE_OS_RELEASE = '''NAME="Fedora Remix"
+VERSION="45.20261221.0 (KDE)"
+RELEASE_TYPE=stable
+ID=fedora
+VERSION_ID=45
+VERSION_CODENAME=""
+PLATFORM_ID="platform:f45"
+PRETTY_NAME="Fedora Remix KDE (45.20261221.0)"
+ANSI_COLOR="0;38;2;60;110;180"
+LOGO=fedora-logo-icon
+CPE_NAME="cpe:/o:fedoraproject:fedora:45"
+DEFAULT_HOSTNAME="fedora-remix"
+HOME_URL="https://fedoraproject.org/"
+BUG_REPORT_URL="https://bugzilla.redhat.com/"
+REDHAT_BUGZILLA_PRODUCT="Fedora"
+REDHAT_BUGZILLA_PRODUCT_VERSION=45
+SUPPORT_END=2027-12-01
+VARIANT="KDE"
+VARIANT_ID=kde
+OSTREE_VERSION='45.20261221.0'
+'''
 
 # A policy like the one in the base image: other registries keep their own rules.
 BASE_POLICY = {
@@ -72,8 +96,7 @@ class BuildScriptsTest(unittest.TestCase):
         (self.ctx / "image").mkdir(parents=True)
         self.policy_file = self.root / "etc" / "containers" / "policy.json"
         self.policy_file.write_text(json.dumps(BASE_POLICY), encoding="utf-8")
-        (self.root / "usr" / "lib" / "os-release").write_text(
-            'NAME="Fedora Linux"\nVERSION_ID=45\nID=fedora\n', encoding="utf-8")
+        (self.root / "usr" / "lib" / "os-release").write_text(BASE_OS_RELEASE, encoding="utf-8")
         shutil.copy2(CONTAINERFILE, self.ctx / "image" / "Containerfile")
         for relative in URIEL_DATA:
             (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
@@ -182,6 +205,50 @@ class BuildScriptsTest(unittest.TestCase):
             "fedora": "45",
             "base": from_line.group(1),
         })
+
+    def os_release(self) -> dict:
+        words = shlex.split((self.root / "usr/lib/os-release").read_text(encoding="utf-8"), comments=True)
+        return dict(word.split("=", 1) for word in words)
+
+    def test_the_system_is_called_lucius(self) -> None:
+        self.run_script("22-os-release.sh")
+        system = self.os_release()
+        self.assertEqual(system["NAME"], "LUCIUS")
+        self.assertEqual(system["PRETTY_NAME"], "LUCIUS 45 (Alba)")
+        self.assertEqual((system["ID"], system["ID_LIKE"]), ("lucius", "fedora"))
+        self.assertIn("\nID=lucius\n", (self.root / "usr/lib/os-release").read_text(encoding="utf-8"))
+        self.assertEqual((system["IMAGE_ID"], system["IMAGE_VERSION"]), ("lucius", "45-20261221-abc1234"))
+        # What Fedora says about its version stays; what names Fedora does not.
+        for key in ("VERSION_ID", "PLATFORM_ID", "SUPPORT_END", "OSTREE_VERSION"):
+            self.assertEqual(system[key], self.base_os_release()[key])
+        ours = {key: value for key, value in system.items() if key not in ("ID_LIKE", "OSTREE_VERSION")}
+        for value in ours.values():
+            self.assertNotRegex(value.lower(), "fedora|red ?hat")
+
+        about = self.config("etc/xdg/kcm-about-distrorc")["General"]
+        self.assertEqual((about["Name"], about["Version"]), ("LUCIUS", "45"))
+        self.assertIn("basado en Fedora Linux 45", about["Variant"])
+
+    def base_os_release(self) -> dict:
+        return dict(word.split("=", 1) for word in shlex.split(BASE_OS_RELEASE))
+
+    def test_the_logo_that_the_system_names_exists(self) -> None:
+        self.run_script("22-os-release.sh")
+        self.run_script("50-aurea.sh")
+        logo = self.os_release()["LOGO"]
+        self.assertEqual(self.config("etc/xdg/kcm-about-distrorc")["General"]["LogoPath"], logo)
+        icons = self.root / "usr/share/icons"
+        self.assertTrue((icons / f"hicolor/scalable/apps/{logo}.svg").is_file())
+        self.assertTrue(list((icons / "aurea").rglob(f"{logo}.png")))
+
+    def test_the_icon_cache_of_the_base_image_is_not_left_behind(self) -> None:
+        cache = self.root / "usr/share/icons/hicolor/icon-theme.cache"
+        cache.parent.mkdir(parents=True)
+        for command, left in (("echo new > \"$3/icon-theme.cache\"", "new\n"), ("exit 1", None)):
+            cache.write_text("old", encoding="utf-8")
+            self.command("gtk-update-icon-cache", command)
+            self.run_script("50-aurea.sh")
+            self.assertEqual(cache.read_text(encoding="utf-8") if cache.exists() else None, left)
 
     def test_build_runs_every_numbered_script(self) -> None:
         (self.ctx / "cosign.pub").write_text(TEST_KEY, encoding="utf-8")
@@ -339,6 +406,7 @@ class BuildScriptsTest(unittest.TestCase):
                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
         parts += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py",
                                                      "lucius_logo.py")]
+        parts.append(ROOT / "design/marca/icono.svg")
         names = [path.relative_to(ROOT) for path in parts if path.is_file()]
         names = [name.as_posix() for name in names if not {"__pycache__", "target"} & set(name.parts)]
         self.assertGreater(len(names), 100)
