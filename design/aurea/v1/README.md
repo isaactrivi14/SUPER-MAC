@@ -1,10 +1,10 @@
 # Áurea v1 «Luz y cristal»: propuesta
 
-> Fase 1 · Alba. Estado: **propuesta**, pendiente de tu aprobación para pasar a los tokens. Última revisión: 21-12-2026.
+> Fase 1 · Alba. Estado: **en los tokens** desde el 22-12-2026 (fase D1), pendiente de tu aprobación. Última revisión: 22-12-2026.
 
 Áurea v1 es la segunda versión del lenguaje visual de LUCIUS. Responde a tres peticiones del 21-12-2026: un diseño mucho más profesional y con 3D; macOS como inspiración principal, y cristal (glassmorfismo) en todo el sistema. La forma de trabajar viene de macOS, pero la identidad es propia: no usa ningún recurso de Apple (criterio CA9 de la [Fase 1](../../../docs/fases/FASE-1-ALBA.md)). Qué se toma de macOS y por qué está en [Lo mejor de macOS, en LUCIUS](../../../docs/INSPIRACION-MACOS.md).
 
-Hasta que la apruebes, los tokens de [Áurea v0](../README.md) siguen siendo la fuente de verdad, y nada de esta carpeta entra en la imagen del sistema.
+Sus valores ya están en los [tokens de Áurea](../README.md), con las mejoras del plan de diseño: Oro como quinto acento, un cristal que se lee sobre cualquier fondo y el perfil de alto contraste Luz pura. Los tokens mandan donde difieren de esta página: por ejemplo, el Cristal es algo más opaco que en las maquetas (ver [Materiales](../README.md#materiales)). Nada de esta carpeta entra todavía en la imagen del sistema.
 
 ## Cómo se ve
 

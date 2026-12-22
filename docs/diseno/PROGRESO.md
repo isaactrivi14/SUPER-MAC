@@ -1,13 +1,13 @@
 # Progreso de diseño y experiencia (Áurea)
 
-> Se actualiza al terminar cada fase, para poder retomar en una conversación nueva. El plan está en [PLAN.md](PLAN.md) y la fuente de verdad actual de los tokens, en [Áurea v0](../../design/aurea/README.md).
+> Se actualiza al terminar cada fase, para poder retomar en una conversación nueva. El plan está en [PLAN.md](PLAN.md) y la fuente de verdad de los tokens, en [Áurea](../../design/aurea/README.md).
 
 ## Estado
 
 | Fase | Qué | Esfuerzo recomendado | Estado |
 |---|---|---|---|
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
-| D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | Pendiente |
+| D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | Pendiente |
 | D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | Pendiente |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
@@ -26,6 +26,33 @@ Se redacta el plan completo del carril de diseño y experiencia sin modificar to
 - **Resultados:** inspección visual completada sobre las cinco capturas de `design/aurea/v1/capturas/` y sobre `uriel.webp`, `arca.webp`, `eden.webp`, `cielo-alba.webp` y `cielo-noche.webp`. Detectadas incoherencias concretas (p. ej., `Alt + Espacio` en el widget de Uriel frente a `Super + Espacio`/`Super + U`, aureola de `uriel.webp` pegada a la esfera, `cielo-noche.webp` demasiado cálido, logotipo aún provisional en `inicio-de-sesion.webp`, ruido en refracción de `cielo-alba.webp` y ausencia de indicadores de app abierta en Nimbo).
 - **Limitaciones:** no se ha modificado ningún token ni se ha ejecutado `aurea3d.py` ni el prototipo de Uriel porque la tarea actual es solo planificar y esperar aprobación.
 - **Siguiente paso:** tras tu aprobación y respuestas a las cinco preguntas de [PLAN.md](PLAN.md#7-preguntas-para-el-responsable-máximo-5), empezar **D1 · Cierre de Áurea v1 y tokens** con nivel de esfuerzo **high**.
+
+## D1 · Cierre de Áurea v1 y tokens — 22-12-2026
+
+La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable durante la pausa de Antigravity. Antigravity la audita a su vuelta. Sigue el plan de D1 y las respuestas asumidas a las preguntas de [PLAN.md](PLAN.md#7-preguntas-para-el-responsable-máximo-5) (registradas en [docs/ESTADO.md](../ESTADO.md)).
+
+- **Qué cambió:**
+  - Los tokens (`design/aurea/tokens/`) pasan a v1: tintas de v1; tres materiales (Cristal, Velo por defecto y Sólido) más Cristal denso, con opacidades que mantienen el texto legible sobre negro o blanco puros; cinco acentos (Celeste, Rosa, Violeta, Grafito y Oro); luces de ventana de v1; radios concéntricos; la escala tipográfica completa; `opacity.disabled`, y la selección con el fondo suave del acento.
+  - Perfil nuevo **Luz pura** (alto contraste), un archivo por tema, derivado con `tools/derive_luz_pura.py`.
+  - `design/aurea/contrast.json`: de 100 a 172 pares (Velo, foco sobre cristal denso y 13 pares por acento).
+  - `tools/check_contrast.py`: perfil Luz pura con mínimos de 7:1 y 4,5:1, y un perfil ya no puede añadir tokens. `tools/test_check_contrast.py`, dos pruebas más. `tools/check_dtcg.sh`, seis combinaciones.
+  - `tools/preview_tokens.py`: materiales sobre el peor fondo, acentos, radios, la escala completa y Luz pura. `design/aurea/preview/`: diez capturas WebP en lugar de las dos PNG de v0.
+  - Documentación: [design/aurea/README.md](../../design/aurea/README.md), ahora de v1, con materiales, acentos, estados, escala, radios y Luz pura; la [migración de v0 a v1](propuestas/D1-TOKENS-V1.md), y el estado de la [propuesta de v1](../../design/aurea/v1/README.md).
+- **Órdenes y resultados** (en el contenedor de Claude Code):
+
+| Orden | Resultado |
+|---|---|
+| `python3 tools/check_contrast.py` | Seis líneas con «0 failed» (Día y Noche · Estándar, Esencial y Luz pura; 337 tokens y 172 pares cada una) y `Theme parity: ok` |
+| `python3 -m unittest discover -s tools -v` | 10 pruebas, OK |
+| `tools/check_dtcg.sh` (Node.js 22, Terrazzo 2.11.0) | Las seis combinaciones, 0 errores |
+| `python3 tools/check_contrast.py --markdown > design/aurea/CONTRASTE.md` y `python3 tools/preview_tokens.py` | Archivos generados, al día |
+| `python3 tools/check_links.py` y `reuse lint` | 0 enlaces rotos; conforme |
+| Revisión visual de `preview.html` con Chromium | Capturas a escala 2 en `design/aurea/preview/` |
+
+- **Criterios de aceptación:** 0 fallos en todos los pares, incluidos los peores fondos del cristal ✅; paridad Día/Noche ✅; nombres de v0 intactos (0 renombrados o quitados, 98 nuevos) ✅; aprobación del responsable sobre los valores de v1 y las mejoras ⏳.
+- **Hallazgo técnico:** el efecto de desenfoque de KWin 6.7 (código fuente de Ubuntu, `kwin_6.7.5`) tiene una sola intensidad, saturación y grano para todo el escritorio, y no existe ya el efecto aparte de contraste del fondo. Por eso el contraste sale del tinte de cada material, y el Cristal es algo más opaco que en las maquetas de v1. El Cristal ligero, con opacidad adaptativa, llega con Éter en la Fase 2.
+- **Limitaciones:** lo «noche serena» del plan es del Cielo de Noche, que se vuelve a hacer en D3, no de los tokens. Los 20 px de las ventanas se prueban en la VM en M2, con el tema ya construido. Los componentes de formulario completos (interruptores, deslizadores, pestañas…) se dibujan en D5.
+- **Siguiente paso:** tu aprobación de los valores de v1 y, mientras, D2 (logotipo y plan del tema de Plasma), con nivel **high**.
 
 ## Cómo retomar
 
