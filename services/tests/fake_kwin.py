@@ -11,6 +11,7 @@ sends the list of windows of the file given, in the way `kwin.js` does.
 WINDOWS.json is read again for each list. SIGUSR1 sends a new list. With
 --same-number, running the script by its number reaches another script, as it
 happens in KWin after one of its scripts leaves, and only `start` runs it.
+After it says that a script leaves, it takes a moment to let it go, as KWin does.
 It prints what it is asked, one word per line.
 """
 
@@ -82,7 +83,10 @@ def on_call(_bus, _sender, path, _interface, method, arguments, invocation):
         scripts.setdefault(name, {"file": file, "text": None})
         answer = GLib.Variant("(i)", (number,))
     elif method == "unloadScript":
-        answer = GLib.Variant("(b)", (scripts.pop(arguments.unpack()[0], None) is not None,))
+        name = arguments.unpack()[0]
+        answer = GLib.Variant("(b)", (name in scripts,))
+        if name in scripts:
+            GLib.timeout_add(30, lambda: scripts.pop(name, None) and False)
     elif method == "start" or (method == "run" and not same_number):
         for script in scripts.values():
             run(script)

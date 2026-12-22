@@ -119,9 +119,12 @@ done
 DISPLAY=:$(cat "$work/display")
 export DISPLAY
 
-URIEL_LOG=debug "$bin/urield" 2>"$work/urield.log" &
-urield=$!
-pids+=("$urield")
+start_urield() {
+  URIEL_LOG=debug "$bin/urield" 2>>"$work/urield.log" &
+  urield=$!
+  pids+=("$urield")
+}
+start_urield
 URIEL_APP_PLACES=$work/places.json "$URIEL_TEST_PYTHON" "$services/tests/atspi-app.py" 2>"$work/app.log" &
 app=$!
 pids+=("$app")
@@ -254,6 +257,7 @@ kwin_shows bar
 check in-front-of-the-bar then_says "$in_place"
 kwin_shows game
 check in-use-without-tree then_says "  * «Juego sin árbol» — juego (activa), de 320 × 240 en 700,200"
+check in-use-without-tree-says-so grep -qxF 'La aplicación de la ventana activa no dice qué tiene dentro.' "$work/out"
 kwin_shows bar minimized
 check minimized-has-no-place then_says "    «Prueba de Uriel» — atspi-app.py"
 
@@ -271,6 +275,17 @@ check kwin-gone test "$code/$(grep -c '"rect"' "$work/out")" = "0/0"
 start_kwin "$work/kwin2.log" --same-number
 run screen --json
 check kwin-again in_its_place push_button accept
+
+# urield dies with its script in KWin, and the next one takes its place.
+kill -KILL "$urield"
+wait "$urield" 2>/dev/null || true
+start_urield
+for _ in $(seq 50); do
+  run screen --json
+  [[ $code == 0 ]] && break
+  sleep 0.1
+done
+check urield-again in_its_place push_button accept
 
 check enabled-true grep -q '^b true$' <<<"$(busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled)"
 check no-text-in-log lacks "$work/urield.log" "texto visible|Hola desde LUCIUS|Recordarme|Prueba de Uriel|Juego sin"

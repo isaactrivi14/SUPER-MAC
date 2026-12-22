@@ -18,10 +18,16 @@ const CHANGES = [
     "stackingOrderChanged", "windowClassChanged", "desktopFileNameChanged",
 ];
 
+// Milliseconds to wait for the changes that come with another one, and between two lists while
+// something does not stop changing, as a window that somebody drags. One list takes KWin less
+// than half a millisecond with twenty windows.
+const TOGETHER = 16;
+const APART = 50;
+
 let serial = 0;
+let last = 0;
 const timer = new QTimer();
 timer.singleShot = true;
-timer.interval = 16;
 
 function area(rect) {
     return [rect.x, rect.y, rect.width, rect.height];
@@ -73,12 +79,14 @@ function describe(window) {
 
 function send() {
     serial += 1;
+    last = Date.now();
     const windows = workspace.stackingOrder.filter(window => window && !window.deleted).map(describe);
     callDBus(TARGET, PATH, INTERFACE, "Update", JSON.stringify({visit: VISIT, serial: serial, windows: windows}));
 }
 
 function later() {
     if (!timer.active) {
+        timer.interval = Math.max(TOGETHER, last + APART - Date.now());
         timer.start();
     }
 }

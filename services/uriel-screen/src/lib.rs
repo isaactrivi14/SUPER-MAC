@@ -303,6 +303,9 @@ pub fn render(snapshot: &Snapshot) -> String {
             out.push('\n');
             render_node(root, 0, &mut out);
         }
+        None if snapshot.windows.iter().any(|window| window.active) => {
+            out.push_str("\nLa aplicación de la ventana activa no dice qué tiene dentro.\n");
+        }
         None if !snapshot.windows.is_empty() => {
             out.push_str("\nNinguna ventana está activa ahora mismo.\n");
         }

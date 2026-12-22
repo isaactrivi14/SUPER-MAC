@@ -239,18 +239,20 @@ impl Desktop {
         let visit = self.expect(kwin);
         let script = ScriptFile::write(&script_for(ourselves.as_str(), visit))
             .map_err(|err| format!("cannot write the script for KWin: {err}"))?;
-        // One that an earlier urield left behind.
+        // One that an earlier urield left behind. KWin says no to a second script with the same
+        // name, and it takes a moment to let the first one go.
         unload(session).await;
-        let number: i32 = call(
-            session,
-            SCRIPTING_PATH,
-            SCRIPTING,
-            "loadScript",
-            &(script.path(), PLUGIN),
-        )
-        .await?;
+        let mut number = -1;
+        for wait in [0, 20, 100, 500] {
+            tokio::time::sleep(Duration::from_millis(wait)).await;
+            let question = (script.path(), PLUGIN);
+            number = call(session, SCRIPTING_PATH, SCRIPTING, "loadScript", &question).await?;
+            if number >= 0 {
+                break;
+            }
+        }
         if number < 0 {
-            return Err("KWin still has an earlier script of Uriel".into());
+            return Err("KWin does not let go of an earlier script of Uriel".into());
         }
         call::<()>(
             session,
