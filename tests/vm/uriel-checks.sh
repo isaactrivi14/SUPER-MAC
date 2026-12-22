@@ -119,6 +119,24 @@ elapsed=$(screen_field 's["elapsed_ms"]')
 echo "uriel screen: ${nodes:-?} elementos en ${elapsed:-?} ms"
 check screen-tree test "${nodes:-0}" -ge 5
 check screen-fast test "${elapsed:-9999}" -lt 1000
+# Where everything is (A2.3): nearly all has a place, and it is inside the window.
+in_the_window() {
+    python3 -c '
+import json, sys
+snapshot = json.load(sys.stdin)
+window = next(w["rect"] for w in snapshot["windows"] if w["active"])
+def places(node):
+    yield node.get("rect")
+    for child in node.get("children", []):
+        yield from places(child)
+found = list(places(snapshot["active"]))
+known = [place for place in found if place]
+print(f"ventana en {window}; {len(known)} de {len(found)} elementos con su sitio")
+x, y, width, height = window
+inside = all(a >= x and b >= y and a + c <= x + width and b + d <= y + height for a, b, c, d in known)
+sys.exit(not (inside and len(known) >= 0.8 * len(found)))' <<< "$screen_json"
+}
+check screen-places in_the_window
 out=$(uriel screen --max 60 2> /tmp/uriel-err)
 code=$?
 echo "\$ uriel screen --max 60 → $code"

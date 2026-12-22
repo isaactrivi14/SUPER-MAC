@@ -6,6 +6,7 @@ Usage: qmp.py QMP_SOCKET screenshot OUTPUT.png
        qmp.py QMP_SOCKET press KEY...            all at once: «press meta_l u» is Super + U
        qmp.py QMP_SOCKET type TEXT               lower-case letters, digits and spaces
        qmp.py QMP_SOCKET click X Y               a point of the 1920 x 1080 screen
+       qmp.py QMP_SOCKET brightness              says the average, from 0 (black) to 255
 
 The keys are the QKeyCode names of QEMU, and they get to the system like those of a real
 keyboard. The mouse needs a tablet in the machine (-device virtio-tablet-pci), and after a
@@ -18,11 +19,14 @@ import json
 import re
 import socket
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 HOLD_MS = 80
 SCREEN = (1920, 1080)
 AWAY = (1890, 540)  # nothing of the desktop is there
+LEAST = {"screenshot": 1, "press": 1, "type": 1, "click": 2, "brightness": 0}  # arguments
 
 
 def key_name(character: str) -> str:
@@ -82,9 +86,16 @@ class Machine:
             time.sleep(HOLD_MS / 1000)
         self.point(*AWAY)
 
+    def brightness(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            picture = Path(folder) / "screen.ppm"
+            self.command("screendump", {"filename": str(picture)})
+            points = picture.read_bytes().split(b"\n", 3)[3]
+        print(round(sum(points) / len(points)))
+
 
 def main(arguments: list) -> int:
-    if len(arguments) < 3 or arguments[1] not in ("screenshot", "press", "type", "click"):
+    if len(arguments) < 2 or len(arguments) - 2 < LEAST.get(arguments[1], len(arguments)):
         print(__doc__.strip(), file=sys.stderr)
         return 2
     getattr(Machine(arguments[0]), arguments[1])(*arguments[2:])

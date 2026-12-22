@@ -268,6 +268,13 @@ check() {
     "$@" > /dev/null 2>&1 && result=ok
     echo "DESKTOP-CHECK $name $result" >> "$work/desktop.txt"
 }
+# dark NAME: what is on the screen now is the night, and not the day.
+dark() {
+    local brightness
+    brightness="$(python3 "$here/qmp.py" "$work/qmp.sock" brightness)" || brightness=255
+    echo "$1: brillo $brightness de 255" >> "$work/desktop.txt"
+    check "$1" test "$brightness" -lt 150
+}
 keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
 # shellcheck disable=SC2029
 as_newcomer() { ssh "${ssh_opts[@]}" "$newcomer@127.0.0.1" "$@"; }
@@ -311,6 +318,10 @@ vm 'sudo touch /etc/plasma-setup-done; sudo rm -f /etc/plasmalogin.conf.d/99-pla
 enter_screen
 vm_within 60 'pgrep -f "[p]lasma-login-greeter"' || log "AVISO: no aparece la pantalla de inicio de sesión"
 shoot inicio-de-sesion 20
+dark login-night
+# With a key, the clock leaves its place to the account and its password.
+keys press shift
+shoot inicio-de-sesion-cuenta
 
 vm "sudo mkdir -p /etc/plasmalogin.conf.d; printf '[Autologin]\nUser=$newcomer\nSession=plasma\n' \
     | sudo tee /etc/plasmalogin.conf.d/50-boot-test.conf" > /dev/null || true
