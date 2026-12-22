@@ -10,16 +10,21 @@
 #   python tools/aurea3d.py ASSET OUTPUT.png [--width W --height H --samples N]
 #   blender --background --python tools/aurea3d.py -- ASSET OUTPUT.png [...]
 #
-# ASSET: cielo-alba, cielo-noche, aureola, or icon-<name> (see ICONS).
+# ASSET: cielo-alba, cielo-noche, aureola, icon-<name> (see ICONS), or logo (the icon
+# of LUCIUS, from the drawing of lucius_logo.py).
 # The renders in design/aurea/v1/ used --samples 128, at 512 x 512 for the icons
 # and 1440 x 900 for the wallpapers, on the CPU (about 95 s per wallpaper).
 import argparse
 import math
 import sys
 import time
+from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # Blender does not add it
+import lucius_logo  # noqa: E402
 
 # ---------------------------------------------------------------- utilities
 
@@ -846,6 +851,156 @@ ICONS = {
 }
 
 
+# ----------------------------------------------------------------- the logo
+
+
+LOGO_GOLD = [(0.0, "#F26A00"), (0.35, "#FF9200"), (0.7, "#FFB81C"), (1.0, "#FFDF70")]
+
+
+def object_axis(tree, axis):
+    """The object coordinate of the surface along `axis`, as a node output."""
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    sep = tree.nodes.new("ShaderNodeSeparateXYZ")
+    tree.links.new(coords.outputs["Object"], sep.inputs["Vector"])
+    return sep.outputs[axis]
+
+
+def distance_to(tree, point):
+    """Distance from the surface to a point of the plane of the tile, as a node output."""
+    flat = tree.nodes.new("ShaderNodeCombineXYZ")
+    for axis in "XY":
+        tree.links.new(object_axis(tree, axis), flat.inputs[axis])
+    distance = tree.nodes.new("ShaderNodeVectorMath")
+    distance.operation = "DISTANCE"
+    distance.inputs[1].default_value = (*point, 0)
+    tree.links.new(flat.outputs["Vector"], distance.inputs[0])
+    return distance.outputs["Value"]
+
+
+def ramp(tree, value, span, stops):
+    """Colour stops along `value`, which goes from span[0] to span[1]."""
+    rng = tree.nodes.new("ShaderNodeMapRange")
+    rng.inputs["From Min"].default_value, rng.inputs["From Max"].default_value = span
+    node = tree.nodes.new("ShaderNodeValToRGB")
+    node.color_ramp.interpolation = "B_SPLINE"  # no visible bands between colours
+    elements = node.color_ramp.elements
+    while len(elements) < len(stops):
+        elements.new(0.5)
+    for element, (position, color) in zip(elements, stops):
+        element.position = position
+        element.color = hex_rgb(color)
+    tree.links.new(value, rng.inputs["Value"])
+    tree.links.new(rng.outputs["Result"], node.inputs["Fac"])
+    return node.outputs["Color"]
+
+
+def logo_light(mark, scale, flat, steps=200):
+    """The light as a tube that follows the drawing: seen from above, its width is the
+    space between the two circles, and two spheres round the tips."""
+    x, y = mark.tip_centre
+    end = math.atan2(y, x)
+    data = bpy.data.curves.new("Luz", "CURVE")
+    data.dimensions = "3D"
+    data.bevel_depth = 1.0
+    data.bevel_resolution = 20
+    data.use_fill_caps = True
+    spline = data.splines.new("POLY")
+    spline.points.add(steps)
+    for i, point in enumerate(spline.points):
+        angle = -end + 2 * end * i / steps
+        width = max(mark.thickness(angle), 2 * mark.tip)
+        middle = mark.inner + width / 2
+        point.co = (middle * math.cos(angle) * scale, middle * math.sin(angle) * scale, 0.0, 1.0)
+        point.radius = width / 2 * scale
+    spline.use_smooth = True
+    tube = bpy.data.objects.new("Luz", data)
+    bpy.context.scene.collection.objects.link(tube)
+    tips = [sphere("Punta", mark.tip * scale, (x * scale, s * y * scale, 0)) for s in (-1, 1)]
+    turn = math.radians(-mark.angle)  # the drawing measures angles with y downwards
+    for part in (tube, *tips):
+        px, py, _ = part.location
+        part.location = (px * math.cos(turn) - py * math.sin(turn),
+                         px * math.sin(turn) + py * math.cos(turn), 0)
+        part.rotation_euler = (0, 0, turn)
+        part.scale = (1, 1, flat)
+    return [tube, *tips]
+
+
+def build_logo(scene):
+    """The icon of LUCIUS: a porcelain world and the first light behind it, at dawn."""
+    scene.render.film_transparent = True
+    sky_world(scene, stops=[(0.0, "#A48FB8"), (0.5, "#E6D9EC"), (1.0, "#FFFFFF")],
+              sun_dir=(-0.3, -0.4, 1.0), sun_color="#FFFFFF", sun_power=3.0, strength=0.5)
+    area_light(scene, "Llave", (-1.7, 1.9, 2.2), (0, 0, 0), 1.3, 58, "#FFFFFF")
+    area_light(scene, "Relleno", (1.8, -1.2, 1.8), (0, 0, 0), 2.4, 26, "#FFF4F6")
+    area_light(scene, "Contra", (0.0, 2.4, 0.7), (0, 0, 0.1), 1.2, 42, "#FFFFFF")
+    camera(scene, (0.0, -0.5, 3.2), (0, 0, 0.02), lens=85).data.sensor_width = 36
+    scene.view_settings.view_transform = "Khronos PBR Neutral"
+
+    mark, size, bevel = lucius_logo.SIMBOLO, 0.86, 0.014
+    x0, y0, x1, y1 = mark.frame()
+    scale = size * lucius_logo.ICON_SYMBOL / max(x1 - x0, y1 - y0)
+    wx, wy = -(x0 + x1) / 2 * scale, (y0 + y1) / 2 * scale
+    top = TILE_DEPTH + bevel
+
+    # The tile: the colours of dawn, curved like a horizon, and the glow of the light.
+    tile = curve_object(scene, "Tile", [superellipse(size, steps=320)], TILE_DEPTH, bevel)
+    mat, tree, bsdf = principled("Tile", **{"Roughness": 0.34, "Coat Weight": 0.2,
+                                            "Coat Roughness": 0.12})
+    drop = size * lucius_logo.HORIZON
+    stops = [(1 - position, color) for position, color in reversed(lucius_logo.ALBA)]
+    dawn = ramp(tree, distance_to(tree, (0, -drop)), (drop - size / 2, drop + size / 2), stops)
+    tree.links.new(dawn, bsdf.inputs["Base Color"])
+    turn = math.radians(-mark.angle)  # the drawing measures angles with y downwards
+    ahead = (mark.inner + mark.light * 0.35) * scale * 0.62
+    glow = tree.nodes.new("ShaderNodeMapRange")
+    glow.interpolation_type = "SMOOTHERSTEP"
+    glow.inputs["From Min"].default_value = mark.world * scale * 2.15
+    glow.inputs["From Max"].default_value = mark.world * scale
+    glow.inputs["To Max"].default_value = 0.15
+    tree.links.new(distance_to(tree, (wx + ahead * math.cos(turn), wy + ahead * math.sin(turn))),
+                   glow.inputs["Value"])
+    # Emission: some of its own colour, which keeps the shadows clean, plus the glow.
+    warm = tree.nodes.new("ShaderNodeVectorMath")
+    warm.operation = "SCALE"
+    warm.inputs[0].default_value = hex_rgb("#FFB07A")[:3]
+    tree.links.new(glow.outputs["Result"], warm.inputs["Scale"])
+    total = tree.nodes.new("ShaderNodeVectorMath")
+    total.operation = "MULTIPLY_ADD"
+    total.inputs[1].default_value = (0.25, 0.25, 0.25)
+    tree.links.new(dawn, total.inputs[0])
+    tree.links.new(warm.outputs["Vector"], total.inputs[2])
+    tree.links.new(total.outputs["Vector"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 1.0
+    assign(tile, mat)
+
+    # The light. Its colour comes from its own glow, so the base is darker; and it shines
+    # more on its surroundings than towards the camera, to light them without burning out.
+    gold, tree, bsdf = principled("Luz", **{"Roughness": 0.18, "Coat Weight": 0.7,
+                                            "Coat Roughness": 0.06})
+    color = ramp(tree, object_axis(tree, "X"), (-0.10, (mark.lift + mark.outer) * scale), LOGO_GOLD)
+    dark = tree.nodes.new("ShaderNodeVectorMath")
+    dark.operation = "SCALE"
+    dark.inputs["Scale"].default_value = 0.55
+    tree.links.new(color, dark.inputs[0])
+    tree.links.new(dark.outputs["Vector"], bsdf.inputs["Base Color"])
+    tree.links.new(color, bsdf.inputs["Emission Color"])
+    rays = tree.nodes.new("ShaderNodeLightPath")
+    power = tree.nodes.new("ShaderNodeMapRange")
+    power.inputs["To Min"].default_value = 5.5
+    power.inputs["To Max"].default_value = 0.62
+    tree.links.new(rays.outputs["Is Camera Ray"], power.inputs["Value"])
+    tree.links.new(power.outputs["Result"], bsdf.inputs["Emission Strength"])
+    for part in logo_light(mark, scale, flat=0.6):
+        part.location += Vector((wx, wy, top + 0.05))
+        assign(part, gold)
+
+    radius = mark.world * scale * 0.965  # its height hides part of the gap
+    world = sphere("Mundo", radius, (wx, wy, top + radius * 0.72 * 0.95))
+    world.scale.z = 0.72
+    assign(world, porcelain("Mundo", "#FFFFFF", 0.22))
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     parser = argparse.ArgumentParser()
@@ -869,6 +1024,8 @@ def main():
         build_aureola(scene)
     elif args.asset.startswith("icon-"):
         ICONS[args.asset[5:]](scene)
+    elif args.asset == "logo":
+        build_logo(scene)
     else:
         sys.exit(f"unknown asset {args.asset}")
     scene.render.filepath = args.output
