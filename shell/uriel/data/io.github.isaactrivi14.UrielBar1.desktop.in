@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Los autores de LUCIUS
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Super + U opens the bar and closes it: KDE calls it over D-Bus.
+[Desktop Entry]
+Type=Application
+Name=Uriel
+Comment=Abre la barra para hablar con Uriel
+Icon=uriel
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/uriel-bar --toggle
+DBusActivatable=true
+NoDisplay=true
+StartupNotify=false
+OnlyShowIn=KDE;
+X-KDE-Shortcuts=Meta+U

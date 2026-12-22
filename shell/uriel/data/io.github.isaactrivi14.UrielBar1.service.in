@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Los autores de LUCIUS
+# SPDX-License-Identifier: GPL-3.0-or-later
+[D-BUS Service]
+Name=io.github.isaactrivi14.UrielBar1
+Exec=@CMAKE_INSTALL_FULL_BINDIR@/uriel-bar --hidden
