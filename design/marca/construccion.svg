@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-label="Construcción del símbolo de LUCIUS">
+  <title>Construcción del símbolo de LUCIUS</title>
+  <rect width="1000" height="1000" fill="#FFFFFF"/>
+  <path d="M647.83 574.17C647.83 696.77 548.44 796.17 425.83 796.17C303.23 796.17 203.83 696.77 203.83 574.17C203.83 451.56 303.23 352.17 425.83 352.17C548.44 352.17 647.83 451.56 647.83 574.17Z" fill="#16181F" fill-opacity="0.14"/>
+  <path d="M226.64 373.1C283.82 254.81 411.38 187.55 541.29 207.2C671.19 226.84 773.16 328.81 792.8 458.71C812.45 588.62 745.19 716.18 626.9 773.36C623.99 774.76 620.49 773.88 618.6 771.25C616.71 768.63 616.98 765.03 619.24 762.71C722.43 656.86 721.36 487.71 616.82 383.18C512.29 278.64 343.14 277.57 237.29 380.76C234.97 383.02 231.37 383.29 228.75 381.4C226.12 379.51 225.24 376.01 226.64 373.1Z" fill="#FFB91F" fill-opacity="0.75"/>
+  <circle cx="425.83" cy="574.17" r="222.00" fill="none" stroke="#16181F" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.55"/>
+  <circle cx="425.83" cy="574.17" r="270.10" fill="none" stroke="#16181F" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.55"/>
+  <circle cx="496.47" cy="503.53" r="299.70" fill="none" stroke="#16181F" stroke-width="2" stroke-dasharray="8 8" stroke-opacity="0.55"/>
+  <path d="M224.69 775.31L750.25 249.75" fill="none" stroke="#16181F" stroke-width="2" stroke-opacity="0.55"/>
+  <circle cx="425.83" cy="574.17" r="7" fill="#16181F"/>
+  <circle cx="496.47" cy="503.53" r="7" fill="#16181F"/>
+</svg>
