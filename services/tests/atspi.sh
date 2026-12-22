@@ -96,6 +96,11 @@ snapshot = json.load(sys.stdin)
 sys.exit(0 if snapshot.get("active") and walk(snapshot["active"]) else 1)' "$@"
 }
 
+# Exits 0 when the file has no line matching the pattern.
+lacks() {
+  ! grep -qE "$2" "$1"
+}
+
 field() {
   python3 -c 'import json,sys; v=json.load(sys.stdin)
 for k in sys.argv[1].split("."): v=v[int(k)] if k.isdigit() else v[k]
@@ -131,8 +136,8 @@ check window test "$(field windows.0.title <"$snapshot")/$(field windows.0.activ
 check label has_node role=label name="Hola desde LUCIUS" <"$snapshot"
 check entry has_node role=text text="texto visible" state=editable <"$snapshot"
 check password-field has_node role=password_text name="Contraseña" <"$snapshot"
-check password-never-read bash -c '! grep -q "secreto-123" "$1"' _ "$snapshot"
-check hidden-left-out bash -c '! grep -q "No debería verse" "$1"' _ "$snapshot"
+check password-never-read lacks "$snapshot" "secreto-123"
+check hidden-left-out lacks "$snapshot" "No debería verse"
 check check-box has_node role=check_box name=Recordarme state=checked <"$snapshot"
 check spin-button has_node role=spin_button value=42 <"$snapshot"
 check button has_node role=push_button name=Aceptar action=click <"$snapshot"
@@ -148,7 +153,7 @@ run screen --json --max 3
 check limits test "$code/$(field nodes <"$work/out")/$(field truncated <"$work/out")" = "0/3/true"
 
 check enabled-true grep -q '^b true$' <<<"$(busctl --user get-property org.a11y.Bus /org/a11y/bus org.a11y.Status IsEnabled)"
-check no-text-in-log bash -c '! grep -qE "texto visible|Hola desde LUCIUS|Recordarme" "$1"' _ "$work/urield.log"
+check no-text-in-log lacks "$work/urield.log" "texto visible|Hola desde LUCIUS|Recordarme"
 
 if ((failures > 0)); then
   echo "--- urield.log"
