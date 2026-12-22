@@ -510,8 +510,10 @@ kbd { font: inherit; font-weight: 600; padding: 1px 6px; border-radius: 5px; bac
   letter-spacing: var(--typography-caption-tracking); color: var(--color-text-secondary); box-shadow: inset 0 1px 0 var(--color-border-subtle); }
 
 /* ------------------------------------------------------------------ menus, tooltips and notifications */
-.menu { width: 248px; padding: 5px; border-radius: var(--radius-menu); --glass-shadow: var(--shadow-menu); }
-.menu .it { position: relative; height: 26px; padding: 0 10px 0 28px; border-radius: 7px; display: flex; align-items: center; gap: 8px;
+/* Concentric: the margin between the menu and its items is the difference of their radii. */
+.menu { width: 248px; padding: calc(var(--radius-menu) - var(--radius-control) - var(--border-width-hairline));
+  border-radius: var(--radius-menu); --glass-shadow: var(--shadow-menu); }
+.menu .it { position: relative; height: 26px; padding: 0 10px 0 28px; border-radius: var(--radius-control); display: flex; align-items: center; gap: 8px;
   white-space: nowrap; font: var(--typography-body); letter-spacing: var(--typography-body-tracking); }
 .menu .kb { margin-left: auto; color: var(--color-text-secondary); font: var(--typography-footnote); }
 .menu .lead { position: absolute; left: 8px; top: 6px; }
