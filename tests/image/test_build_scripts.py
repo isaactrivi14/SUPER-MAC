@@ -13,6 +13,8 @@ Usage (from the repository root):
 """
 from __future__ import annotations
 
+import configparser
+import fnmatch
 import json
 import os
 import re
@@ -32,6 +34,13 @@ URIEL_DATA = (
     "services/uriel-core/data/uriel.toml",
 )
 URIEL_BUS_NAME = "io.github.isaactrivi14.Uriel1"
+BAR_NAME = "io.github.isaactrivi14.UrielBar1"
+# The folders of the repository that 50-aurea.sh reads.
+LOOK_SOURCES = ("theme", "design", "tools", "LICENSES", "image/system_files")
+# What the look needs from the packages of the image.
+PLUGINS = ("org.kde.kdecoration3/org.kde.kwin.aurorae.v2.so", "styles/UnionWidgetsStyle.so",
+           "imageformats/libqwebp.so")
+FONTS = "Inter,Inter Medium\nInter\nJetBrains Mono,JetBrains Mono ExtraBold\nNoto Sans\n"
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
@@ -69,6 +78,26 @@ class BuildScriptsTest(unittest.TestCase):
         for relative in URIEL_DATA:
             (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, self.ctx / relative)
+        for relative in LOOK_SOURCES:
+            (self.ctx / relative).symlink_to(ROOT / relative, target_is_directory=True)
+        # Stand-ins for the packages of the image and for the programs of Fedora.
+        self.plugins = self.root / "usr" / "lib64" / "qt6" / "plugins"
+        for name in PLUGINS:
+            (self.plugins / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.plugins / name).touch()
+        self.commands = base / "commands"
+        self.commands.mkdir()
+        self.dnf_log = base / "dnf.log"
+        self.command("dnf5", f'echo "$@" >> "{self.dnf_log}"')
+        self.command("fc-list", f"printf '{FONTS}'".replace("\n", "\\n"))
+        # Stand-in for what the uriel-bar-build stage installs.
+        self.bar = base / "uriel-bar"
+        for relative, text in (("usr/bin/uriel-bar", "#!/bin/sh\necho 'uriel-bar 0.1.0'\n"),
+                               (f"usr/share/kglobalaccel/{BAR_NAME}.desktop", "[Desktop Entry]\n"),
+                               (f"usr/share/dbus-1/services/{BAR_NAME}.service", "[D-BUS Service]\n")):
+            (self.bar / relative).parent.mkdir(parents=True, exist_ok=True)
+            (self.bar / relative).write_text(text, encoding="utf-8")
+        (self.bar / "usr/bin/uriel-bar").chmod(0o755)
         # Stand-ins for the binaries of the uriel-build stage.
         self.uriel_bin = base / "uriel-bin"
         self.uriel_bin.mkdir()
@@ -77,12 +106,18 @@ class BuildScriptsTest(unittest.TestCase):
             fake.write_text(f"#!/bin/sh\necho '{name} 0.1.0'\n", encoding="utf-8")
             fake.chmod(0o755)
 
+    def command(self, name: str, body: str) -> None:
+        path = self.commands / name
+        path.write_text(f"#!/bin/sh\n{body}\n", encoding="utf-8")
+        path.chmod(0o755)
+
     def run_script(self, name: str, check: bool = True,
                    **extra: str) -> subprocess.CompletedProcess:
         env = dict(os.environ, IMAGE_NAME="lucius", IMAGE_REGISTRY=REGISTRY,
                    IMAGE_VERSION="45-20261221-abc1234", IMAGE_REVISION="abc1234def",
                    LUCIUS_ROOT=str(self.root), LUCIUS_CTX=str(self.ctx),
-                   URIEL_BIN=str(self.uriel_bin))
+                   URIEL_BIN=str(self.uriel_bin), URIEL_BAR=str(self.bar),
+                   PATH=f"{self.commands}{os.pathsep}{os.environ['PATH']}")
         env.update(extra)
         result = subprocess.run(["bash", str(BUILD / name)], env=env,
                                 capture_output=True, text=True, encoding="utf-8")
@@ -219,6 +254,116 @@ class BuildScriptsTest(unittest.TestCase):
         cli = (ROOT / "services/uriel-cli/src/main.rs").read_text(encoding="utf-8")
         self.assertIn(f'interface = "{URIEL_BUS_NAME}"', cli)
 
+    # --------------------------------------------------------------- the look
+
+    def config(self, path: str) -> configparser.RawConfigParser:
+        """A KDE settings file; like KDE, the last value of a repeated key wins."""
+        parser = configparser.RawConfigParser(strict=False)
+        parser.optionxform = str  # type: ignore[assignment,method-assign]
+        parser.read(self.root / path, encoding="utf-8")
+        return parser
+
+    def test_the_look_is_installed(self) -> None:
+        result = self.run_script("50-aurea.sh")
+        self.assertIn("Look installed", result.stdout)
+        install = self.dnf_log.read_text(encoding="utf-8")
+        for package in ("rsms-inter-fonts", "jetbrains-mono-fonts"):
+            self.assertIn(package, install.split())
+
+        share = self.root / "usr" / "share"
+        chosen = self.config("etc/xdg/kdeglobals")["KDE"]
+        self.assertEqual(chosen["LookAndFeelPackage"], chosen["DefaultLightLookAndFeel"])
+        self.assertTrue((share / "union/styles" / chosen["unionStyle"] / "metadata.json").is_file())
+        for key in ("DefaultLightLookAndFeel", "DefaultDarkLookAndFeel"):
+            package = share / "plasma/look-and-feel" / chosen[key]
+            self.assertTrue((package / "metadata.json").is_file(), package)
+            theme = self.config(str((package / "contents/defaults").relative_to(self.root)))
+            parts = (
+                f"color-schemes/{theme['kdeglobals][General']['ColorScheme']}.colors",
+                f"icons/{theme['kdeglobals][Icons']['Theme']}/index.theme",
+                f"plasma/desktoptheme/{theme['plasmarc][Theme']['name']}/metadata.json",
+                "aurorae/themes/" + theme["kwinrc][org.kde.kdecoration2"]["theme"].replace(
+                    "__aurorae__svg__", "") + "/decoration.svg",
+                f"wallpapers/{theme['Wallpaper']['Image']}/contents/images/3840x2160.webp",
+                f"wallpapers/{theme['Wallpaper']['Image']}/contents/images_dark/3840x2160.webp",
+            )
+            for part in parts:
+                self.assertTrue((share / part).is_file(), part)
+                self.assertEqual((share / part).stat().st_mode & 0o777, 0o644, part)
+        self.assertTrue((share / "kxmlgui5/dolphin/dolphinui.rc").is_file())
+        self.assertTrue((share / "licenses/lucius/CC-BY-SA-4.0.txt").is_file())
+        self.assertEqual(self.config("etc/xdg/dolphinrc")["PlacesPanel"]["IconSize"], "16")
+
+    def test_dolphin_can_read_our_tool_bar(self) -> None:
+        # KXMLGUI takes the first "version" after the first "gui", comments included, and leaves
+        # the file out unless it is the attribute, with its number.
+        text = (ROOT / "theme/apps/kxmlgui5/dolphin/dolphinui.rc").read_text(encoding="utf-8")
+        after = text.lower().partition("gui")[2].partition("version")[2]
+        self.assertRegex(after, r'\A="\d+"')
+
+    def test_our_defaults_win_over_the_base_image(self) -> None:
+        kwinrc = self.root / "etc" / "xdg" / "kwinrc"
+        kwinrc.parent.mkdir(parents=True)
+        base = "[org.kde.kdecoration2]\nBorderSizeAuto=true\n\n[Windows]\nPlacement=Centered\n"
+        kwinrc.write_text(base, encoding="utf-8")
+        result = self.run_script("50-aurea.sh")
+        self.assertIn("/etc/xdg/kwinrc is also in the base image", result.stdout)
+        self.assertTrue(kwinrc.read_text(encoding="utf-8").startswith(base))
+        config = self.config("etc/xdg/kwinrc")
+        self.assertEqual(config["org.kde.kdecoration2"]["BorderSizeAuto"], "false")
+        self.assertEqual(config["Windows"]["Placement"], "Centered")
+
+    def test_the_look_says_everything_that_it_misses(self) -> None:
+        (self.plugins / PLUGINS[1]).unlink()
+        self.command("fc-list", "echo 'Noto Sans'")
+        result = self.run_script("50-aurea.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        for name in ("Inter", "JetBrains Mono", "Union"):
+            self.assertIn(name, result.stderr)
+        self.assertNotIn("Aurorae", result.stderr)
+        self.assertFalse((self.root / "usr/share/icons").exists())
+
+    def test_the_build_context_has_what_the_scripts_read(self) -> None:
+        """A file that .containerignore leaves out would only be missed after building for minutes."""
+        ignored = [line.strip() for line in (ROOT / ".containerignore").read_text(encoding="utf-8").splitlines()
+                   if line.strip() and not line.startswith("#")]
+        needed = [path for folder in ("theme", "LICENSES", "image", "shell/uriel", "design/aurea/tokens",
+                                      "design/aurea/v1/cielos") for path in (ROOT / folder).rglob("*")]
+        needed += [ROOT / "tools" / name for name in ("aurea_icons.py", "aurea_glyphs.py", "check_contrast.py",
+                                                      "lucius_logo.py")]
+        self.assertGreater(len(needed), 100)
+        for path in needed:
+            relative = path.relative_to(ROOT)
+            if "__pycache__" in relative.parts:
+                continue
+            for pattern in ignored:
+                for name in [relative, *relative.parents]:
+                    self.assertFalse(fnmatch.fnmatch(str(name), pattern), f"{relative}: {pattern}")
+
+    # -------------------------------------------------------------- Uriel's bar
+
+    def test_the_bar_is_installed(self) -> None:
+        result = self.run_script("60-uriel-bar.sh")
+        self.assertIn("Uriel's bar installed: uriel-bar 0.1.0", result.stdout)
+        for relative, mode in (("usr/bin/uriel-bar", 0o755),
+                               (f"usr/share/kglobalaccel/{BAR_NAME}.desktop", 0o644),
+                               (f"usr/share/dbus-1/services/{BAR_NAME}.service", 0o644)):
+            self.assertEqual((self.root / relative).stat().st_mode & 0o777, mode, relative)
+
+    def test_the_bar_needs_its_files(self) -> None:
+        (self.bar / f"usr/share/kglobalaccel/{BAR_NAME}.desktop").unlink()
+        result = self.run_script("60-uriel-bar.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"{BAR_NAME}.desktop is missing", result.stderr)
+        self.assertFalse((self.root / "usr/bin/uriel-bar").exists())
+
+    def test_kde_registers_the_shortcut_of_the_bar(self) -> None:
+        # KDE's shortcut service leaves out what a menu would hide.
+        text = (ROOT / f"shell/uriel/data/{BAR_NAME}.desktop.in").read_text(encoding="utf-8")
+        keys = dict(line.split("=", 1) for line in text.splitlines() if "=" in line and line[0] != "#")
+        self.assertEqual(keys["X-KDE-Shortcuts"], "Meta+U")
+        self.assertFalse({"NoDisplay", "Hidden", "OnlyShowIn", "NotShowIn", "TryExec"} & set(keys))
+
     # ------------------------------------------------------------- base image
 
     def test_base_image_is_pinned_by_digest(self) -> None:
@@ -228,14 +373,16 @@ class BuildScriptsTest(unittest.TestCase):
             text, r"(?m)^FROM ghcr\.io/ublue-os/kinoite-main:\d+@sha256:[0-9a-f]{64}$")
 
     def test_uriel_is_built_on_the_same_base(self) -> None:
-        """The binaries of the uriel-build stage need the libraries of the image."""
+        """What the build stages compile needs the libraries of the image."""
         text = CONTAINERFILE.read_text(encoding="utf-8")
         bases = re.findall(r"(?m)^FROM (ghcr\.io/ublue-os/\S+)( AS (\S+))?$", text)
-        self.assertEqual([stage for _, _, stage in bases], ["uriel-build", ""])
-        self.assertEqual(bases[0][0], bases[1][0])
-        self.assertIn("--mount=type=bind,from=uriel-build,source=/out,target=/uriel", text)
+        self.assertEqual([stage for _, _, stage in bases], ["uriel-build", "uriel-bar-build", ""])
+        self.assertEqual(len({base for base, _, _ in bases}), 1)
+        self.assertIn("--mount=type=bind,from=uriel-build,source=/out,target=/uriel ", text)
         self.assertIn("cargo build --manifest-path /src/Cargo.toml", text)
         self.assertIn("--locked --release", text)
+        self.assertIn("--mount=type=bind,from=uriel-bar-build,source=/out,target=/uriel-bar ", text)
+        self.assertIn("ctest --test-dir /build", text)
 
 
 if __name__ == "__main__":

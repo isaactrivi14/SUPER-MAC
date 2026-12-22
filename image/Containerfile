@@ -7,7 +7,7 @@
 #
 #   podman build -f image/Containerfile -t localhost/lucius .
 #
-# The base image is pinned by digest (ADR-001), the same in both FROM lines.
+# The base image is pinned by digest (ADR-001), the same in every FROM line.
 # Renovate proposes digest updates; moving to a new Fedora release is a
 # deliberate change.
 
@@ -27,6 +27,21 @@ RUN --mount=type=bind,from=ctx,source=/services,target=/src \
         --locked --release --target-dir /var/tmp/uriel/target && \
     install -D -m 0755 -t /out /var/tmp/uriel/target/release/urield /var/tmp/uriel/target/release/uriel
 
+# Uriel's bar (shell/uriel/): built with the Qt of the same Fedora. Its tests draw it on a
+# virtual screen, so they also measure that the text can be read over the light.
+FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0 AS uriel-bar-build
+RUN --mount=type=bind,from=ctx,source=/shell/uriel,target=/src \
+    --mount=type=cache,id=uriel-dnf,dst=/var/cache \
+    --mount=type=tmpfs,dst=/tmp \
+    dnf5 -y install --setopt=install_weak_deps=False cmake ninja-build gcc-c++ /usr/bin/xvfb-run \
+        'cmake(Qt6Quick)' 'cmake(Qt6QuickTest)' 'cmake(Qt6ShaderTools)' \
+        'cmake(KF6Config)' 'cmake(KF6WindowSystem)' 'cmake(LayerShellQt)' && \
+    cmake -S /src -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && \
+    cmake --build /build && \
+    QT_QPA_PLATFORM=xcb LIBGL_ALWAYS_SOFTWARE=1 HOME=/tmp XDG_RUNTIME_DIR=/tmp \
+        xvfb-run -a -s '-screen 0 1600x900x24' ctest --test-dir /build --output-on-failure && \
+    DESTDIR=/out cmake --install /build
+
 FROM ghcr.io/ublue-os/kinoite-main:45@sha256:c681110c392c21880a68119086b8ebb662c3469876b9674274948d25bd5f33e0
 
 # Set by the CI (.github/workflows/build.yml); the defaults are for local builds.
@@ -37,6 +52,7 @@ ARG IMAGE_REVISION="unknown"
 
 RUN --mount=type=bind,from=ctx,source=/,target=/ctx \
     --mount=type=bind,from=uriel-build,source=/out,target=/uriel \
+    --mount=type=bind,from=uriel-bar-build,source=/out,target=/uriel-bar \
     --mount=type=cache,dst=/var/cache \
     --mount=type=cache,dst=/var/log \
     --mount=type=tmpfs,dst=/tmp \

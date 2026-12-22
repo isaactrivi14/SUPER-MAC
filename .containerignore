@@ -2,9 +2,15 @@
 .git
 docs
 prompts
+design/aurea/kit
+design/aurea/maquetas
 design/aurea/preview
 design/aurea/preview.html
-design/aurea/v1
+# The skies of v1 are in the image; the rest is not.
+design/aurea/v1/capturas
+design/aurea/v1/iconos
+design/marca
+ia
 tools/aurea3d.py
 **/__pycache__
 services/target
