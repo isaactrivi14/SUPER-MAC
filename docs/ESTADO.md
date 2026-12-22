@@ -62,7 +62,7 @@ El 21-12-2026 pediste trabajar con Claude y Gemini a la vez, con el esfuerzo jus
 - **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. La primera es la [#2](https://github.com/isaactrivi14/super-mac/issues/2): los estados que tiene que mostrar la interfaz de Uriel.
 - **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones. El primero es el [#3](https://github.com/isaactrivi14/super-mac/pull/3), que lleva a `main` todo lo hecho hasta hoy.
 - **Esfuerzo:** cada agente te dice qué nivel usar en la siguiente tarea, de low a max ([tabla](../AGENTS.md#nivel-de-esfuerzo)).
-- **Pausa:** Antigravity no está disponible hasta hacia el 28-12-2026; sus carriles esperan y Claude Code sigue con el suyo ([próximo paso](#próximo-paso)).
+- **Pausa:** Antigravity no está disponible hasta hacia el 28-12-2026. El 22-12-2026 pediste que, mientras tanto, Claude Code haga también las tareas de sus dos carriles. Las hace en `asistente-ia`, a partir de los planes de Gemini, y Gemini las audita al volver ([próximo paso](#próximo-paso)).
 - **Para empezar con Gemini:** pega o adjunta el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en una conversación nueva del agente de Antigravity que tiene conectado el repositorio, también desde la app del móvil.
 
 ## Decisiones
@@ -154,16 +154,32 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 ## Próximo paso
 
-**Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó hechos sus dos planes (en `gemini/diseno` y `gemini/ia`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). Las fases que había empezado (D1, D2, D4 y K1) no llegaron a subirse. Mientras tanto:
+**Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó sus dos planes, que ya están fusionados en `asistente-ia` (`docs/diseno/PLAN.md` e `ia/PLAN.md`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). **El 22-12-2026 pediste que Claude Code haga también sus tareas mientras no está.**
+
+Estas son las respuestas que aplico a las preguntas de sus planes. Son las recomendaciones de Gemini, salvo en el laboratorio, donde sigo mi auditoría. Puedes cambiar cualquiera:
+
+| Plan | Pregunta | Lo que aplico |
+|---|---|---|
+| Diseño | 1. Cristal, oro y contraste | La dirección de Áurea v1 (Cristal, Velo y Sólido, y el 3D), con el Oro aureola como quinto acento y toque de marca, un Cielo de noche más frío y velos para cumplir siempre 4,5:1 |
+| Diseño | 2. Radios | Los de v1: 20 px las ventanas, 26 px los widgets y 28 px Nimbo, con radio interior = radio exterior − margen. Si Aurorae no los dibuja limpios en M2, la ventana baja a 12 px |
+| Diseño | 3. Logotipo | Dibujado a mano en SVG: completo, isotipo y monocromo, sin tipografías ajenas ni IA |
+| Diseño | 4. Sonidos | Sintetizados con la biblioteca estándar de Python, para que los escuches y decidas |
+| Diseño | 5. Licencias y tokens | Hecho en #4 |
+| Laboratorio | 1. El token de Kaggle | Como dice ADR-006: solo en tu PC o en la web de Kaggle. Nunca en el entorno de un agente |
+| Laboratorio | 2. Gemma 4 12B | Ahora no: no cabe en el PC de pruebas |
+| Laboratorio | 3. K1 sin esperar | Sí: no usa GPU ni token |
+| Laboratorio | 4. Dónde guardar un modelo afinado | Un conjunto privado de Kaggle, si llega a hacer falta |
+| Laboratorio | 5. Dependencias de los notebooks | Solo las de evaluación, y te pido permiso cuando toquen (K2) |
 
 | Quién | Qué | Esfuerzo |
 |---|---|---|
-| Claude Code | A2.1: el lector de pantalla y `uriel screen`, probados en la VM de la CI | high |
-| Claude Code | Las entregas de Gemini que son de su carril: las licencias de `theme/` e `ia/` y el contrato de los tokens de Áurea v1 (#4), y el formato compacto de la pantalla con ejemplos sintéticos para el laboratorio (A2.2, #5) | medium |
-| Claude Code | Auditar los dos planes de Gemini, para que tenga los hallazgos al volver | high |
+| Claude Code | A2.2: el formato compacto de la pantalla, medido en la VM con apps de KDE, y la entrega al laboratorio | medium |
+| Claude Code, por Gemini | K1: la estructura de `ia/` y la suite sintética de evaluación, con el formato real de la pantalla | high |
+| Claude Code, por Gemini | D1: cerrar Áurea v1 en los tokens. D2: el logotipo y el tema de Plasma. D4: la experiencia de Uriel en un prototipo | high |
+| Claude Code, por Gemini | Después: D3 (arranque, inicio de sesión, cursores, iconos, sonidos y Cielos) y D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
 | Claude Code | El resto de A2 (geometría, copia viva y capturas) y, con `cosign.pub`, cerrar M1 | high y xhigh |
-| Tú | Fusionar el pull request #3 cuando la imagen salga en verde (la auditoría de Gemini ya está: ningún hallazgo bloqueante), la clave de firma, Secure Boot y, si quieres, la cuenta de Kaggle con su verificación por SMS | — |
-| Gemini, al volver | Leer la #1, donde estarán mis respuestas y la auditoría de sus planes, y retomar D1, D2, D4 y K1, que ya aprobaste | high |
+| Tú | Fusionar el pull request #3 cuando la imagen salga en verde, la clave de firma, Secure Boot y, si quieres, la cuenta de Kaggle con su verificación por SMS | — |
+| Gemini, al volver | Leer la #1 y auditar lo que hice en sus carriles; después, retomarlos | high |
 
 ## Cómo retomar en una conversación nueva
 
