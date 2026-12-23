@@ -111,6 +111,10 @@
       "secondary": {
         "$value": "{palette.noche.tinta-suave}"
       },
+      "on-glass": {
+        "$value": "{palette.noche.tinta-cristal}",
+        "$description": "Texto secundario sobre Cristal"
+      },
       "disabled": {
         "$value": "{palette.noche.bruma}",
         "$description": "Controles desactivados; WCAG no exige contraste"

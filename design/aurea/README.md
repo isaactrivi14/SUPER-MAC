@@ -15,7 +15,7 @@
 | [`tokens/noche.tokens.json`](tokens/noche.tokens.json) | Tema **Noche**: las mismas rutas que Día, con otros valores. |
 | [`tokens/esencial.tokens.json`](tokens/esencial.tokens.json) | Perfil **Esencial**, para PCs modestos, que también aplica «Reducir transparencia»: superficies opacas, sin desenfoque y movimiento más simple. |
 | [`tokens/luz-pura-dia.tokens.json`](tokens/luz-pura-dia.tokens.json) y [`tokens/luz-pura-noche.tokens.json`](tokens/luz-pura-noche.tokens.json) | Perfil **Luz pura**, de alto contraste, uno por tema: superficies opacas, texto a 7:1 y componentes a 4,5:1. |
-| [`contrast.json`](contrast.json) | Los 189 pares de colores cuyo contraste se comprueba. |
+| [`contrast.json`](contrast.json) | Los 191 pares de colores cuyo contraste se comprueba. |
 | [`CONTRASTE.md`](CONTRASTE.md) | Informe de contraste, generado por la herramienta. |
 | [`kit/`](kit/) | El kit de interfaz: la página con todos los componentes, su hoja de estilos (`aurea.css`) y las capturas. |
 | [`maquetas/`](maquetas/) | Cinco escenas del escritorio, en Día y en Noche, y seis capturas en 4K. |
@@ -83,18 +83,18 @@ chromium --headless --hide-scrollbars --window-size=1920,1080 --force-device-sca
 
 ## Materiales
 
-En Ajustes se elige Cristal, Velo o Sólido, y las barras laterales, los avisos, los módulos y Lux usan el elegido. Otros dos lo acompañan: Cristal fino, para lo que flota directamente sobre el Cielo cuando se elige Cristal, y Cristal denso, para las ventanas, los menús y los diálogos con Cristal y con Velo. Con Sólido, todo es opaco.
+En Ajustes se elige Cristal, Velo o Sólido, y todo lo que flota usa el elegido: los menús, los avisos, las barras de título y las laterales, los módulos y Lux. Desde el 23-12-2026, el de fábrica es **Cristal**, por petición del responsable del producto; antes era Velo. Otros dos lo acompañan: Cristal fino, para lo que flota directamente sobre el Cielo, y Cristal denso, para lo que lleva mucho texto. Con Sólido, todo es opaco.
 
 | Material | Token | Tinte de Día | Tinte de Noche | Desenfoque | Saturación | Para qué |
 |---|---|---|---|---:|---:|---|
 | Cristal fino | `material.glass-thin` | Nube al 52 % | Bóveda al 65 % | 26 px | 190 % | Cénit, Nimbo, los widgets y la base de los paneles. Solo lleva texto principal |
-| Cristal | `material.glass` | Nube al 70 % | Bóveda al 72 % | 26 px | 190 % | El más transparente: deja ver el Cielo. El texto secundario solo para información no esencial |
-| Velo, por defecto | `material.veil` | Nube al 84 % | Bóveda al 86 % | 32 px | 180 % | Todo el texto, a 4,5:1 sobre cualquier fondo |
-| Cristal denso | `material.glass-thick` | Nube al 88 % | Bóveda al 90 % | 32 px | 180 % | Ventanas, menús y diálogos |
+| Cristal, por defecto | `material.glass` | Nube al 70 % | Bóveda al 72 % | 26 px | 190 % | Menús, avisos, barras de título y laterales. Deja ver el Cielo. El texto secundario usa su propia tinta, `color.text.on-glass` |
+| Velo | `material.veil` | Nube al 84 % | Bóveda al 86 % | 32 px | 180 % | Todo el texto, a 4,5:1 sobre cualquier fondo |
+| Cristal denso | `material.glass-thick` | Nube al 88 % | Bóveda al 90 % | 32 px | 180 % | Lo que lleva mucho texto |
 | Sólido | `material.solid` | Nube | Bóveda | 0 | 100 % | Opaco; también lo usan Esencial y Luz pura |
 
 - **El peor fondo:** las opacidades se eligieron para que el texto se lea aunque el desenfoque deje debajo negro puro (Día) o blanco puro (Noche). El efecto de desenfoque de KWin 6.7 no limita la luminosidad del fondo, así que el contraste tiene que salir del tinte.
-- **Un desenfoque para todo el escritorio:** el efecto de KWin tiene una sola intensidad (de 1 a 15), una sola saturación y un solo grano, en `[Effect-blur]` de `kwinrc`. El generador del tema pone los del material elegido; la equivalencia entre píxeles e intensidad se calibra en la Fase 1. El grano de 0,02 equivale a `NoiseStrength` 5.
+- **Un desenfoque para todo el escritorio:** el efecto de KWin tiene una sola intensidad (de 1 a 15), una sola saturación y un solo grano, en `[Effect-blur]` de `kwinrc`. Son los del material de fábrica: 26 px equivalen a `BlurStrength` 9, y el grano de 0,02, a `NoiseStrength` 5. La cuenta está en `kwin_blur`, en [`tools/aurea_build.py`](../../tools/aurea_build.py).
 - **Cristal fino** devuelve a Cénit, Nimbo y los widgets la ligereza de las maquetas de v1. Con el peor fondo, su texto principal queda en 4,78:1 en Día y 4,76:1 en Noche; por eso no lleva texto secundario. Una opacidad que se adapte a lo que haya debajo llega con Éter, en la Fase 2.
 
 ## Acentos
@@ -187,7 +187,7 @@ Los 20 px de las ventanas se prueban en la VM con la decoración Aurorae en el h
 Luz pura es el perfil de alto contraste («Aumentar contraste»). Aplica también «Reducir transparencia», pero no simplifica el movimiento: eso es de Esencial y de «Reducir movimiento».
 
 - **Superficies opacas:** los cuatro materiales translúcidos pasan a Sólido, sin desenfoque.
-- **Mínimos más altos:** 7:1 para texto (el nivel AAA de WCAG) y 4,5:1 para texto grande y componentes. La herramienta los aplica a los 189 pares.
+- **Mínimos más altos:** 7:1 para texto (el nivel AAA de WCAG) y 4,5:1 para texto grande y componentes. La herramienta los aplica a los 191 pares.
 - **Colores derivados:** 44 en Día y 13 en Noche. Conservan el tono y solo cambian de claridad, lo justo para pasar. Los calcula `tools/derive_luz_pura.py`, y se pueden retocar a mano: lo que manda es la comprobación.
 - **Rellenos claros en Noche:** con texto blanco, 7:1 en el texto y 4,5:1 en el control no caben en un mismo color. Por eso los botones de Luz pura en Noche usan el tono claro del acento con texto oscuro.
 - **Más visible:** contorno de 1 px a 4,5:1 en todos los controles, relleno del acento en el segmento y la pestaña elegidos, separadores más marcados y anillo de foco de 3 px.
@@ -212,12 +212,12 @@ Para regenerar el informe: `python3 tools/check_contrast.py --markdown > design/
 
 | Tema · perfil | Tokens | Pares | Fallos | Margen más justo |
 |---|---:|---:|---:|---|
-| Día · Estándar | 376 | 189 | 0 | 4,52:1 (mín. 4,5): texto dorado sobre el fondo hundido |
-| Día · Esencial | 376 | 189 | 0 | 4,52:1 (mín. 4,5): texto dorado sobre el fondo hundido |
-| Día · Luz pura | 376 | 189 | 0 | 7,05:1 (mín. 7): texto del Estudio Código sobre el fondo hundido |
-| Noche · Estándar | 376 | 189 | 0 | 4,62:1 (mín. 4,5): texto sobre el botón Violeta, con el cursor encima |
-| Noche · Esencial | 376 | 189 | 0 | 4,62:1 (mín. 4,5): texto sobre el botón Violeta, con el cursor encima |
-| Noche · Luz pura | 376 | 189 | 0 | 7,08:1 (mín. 7): texto sobre el botón Rosa pulsado |
+| Día · Estándar | 379 | 191 | 0 | 4,52:1 (mín. 4,5): texto dorado sobre el fondo hundido |
+| Día · Esencial | 379 | 191 | 0 | 4,52:1 (mín. 4,5): texto dorado sobre el fondo hundido |
+| Día · Luz pura | 379 | 191 | 0 | 7,05:1 (mín. 7): texto del Estudio Código sobre el fondo hundido |
+| Noche · Estándar | 379 | 191 | 0 | 4,62:1 (mín. 4,5): texto sobre el botón Violeta, con el cursor encima |
+| Noche · Esencial | 379 | 191 | 0 | 4,62:1 (mín. 4,5): texto sobre el botón Violeta, con el cursor encima |
+| Noche · Luz pura | 379 | 191 | 0 | 7,08:1 (mín. 7): texto sobre el botón Rosa pulsado |
 
 - **Validación independiente:** Terrazzo 2.11, un analizador del formato DTCG, lee las seis combinaciones con 0 errores (`tools/check_dtcg.sh`).
 - **Pruebas de la herramienta:** `tools/test_check_contrast.py` rompe los tokens a propósito de nueve maneras: una referencia inexistente, un `hex` que no coincide, un ciclo, una referencia de otro tipo, un par que apunta a un token que no existe, un contraste bajo, un token que falta en un solo tema, un color de Luz pura por debajo de 7:1 y un perfil que añade un token. La herramienta detecta las nueve, y además el test comprueba que los tokens publicados pasan. Se ejecuta con `python3 -m unittest discover -s tools -v`.
@@ -229,7 +229,7 @@ El contraste impone estas reglas; las piezas del sistema deben respetarlas:
 1. **Oro aureola** (#C9A54C) es solo decorativo (2,2:1 sobre Perla): halos, logotipo y destellos. Para texto dorado se usa `color.text.gold`, y para un botón dorado, el acento Oro.
 2. **Colores de prisma:** en Día son acentos decorativos. Para el texto y los iconos de un Estudio se usa `color.prism.<estudio>.text`, que es la misma tonalidad, más oscura.
 3. **Aviso de marca** (#D99A00): en Día, solo como relleno con texto oscuro. Los iconos de aviso usan `color.state.warning.solid`.
-4. **Materiales:** sobre Velo, Cristal denso y Sólido, todo el texto cumple 4,5:1 sobre cualquier fondo. Sobre Cristal, el texto principal también; el secundario baja hasta 3:1 y solo se usa para información no esencial. Cristal fino lleva solo texto principal.
+4. **Materiales:** sobre Velo, Cristal denso y Sólido, todo el texto cumple 4,5:1 sobre cualquier fondo. Sobre Cristal, el texto principal también, y el secundario con su tinta de cristal (`color.text.on-glass`); con la normal bajaría hasta 3:1. Los enlaces solo llegan a 4,5:1 sobre el fondo del tema. Cristal fino lleva solo texto principal.
 5. **Texto desactivado:** WCAG no le exige contraste, así que nunca se usa para información.
 6. **Controles:** las casillas, las opciones, los interruptores, los campos de texto y la parte rellena de deslizadores y progreso llegan a 3:1 con su entorno. Los botones, las listas, la búsqueda, los segmentos, las pestañas y los deslizadores del Centro de control se reconocen por su texto o su icono, así que en el perfil estándar llevan un contorno más suave, y lo elegido se marca además con el peso del texto. En Luz pura, todos tienen un contorno o un relleno de al menos 4,5:1, y lo elegido, el relleno del acento; los botones sin borde se distinguen por su texto, a 7:1. El área mínima es de 24 × 24 px. Este matiz es nuevo: antes se pedían 3:1 a todos los controles también en el perfil estándar.
 

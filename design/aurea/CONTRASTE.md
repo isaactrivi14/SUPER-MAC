@@ -6,12 +6,12 @@ Mínimos de WCAG 2.2 AA: 4,5:1 para texto normal y 3:1 para texto grande y para 
 
 | Tema | Perfil | Tokens | Pares | Fallos | Peor margen |
 |---|---|---:|---:|---:|---|
-| Día | Estándar | 376 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Esencial | 376 | 189 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
-| Día | Luz pura | 376 | 189 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
-| Noche | Estándar | 376 | 189 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
-| Noche | Esencial | 376 | 189 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
-| Noche | Luz pura | 376 | 189 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
+| Día | Estándar | 379 | 191 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Esencial | 379 | 191 | 0 | 4.52:1 (mín. 4.5) · Texto dorado sobre fondo hundido |
+| Día | Luz pura | 379 | 191 | 0 | 7.05:1 (mín. 7.0) · Texto del Estudio Código sobre fondo hundido |
+| Noche | Estándar | 379 | 191 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
+| Noche | Esencial | 379 | 191 | 0 | 4.62:1 (mín. 4.5) · Acento Violeta: texto sobre el botón, con el cursor encima |
+| Noche | Luz pura | 379 | 191 | 0 | 7.08:1 (mín. 7.0) · Acento Rosa: texto sobre el botón, al pulsar |
 
 Paridad Día/Noche: sin diferencias.
 
@@ -41,6 +41,8 @@ Paridad Día/Noche: sin diferencias.
 | Texto principal sobre cristal denso, peor fondo | `text.primary` #16181F | `surface.glass-thick` (peor fondo) #E0E0E0 | ✅ 13.48:1 (mín. 4.5) |
 | Texto secundario sobre cristal denso, peor fondo | `text.secondary` #545A69 | `surface.glass-thick` (peor fondo) #E0E0E0 | ✅ 5.25:1 (mín. 4.5) |
 | Texto secundario sobre cristal, peor fondo (solo textos no esenciales) | `text.secondary` #545A69 | `surface.glass` (peor fondo) #B2B2B2 | ✅ 3.27:1 (mín. 3.0) |
+| Tinta de cristal sobre cristal | `text.on-glass` #3F4552 | `surface.glass` #FEFDFC | ✅ 9.45:1 (mín. 4.5) |
+| Tinta de cristal sobre cristal, peor fondo | `text.on-glass` #3F4552 | `surface.glass` (peor fondo) #B2B2B2 | ✅ 4.56:1 (mín. 4.5) |
 | Texto principal con el cursor encima | `text.primary` #16181F | `surface.hover` sobre `background.raised` #F1F1F2 | ✅ 15.72:1 (mín. 4.5) |
 | Texto principal al pulsar | `text.primary` #16181F | `surface.pressed` sobre `background.raised` #E8E8E9 | ✅ 14.46:1 (mín. 4.5) |
 | Texto principal sobre superficie especial | `text.primary` #16181F | `surface.special` #ECE7FF | ✅ 14.72:1 (mín. 4.5) |
@@ -235,6 +237,8 @@ Paridad Día/Noche: sin diferencias.
 | Texto principal sobre cristal denso, peor fondo | `text.primary` #F4F2FA | `surface.glass-thick` (peor fondo) #2C324E | ✅ 11.33:1 (mín. 4.5) |
 | Texto secundario sobre cristal denso, peor fondo | `text.secondary` #B9B4CC | `surface.glass-thick` (peor fondo) #2C324E | ✅ 6.26:1 (mín. 4.5) |
 | Texto secundario sobre cristal, peor fondo (solo textos no esenciales) | `text.secondary` #B9B4CC | `surface.glass` (peor fondo) #575B71 | ✅ 3.34:1 (mín. 3.0) |
+| Tinta de cristal sobre cristal | `text.on-glass` #D8D4E6 | `surface.glass` #121834 | ✅ 12.01:1 (mín. 4.5) |
+| Tinta de cristal sobre cristal, peor fondo | `text.on-glass` #D8D4E6 | `surface.glass` (peor fondo) #575B71 | ✅ 4.62:1 (mín. 4.5) |
 | Texto principal con el cursor encima | `text.primary` #F4F2FA | `surface.hover` sobre `background.raised` #262C49 | ✅ 12.28:1 (mín. 4.5) |
 | Texto principal al pulsar | `text.primary` #F4F2FA | `surface.pressed` sobre `background.raised` #2F3551 | ✅ 10.87:1 (mín. 4.5) |
 | Texto principal sobre superficie especial | `text.primary` #F4F2FA | `surface.special` #231E4A | ✅ 13.96:1 (mín. 4.5) |
