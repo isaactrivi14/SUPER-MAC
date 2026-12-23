@@ -99,8 +99,11 @@ class Look:
         rgb, alpha = self.rgba(path)
         return over(rgb, alpha, self.rgb(below))
 
+    def px(self, path: str) -> float:
+        return token_px(self.tokens, path)
+
     def radius(self, name: str) -> float:
-        return token_px(self.tokens, f"radius.{name}")
+        return self.px(f"radius.{name}")
 
     def shadow(self, name: str) -> tuple:
         return shadow_layers(whole_offsets(self.tokens, f"shadow.{name}"), f"shadow.{name}")
@@ -656,6 +659,12 @@ def control_stops(look: Look, tint: tuple | None = None) -> list:
     return stops
 
 
+def around(sheet: Sheet, prefix: str, distance: float) -> None:
+    """Plasma draws the hover and the focus outside the control, as far from it as their margins
+    say. A margin of 0 does not count, and then the width of the border would be the distance."""
+    sheet.hints(prefix, "margin", *[distance or 0.001] * 4)
+
+
 def button(look: Look) -> str:
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: buttons"))
     radius = look.radius("control")
@@ -666,13 +675,15 @@ def button(look: Look) -> str:
         if prefix != "pressed-":
             frame.crescent("top", *look.rgba("control.highlight"), inset=0, width=0.5)
         frame.done()
-    ring = look.rgb("focus.ring")
-    Frame(sheet, "focus-", radius).ring(2, ring).done()
     Frame(sheet, "toolbutton-hover-", radius).fill(*look.rgba("surface.hover")).done()
     Frame(sheet, "toolbutton-pressed-", radius).fill(*look.rgba("surface.pressed")).done()
-    Frame(sheet, "toolbutton-focus-", radius).ring(2, ring).done()
-    for prefix in (*face, "focus-", "toolbutton-hover-", "toolbutton-pressed-", "toolbutton-focus-"):
+    for prefix in ("normal-", "pressed-", "toolbutton-hover-", "toolbutton-pressed-"):
         sheet.hints(prefix, "margin", 6, 8, 6, 8)
+    around(sheet, "hover-", 0)
+    line, gap = look.px("border-width.focus"), look.px("border-width.focus-offset")
+    for prefix in ("focus-", "toolbutton-focus-"):
+        Frame(sheet, prefix, radius + gap + line).ring(line, look.rgb("focus.ring")).done()
+        around(sheet, prefix, gap + line)
     shadow_frame(sheet, look.shadow("button"), radius, look.rgba("border.edge"))
     return sheet.text()
 
@@ -682,11 +693,13 @@ def lineedit(look: Look) -> str:
     radius = look.radius("control")
     face, face_alpha = (look.rgb("background.raised"), 0.75) if look.theme == "dia" else look.rgba("control.well")
     Frame(sheet, "base-", radius).fill(face, face_alpha).ring(1, look.rgb("border.control")).done()
+    sheet.hints("base-", "margin", 6, 8, 6, 8)
     Frame(sheet, "hover-", radius).ring(1, look.rgb("accent.base")).done()
-    Frame(sheet, "focus-", radius).ring(2, look.rgb("focus.ring")).done()
-    Frame(sheet, "focusframe-", radius).ring(2, look.rgb("focus.ring")).done()
-    for prefix in ("base-", "hover-", "focus-", "focusframe-"):
-        sheet.hints(prefix, "margin", 6, 8, 6, 8)
+    around(sheet, "hover-", 0)
+    line = look.px("border-width.focus")
+    for prefix in ("focus-", "focusframe-"):         # over the border and beyond it, as in the kit
+        Frame(sheet, prefix, radius + line).ring(1 + line, look.rgb("focus.ring")).done()
+        around(sheet, prefix, line)
     sheet.element("hint-focus-over-base", 4, 4)
     return sheet.text()
 
@@ -1213,7 +1226,7 @@ toolbutton.raised
 }
 
 button[display="icon-only"],
-toolbutton.raised,
+toolbutton.raised[display="icon-only"],
 roundbutton
 {
     padding: 5px;
@@ -1227,8 +1240,8 @@ roundbutton {
     border-radius: 14px;
 }
 
-/* The main action of a page. QtWidgets marks every button of a dialog as highlighted, so
-   this is only for Qt Quick, the one that has pages. */
+/* The main action of a page or of a dialog. Union takes every button of a dialog of QtWidgets
+   for it; shell/cristal leaves only the one that Enter presses. */
 page button:highlighted,
 dialog button:highlighted
 {

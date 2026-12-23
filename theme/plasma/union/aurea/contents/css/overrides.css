@@ -79,7 +79,7 @@ toolbutton.raised
 }
 
 button[display="icon-only"],
-toolbutton.raised,
+toolbutton.raised[display="icon-only"],
 roundbutton
 {
     padding: 5px;
@@ -93,8 +93,8 @@ roundbutton {
     border-radius: 14px;
 }
 
-/* The main action of a page. QtWidgets marks every button of a dialog as highlighted, so
-   this is only for Qt Quick, the one that has pages. */
+/* The main action of a page or of a dialog. Union takes every button of a dialog of QtWidgets
+   for it; shell/cristal leaves only the one that Enter presses. */
 page button:highlighted,
 dialog button:highlighted
 {

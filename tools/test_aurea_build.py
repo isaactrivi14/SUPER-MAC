@@ -174,6 +174,18 @@ class BuildTest(unittest.TestCase):
         shape = list(groups(self.svgs[path])[f"{prefix}center"])[1]
         return float(shape.get("fill-opacity", "1"))
 
+    def test_the_hover_and_the_focus_hug_the_control(self) -> None:
+        """Plasma draws them outside it, as far as their margins say."""
+        drawn = {"button": {"hover-": 0, "focus-": 4, "toolbutton-focus-": 4}, "lineedit": {"hover-": 0, "focus-": 2, "focusframe-": 2}}
+        for style in ab.STYLES.values():
+            for name, distances in drawn.items():
+                for prefix, distance in distances.items():
+                    for side in ("top", "bottom", "left", "right"):
+                        margin = self.hint(f"desktoptheme/{style}/widgets/{name}.svg", f"{prefix}hint-{side}-margin",
+                                           "height" if side in ("top", "bottom") else "width")
+                        self.assertGreater(margin, 0, "KSvg would take the width of the border")
+                        self.assertAlmostEqual(margin, distance, 2, f"{name} {prefix}{side}")
+
     def test_what_floats_is_glass(self) -> None:
         """Glass where KWin blurs, nearly opaque where it does not, and solid where the user asks."""
         for theme, style in ab.STYLES.items():
