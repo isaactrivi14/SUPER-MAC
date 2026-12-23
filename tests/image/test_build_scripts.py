@@ -424,7 +424,7 @@ class BuildScriptsTest(unittest.TestCase):
                 self.assertTrue((share / part).is_file(), part)
                 self.assertEqual((share / part).stat().st_mode & 0o777, 0o644, part)
         self.assertTrue((share / "kxmlgui5/dolphin/dolphinui.rc").is_file())
-        for applet in ("org.lucius.appname", "org.lucius.separator"):
+        for applet in ("org.lucius.appname", "org.lucius.clock", "org.lucius.separator"):
             self.assertTrue((share / "plasma/plasmoids" / applet / "metadata.json").is_file(), applet)
         self.assertTrue((share / "licenses/lucius/CC-BY-SA-4.0.txt").is_file())
         self.assertEqual(self.config("etc/xdg/dolphinrc")["PlacesPanel"]["IconSize"], "16")

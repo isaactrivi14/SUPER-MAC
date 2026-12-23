@@ -365,6 +365,8 @@ step_health() {
         [[ -n "$unit" ]] && journalctl --user -b --no-pager -o short-monotonic -n 20 -u "$unit"
     done <<< "$failed"
     check no-failed-user-units test -z "$failed"
+    # A mistake in one of our pieces of the panels is a line with its file.
+    check applets-without-errors test "$(journalctl --user -b --no-pager -o cat | grep -cE 'plasmoids/org\.lucius\.')" = 0
     echo "-- Lo que dicen los programas sobre el tema"
     journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40
 }

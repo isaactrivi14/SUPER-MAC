@@ -28,6 +28,11 @@ desktop_tour() {
     desktop look dia
     shoot escritorio-dia
 
+    # The corner of the screen is the clock, and a click on the clock is the calendar.
+    keys click 1919 1
+    shoot calendario-dia
+    keys press esc
+
     # Super on its own opens the launcher.
     keys press meta_l
     shoot lanzador-dia

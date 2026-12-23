@@ -917,17 +917,7 @@ cenit.addWidget("org.lucius.appname");
 cenit.addWidget("org.kde.plasma.appmenu");
 cenit.addWidget("org.kde.plasma.panelspacer");
 cenit.addWidget("org.kde.plasma.systemtray");
-
-var clock = cenit.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", true);
-clock.writeConfig("dateDisplayFormat", 1);
-clock.writeConfig("dateFormat", "custom");
-clock.writeConfig("customDateFormat", "ddd d MMM");
-clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontSize", 10);
-clock.writeConfig("fontWeight", 500);
+cenit.addWidget("org.lucius.clock");
 
 // Nimbo: the dock, floating in the middle of the bottom edge.
 var nimbo = new Panel;

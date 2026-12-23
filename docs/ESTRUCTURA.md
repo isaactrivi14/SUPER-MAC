@@ -65,7 +65,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── aurorae/              ✅ Decoración de ventanas, con las tres luces
 │   ├── icons/                ✅ Los iconos 3D en todos los tamaños; los de línea se escriben al construir la imagen
 │   ├── apps/                 ✅ Ajustes de aplicaciones de KDE: la barra de herramientas de Dolphin
-│   ├── plasmoids/            ✅ Los dos applets de los paneles: el nombre de la aplicación y la línea de la papelera
+│   ├── plasmoids/            ✅ Los tres applets de los paneles: el nombre de la aplicación, el reloj y la línea de la papelera
 │   ├── setup/                ✅ El asistente del primer arranque: la página «Día o Noche» y el cielo de detrás
 │   ├── previews/             ✅ Las miniaturas del tema, sacadas de capturas reales
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)
