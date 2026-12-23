@@ -131,23 +131,30 @@ def protected(action: str, trouble: str) -> Dict[str, Any]:
     return answer
 
 
-def restart(journey: Journey, options: argparse.Namespace) -> None:
-    """Restarts in LUCIUS, only this time. Nothing changes until the countdown ends."""
-    entry = protected("mirar", "No puedo preparar el reinicio en LUCIUS").get("entrada")
-    by_hand = entry is None or bool(journey.data.get("a_mano"))
-    if by_hand:
-        say("\nEste equipo no deja elegir el USB desde Windows, así que esta vez lo eliges tú:")
-        say("  1. Al reiniciar sale un menú azul. Entra en «Usar un dispositivo».")
-        say("  2. Elige el USB (suele llamarse «USB», «EFI USB Device» o como su marca).")
-    else:
-        say(f"\nEl próximo arranque será en LUCIUS, desde «{entry}», y el siguiente vuelve a ser en Windows.")
+def count_down(options: argparse.Namespace) -> None:
     try:
         for left in range(0 if options.sin_reiniciar else 20, 0, -1):
             print(f"\rReinicio en {left:2} s. Ctrl+C para parar. ", end="", flush=True)
             time.sleep(1)
     except KeyboardInterrupt:
         raise Stop("Parado antes de reiniciar. EMPEZAR.cmd sigue donde estaba, y EMPEZAR.cmd -Quitar lo deja.") from None
-    protected("a-mano" if by_hand else "usb", "No puedo preparar el reinicio en LUCIUS")
+
+
+def restart(journey: Journey, options: argparse.Namespace) -> None:
+    """Restarts in LUCIUS, only this time. Nothing changes until the countdown ends."""
+    trouble = "No puedo preparar el reinicio en LUCIUS"
+    entry = protected("mirar", trouble).get("entrada")
+    by_hand = entry is None or bool(journey.data.get("a_mano"))
+    if not by_hand:
+        say(f"\nEl próximo arranque será en LUCIUS, desde «{entry}», y el siguiente vuelve a ser en Windows.")
+        count_down(options)
+        by_hand = not protected("usb", trouble).get("aceptado")
+    if by_hand:
+        say("\nEste equipo no deja elegir el USB desde Windows, así que esta vez lo eliges tú:")
+        say("  1. Al reiniciar sale un menú azul. Entra en «Usar un dispositivo».")
+        say("  2. Elige el USB (suele llamarse «USB», «EFI USB Device» o como su marca).")
+        count_down(options)
+        protected("a-mano", trouble)
     journey.update(reinicios=journey.restarts + 1, entrada=entry, a_mano=by_hand)
     if options.sin_reiniciar:
         say("(sin reiniciar)")

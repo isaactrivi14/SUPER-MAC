@@ -252,12 +252,13 @@ check() {
     "$@" > /dev/null 2>&1 && result=ok
     echo "DESKTOP-CHECK $name $result" >> "$work/desktop.txt"
 }
-# dark NAME: what is on the screen now is the night, and not the day.
+# dark NAME [X Y WIDTH HEIGHT]: the screen, or that part of it, is the night, and not the day.
 dark() {
-    local brightness
-    brightness="$(python3 "$here/qmp.py" "$work/qmp.sock" brightness)" || brightness=255
-    echo "$1: brillo $brightness de 255" >> "$work/desktop.txt"
-    check "$1" test "$brightness" -lt 150
+    local name=$1 brightness
+    shift
+    brightness="$(python3 "$here/qmp.py" "$work/qmp.sock" brightness "$@")" || brightness=255
+    echo "$name: brillo $brightness de 255" >> "$work/desktop.txt"
+    check "$name" test "$brightness" -lt 150
 }
 # glass NAME X Y WIDTH HEIGHT: something is seen through that part of the screen, and blurred.
 glass() {

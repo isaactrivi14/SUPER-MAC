@@ -59,6 +59,7 @@ BASE_INITRAMFS = b"070701 what Fedora has tested"
 # The page of KDE's first-boot wizard that is changed, and where its texts are.
 WIZARD_PAGE = "usr/share/plasma/packages/org.kde.plasmasetup.prepare/contents/ui/main.qml"
 WIZARD_TEXTS = "usr/share/locale/es/LC_MESSAGES/org.kde.plasmasetup.mo"
+GREETER = "usr/libexec/kscreenlocker_greet"  # what draws the lock screen
 REGISTRY = "ghcr.io/example"
 VARIANTS = ("lucius", "lucius-nvidia", "lucius-nvidia-legacy")
 TEST_KEY = "-----BEGIN PUBLIC KEY-----\nTEST-ONLY-NOT-A-REAL-KEY\n-----END PUBLIC KEY-----\n"
@@ -164,9 +165,11 @@ class BuildScriptsTest(unittest.TestCase):
                            (f"{PLYMOUTH}/plymouthd.defaults", b"[Daemon]\nTheme=bgrt\nShowDelay=0\n"),
                            ("etc/plymouth/plymouthd.conf", b"# Administrator customizations go in this file\n"),
                            (f"{spinner}/keyboard.png", b""), (f"{spinner}/capslock.png", b""), (WIZARD_PAGE, b"// KDE\n"),
-                           (WIZARD_TEXTS, setup_texts.write({setup_texts.GREETING.encode(): b"Bienvenido al"}))):
+                           (WIZARD_TEXTS, setup_texts.write({setup_texts.GREETING.encode(): b"Bienvenido al"})),
+                           (GREETER, b'#!/bin/sh\necho "KDE: $XDG_CONFIG_DIRS: $*"\n')):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(data)
+        (self.root / GREETER).chmod(0o755)
         # Stand-ins for what the shell-build stage installs.
         self.bar = base / "uriel-bar"
         for relative, text in (("usr/bin/uriel-bar", "#!/bin/sh\necho 'uriel-bar 0.1.0'\n"),
@@ -432,6 +435,11 @@ class BuildScriptsTest(unittest.TestCase):
             for part in parts:
                 self.assertTrue((share / part).is_file(), part)
                 self.assertEqual((share / part).stat().st_mode & 0o777, 0o644, part)
+        # Whoever wants noon and sunset finds them in the list, and no package is without its two pictures.
+        skies = sorted((share / "wallpapers").glob("*/metadata.json"))
+        self.assertEqual([path.parent.name for path in skies], ["Lucius", "LuciusTarde"])
+        pictures = {(path.parent / "contents" / kind / "3840x2160.webp").read_bytes() for path in skies for kind in ("images", "images_dark")}
+        self.assertEqual(len(pictures), 4)
         self.assertTrue((share / "kxmlgui5/dolphin/dolphinui.rc").is_file())
         for applet in ("org.lucius.appname", "org.lucius.clock", "org.lucius.separator"):
             self.assertTrue((share / "plasma/plasmoids" / applet / "metadata.json").is_file(), applet)
@@ -489,6 +497,28 @@ class BuildScriptsTest(unittest.TestCase):
             self.assertTrue((package / "contents/images_dark/3840x2160.webp").is_file(), folder)
         # Fedora's /usr/lib/plasmalogin/defaults.conf wins over what is in this folder.
         self.assertFalse((self.root / "etc/plasmalogin.conf.d").exists())
+
+    def test_login_and_lock_have_the_theme_of_the_night(self) -> None:
+        self.run_script("50-aurea.sh")
+        self.run_script("55-system-files.sh")
+        folder = "/usr/share/lucius/noche"
+        config = self.config(f"{folder[1:]}/plasmarc")
+        self.assertEqual(config["Theme][$i"]["name"], "aurea-noche")
+        self.assertTrue((self.root / "usr/share/plasma/desktoptheme/aurea-noche/widgets/lineedit.svg").is_file())
+        login = self.config("usr/lib/systemd/user/plasma-login.service.d/10-lucius.conf")
+        self.assertEqual(login["Service"]["Environment"], f"XDG_CONFIG_DIRS={folder}:%E/kdedefaults:/etc/xdg")
+
+        greeter = self.root / GREETER
+        self.run_script("57-lock-screen.sh")
+        self.assertEqual(greeter.stat().st_mode & 0o777, 0o755)
+        # What is in its place gives KDE's program the folder of the night first, and all its orders.
+        text = greeter.read_text(encoding="utf-8").replace("exec /usr", f"exec {self.root}/usr")
+        for dirs, expected in (({}, "/etc/xdg"), ({"XDG_CONFIG_DIRS": "/a:/b"}, "/a:/b")):
+            said = subprocess.run(["sh", "-c", text, "greeter", "--graceTime", "5"], capture_output=True, text=True,
+                                  env={"PATH": os.environ["PATH"], **dirs}).stdout
+            self.assertEqual(said, f"KDE: {folder}:{expected}: --graceTime 5\n")
+        greeter.unlink()
+        self.assertIn(f"/{GREETER} is not in the image", self.run_script("57-lock-screen.sh", check=False).stderr)
 
     def test_the_disk_of_the_system_is_hidden_and_the_places_are_not(self) -> None:
         self.run_script("55-system-files.sh")

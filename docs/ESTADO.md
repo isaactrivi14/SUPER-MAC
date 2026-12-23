@@ -43,6 +43,7 @@ Lo que mostró la prueba de arranque está en el [plan de la Fase 1](fases/FASE-
 | Logotipo e icono: el Eclipse | [design/marca](../design/marca/README.md) | Elegidos por ti el 22-12-2026 |
 | Botones, controles y cinco maquetas, en Día y en Noche | [design/aurea/kit](../design/aurea/kit/index.html) y [maquetas](../design/aurea/maquetas/) | Hechos |
 | El tema del escritorio real | [docs/diseno/TEMA.md](diseno/TEMA.md) | En la imagen, en la rama `asistente-ia` |
+| La experiencia de Uriel: cómo contesta, mira, actúa y pide permiso | [design/uriel](../design/uriel/README.md), un prototipo que se prueba en el navegador | Hecho; espera [dos decisiones tuyas](diseno/PROGRESO.md#d4--uriel-de-cerca--23-12-2026) |
 | Lo que se toma de macOS | [INSPIRACION-MACOS.md](INSPIRACION-MACOS.md) | Hecho |
 | Lienzo editable, con los controles de material y acento | <https://claude.ai/artifact/3uooY4G4doq5WEvibQ5uhe> (privado) | Las primeras maquetas |
 
@@ -68,7 +69,7 @@ El 21-12-2026 pediste trabajar con Claude y Gemini a la vez, con el esfuerzo jus
 | Claude Code | Sistema, Uriel e integración: la imagen, la CI, el servicio y la percepción de Uriel, Custodio y las pruebas en la VM | `asistente-ia` y `claude/…` |
 | Gemini en Antigravity | Diseño y experiencia (Áurea, la identidad de la Fase 1, el escritorio de la Fase 2 y la interfaz de Uriel) y el laboratorio de IA en Kaggle ([ADR-006](adr/ADR-006-laboratorio-kaggle.md)) | `gemini/diseno` y `gemini/ia` |
 
-- **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. Están abiertas la [#2](https://github.com/isaactrivi14/super-mac/issues/2), los estados que tiene que mostrar la interfaz de Uriel; la [#4](https://github.com/isaactrivi14/super-mac/issues/4) y la [#5](https://github.com/isaactrivi14/super-mac/issues/5).
+- **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. Están abiertas la [#2](https://github.com/isaactrivi14/super-mac/issues/2), los estados que tiene que mostrar la interfaz de Uriel, y la [#5](https://github.com/isaactrivi14/super-mac/issues/5), el formato de la pantalla y de las herramientas, que se cierra en A4.
 - **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones. El primero, el [#3](https://github.com/isaactrivi14/super-mac/pull/3), llevó a `main` todo lo hecho hasta el 21-12-2026.
 - **Esfuerzo:** cada agente te dice qué nivel usar en la siguiente tarea, de low a max ([tabla](../AGENTS.md#nivel-de-esfuerzo)).
 - **Pausa:** Antigravity no está disponible hasta hacia el 28-12-2026. El 22-12-2026 pediste que, mientras tanto, Claude Code haga también las tareas de sus dos carriles. Las hace en `asistente-ia`, a partir de los planes de Gemini, y Gemini las audita al volver ([próximo paso](#próximo-paso)).
@@ -109,6 +110,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 6 | Aprobar el diseño: Áurea v1, [ADR-007](adr/ADR-007-estilo-de-aplicaciones.md) y las [cuatro decisiones](diseno/PROGRESO.md#d2--marca-y-tema-del-escritorio--22-12-2026) del tema | En el chat, con las capturas del escritorio real | Todo está aplicado con mis recomendaciones y se puede cambiar. |
 | 7 | Decidir sobre [Enlace](enlace/PLAN.md) (enviar archivos entre LUCIUS, iPhone y Android) y [LUCIUS en la nube](nube/PLAN.md) | En el chat | Los dos planes están listos y no empiezan sin tu visto bueno. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
+| 9 | Hacer la corrida de las pruebas de rendimiento, con [esta lista](../pruebas/PREPARACION.md), y mandarme el resultado | Tu portátil, con un USB de 32 GB o más que se borra entero. La imagen ya está hecha y espera en un borrador de versión de tu repositorio (4,8 GB). De cuatro a seis horas sin usarlo | Es lo único que dice cómo va LUCIUS frente a Windows. Hasta entonces no hay ninguna cifra real. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 25 minutos (antes del 22-12-2026, entre 40 y 75).
 
@@ -123,7 +125,7 @@ Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el model
 | Laboratorio de Kaggle | Gana importancia: la prioridad es evaluar y afinar modelos de 2B o menos para las tareas de Uriel. |
 | Dónde corre el modelo | Con 8 GB no caben a la vez Windows, una VM con LUCIUS y el modelo. Lo razonable es instalar LUCIUS en el propio portátil, con Ollama dentro, y usar la VM solo para ver que arranca. |
 | Instalación real | Decidido el 21-12-2026: en un **SSD externo por USB** de 64 GB o más, sin tocar Windows. Llega con la ISO (hito M4). |
-| Pruebas | Decidido el 21-12-2026: **todas en máquinas virtuales en la nube**, en la CI de GitHub, nunca en el portátil. La VM imita su perfil: 2 núcleos y gráfica sin aceleración. |
+| Pruebas | Decidido el 21-12-2026: **todas en máquinas virtuales en la nube**, en la CI de GitHub, nunca en el portátil. La VM imita su perfil: 2 núcleos y gráfica sin aceleración. La excepción, que pediste el 23-12-2026, son las [pruebas de rendimiento](../pruebas/README.md): ahí LUCIUS arranca en el portátil desde un USB, sin poder escribir en su disco. |
 
 ## Datos comprobados
 
@@ -133,9 +135,9 @@ Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el model
 | Escritorio | Plasma y KWin 6.8.4; gestor de inicio de sesión: Plasma Login Manager 6.8.4 (sin SDDM) | Prueba de arranque, 21-12-2026 |
 | Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
 | Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
-| Arranque en la VM de la CI | Entre 50,7 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 y el 22-12-2026 |
-| Uriel en la VM de la CI | 25 de 25 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4, sabe dónde está cada cosa y responde sobre lo que hay en la pantalla con el proveedor simulado | Ejecución 51271349955 del workflow «Imagen», 23-12-2026 |
-| El escritorio en la VM de la CI | 111 de 111 comprobaciones, del arranque al apagado, con una cuenta creada en el asistente del primer arranque, que entra con su contraseña: el tema de Día y de Noche, los iconos, el cristal de los paneles, los menús, la terminal y las barras de las aplicaciones, la barra de Uriel, el bloqueo y los discos del sistema escondidos | La misma ejecución |
+| Arranque en la VM de la CI | Entre 42,1 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 al 23-12-2026, siempre con el disco recién instalado. El segundo arranque, desde el USB de la VM: 55,2 s, y 38,8 se los lleva el índice de los manuales ([plan](rendimiento/PLAN.md#6-arranque-y-apertura-de-aplicaciones)) |
+| Uriel en la VM de la CI | 25 de 25 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4, sabe dónde está cada cosa y responde sobre lo que hay en la pantalla con el proveedor simulado | Ejecución 51326608667 del workflow «Imagen», 23-12-2026 |
+| El escritorio en la VM de la CI | 113 de 113 comprobaciones, del arranque al apagado, con una cuenta creada en el asistente del primer arranque, que entra con su contraseña: el tema de Día y de Noche, los iconos, el cristal de los paneles, los menús, la terminal y las barras de las aplicaciones, la barra de Uriel, el inicio de sesión, el bloqueo y los discos del sistema escondidos | La misma ejecución |
 | Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
 | Repositorio | Privado | API de GitHub, 21-12-2026 |
 
@@ -152,21 +154,22 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Qué | Resultado del 23-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
-| Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 95 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 95 tests» y «OK» |
-| Tests de los scripts de la imagen y de la prueba en la VM | 35 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
+| Tests de los tokens, el logotipo, el kit, el tema, los iconos, los cursores, los sonidos, la pantalla de arranque y el prototipo de Uriel | 129 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 129 tests» y «OK» |
+| Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
+| Tests de las pruebas de rendimiento | 80 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 80 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
 | Uriel (Rust) | 93 tests, 23 comprobaciones de extremo a extremo y 50 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |
 | Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
 | Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |
 | Scripts y workflows | Sin avisos | `shellcheck` y `actionlint` (job «Scripts y workflows» de la CI) |
-| Imagen | Construcción, lint y prueba en la VM en verde, en la rama `asistente-ia`: Uriel, 25 de 25 comprobaciones; el escritorio, 111 de 111 (51271349955) | Workflow «Imagen» de GitHub Actions |
+| Imagen | Construcción, lint y prueba en la VM en verde, en la rama `asistente-ia`: Uriel, 25 de 25 comprobaciones; el escritorio, 113 de 113 (51326608667) | Workflow «Imagen» de GitHub Actions |
 
 ## Próximo paso
 
 **Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó sus dos planes, que ya están fusionados en `asistente-ia` (`docs/diseno/PLAN.md` e `ia/PLAN.md`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). **El 22-12-2026 pediste que Claude Code haga también sus tareas mientras no está.**
 
-Desde entonces están hechos A2.2, A2.3, K1, D1, D2 y buena parte de D3: el arranque, el inicio de sesión, el asistente del primer arranque y [el cristal](diseno/PROGRESO.md#d3--cristal-en-casi-todo--23-12-2026).
+Desde entonces están hechos A2.2, A2.3, K1, D1, D2, D4 y buena parte de D3: el arranque, el inicio de sesión, el asistente del primer arranque y [el cristal](diseno/PROGRESO.md#d3--cristal-en-casi-todo--23-12-2026).
 
 Estas son las respuestas que aplico a las preguntas de sus planes. Son las recomendaciones de Gemini, salvo en el laboratorio, donde sigo mi auditoría. Puedes cambiar cualquiera:
 
@@ -175,7 +178,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Diseño | 1. Cristal, oro y contraste | La dirección de Áurea v1 (Cristal, Velo y Sólido, y el 3D), con el Oro aureola como quinto acento y toque de marca, un Cielo de noche más frío y velos para cumplir siempre 4,5:1 |
 | Diseño | 2. Radios | Los de v1: 20 px las ventanas, 26 px los widgets y 28 px Nimbo, con radio interior = radio exterior − margen. Si Aurorae no los dibuja limpios en M2, la ventana baja a 12 px |
 | Diseño | 3. Logotipo | Hecho: el [Eclipse](../design/marca/README.md), que elegiste el 22-12-2026. Lo dibuja un script, sin tipografías ajenas ni IA |
-| Diseño | 4. Sonidos | Sintetizados con la biblioteca estándar de Python, para que los escuches y decidas |
+| Diseño | 4. Sonidos | Sintetizados con la biblioteca estándar de Python. [Hechos](diseno/PROGRESO.md#d3--los-sonidos--23-12-2026); no entran en la imagen hasta que los escuches |
 | Diseño | 5. Licencias y tokens | Hecho en #4 |
 | Laboratorio | 1. El token de Kaggle | Como dice ADR-006: solo en tu PC o en la web de Kaggle. Nunca en el entorno de un agente |
 | Laboratorio | 2. Gemma 4 12B | Ahora no: no cabe en el PC de pruebas |
@@ -183,16 +186,15 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Laboratorio | 4. Dónde guardar un modelo afinado | Un conjunto privado de Kaggle, si llega a hacer falta |
 | Laboratorio | 5. Dependencias de los notebooks | Solo las de evaluación, y te pido permiso cuando toquen (K2) |
 
-**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
+**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). Todo está ensayado en GitHub Actions y la imagen para el USB está hecha (run 51381068869): falta la corrida en el portátil, con [esta lista](../pruebas/PREPARACION.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
 
 | Quién | Qué | Esfuerzo |
 |---|---|---|
-| Claude Code | Pruebas de rendimiento: ensayar LUCIUS desde el USB y Minecraft en la CI, la skill `/pruebas` y la lista única para ti. Después, la corrida en tu portátil | medium |
-| Claude Code, por Gemini | Terminar el cristal: el campo de la contraseña del inicio de sesión y del bloqueo, que KDE dibuja gris | medium |
+| Tú, y después Claude Code | Pruebas de rendimiento: todo está ensayado. Falta la corrida en tu portátil ([la lista](../pruebas/PREPARACION.md)); con los resultados, escribo la interpretación y tú decides qué se optimiza | medium |
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
-| Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |
-| Claude Code, por Gemini | D4: la experiencia de Uriel en un prototipo. Después, D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
+| Tú, y después Claude Code | [Los cursores](diseno/PROGRESO.md#d3--los-cursores-pluma--23-12-2026) y [los sonidos](diseno/PROGRESO.md#d3--los-sonidos--23-12-2026): decir si te gustan. Con tu visto bueno entran en la imagen, los dos a la vez | medium |
+| Claude Code, por Gemini | D5, el prototipo del escritorio de la Fase 2: en curso. K2 a K5 necesitan tu cuenta de Kaggle | high |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |
 | Tú | Lo de la tabla [Lo que necesito de ti](#lo-que-necesito-de-ti) | — |

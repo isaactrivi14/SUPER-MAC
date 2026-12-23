@@ -58,6 +58,7 @@ login() {
     # With a key, the clock leaves its place to the account and its password.
     keys press shift
     shoot inicio-de-sesion-cuenta
+    dark login-box 920 607 110 17  # the box of the password, beside its text
     keys type "$password"
     keys press ret
     start=$(date +%s)

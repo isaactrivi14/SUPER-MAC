@@ -8,7 +8,7 @@
 #   desktop STEP [ARGUMENT...]    a step of tests/vm/desktop-checks.sh, in that session
 #   keys press|type ...           the keyboard (tests/vm/qmp.py)
 #   shoot NAME                    a picture of the screen
-#   dark NAME                     a check: what is on the screen is the night
+#   dark NAME [X Y WIDTH HEIGHT]  a check: the screen, or that part of it, is the night
 #   glass NAME X Y WIDTH HEIGHT   a check: that part of the screen is glass, with its blur
 
 # click_on ROLE NAME [SCALE]: Uriel says where something is, and the mouse goes there.
@@ -111,6 +111,7 @@ desktop_tour() {
     dark lock-night
     keys press shift
     shoot bloqueo-cuenta
+    dark lock-box 920 620 110 17  # the box of the password, beside its text
     desktop unlock
 
     desktop change noche

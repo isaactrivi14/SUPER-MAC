@@ -42,6 +42,11 @@ class QmpTest(unittest.TestCase):
         for points, expected in ((bytes([0, 0, 0] * 4), "0"), (bytes([255] * 12), "255"), (bytes([10, 20, 60] * 4), "30")):
             status, out, _ = self.run_main(Machine(b"P6\n2 2\n255\n" + points), "brightness")
             self.assertEqual((status, out.strip()), (0, expected))
+        # Two dark points, and under them two light ones.
+        halves = b"P6\n2 2\n255\n" + bytes([20] * 6 + [220] * 6)
+        for place, expected in ((("0", "0", "2", "1"), "20"), (("1", "1", "1", "1"), "220")):
+            status, out, _ = self.run_main(Machine(halves), "brightness", *place)
+            self.assertEqual((status, out.strip()), (0, expected))
 
     def test_glass_tells_a_blurred_background_from_a_sharp_one(self) -> None:
         def screen(column) -> bytes:

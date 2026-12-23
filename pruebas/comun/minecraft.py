@@ -20,6 +20,7 @@ if TYPE_CHECKING:
 # The game writes what the mod says in its log, with the time and the thread before.
 SAID = re.compile(r"(?:^|\[STDOUT\]: )PRUEBAS (.+)")
 NO_GRAPHICS = "Failed to create backend "  # the game says it once for each way of drawing that it tries
+NO_OPENGL = "FATAL ERROR in native method: [LWJGL]"  # and in a Windows with no graphics card, OpenGL ends it instead
 STUTTER_NS = 50_000_000
 FEWEST_FRAMES = 20  # below this, the flight was not seen
 SEEN = ("api", "gpu", "ventana", "pantalla_completa", "wayland", "vista", "simulacion", "graficos")  # what the game really used
@@ -41,9 +42,11 @@ class Game:
         self.output.append(line)
         if NO_GRAPHICS in line:
             self.failed.append(line.split(NO_GRAPHICS)[1].strip())
-            if len(self.failed) == 2:
-                # It would wait forever for somebody to close its message.
-                raise Unavailable(f"el juego no puede dibujar ni con {self.failed[0]} ni con {self.failed[1]}")
+        elif self.failed and NO_OPENGL in line:
+            self.failed.append("OpenGL")
+        if len(self.failed) == 2:
+            # It would wait forever for somebody to close its message.
+            raise Unavailable(f"el juego no puede dibujar ni con {self.failed[0]} ni con {self.failed[1]}")
         said = SAID.search(line)
         if not said:
             return

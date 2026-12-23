@@ -9,9 +9,9 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). Faltan los cursores, los sonidos y dos Cielos |
-| D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
-| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | ✅ Todo dibujado, por Claude Code: hechos los iconos, [los cuatro Cielos en 4K](#d3--los-dos-cielos-que-faltaban--23-12-2026), [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) y [los cursores](#d3--los-cursores-pluma--23-12-2026) esperan tu visto bueno para entrar en la imagen |
+| D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
+| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | En curso desde el 23-12-2026, por Claude Code |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
 
 ## D0 · Plan de diseño, inventario y crítica de Áurea v1 — 21-12-2026
@@ -106,8 +106,68 @@ El responsable pidió cristal para la barra de arriba y para casi todo lo que lo
 - **Segunda parte, el mismo día:** los menús, las listas desplegables y las ayudas de todas las aplicaciones, y las barras de herramientas y laterales del gestor de archivos y del editor de texto. KDE los dibuja opacos, así que los pide un [estilo propio](../../shell/cristal/README.md) que se pone delante del suyo y le deja todo lo demás.
 - **Un fallo de KDE, esquivado:** en los sistemas de OSTree, el primer tema de cada sesión perdía el desenfoque en las cuatro esquinas del dock. Su próxima versión ya lo corrige; mientras tanto, el tema lo evita.
 - **Evidencia:** Imagen 51271349955, en verde, con 111 de 111 comprobaciones del escritorio. El borde más nítido que se ve a través del cristal, de 255: 3 en el dock, 2 en los menús, las barras y la terminal, y 3 en la barra de título de noche. Antes del arreglo, el dock daba 41. Capturas: [de día](../capturas/escritorio-dia.webp), [de noche](../capturas/escritorio-noche.webp) y [un menú](../capturas/menu-de-cristal.webp).
+- **Tercera parte, el mismo día:** el campo de la contraseña del [inicio de sesión y del bloqueo](../capturas/bloqueo.webp), que salía gris claro porque KDE toma el estilo de Día de la cuenta sobre un cielo que siempre es de noche. Los dos llevan ahora el estilo de Noche, sin tocar los programas de KDE. Evidencia: Imagen 51326608667, en verde, con 113 de 113 comprobaciones; el interior de los dos campos tiene un brillo de 102 y 103, de 255, y el límite es 150.
 - **Sin mirar todavía en pantalla:** las listas desplegables, y las ventanas con barras de cristal al 150 %.
-- **Siguiente paso:** el campo de la contraseña del inicio de sesión y del bloqueo, que KDE dibuja gris. Esfuerzo: **medium**.
+- **Siguiente paso:** D4, el prototipo de la experiencia de Uriel, con nivel **high**.
+
+## D4 · Uriel, de cerca — 23-12-2026
+
+La entrega [#2](https://github.com/isaactrivi14/super-mac/issues/2): cómo se ve y se comporta Uriel cuando contesta, mira, señala, actúa y pide permiso. Es un diseño que se prueba en el navegador, no el programa. La hizo Claude Code en `asistente-ia`, y Antigravity la audita a su vuelta. Todo está explicado en [la guía del prototipo](../../design/uriel/README.md).
+
+- **Qué hay:** once momentos, en Día, en Noche y en Sólido, con movimiento o sin él. Se recorren desde la barra, como lo haría una persona, o saltando de uno a otro.
+- **La idea:** de arriba habla el sistema; de abajo, Uriel. Lo que dibuja Custodio baja siempre del centro de arriba, con una línea de oro. Lo de Uriel sale de su barra, con el aura azul. En las maquetas anteriores, el indicador iba a la derecha de Cénit.
+- **Lo que respeta de [ADR-005](../adr/ADR-005-custodio.md):** el Stop está siempre a mano; tu ratón o tu teclado paran a Uriel al instante; Esc dos veces lo termina, y las preguntas solo aceptan tu ratón y tu teclado. El aviso de cinco segundos también lo dibuja Custodio: si fuera una ventana normal, Uriel podría pulsar sus botones.
+- **Cómo probarlo:** abre `design/uriel/index.html`. Los tests están en `tools/test_aurea_uriel.py`.
+- **Evidencia:** 16 tests en verde. En un navegador, seis recorridos como los haría una persona, con ratón, con teclado y en un móvil con la pantalla táctil, sin errores.
+- **Sin comprobar:** cuánto le cuesta a una tarjeta gráfica modesta el halo y el fondo de las preguntas, y si KWin permite dejar una pieza fuera de las capturas de pantalla. Son de A3.
+- **Decisiones para el responsable:**
+  1. **Tu constelación**, un dibujo que solo Custodio conoce y que enseña en sus preguntas, para que una página web no pueda imitarlas. Recomiendo que sí.
+  2. **La luz, arriba y en el centro**, en lugar de a la derecha de Cénit. Recomiendo el centro: se ve sin buscarla.
+- **Siguiente paso:** lo que queda de D3 (cursores Pluma, sonidos y dos Cielos) y D5, con nivel **high**.
+
+## D3 · Los sonidos — 23-12-2026
+
+Los cuatro sonidos de E9, dibujados con sumas de ondas en Python, sin muestras de nadie: una celesta, un arpa, un coro con la boca casi cerrada y aire. Los hace [`tools/aurea_sounds.py`](../../tools/aurea_sounds.py). **Todavía no están en la imagen: esperan a que los escuches.**
+
+| Sonido | Cuándo | Cómo es | Dura | Pico |
+|---|---|---|---:|---:|
+| «Acorde de Luz» | Al entrar en el escritorio | Un coro grave se abre y cinco campanas suben por encima, como la luz de la pantalla de arranque | 1,91 s | −7 dB |
+| Aviso | Llega una notificación | Dos campanas que suben una cuarta: piden que mires y no insisten | 0,92 s | −12 dB |
+| Error | Algo ha fallado | Dos cuerdas apagadas que bajan medio tono: graves y cortas | 0,66 s | −10 dB |
+| Papelera | Se vacía | Un soplo que cae y tres cuerdas que se sueltan | 0,81 s | −14 dB |
+
+- **Una regla para los cuatro:** suben cuando algo llega, bajan cuando algo se va y se quedan graves cuando algo falla. Todos salen de las mismas notas, así que suenan a la misma casa.
+- **El resto de los sonidos** los hereda de los de KDE, hasta que apruebes estos y haya más.
+- **Cómo escucharlos:** `python3 tools/aurea_sounds.py CARPETA` deja un tema de sonidos de freedesktop en `CARPETA/lucius`.
+- **Evidencia:** 5 tests (duración, volumen, sin chasquidos al empezar ni al acabar, los dos lados igual de fuertes, y que la misma partitura dé siempre el mismo archivo), con Python 3.9 y 3.13.
+- **Limitación:** no los he oído. Los he comprobado con medidas y con su espectro, y si suenan bonitos lo decides tú.
+- **Siguiente paso:** con tu visto bueno, meterlos en la imagen y comprobar en la VM que Plasma los usa.
+
+## D3 · Los cursores Pluma — 23-12-2026
+
+Los cursores de E9: blancos, con un contorno suave y un leve halo. Los dibuja [`tools/aurea_cursors.py`](../../tools/aurea_cursors.py), sin partir de los de nadie. **Todavía no están en la imagen: esperan tu visto bueno.**
+
+![Los cursores, de día y de noche](../../design/aurea/kit/capturas/cursores.webp)
+
+- **La idea:** la flecha es una pluma de dos caras, con la luz arriba a la izquierda como todo en Áurea. Lo que espera es el Eclipse, con su luz dando la vuelta al mundo en 1,2 segundos.
+- **Qué hay:** 25 cursores que responden a 108 nombres: todos los de la web (CSS) y los antiguos de X11. Los poco usados, como el cuentagotas, los hereda de los de KDE.
+- **Dos formatos desde una sola descripción:** SVG, que es lo que dibuja KWin a cualquier tamaño, y Xcursor, para las aplicaciones de X11.
+- **Evidencia:**
+  - 8 tests: los nombres, que apunten con la punta, que se vean sobre claro y sobre oscuro, que la vuelta de la luz no dé saltos y que los archivos estén bien hechos. Con Python 3.9 y 3.13.
+  - Los dos formatos coinciden: comparados a tres tamaños, la diferencia media más alta es de 1,9 sobre 255.
+  - KWin los dibuja en la sesión de prueba del contenedor, que lleva Plasma 6.7.5: la flecha, la barra de texto sobre un documento y las flechas de los bordes de una ventana.
+- **Sin comprobar:** cómo se ven en la imagen, que lleva Plasma 6.8.4, en una pantalla de verdad y en las aplicaciones de X11.
+- **Siguiente paso:** con tu visto bueno, meter los cursores y los sonidos en la imagen, en una sola construcción.
+
+## D3 · Los dos Cielos que faltaban — 23-12-2026
+
+- **Qué son:** el mediodía y el ocaso. La misma aureola de cristal del alba y de la noche, con la luz de su hora: al mediodía, celeste y alta; en el ocaso, del naranja al violeta, con el sol bajo a la derecha. Los halos pequeños cambian de sitio en cada uno, así que los cuatro son familia y ninguno repite el dibujo de otro.
+- **Archivos:** `design/aurea/v1/cielos/cielo-dia.webp` (300 KB) y `cielo-ocaso.webp` (321 KB). Los dibuja `tools/aurea3d.py`, que ahora tiene los cuatro momentos en una sola tabla.
+- **Dónde se ven:** en un segundo fondo, «Mediodía y Ocaso» (`theme/plasma/wallpapers/LuciusTarde/`), que enseña el mediodía con el tema de Día y el ocaso con el de Noche. Se elige en la lista de fondos. El de una cuenta nueva sigue siendo «Alba y Noche».
+- **Órdenes ejecutadas**, en el contenedor de desarrollo: `python tools/aurea3d.py cielo-dia SALIDA.png --width 3840 --height 2160 --samples 192` (430 s) y lo mismo con `cielo-ocaso` (399 s). El render sale en PNG de 16 bits; antes de pasarlo a 8 se le suma un grano de un nivel, porque sin él los degradados hacen escalones.
+- **Resultados:** mirados enteros y a tamaño real en cuatro trozos: sin ruido, sin bordes rotos y sin que un halo pequeño toque al grande. Los tests comprueban que los dos fondos se instalan con sus cuatro imágenes y que ninguna se repite.
+- **Limitaciones:** la lista de fondos con los dos paquetes no se ha mirado todavía en la VM; la próxima construcción de la imagen los lleva. Un fondo que cambie solo con la hora es la opción Aurora de la Fase 2.
+- **Siguiente paso:** D5, el escritorio de la Fase 2, con nivel **high**.
 
 ## Cómo retomar
 

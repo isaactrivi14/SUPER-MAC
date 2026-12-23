@@ -365,6 +365,41 @@ step_change() {
     sleep 6
 }
 
+# Does KWin ask who takes a screenshot? 6.7 did, and in the source of 6.8.4 the question is gone. It is no
+# requirement of LUCIUS: the answer goes to the report, for A2.5 and for what Custodio has to protect.
+who_can_capture() {
+    python3 - << 'END' || echo "Capturas: no se ha podido preguntar a KWin"
+import os, threading, time
+from gi.repository import Gio, GLib
+
+bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+name, path = "org.kde.KWin.ScreenShot2", "/org/kde/KWin/ScreenShot2"
+times = []
+for _ in range(5):
+    near, far = os.pipe()
+    files = Gio.UnixFDList.new()
+    handle = files.append(far)
+    os.close(far)
+    pieces = []
+    def drain():
+        while piece := os.read(near, 1 << 20):
+            pieces.append(piece)
+    start = time.monotonic()
+    reader = threading.Thread(target=drain, daemon=True)
+    reader.start()
+    try:
+        answer, _ = bus.call_with_unix_fd_list_sync(name, path, name, "CaptureActiveScreen", GLib.Variant("(a{sv}h)", ({}, handle)), None, 0, 10000, files)
+    except GLib.Error as error:
+        print("Capturas: KWin no deja a un programa cualquiera:", error.message)
+        raise SystemExit
+    del files
+    reader.join(10)
+    times.append(1000 * (time.monotonic() - start))
+image = answer.unpack()[0]
+print(f"Capturas: KWin deja a un programa cualquiera: {image['width']} x {image['height']}, {sum(map(len, pieces)) / 1e6:.1f} MB, en {sorted(times)[2]:.0f} ms, sin tarjeta gráfica")
+END
+}
+
 step_health() {
     local unit restarts=0 count failed
     for unit in plasma-kwin_wayland plasma-plasmashell plasma-kded6 urield; do
@@ -383,6 +418,7 @@ step_health() {
     check no-failed-user-units test -z "$failed"
     # A mistake in one of our pieces of the panels is a line with its file.
     check applets-without-errors test "$(journalctl --user -b --no-pager -o cat | grep -cE 'plasmoids/org\.lucius\.')" = 0
+    who_can_capture
     echo "-- Lo que dicen los programas sobre el tema"
     journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40
 }

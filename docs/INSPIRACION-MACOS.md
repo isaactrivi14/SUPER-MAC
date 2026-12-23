@@ -85,7 +85,7 @@ La lección de Liquid Glass es doble: el cristal da profundidad y carácter, per
 | Modo Juego | Modo juego | GameMode, Gamescope y MangoHud en el Estudio Juegos | Fase 4 |
 | Volumen del sistema sellado y firmado | Raíz inmutable y verificable | composefs y la imagen firmada con cosign | En curso (M1) |
 | Índice de Spotlight rápido | Índice de Lux | Baloo, limitado y medido | Fases 2 y 7 |
-| Arranque rápido | Arranque medido | `systemd-analyze` en cada prueba | Entre 50,7 y 73,4 s en la VM de la CI (2 CPU y sin GPU), según el ejecutor. `fedora-atomic-desktop-mandb-update` se lleva entre 21 y 34 s; se estudiará retrasarlo (Fase 7) |
+| Arranque rápido | Arranque medido | `systemd-analyze` en cada prueba | Entre 42,1 y 73,4 s en la VM de la CI (2 CPU y sin GPU), según el ejecutor. `fedora-atomic-desktop-mandb-update` se lleva entre 21 y 34 s; se estudiará retrasarlo (Fase 7) |
 
 ## Y de Windows
 

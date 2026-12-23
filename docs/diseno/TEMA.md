@@ -15,7 +15,7 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 | Las miniaturas del tema | [`theme/previews/`](../../theme/previews/) | Capturas de la máquina virtual de la CI |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
 | Nombre de la aplicación y reloj en Cénit, y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
-| Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
+| Fondos «Alba y Noche», el de una cuenta nueva, y «Mediodía y Ocaso», que se elige en la lista de fondos | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): cada fondo tiene dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
 
 ```sh
 python3 tools/aurea_build.py && python3 tools/aurea_aurorae.py   # si cambian los tokens
@@ -89,6 +89,7 @@ Cinco pasos lo instalan todo al construir la imagen. Si falta algo sin lo que el
 | [`50-aurea.sh`](../../image/build/50-aurea.sh) | Pone las tipografías, copia el tema y junta los iconos |
 | [`55-system-files.sh`](../../image/build/55-system-files.sh) | Copia [`image/system_files/`](../../image/system_files/): los valores de fábrica, el cielo del inicio de sesión y del bloqueo, y lo que esconde los discos del sistema |
 | [`56-first-boot.sh`](../../image/build/56-first-boot.sh) | Cambia el fondo, el saludo y una página del asistente del primer arranque |
+| [`57-lock-screen.sh`](../../image/build/57-lock-screen.sh) | Da al bloqueo el tema de Noche, aunque el escritorio esté de Día |
 | [`65-cristal.sh`](../../image/build/65-cristal.sh) | Pone nuestro estilo delante del de KDE y comprueba que los dos funcionan |
 | [`70-boot-screen.sh`](../../image/build/70-boot-screen.sh) | Dibuja la pantalla de arranque y la mete en el initramfs |
 
@@ -96,7 +97,7 @@ Cinco pasos lo instalan todo al construir la imagen. Si falta algo sin lo que el
 |---|---|---|
 | Al encender y al apagar | La luz sale de detrás del mundo mientras el sistema arranca, y se esconde al apagar | Plymouth, con el tema `lucius` ([detalle](#la-pantalla-de-arranque)) |
 | Primer arranque | El asistente de KDE que crea la cuenta: en español, con nuestra noche detrás, el saludo de LUCIUS y dos tarjetas para elegir Día o Noche | `/etc/locale.conf`, con [`25-language.sh`](../../image/build/25-language.sh), y `56-first-boot.sh`. El idioma se cambia en su primera página |
-| Inicio de sesión y bloqueo | El cielo de Noche, a cualquier hora | `/usr/lib/plasmalogin/plasmalogin.conf.d/10-lucius.conf` y `/etc/xdg/kscreenlockerrc` |
+| Inicio de sesión y bloqueo | El cielo de Noche, a cualquier hora, con el campo de la contraseña y su botón de cristal | El cielo, en `/usr/lib/plasmalogin/plasmalogin.conf.d/10-lucius.conf` y `/etc/xdg/kscreenlockerrc`; el tema de Noche, en `/usr/share/lucius/noche/plasmarc`, que solo leen esas dos pantallas |
 | Al entrar | El símbolo de LUCIUS y una línea que avanza | `contents/splash/` del tema global |
 | La primera sesión | Los paneles, los colores, el fondo y la decoración | `/etc/xdg/kdeglobals` elige el tema global, y Plasma aplica lo que dice su `contents/defaults` |
 | De Día a Noche | **Preferencias del sistema → Ajustes rápidos**. «Automático» cambia con el sol, y viene apagado | KDE |

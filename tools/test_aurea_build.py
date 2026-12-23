@@ -272,6 +272,11 @@ class BuildTest(unittest.TestCase):
                 licence = metadata["license"] if path.startswith("union/") else metadata["KPlugin"]["License"]
                 self.assertEqual(licence, "CC-BY-SA-4.0" if path.startswith("wallpapers/") else ab.LICENSE, path)
 
+    def test_the_skies_can_be_told_apart(self) -> None:
+        packages = {path.split("/")[1]: json.loads(text)["KPlugin"] for path, text in self.files.items() if path.startswith("wallpapers/")}
+        self.assertEqual({name: about["Id"] for name, about in packages.items()}, {name: name for name in (ab.WALLPAPER, ab.OTHER_WALLPAPER)})
+        self.assertEqual(len({about["Name"] for about in packages.values()}), 2)
+
     def test_the_splash_screen(self) -> None:
         """ksplashqml writes the stage in the first object of the theme that ksplashrc names."""
         for theme in ab.THEMES:

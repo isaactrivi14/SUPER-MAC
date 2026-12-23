@@ -44,7 +44,7 @@ Para no confundir las fases del asistente con las de LUCIUS, aquí se llaman **A
 | Toolkit de interfaz | Qt 6 con KDE Frameworks y Kirigami (Plasma 6.8.4); las apps GTK también exponen accesibilidad | Base |
 | Accesibilidad | AT-SPI2, el bus que usan Orca y las pruebas automáticas de KDE | 🔍 A2.1: que `at-spi2-core` está en la imagen y que las apps de KDE exponen su árbol |
 | Input | libinput dentro de KWin; KWin implementa libei (EIS) para el input emulado | Base; 🔍 A3.2: la interfaz exacta |
-| Captura de pantalla | Interfaz D-Bus `org.kde.KWin.ScreenShot2`, restringida a programas autorizados | 🔍 A2.5 |
+| Captura de pantalla | Interfaz D-Bus `org.kde.KWin.ScreenShot2`. Hasta la 6.7 solo atendía a programas autorizados; [en la 6.8.4 ya no lo comprueba](PROGRESO.md#a25--las-capturas--preparada) | 🔍 A2.5 |
 | Capas superpuestas | Protocolo layer-shell de Wayland en KWin (LayerShellQt, que usa el propio Plasma) | 🔍 A5.3: que la capa deje pasar los clics |
 | Atajos globales | KGlobalAccel de Plasma, con un archivo `.desktop` | ✅ 22-12-2026, con la [barra de Uriel](../../shell/uriel/README.md) |
 | Red, DNS y TLS | NetworkManager; TLS con OpenSSL en el sistema y con rustls en Rust | Base |

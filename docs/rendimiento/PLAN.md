@@ -44,6 +44,7 @@ Media lista de consejos de internet consiste en activar cosas que esta base ya t
 | Disco | btrfs, con los archivos del sistema comprimidos en `zstd:1`, lectura adelantada de 4 MB y `fstrim.timer` activo; planificador **BFQ** en todos los discos `sd*`, también en los SSD por USB |
 | Gráficos | Mesa 26.2.8; KWin con salida directa de las ventanas a pantalla completa, capas de hardware, triple búfer automático y contexto de GPU de prioridad alta |
 | Energía | TuneD con la interfaz de `power-profiles-daemon`, `thermald` e `intel_lpmd` |
+| Vídeo por hardware | El controlador de Intel y FFmpeg completo |
 | IOMMU de Intel | Apagada, salvo en los equipos con Thunderbolt cuyo firmware la pide: `iommu=pt` no cambiaría nada en los demás |
 | Tema de LUCIUS | No frena: una ventana corriente está lista para dibujarse en 30 ms con el estilo Cristal, y en 37 ms con Breeze **[M]**, sin tarjeta gráfica y en el contenedor de desarrollo |
 
@@ -96,12 +97,14 @@ Mi recomendación es hacer R1 y R2, medir, y decidir R3 con los datos. R4 y R5 s
 
 | Dato **[M]** | Valor |
 |---|---|
-| Primer arranque de un disco nuevo, en la VM (2 procesadores, 4 GB, sin GPU) | 1,7 s de núcleo + 3,8 s de initramfs + 45,3 s hasta que acaba el último servicio |
-| La unidad más lenta de ese arranque | `fedora-atomic-desktop-mandb-update.service`, 20,9 s: hace el índice de los manuales. Corre en todos los arranques, con la prioridad más baja |
-| De la contraseña al escritorio de una cuenta que ya existe | 4 s |
+| Primer arranque de un disco nuevo, en la VM (2 procesadores, 4 GB, sin GPU) | 1,4 s de núcleo + 2,7 s de initramfs + 38,0 s hasta que acaba el último servicio |
+| **Segundo arranque**, desde un USB 3 de la VM (2 procesadores, 5,7 GB, sin GPU) | 1,2 s + 3,1 s + 51,0 s. Una aplicación se puede abrir a los 53,6 s |
+| La unidad más lenta del segundo arranque | `fedora-atomic-desktop-mandb-update.service`, **38,8 s**: hace el índice de los manuales |
+| Las siguientes | La caché del catálogo de aplicaciones, 9,0 s; en la sesión, `kded6`, 7,6 s, y `plasmashell`, 6,1 s |
+| De la contraseña al escritorio de una cuenta que ya existe, desde el disco de la VM | 4 s |
 | Núcleo e initramfs | 19,3 MB y **250 MB** |
 
-Es el primer arranque de una instalación nueva, que hace trabajos que no se repiten. **El segundo, que es el que cuenta, está sin medir**: lo dará el ensayo del USB en la CI.
+**El índice de los manuales se vuelve a hacer en cada arranque**, no solo en el primero: empieza a los 12 s y acaba a los 51, mientras se abre el escritorio. Fedora lo añadió como [remedio provisional](https://forge.fedoraproject.org/atomic-desktops/tracker/issues/62), con la prioridad más baja de procesador y casi la más baja de disco, pero en un equipo de dos núcleos y con el sistema en un USB lee del mismo sitio que Plasma. Cuánto retrasa el escritorio está sin medir: es lo primero que se comprueba en R2, con el servicio y sin él.
 
 ### 6.2 initramfs: de 250 MB a menos de la mitad
 
@@ -138,7 +141,7 @@ LUCIUS hereda servicios pensados para cualquier equipo. Los de máquinas virtual
 
 | Grupo | Unidades | Qué se hace |
 |---|---|---|
-| Trabajo que puede venir hecho | `fedora-atomic-desktop-mandb-update`, `fedora-atomic-desktop-appstream-cache-refresh` | Se hace al construir la imagen; en el equipo, solo después de una actualización |
+| Trabajo que puede venir hecho | `fedora-atomic-desktop-mandb-update` (38,8 s), `fedora-atomic-desktop-appstream-cache-refresh` (9,0 s) | Se hace al construir la imagen; en el equipo, solo después de una actualización |
 | Solo para cierto hardware | `ModemManager` (módems 4G), `raid-check.timer` y `mdmonitor` (RAID), `mcelog` | Apagados de fábrica; se encienden con una orden |
 | Hacen falta, pero no al arrancar | `flatpak-system-update`, `fwupd-refresh`, `dnf-makecache` | Esperan a la red, que llega más o menos a la vez que el escritorio **[M]**. Se dejan para un cuarto de hora después |
 
@@ -269,7 +272,7 @@ Si gana `balanced`, el modo de juego de LUCIUS usa `energy_performance_preferenc
 
 ### 7.5 Vídeo por hardware
 
-El plan de la Fase 1 daba por hecho el paquete `intel-media-driver`, y **no está instalado con ese nombre** **[M]**. Falta ver en la imagen si hay otro que haga su trabajo, y en el portátil, qué descomprime de verdad (`vainfo`). Si no hay ninguno, el navegador descomprime el vídeo con el procesador, y hay que añadirlo. No cambia la prueba 9, que usa el procesador en los dos sistemas a propósito.
+El controlador de Intel ya está en la imagen, con otro nombre de paquete: `libva-intel-media-driver` 26.4.0, y con él `intel-vpl-gpu-rt` 26.3.4 y, para los procesadores más antiguos, `intel-vaapi-driver` 2.4.5 **[M]**. No hay nada que añadir. Falta ver en el portátil qué descomprime de verdad (`vainfo`). No cambia la prueba 9, que usa el procesador en los dos sistemas a propósito.
 
 ## 8. Disco USB, sin perder los archivos pequeños
 
@@ -479,13 +482,12 @@ balooctl6 suspend
 
 1. Hacer la primera corrida en el portátil. Es lo único que convierte este plan en decisiones.
 2. Después, el visto bueno para **R1 y R2**, que es lo que recomiendo. Cada cambio entra solo, con su medida, y se quita si no la supera.
-3. Para el vídeo por hardware (7.5), permiso para añadir el paquete `intel-media-driver`.
 
 **Nivel de esfuerzo:** medium para R1, high para R2 y R3, y max para R5, que toca la firma y el arranque seguro.
 
 ## 13. Fuentes
 
 - Código, leído el 23-12-2026: Linux 7.3.0, Mesa 26.2.8, KWin 6.8, TuneD 2.25.1, systemd 259, GRUB 2.12, Java 25.0.4, Baloo 6.29 y x264 0.164. La base de LUCIUS lleva Linux 7.3.9, Mesa 26.2.8, TuneD 2.29 y systemd 262.
-- Medidas de la base: [`pruebas/so/ficha.sh`](../../pruebas/so/ficha.sh) y [`pruebas/so/aligerar.sh`](../../pruebas/so/aligerar.sh), en la CI (run 51315626292). Las del arranque, en la VM (run 51271349955).
+- Medidas de la base: [`pruebas/so/ficha.sh`](../../pruebas/so/ficha.sh) y [`pruebas/so/aligerar.sh`](../../pruebas/so/aligerar.sh), en la CI (run 51315626292). Las del primer arranque, en la VM (run 51326608667); las del segundo, en el ensayo del USB (run 51326608661).
 - Documentación del núcleo: [BFQ](https://docs.kernel.org/block/bfq-iosched.html), [sched_ext](https://docs.kernel.org/7.3/scheduler/sched-ext.html), [Propeller](https://docs.kernel.org/7.2/dev-tools/propeller.html).
 - Los enlaces de Phoronix, LWN, Notebookcheck, Red Hat y LLVM están junto a cada dato. Son pruebas de otros, en otros equipos.

@@ -9,8 +9,8 @@
 | Un SSD USB de 32 GB o más, sin nada que quieras guardar | **Se borra entero.** Un pendrive también vale, pero entonces las pruebas 5 y 6 miden el pendrive, y todo LUCIUS va más despacio |
 | Un puerto USB 3 del portátil, sin adaptador ni ladrón | Los suelen marcar en azul o con «SS» |
 | El cargador, puesto todo el rato | Sin él, los dos sistemas van más lentos |
-| Internet solo al principio | Unos 4 GB de LUCIUS y 0,6 GB de Minecraft |
-| 5 GB libres en Windows | Para lo descargado. Después lo puedes borrar |
+| Internet solo al principio, y tu cuenta de GitHub abierta en el navegador del portátil | 4,8 GB de LUCIUS, que están en tu repositorio privado, y 0,6 GB de Minecraft |
+| 6 GB libres en Windows | Para lo descargado. Después lo puedes borrar |
 | Tu contraseña o tu PIN de Windows | Entras tú dos veces |
 | La clave de recuperación de BitLocker, en el celular o en papel | Solo por si Windows la pide. Está en aka.ms/myrecoverykey. No me la mandes |
 | Minecraft: Java Edition, comprado | Si no lo tienes, di que no: las otras nueve pruebas siguen |
@@ -30,7 +30,8 @@
 | Si pasa esto | Qué es | Qué haces |
 |---|---|---|
 | Al reiniciar sale un menú azul | El portátil no deja elegir el USB desde Windows | «Usar un dispositivo» y el USB |
-| LUCIUS no arranca y vuelve Windows | Suele ser el arranque seguro | Nada: se para solo y te dice qué mandarme. Apagarlo en la BIOS es decisión tuya |
+| LUCIUS no arranca y vuelve Windows | Suele ser el arranque seguro: algunos portátiles solo aceptan Windows | Nada: se para solo y te dice qué mandarme. A veces basta con permitir en la BIOS «MS UEFI CA» o «3rd Party CA» |
+| Decides apagar el arranque seguro en la BIOS | Es decisión tuya, y lo haces tú | Antes, ten la clave de BitLocker: Windows puede pedirla. Al terminar te recuerdo que lo vuelvas a encender |
 | Windows pide la clave de BitLocker | Ha notado el cambio de arranque | La escribes. No se pierde nada |
 | La pantalla lleva más de diez minutos congelada | LUCIUS se ha colgado, y no ha podido reiniciar solo | Mantén el botón de encendido diez segundos y vuelve a encender: entra Windows y las pruebas siguen |
 | El portátil quema o hace mucho ruido | Está a tope a propósito | Ponlo en una mesa, con aire debajo. LUCIUS para la prueba a los 95 °C |
