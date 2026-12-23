@@ -33,7 +33,7 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 | A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | ✅ 22-12-2026: [formato v2](FORMATO-PANTALLA.md), medido en la VM con tres apps de KDE |
 | A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ✅ 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026), con los clics comprobados en la VM |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | ⏳ Hecho el [formato de los cambios](FORMATO-PANTALLA.md#los-cambios) y medido lo que avisan las aplicaciones ([diseño](#a24--la-copia-viva--preparada)). Para escribir la copia falta tu permiso para una dependencia |
-| A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
+| A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | [Preparada](#a25--las-capturas--preparada) |
 | Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | ⏳ [`uriel ask` ya mira la pantalla](#preguntar-por-la-pantalla--22-12-2026), también en la VM. La revisión, al terminar A2.4 y A2.5 |
 
 ### A2.1 y A2.2 · Leer la pantalla y contarla con pocos tokens — 22-12-2026
@@ -127,6 +127,20 @@ De ahí sale el diseño:
 - **Solo mientras hace falta.** Las aplicaciones avisan únicamente si alguien se lo pide, y Uriel lo pide solo mientras trabaja.
 
 **Lo que falta decidir:** recibir los avisos necesita `futures-core`, una pieza pequeña (MIT o Apache-2.0) que ya va dentro de Uriel, porque la usa `zbus`. Habría que declararla como dependencia propia. No entra código nuevo en el programa, pero la regla es pedirte permiso antes.
+
+### A2.5 · Las capturas — preparada
+
+Leído en el código de KWin 6.8.4, el de la imagen, y comparado con el de la 6.7.5. **Sin probar en la VM.**
+
+- **Cualquier programa de tu sesión puede capturar la pantalla, sin permiso y sin que se vea.** Hasta la 6.7, KWin comprobaba quién lo pedía. En la 6.8.4 esa comprobación ya no está: solo queda su nombre, en una cabecera. No lo ha abierto LUCIUS ni lo usa Uriel todavía, pero importa por dos cosas:
+  - Uriel no necesitará un permiso especial.
+  - La privacidad no puede apoyarse en KWin. Lo que sí respeta es la marca «no capturar» de cada ventana (`excludeFromCapture`): la llevarán las preguntas de Custodio y las ventanas protegidas de A3. Además, conviene que Custodio limite quién captura; irá en el plan de A3.
+- **Se puede capturar una ventana aunque esté tapada** (`CaptureWindow`, con el identificador que Uriel ya conoce), sin su sombra ni el puntero, y a su tamaño real en píxeles.
+- **O una zona de la pantalla** (`CaptureArea`), que es lo que permite pedir solo lo que ha cambiado. Ahí sale lo que haya encima.
+- **Cuesta:** KWin lee los píxeles de la tarjeta gráfica mientras deja de dibujar lo demás. Hay que medirlo, y no capturar con cada cambio.
+- **Llegan sin comprimir** por una tubería: 8 MB en una pantalla de 1920 × 1080. Reducirlas y codificarlas para el modelo se hace en el servicio.
+- **Las contraseñas** se tapan antes de codificar, con el sitio de cada campo que A2.3 ya sabe.
+- **Lo primero, al empezar:** comprobar en la VM que un programa cualquiera puede capturar, y cuánto tarda.
 
 ### Preguntar por la pantalla — 22-12-2026
 

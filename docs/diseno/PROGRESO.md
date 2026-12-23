@@ -155,8 +155,8 @@ Los cursores de E9: blancos, con un contorno suave y un leve halo. Los dibuja [`
 - **Evidencia:**
   - 8 tests: los nombres, que apunten con la punta, que se vean sobre claro y sobre oscuro, que la vuelta de la luz no dé saltos y que los archivos estén bien hechos. Con Python 3.9 y 3.13.
   - Los dos formatos coinciden: comparados a tres tamaños, la diferencia media más alta es de 1,9 sobre 255.
-  - KWin 6.8 los dibuja en la sesión de prueba del contenedor: la flecha, la barra de texto sobre un documento y las flechas de los bordes de una ventana.
-- **Sin comprobar:** cómo se ven en una pantalla de verdad y en las aplicaciones de X11.
+  - KWin los dibuja en la sesión de prueba del contenedor, que lleva Plasma 6.7.5: la flecha, la barra de texto sobre un documento y las flechas de los bordes de una ventana.
+- **Sin comprobar:** cómo se ven en la imagen, que lleva Plasma 6.8.4, en una pantalla de verdad y en las aplicaciones de X11.
 - **Siguiente paso:** con tu visto bueno, meter los cursores y los sonidos en la imagen, en una sola construcción. Después, los dos Cielos que faltan, con nivel **high**.
 
 ## Cómo retomar
