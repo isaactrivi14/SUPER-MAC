@@ -11,7 +11,7 @@
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
 | D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | ✅ Todo dibujado, por Claude Code: hechos los iconos, [los cuatro Cielos en 4K](#d3--los-dos-cielos-que-faltaban--23-12-2026), [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) y [los cursores](#d3--los-cursores-pluma--23-12-2026) esperan tu visto bueno para entrar en la imagen |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
-| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | En curso desde el 23-12-2026, por Claude Code |
+| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | ✅ [Prototipo y especificación](#d5--cielo-de-cerca--23-12-2026), hechos el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
 
 ## D0 · Plan de diseño, inventario y crítica de Áurea v1 — 21-12-2026
@@ -168,6 +168,31 @@ Los cursores de E9: blancos, con un contorno suave y un leve halo. Los dibuja [`
 - **Resultados:** mirados enteros y a tamaño real en cuatro trozos: sin ruido, sin bordes rotos y sin que un halo pequeño toque al grande. Los tests comprueban que los dos fondos se instalan con sus cuatro imágenes y que ninguna se repite.
 - **Limitaciones:** la lista de fondos con los dos paquetes no se ha mirado todavía en la VM; la próxima construcción de la imagen los lleva. Un fondo que cambie solo con la hora es la opción Aurora de la Fase 2.
 - **Siguiente paso:** D5, el escritorio de la Fase 2, con nivel **high**.
+
+## D5 · Cielo, de cerca — 23-12-2026
+
+El escritorio de la Fase 2 en un prototipo que se usa de verdad, en el navegador: Cénit, Nimbo, Lux, Mosaicos, el Centro de control, los avisos, Éter y la Bienvenida. **Es un diseño, no el sistema.** Lo hizo Claude Code en `asistente-ia`, y Antigravity lo audita a su vuelta. Todo está explicado en [la guía del prototipo](../../design/escritorio/README.md).
+
+![Los diez momentos, de noche](../../design/escritorio/capturas/momentos-noche.webp)
+
+- **Qué hay:** diez momentos, en Día, Noche y Aurora (el cielo cambia con la hora); en Cristal, Velo y Sólido; con movimiento, a cámara lenta o reducido; y con los botones y los atajos de quien viene de un Mac, de Windows o de ninguno.
+- **Lo que pedía el plan:**
+  - Los colores, los materiales y los muelles son los de los tokens. Un test compara los números.
+  - «Reducir movimiento» y «Sólido» están dibujados y [especificados](../../design/escritorio/README.md#lo-que-se-quita-y-cuándo).
+  - Ningún atajo significa dos cosas, ni en el sistema ni dentro de cada aplicación. Otro test lo vigila en los dos perfiles.
+  - Cada ajuste vive en un solo sitio: el Centro de control, Lux y la Bienvenida cambian el mismo.
+- **Se puede construir:** mirado pieza a pieza en el código de KWin y Plasma 6.8.4 ([tabla](../../design/escritorio/README.md#cómo-se-construye-en-lucius)). Lo que más cambia el plan de la Fase 2:
+  - El dock de Plasma no hace crecer los iconos, así que Nimbo necesita uno propio sobre su lista de ventanas.
+  - Las mitades rápidas de KWin no dejan separación entre ventanas; sus zonas, sí, y se pueden usar desde un guion.
+  - KWin trae un muelle con los mismos números que nuestros tokens, pero solo para efectos en C++.
+  - KDE ya usa seis de los atajos: hay que cambiarlos.
+- **Órdenes ejecutadas**, en el contenedor de desarrollo: `python3 tools/aurea_escritorio.py --check`, `python3 -m unittest discover -s tools` (154 tests) y las demás comprobaciones de AGENTS.md, todas en verde.
+- **Evidencia:** 25 tests nuevos, con Python 3.9 y 3.13. En un navegador automático, 129 comprobaciones de uso sin ninguna mal: con el ratón, con el teclado y a tamaño de móvil. En un solo archivo no pide nada a internet.
+- **Sin comprobar:** cómo va en un teléfono o un ordenador de verdad, y nada de esto está en Plasma todavía.
+- **Decisiones para el responsable**, sin prisa, porque son de la Fase 2:
+  1. **Quién convierte `Super + C` en copiar** con el perfil de Mac. Recomiendo una pieza pequeña dentro de KWin, con excepciones para terminales y juegos.
+  2. **`Super + U` es de Uriel en los dos perfiles.** Recomiendo dejarlo así, aunque algunos programas subrayen con esa tecla en un Mac.
+- **Siguiente paso:** D6, comparar las maquetas con las capturas de la VM, con nivel **medium**. Necesita una imagen nueva, que ya tocará al meter los cursores y los sonidos.
 
 ## Cómo retomar
 

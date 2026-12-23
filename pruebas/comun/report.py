@@ -137,7 +137,7 @@ def chart(comparison: Comparison) -> str:
 
 
 CHART_STYLE = """
-.chart text { font: 12.5px Inter, "Segoe UI", system-ui, sans-serif; fill: var(--ink-2); }
+.chart text { font: 12.5px Inter, system-ui, sans-serif; fill: var(--ink-2); }
 .chart .name, .chart .value { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .chart .value { font-weight: 600; font-variant-numeric: tabular-nums; }
 .chart .tick, .chart .side { font-size: 11.5px; }
@@ -294,7 +294,7 @@ def _items(texts: Iterable[str]) -> str:
 PAGE_STYLE = """
 :root { color-scheme: light; %(light)s }
 @media (prefers-color-scheme: dark) { :root { color-scheme: dark; %(dark)s } }
-body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 Inter, "Segoe UI", system-ui, sans-serif; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.55 Inter, system-ui, sans-serif; }
 main { max-width: 56rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
 h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .25rem; }
 h2 { font-size: 1.2rem; margin: 2.75rem 0 .75rem; }

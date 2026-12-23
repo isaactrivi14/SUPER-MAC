@@ -52,6 +52,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── design/
 │   ├── marca/                ✅ El Eclipse: símbolo, nombre e icono en 3D
 │   ├── uriel/                ✅ La experiencia de Uriel en un prototipo que se abre en el navegador, con su guía
+│   ├── escritorio/           ✅ El escritorio de la Fase 2 en otro prototipo, con su especificación
 │   └── aurea/
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
 │       ├── contrast.json     ✅ Pares de contraste que se comprueban
