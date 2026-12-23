@@ -2,6 +2,8 @@
 """Runs the programs that measure: with a time limit, and telling the watchdog that things go on."""
 from __future__ import annotations
 
+import contextlib
+import os
 import subprocess
 import sys
 import threading
@@ -92,13 +94,23 @@ def values(output: str) -> Dict[str, float]:
 
 
 class Pulse:
-    """Leaves a mark in a file while there is progress; the watchdog of LUCIUS restarts without it."""
+    """Tells the watchdog of LUCIUS that there is progress: it restarts the computer without news."""
 
-    def __init__(self, path: Optional[Path]) -> None:
-        self.path = path
-        self.last = 0.0
+    def __init__(self, pipe: Optional[Path]) -> None:
+        self.pipe = pipe
+        self.last = -60.0
 
     def beat(self, _line: str = "") -> None:
-        if self.path and time.monotonic() - self.last > 5:
+        if self.pipe and time.monotonic() - self.last > 20:
             self.last = time.monotonic()
-            self.path.write_text(str(time.time()), encoding="ascii")
+            write_pipe(self.pipe, "latido")
+
+
+def write_pipe(pipe: Path, word: str) -> None:
+    """One line for whoever reads the pipe. If nobody does, it is not waited for."""
+    with contextlib.suppress(OSError):
+        handle = os.open(pipe, os.O_WRONLY | getattr(os, "O_NONBLOCK", 0))
+        try:
+            os.write(handle, f"{word}\n".encode("ascii"))
+        finally:
+            os.close(handle)

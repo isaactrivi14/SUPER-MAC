@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, NamedTuple, Optional, Tuple
 
 from . import programs
+from .catalogue import ORDER
 from .programs import Failed, Pulse, Unavailable
 from .store import Run
 
@@ -31,6 +32,7 @@ class Machine:
     programs_folder = ""  # inside programas/listo/
     suffix = ""
     fio_engine: Tuple[str, ...] = ()
+    order: Tuple[int, ...] = ORDER  # of the tests
 
     def clock_ns(self) -> int:
         """The clock of now_ns() in our programs."""

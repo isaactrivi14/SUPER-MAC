@@ -11,8 +11,10 @@
 # Runs on Ubuntu 24.04 with: clang lld nasm make pkgconf glslang-tools g++-mingw-w64-x86-64-posix
 # libvulkan-dev libwayland-dev libwayland-bin wayland-protocols zlib1g-dev python3-pil
 # fonts-jetbrains-mono.
-# Usage: construir.sh OUTPUT [PART...]     PART: medir ver 7zip fio ffmpeg; without any, all
-#   OUTPUT/linux/ and OUTPUT/windows/ get the programs, and OUTPUT/programas.json how they were made.
+# Usage: construir.sh OUTPUT [PART...]     PART: medir ver 7zip fio ffmpeg clip; without any, all
+#   OUTPUT/linux/ and OUTPUT/windows/ get the programs, OUTPUT/licencias/ their licences,
+#   OUTPUT/programas.json how they were made, and OUTPUT/clip-4k.mp4 is what test 9 reads: ten
+#   seconds that FFmpeg draws, made only once.
 # Optional environment: WORK_DIR, where the sources and the objects stay (by default, OUTPUT/obra).
 set -euo pipefail
 
@@ -21,7 +23,7 @@ mkdir -p "${1:?usage: construir.sh OUTPUT [PART...]}"
 out="$(cd "$1" && pwd)"
 shift
 parts=("$@")
-(( ${#parts[@]} )) || parts=(medir ver 7zip fio ffmpeg)
+(( ${#parts[@]} )) || parts=(medir ver 7zip fio ffmpeg clip)
 work="${WORK_DIR:-$out/obra}"
 mkdir -p "$out/linux" "$out/windows" "$work/sources"
 jobs="$(nproc)"
@@ -44,6 +46,9 @@ source_of() {
         tar --extract --file "$file" --directory "$work/$name-$system" \
             --strip-components="$([[ $name == 7zip ]] && echo 0 || echo 1)"
     done
+    mkdir -p "$out/licencias"
+    find "$work/$name-linux" -maxdepth 2 \( -name 'COPYING*' -o -path '*/DOC/License.txt' -o -path '*/DOC/copying.txt' \) \
+        -exec sh -c 'install -m 0644 "$2" "$1/$3-$(basename "$2" .txt).txt"' sh "$out/licencias" {} "$name" \;
 }
 
 # both FUNCTION: runs it for the two systems at the same time, and says where the log is if it fails.
@@ -184,6 +189,11 @@ build_ffmpeg() {
     fi
 }
 
+make_clip() {
+    "$out/linux/ffmpeg" -hide_banner -loglevel error -y -f lavfi -i testsrc2=size=3840x2160:rate=30 -frames:v 300 \
+        -pix_fmt yuv420p -c:v libx264 -preset medium -crf 23 "$out/clip-4k.mp4"
+}
+
 for part in "${parts[@]}"; do
     start=$SECONDS
     case "$part" in
@@ -191,6 +201,7 @@ for part in "${parts[@]}"; do
         ver) generate_ver; both build_ver ;;
         7zip | fio) source_of "$part"; both "build_$part" ;;
         ffmpeg) source_of x264; both build_x264; source_of ffmpeg; both build_ffmpeg ;;
+        clip) make_clip ;;
         *) echo "ERROR: there is no part called $part" >&2; exit 2 ;;
     esac
     echo "$part: $(( SECONDS - start )) s"

@@ -34,8 +34,8 @@ def this_machine() -> Machine:
 def pulse() -> Pulse:
     if sys.platform == "win32":
         return Pulse(None)
-    from comun.linux import pulse_file
-    return Pulse(pulse_file())
+    from comun.linux import watchdog
+    return Pulse(watchdog())
 
 
 def numbers(text: str) -> list:

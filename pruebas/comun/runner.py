@@ -17,7 +17,7 @@ STARTING = (2, 3)  # they have their own moment, right after the start of the sy
 def run_all(bench: Bench, numbers: Iterable[int] = ORDER, after_start: Callable[[], None] = lambda: None) -> None:
     """Goes through the tests that are left. Each one ends with results or with the reason why not."""
     run, profile = bench.run, bench.profile
-    chosen = [number for number in ORDER if number in set(numbers)]
+    chosen = [number for number in bench.machine.order if number in set(numbers)]
     hung = run.interrupted()
     if hung is not None:
         # The computer started again in the middle of a test: that one is not tried again.

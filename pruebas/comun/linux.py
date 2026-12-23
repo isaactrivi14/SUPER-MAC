@@ -10,12 +10,14 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from typing import Any, Dict, Iterator, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 from .measure import Bench, Machine, Reading
+from .programs import write_pipe
 
 FPDT = Path("/sys/firmware/acpi/fpdt/boot")
 MOVER = Path(__file__).resolve().parents[1] / "so" / "mover-ventana.js"
+WATCHDOG = Path("/run/lucius-pruebas/aviso")  # the pipe of so/vigilante.sh
 
 
 def read(path: str) -> str:
@@ -147,7 +149,38 @@ def boot_disk() -> str:
     return output("lsblk", "--nodeps", "--noheadings", "--output", "MODEL,SIZE,TRAN", f"/dev/{parent[0]}") if parent else ""
 
 
-def pulse_file() -> Optional[Path]:
-    """The file that the watchdog of the test mode looks at, if this is it."""
-    path = Path("/run/lucius-pruebas/latido")
-    return path if path.parent.is_dir() and os.access(path.parent, os.W_OK) else None
+def watchdog() -> Optional[Path]:
+    """The pipe where the watchdog of the test mode waits for news, if this is it."""
+    return WATCHDOG if WATCHDOG.is_fifo() else None
+
+
+# ----------------------------------------------------------- the test mode of the USB
+def tell(order: str) -> None:
+    """Asks the watchdog to restart, in the order of the computer or in Windows."""
+    write_pipe(WATCHDOG, order)
+
+
+def notify(title: str, text: str) -> None:
+    output("busctl", "--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+           "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "LUCIUS", "0", "", title, text, "0", "0", "10000")
+
+
+def other_disks(ours: str) -> Dict[str, bool]:
+    """The disks of the computer that are not our USB, and whether the kernel lets write on them."""
+    listed = json.loads(output("lsblk", "--json", "--nodeps", "--output", "NAME,TYPE,RO,PTUUID") or '{"blockdevices": []}')
+    return {disk["name"]: not disk["ro"] for disk in listed["blockdevices"]
+            if disk["type"] == "disk" and not disk["name"].startswith("zram") and (disk["ptuuid"] or "").lower() != ours.lower()}
+
+
+def problems(ours: str) -> List[str]:
+    """Why the tests cannot run in this computer: a disk that is not ours has to be out of reach."""
+    if not ours:
+        return ["no sé cuál es el USB de las pruebas"]
+    return [f"el disco {name} del equipo se puede escribir" for name, writable in other_disks(ours).items() if writable]
+
+
+def start_facts() -> Dict[str, Any]:
+    image = json.loads(read("/usr/share/lucius/image-info.json") or "{}")
+    return {"version": image.get("version", ""), "nucleo": platform.release(), "segundos_encendido": round(time.monotonic(), 1),
+            "tarjetas": sorted(path.name for path in Path("/sys/class/drm").glob("card[0-9]")),
+            "servicios_fallidos": output("systemctl", "list-units", "--failed", "--plain", "--no-legend").splitlines()}
