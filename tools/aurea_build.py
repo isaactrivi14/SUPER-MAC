@@ -473,6 +473,39 @@ def mask_frame(sheet: Sheet, prefix: str, radius: float, corner: int | None = No
     Frame(sheet, f"mask-{prefix}", radius, corner).fill((0.0, 0.0, 0.0)).done()
 
 
+def dock_mask(sheet: Sheet, prefix: str, radius: float) -> None:
+    """The mask of Nimbo: its round ends are two pieces, as long as the dock is thick.
+
+    It has no corner pieces because KSvg, up to KDE Frameworks 6.33, does not find the ones of a
+    mask when the files have the date 0, as OSTree leaves them: with the first theme of each
+    session, KWin did not blur them (docs/diseno/TEMA.md). A dock of another thickness stretches
+    the ends, a couple of pixels at most.
+    """
+    r, long, thick = radius, math.ceil(radius), NIMBO_HEIGHT
+    level = prefix == "south-"
+
+    def end(first: bool):
+        """The first end is the left one, or the top one of a dock that stands up."""
+        def draw(ox: float, oy: float) -> str:
+            points = [(long, 0), (r, 0), (0, r), (0, thick - r), (r, thick), (long, thick)]
+            if not first:
+                points = [(long - x, y) for x, y in points]
+            (x0, y0), (x1, y1), (x2, y2), (x3, y3), (x4, y4), (x5, y5) = \
+                [(ox + x, oy + y) if level else (ox + y, oy + x) for x, y in points]
+            arc = f"A {num(r)} {num(r)} 0 0 {0 if first == level else 1}"
+            return path_el([f"M {num(x0)} {num(y0)}", f"L {num(x1)} {num(y1)}", f"{arc} {num(x2)} {num(y2)}",
+                            f"L {num(x3)} {num(y3)}", f"{arc} {num(x4)} {num(y4)}", f"L {num(x5)} {num(y5)}", "Z"],
+                           (0.0, 0.0, 0.0), 1.0)
+        return draw
+
+    size = (long, thick) if level else (thick, long)
+    middle = (MID, thick) if level else (thick, MID)
+    sheet.element(f"mask-{prefix}{'left' if level else 'top'}", *size, end(True))
+    sheet.element(f"mask-{prefix}center", *middle,
+                  lambda x, y: rect_el(x, y, x + middle[0], y + middle[1], (0.0, 0.0, 0.0), 1.0))
+    sheet.element(f"mask-{prefix}{'right' if level else 'bottom'}", *size, end(False))
+
+
 def stretch(sheet: Sheet) -> Sheet:
     sheet.element("hint-stretch-borders", 4, 4)
     return sheet
@@ -506,7 +539,7 @@ def panel_background(look: Look, version: str) -> str:
     mask_frame(sheet, "north-", 0, 4)
     for side in ("south-", "west-", "east-"):          # Nimbo
         glass_frame(sheet, side, material, dock)
-        mask_frame(sheet, side, dock)
+        dock_mask(sheet, side, dock)
     shadow_frame(sheet, look.shadow("sidebar"), dock, look.rgba("border.edge"))
     sheet.hints("", "margin", 4, 4, 4, 4)
     # An applet of Nimbo that is not the task manager, such as the bin, has these margins: its
@@ -1125,6 +1158,11 @@ UNION_CSS = """/* $spdx: $license */
     --aurea-face-hover: mix(var(--button-active-background-color), var(--button-active-text-color), 0.045);
     --aurea-face-press: mix(var(--button-active-background-color), var(--button-active-text-color), 0.12);
     --aurea-lift: 0px 1px 2px 0px rgba(0, 0, 0, 0.1);
+
+    /* What is written on glass is a part of the main colour: a grey would fade into the window
+       that is behind it. */
+    --aurea-soft: modify-color(var(--window-text-color) set-alpha 0.8);
+    --aurea-faded: modify-color(var(--window-text-color) set-alpha 0.45);
 }
 
 /* ---- buttons ---- */
@@ -1681,11 +1719,27 @@ menuitem {
             color: modify-color(var(--highlight-text-color) set-alpha 0.8);
         }
     }
+
+    &:disabled {
+        color: var(--aurea-faded);
+    }
+
+    shortcuttext {
+        color: var(--aurea-soft);
+
+        &:disabled {
+            color: var(--aurea-faded);
+        }
+    }
 }
 
 menuseparator {
     background-color: var(--aurea-edge);
     inset: 5px 9px 5px 9px;
+
+    &.with-title {
+        color: var(--aurea-soft);
+    }
 }
 
 menubaritem {

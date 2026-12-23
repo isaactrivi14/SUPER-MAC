@@ -190,6 +190,23 @@ class BuildTest(unittest.TestCase):
                 self.assertEqual(self.tint(widgets, "blurred-mask-"), 1)
                 self.assertEqual(self.hint(widgets, "blurred-hint-left-margin", "width"), self.hint(widgets, "hint-left-margin", "width"))
 
+    def test_the_dock_is_blurred_up_to_its_corners(self) -> None:
+        """KSvg forgets the corner pieces of a mask when the files have the date 0, as in OSTree."""
+        thick, radius = ab.NIMBO_HEIGHT, round(ab.Look.of("noche").radius("dock"))
+        for style in ab.STYLES.values():
+            for version in ("", "translucent/", "solid/"):
+                path = f"desktoptheme/{style}/{version}widgets/panel-background.svg"
+                pieces = groups(self.svgs[path])
+                for side, ends, size in (("south", ("left", "right"), (radius, thick)), ("west", ("top", "bottom"), (thick, radius)),
+                                         ("east", ("top", "bottom"), (thick, radius))):
+                    mask = {name.rpartition("-")[2] for name in pieces if name.startswith(f"mask-{side}-")}
+                    self.assertEqual(mask, {*ends, "center"}, path)
+                    for end in ends:
+                        box = list(pieces[f"mask-{side}-{end}"])[0]
+                        self.assertEqual((float(box.get("width")), float(box.get("height"))), size, f"{path} {side} {end}")
+                        # The end has the two corners of the frame, and nothing else is round.
+                        self.assertEqual(list(pieces[f"mask-{side}-{end}"])[1].get("d").count("A"), 2)
+
     def test_the_bars_stay_of_glass_over_a_window(self) -> None:
         """Plasma's own panels turn solid when a window touches them."""
         for theme in ab.GLOBAL.values():
