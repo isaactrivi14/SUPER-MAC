@@ -6,12 +6,14 @@
 
 | Dónde | Qué es |
 |---|---|
+| `EMPEZAR.cmd` | Lo único que abre la persona, en Windows. Con `-SoloSO` repite solo LUCIUS, y con `-Quitar` deja Windows como estaba |
 | `correr.py` | Pasa las pruebas en el sistema donde se abre, y sigue donde estaba si se cortó |
 | `comparar.py` | Junta los resultados de los dos y escribe el informe |
 | `config.json` | Repeticiones, tamaños y tiempos límite, para la corrida completa y para el ensayo |
 | `comun/` | Lo que comparten los dos sistemas: las pruebas, las cuentas, los resultados y el informe |
 | `so/`, `windows/` | Lo que cada sistema hace a su manera |
 | `programas/` | `medir` y `ver`, nuestros, y cómo se compilan con 7-Zip, fio y FFmpeg para los dos |
+| `usb/` | Cómo se monta lo que va en el USB |
 | `tests/` | Los tests: `python3 -m unittest discover -s pruebas/tests` |
 | `resultados/` | Una carpeta por corrida. No se sube al repositorio, porque describe el equipo |
 
@@ -26,6 +28,18 @@ Compila los cinco para Linux y para Windows desde el mismo código, con el mismo
 - **`medir`** mide el procesador, la memoria, el núcleo, los archivos pequeños, el reposo y el retraso de una tarea con todo ocupado.
 - **`ver`** abre una ventana con Vulkan: la escena 3D, la ventana que se mueve, el texto que se desplaza y la «app» que se abre en el arranque y en la multitarea.
 - **7-Zip** (LGPL; sin la parte de RAR, que no es libre), **fio** (GPL), **FFmpeg** y **x264** (GPL) salen del código que publica Ubuntu, comprobado con su SHA-256 en [fuentes.txt](programas/fuentes.txt).
+
+## El recorrido
+
+`EMPEZAR.cmd` elige LUCIUS solo para el próximo arranque, y cada sistema hace su parte y sigue donde estaba tras un reinicio. En qué va queda en `resultados/recorrido.json`; las reglas están en `comun/journey.py`, `windows/empezar.py` y `so/empezar.py`.
+
+En Windows todo corre como usuario normal. Lo que necesita a un administrador (leer el tiempo de arranque, elegir el próximo arranque y pausar BitLocker) está en `windows/privilegios.ps1`: `windows/instalar.ps1` lo copia en «Archivos de programa», donde solo escribe un administrador, con una tarea para cada acción y ningún argumento. Al terminar se borra solo.
+
+`tests/test_recorrido.py` pasa todo eso en un portátil inventado: la primera vez, un firmware que no muestra el USB, otro que lo prefiere, LUCIUS que no arranca o se cuelga, y la persona que dice que no.
+
+## Los ensayos
+
+Un commit con `[ensayo windows]` en su mensaje lanza `.github/workflows/pruebas.yml`: compila los programas (la primera vez; después los guarda), monta la carpeta del USB y pasa el recorrido entero, sin reiniciar, en un Windows de GitHub con un disco virtual que hace de USB. Cada minuto cuenta doble en Actions. Lo que mide ahí no dice nada de ningún equipo.
 
 ## Cómo se hace el informe
 
