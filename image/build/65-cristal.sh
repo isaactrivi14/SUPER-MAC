@@ -24,8 +24,11 @@ install -d -m 0755 "$root/usr/lib64/lucius"
 mv "$root/$styles/UnionWidgetsStyle.so" "$root/usr/lib64/lucius/"
 install -m 0755 -t "$root/$styles" "$cristal/$styles/LuciusCristalStyle.so"
 
-# What a program of the image gets when it asks for the style of the theme.
-found="$(QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Union "$cristal/usr/libexec/cristal-check")"
+# What a program of the image gets when it asks for the style of the theme. It gets a home of its
+# own: Union keeps a cache there and stops without one, and root has none until the system starts.
+home="$(mktemp -d)"
+found="$(HOME="$home" QT_QPA_PLATFORM=offscreen QT_STYLE_OVERRIDE=Union "$cristal/usr/libexec/cristal-check")"
+rm -rf "$home"
 if [[ "$found" != "$expected" ]]; then
     echo "ERROR: the applications get the style '$found', not '$expected'" >&2
     exit 1

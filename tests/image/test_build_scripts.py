@@ -177,7 +177,9 @@ class BuildScriptsTest(unittest.TestCase):
         (self.bar / "usr/bin/uriel-bar").chmod(0o755)
         self.cristal = base / "cristal"
         for relative, text in ((f"{STYLES}/LuciusCristalStyle.so", "the glass"),
-                               ("usr/libexec/cristal-check", "#!/bin/sh\necho \"$QT_STYLE_OVERRIDE: CristalStyle over UnionStyle\" | cut -c8-\n")):
+                               ("usr/libexec/cristal-check",
+                                "#!/bin/sh\nmkdir -p \"$HOME/.cache/union\" || exit 134\n"
+                                "echo \"$QT_STYLE_OVERRIDE: CristalStyle over UnionStyle\" | cut -c8-\n")):
             (self.cristal / relative).parent.mkdir(parents=True, exist_ok=True)
             (self.cristal / relative).write_text(text, encoding="utf-8")
         (self.cristal / "usr/libexec/cristal-check").chmod(0o755)
@@ -651,6 +653,13 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertIn("Style of the applications: CristalStyle over UnionStyle", result.stdout)
         self.assertEqual([path.name for path in (self.root / STYLES).iterdir()], ["LuciusCristalStyle.so"])
         self.assertEqual((self.root / "usr/lib64/lucius/UnionWidgetsStyle.so").read_text(encoding="utf-8"), "of KDE")
+
+    def test_the_glass_is_checked_without_the_home_of_root(self) -> None:
+        """While the image is built, /root leads to a folder of /var that is not there yet."""
+        home = self.root / "root"
+        home.symlink_to(self.root / "var" / "roothome")
+        result = self.run_script("65-cristal.sh", HOME=str(home))
+        self.assertIn("Style of the applications: CristalStyle over UnionStyle", result.stdout)
 
     def test_the_glass_needs_the_style_of_kde(self) -> None:
         (self.root / STYLES / "UnionWidgetsStyle.so").unlink()
