@@ -9,7 +9,7 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). Faltan los cursores, los sonidos y dos Cielos |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) esperan a que los escuches. Faltan los cursores y dos Cielos |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
 | D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
@@ -124,6 +124,24 @@ La entrega [#2](https://github.com/isaactrivi14/super-mac/issues/2): cómo se ve
   1. **Tu constelación**, un dibujo que solo Custodio conoce y que enseña en sus preguntas, para que una página web no pueda imitarlas. Recomiendo que sí.
   2. **La luz, arriba y en el centro**, en lugar de a la derecha de Cénit. Recomiendo el centro: se ve sin buscarla.
 - **Siguiente paso:** lo que queda de D3 (cursores Pluma, sonidos y dos Cielos) y D5, con nivel **high**.
+
+## D3 · Los sonidos — 23-12-2026
+
+Los cuatro sonidos de E9, dibujados con sumas de ondas en Python, sin muestras de nadie: una celesta, un arpa, un coro con la boca casi cerrada y aire. Los hace [`tools/aurea_sounds.py`](../../tools/aurea_sounds.py). **Todavía no están en la imagen: esperan a que los escuches.**
+
+| Sonido | Cuándo | Cómo es | Dura | Pico |
+|---|---|---|---:|---:|
+| «Acorde de Luz» | Al entrar en el escritorio | Un coro grave se abre y cinco campanas suben por encima, como la luz de la pantalla de arranque | 1,91 s | −7 dB |
+| Aviso | Llega una notificación | Dos campanas que suben una cuarta: piden que mires y no insisten | 0,92 s | −12 dB |
+| Error | Algo ha fallado | Dos cuerdas apagadas que bajan medio tono: graves y cortas | 0,66 s | −10 dB |
+| Papelera | Se vacía | Un soplo que cae y tres cuerdas que se sueltan | 0,81 s | −14 dB |
+
+- **Una regla para los cuatro:** suben cuando algo llega, bajan cuando algo se va y se quedan graves cuando algo falla. Todos salen de las mismas notas, así que suenan a la misma casa.
+- **El resto de los sonidos** los hereda de los de KDE, hasta que apruebes estos y haya más.
+- **Cómo escucharlos:** `python3 tools/aurea_sounds.py CARPETA` deja un tema de sonidos de freedesktop en `CARPETA/lucius`.
+- **Evidencia:** 5 tests (duración, volumen, sin chasquidos al empezar ni al acabar, los dos lados igual de fuertes, y que la misma partitura dé siempre el mismo archivo), con Python 3.9 y 3.13.
+- **Limitación:** no los he oído. Los he comprobado con medidas y con su espectro, y si suenan bonitos lo decides tú.
+- **Siguiente paso:** con tu visto bueno, meterlos en la imagen y comprobar en la VM que Plasma los usa. Mientras, los cursores Pluma, con nivel **high**.
 
 ## Cómo retomar
 

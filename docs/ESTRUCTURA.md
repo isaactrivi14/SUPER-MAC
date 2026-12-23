@@ -84,7 +84,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── puente/                   Compatibilidad con Windows (Fase 5)
 ├── ia/                       ✅ Laboratorio de IA en Kaggle: evaluación y afinado de los modelos locales de Uriel (ADR-006)
 ├── pruebas/                  ✅ Pruebas de rendimiento de LUCIUS contra Windows en el mismo portátil, desde un USB
-├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos y pantalla de arranque, con sus tests
+├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos, sonidos y pantalla de arranque, con sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
     ├── vm/                   ✅ Arranque automático en QEMU sobre un disco recién instalado, con informe, las comprobaciones de Uriel, el primer arranque con una cuenta nueva y un recorrido con capturas desde que se enciende hasta que se apaga

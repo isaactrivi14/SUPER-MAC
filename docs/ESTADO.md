@@ -154,7 +154,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Qué | Resultado del 23-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
-| Tests de los tokens, el logotipo, el kit, el tema, los iconos, la pantalla de arranque y el prototipo de Uriel | 115 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 115 tests» y «OK» |
+| Tests de los tokens, el logotipo, el kit, el tema, los iconos, los sonidos, la pantalla de arranque y el prototipo de Uriel | 120 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 120 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests de las pruebas de rendimiento | 80 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 80 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
@@ -178,7 +178,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Diseño | 1. Cristal, oro y contraste | La dirección de Áurea v1 (Cristal, Velo y Sólido, y el 3D), con el Oro aureola como quinto acento y toque de marca, un Cielo de noche más frío y velos para cumplir siempre 4,5:1 |
 | Diseño | 2. Radios | Los de v1: 20 px las ventanas, 26 px los widgets y 28 px Nimbo, con radio interior = radio exterior − margen. Si Aurorae no los dibuja limpios en M2, la ventana baja a 12 px |
 | Diseño | 3. Logotipo | Hecho: el [Eclipse](../design/marca/README.md), que elegiste el 22-12-2026. Lo dibuja un script, sin tipografías ajenas ni IA |
-| Diseño | 4. Sonidos | Sintetizados con la biblioteca estándar de Python, para que los escuches y decidas |
+| Diseño | 4. Sonidos | Sintetizados con la biblioteca estándar de Python. [Hechos](diseno/PROGRESO.md#d3--los-sonidos--23-12-2026); no entran en la imagen hasta que los escuches |
 | Diseño | 5. Licencias y tokens | Hecho en #4 |
 | Laboratorio | 1. El token de Kaggle | Como dice ADR-006: solo en tu PC o en la web de Kaggle. Nunca en el entorno de un agente |
 | Laboratorio | 2. Gemma 4 12B | Ahora no: no cabe en el PC de pruebas |
@@ -193,7 +193,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Tú, y después Claude Code | Pruebas de rendimiento: todo está ensayado. Falta la corrida en tu portátil ([la lista](../pruebas/PREPARACION.md)); con los resultados, escribo la interpretación y tú decides qué se optimiza | medium |
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
-| Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |
+| Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, dos Cielos y, con tu visto bueno, poner los sonidos en la imagen | high |
 | Claude Code, por Gemini | Después, D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |

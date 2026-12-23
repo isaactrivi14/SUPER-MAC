@@ -31,6 +31,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - El formato de los cambios de la pantalla: qué líneas son nuevas, cuáles son distintas y qué números ya no están. Es la primera pieza de la copia viva (A2.4), y la suite del laboratorio ya lo usa.
 - La barra de Uriel (`shell/uriel/`): una cápsula de cristal con un aura que responde a cuatro estados (escondida, en espera, escuchando y pensando), que se abre con Super + U y se maneja por D-Bus. Es la interfaz: contestar llega en A5.2, y la voz, en A8.
 - La experiencia de Uriel en un prototipo que se prueba en el navegador: once momentos, desde que contesta hasta que pide permiso, y qué dibuja Uriel y qué dibuja Custodio (`design/uriel/`, `tools/aurea_uriel.py`). Es el diseño de las fases A3 y A5, no el programa.
+- Los sonidos de LUCIUS, hechos por código y sin muestras: el «Acorde de Luz», el aviso, el error y la papelera (`tools/aurea_sounds.py`). No están en la imagen hasta que el responsable los escuche.
 - Marca: el símbolo Eclipse y el nombre, dibujados por código, y el icono en 3D (`design/marca/`, `tools/lucius_logo.py`).
 - Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 191 pares de contraste en cada una.
 - Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
