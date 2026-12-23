@@ -145,6 +145,18 @@ class BuildTest(unittest.TestCase):
                     ratio = contrast(colours[name], colours["BackgroundNormal"])
                     self.assertGreaterEqual(ratio, least, f"{theme} {group} {name}: {ratio:.2f}")
 
+    def test_the_menus_under_the_pointer_can_be_read(self) -> None:
+        """Plasma writes them with the text of a selection, whatever their background is."""
+        for style in ab.STYLES.values():
+            colours = read_config(self.files[f"desktoptheme/{style}/colors"])["Colors:Selection"]
+            pieces = groups(self.svgs[f"desktoptheme/{style}/widgets/menubaritem.svg"])
+            for prefix in ("hover-", "pressed-"):
+                shape = list(pieces[prefix + "center"])[1]
+                self.assertEqual(shape.get("fill-opacity", "1"), "1", f"{style} {prefix}")
+                fill = ",".join(str(int(shape.get("fill")[i:i + 2], 16)) for i in (1, 3, 5))
+                ratio = contrast(colours["ForegroundNormal"], fill)
+                self.assertGreaterEqual(ratio, 4.5, f"{style} {prefix}: {ratio:.2f}")
+
     def test_a_tool_button_that_is_on_is_readable(self) -> None:
         """Its icon and text are the link colour, over a tint of the accent on the bar."""
         for theme in ab.THEMES:

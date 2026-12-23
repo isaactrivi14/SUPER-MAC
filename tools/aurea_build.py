@@ -291,13 +291,14 @@ class Frame:
 
     CORNERS = ("topleft", "topright", "bottomleft", "bottomright")
 
-    def fill(self, fill, alpha: float = 1.0, inset: float = 0.0) -> "Frame":
-        """The whole shape, `inset` pixels inside the frame."""
-        d, r, c = inset, max(self.r - inset, 0.0), self.c
+    def fill(self, fill, alpha: float = 1.0, inset: float | tuple = 0.0) -> "Frame":
+        """The whole shape, `inset` pixels inside the frame, or (horizontal, vertical) ones."""
+        dx, dy = inset if isinstance(inset, tuple) else (inset, inset)
+        r, c = max(self.r - max(dx, dy), 0.0), self.c
         for name in self.CORNERS:
-            arc = [("L", d, d + r), ("A", r, 1, d + r, d)] if r else [("L", d, d)]
-            self.corner(name, [("M", d, c), *arc, ("L", c, d), ("L", c, c), ("Z",)], fill, alpha)
-        self.rect(d, d, self.w - d, self.h - d, fill, alpha, ("top", "left", "center", "right", "bottom"))
+            arc = [("L", dx, dy + r), ("A", r, 1, dx + r, dy)] if r else [("L", dx, dy)]
+            self.corner(name, [("M", dx, c), *arc, ("L", c, dy), ("L", c, c), ("Z",)], fill, alpha)
+        self.rect(dx, dy, self.w - dx, self.h - dy, fill, alpha, ("top", "left", "center", "right", "bottom"))
         return self
 
     def ring(self, width: float, fill, alpha: float = 1.0, inset: float = 0.0) -> "Frame":
@@ -680,15 +681,17 @@ def line(look: Look) -> str:
 
 
 def menubaritem(look: Look) -> str:
-    """The titles of the application menu in Cénit."""
+    """The titles of the application menu in Cénit. They are as tall as the bar, and their pill
+    24 px. Plasma writes the ones under the pointer, or open, with the colour of a selection: they
+    need its background."""
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: menu bar"))
-    radius = look.radius("control") - 1
+    inset = (1, 3)
+    radius = look.radius("control") - 1 + max(inset)
     Frame(sheet, "normal-", radius).done()
-    Frame(sheet, "hover-", radius).fill(*look.rgba("surface.hover")).done()
-    thumb = look.rgba("control.thumb")
-    Frame(sheet, "pressed-", radius).fill(*thumb).ring(0.5, *look.rgba("border.edge")).done()
+    Frame(sheet, "hover-", radius).fill(look.rgb("accent.fill"), inset=inset).done()
+    Frame(sheet, "pressed-", radius).fill(look.rgb("accent.fill-pressed"), inset=inset).done()
     for prefix in ("normal-", "hover-", "pressed-"):
-        sheet.hints(prefix, "margin", 2, 9, 2, 9)
+        sheet.hints(prefix, "margin", 2, 10, 2, 10)
     return sheet.text()
 
 

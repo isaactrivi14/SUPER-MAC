@@ -68,6 +68,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Uriel creía que el teclado en pantalla de KDE era la ventana en uso. Ahora no cuenta las ventanas de la maquinaria del escritorio, ni las vacías.
 - `grub-boot-success.service` fallaba en cada sesión, dos minutos después de entrar. Se apaga, porque aquí nadie lee lo que apunta.
 - La cuenta que creaba el asistente del primer arranque con el «Tema oscuro» se quedaba con el tema de Fedora.
+- Los menús de Cénit se quedaban en blanco sobre blanco al pasar el cursor, en Día. Ahora llevan el azul de acento detrás.
 - Cénit decía «Escritorio» si una ventana ya estaba abierta cuando nacía la barra. Ahora dice su nombre.
 
 ### Fase 0 · Génesis — 21-12-2026
