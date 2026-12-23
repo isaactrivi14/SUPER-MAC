@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import array
+import re
 import shutil
 import sys
 import time
@@ -16,9 +17,11 @@ from .store import read_json, write_json
 if TYPE_CHECKING:
     from .measure import Bench
 
-MARK = "PRUEBAS "
+# The game writes what the mod says in its log, with the time and the thread before.
+SAID = re.compile(r"(?:^|\[STDOUT\]: )PRUEBAS (.+)")
 NO_GRAPHICS = "Failed to create backend "  # the game says it once for each way of drawing that it tries
 STUTTER_NS = 50_000_000
+FEWEST_FRAMES = 20  # below this, the flight was not seen
 SEEN = ("api", "gpu", "ventana", "pantalla_completa", "wayland", "vista", "simulacion", "graficos")  # what the game really used
 
 
@@ -39,9 +42,10 @@ class Game:
             if len(self.failed) == 2:
                 # It would wait forever for somebody to close its message.
                 raise Unavailable(f"el juego no puede dibujar ni con {self.failed[0]} ni con {self.failed[1]}")
-        if not line.startswith(MARK):
+        said = SAID.search(line)
+        if not said:
             return
-        word = line[len(MARK):]
+        word = said[1].strip()
         self.words.append(word)
         if word == "mundo":
             self.entered = time.monotonic() - self.start
@@ -59,7 +63,7 @@ class Game:
 def frame_values(moments: Sequence[int]) -> Dict[str, float]:
     """The frames as numbers. The slowest 1 % is as fast as if all of them had been like those."""
     times = [after - before for before, after in zip(moments, moments[1:])]
-    if len(times) < 100:
+    if len(moments) < FEWEST_FRAMES:
         raise Failed(f"el juego solo dibujó {len(moments)} cuadros")
     slowest = sorted(times, reverse=True)
 

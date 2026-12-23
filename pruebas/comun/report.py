@@ -167,6 +167,8 @@ CONDITIONS: Tuple[Tuple[str, str, bool], ...] = (  # key, label, and whether it 
     ("procesador", "Procesador", True), ("hilos", "Hilos del procesador", True), ("frecuencia_media", "Frecuencia con carga (MHz)", False),
     ("frecuencia_minima", "Frecuencia más baja con carga (MHz)", False), ("memoria_mb", "Memoria (MiB)", False),
     ("gpu", "Gráfica usada", False), ("gpu_controlador", "Controlador de la gráfica", False), ("vulkan", "Vulkan", False),
+    ("minecraft_api", "Minecraft dibujó con", True), ("minecraft_gpu", "Minecraft usó la gráfica", False),
+    ("minecraft_ventana", "Tamaño de la ventana de Minecraft", True), ("minecraft_vista", "Distancia de visión en Minecraft", True),
     ("pantalla", "Resolución", True), ("refresco", "Refresco (Hz)", True), ("cargador", "Con el cargador", True),
     ("perfil_de_energia", "Plan de energía", False), ("gobernador", "Gobernador de la frecuencia", False),
     ("disco_de_arranque", "Disco de arranque", False), ("sistema_de_archivos", "Sistema de archivos propio", False),

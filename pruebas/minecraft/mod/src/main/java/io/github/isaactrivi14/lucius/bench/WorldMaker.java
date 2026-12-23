@@ -21,13 +21,13 @@ final class WorldMaker implements BenchMod.Script {
     private static final double STOP = 8;
     /** Seen from a stop: more than from the flight, that passes between one and the next. */
     private static final int WIDER = Route.VIEW_DISTANCE + 4;
-    private static final int STEPS_TO_SAVE = 100;
+    private static final int STEPS_TO_LEAVE = 100;
 
     private final Game game = new Game();
     private boolean asked;
     private boolean ruled;
     private double seconds;
-    private int saving;
+    private int leaving;
 
     @Override
     public void tick(Minecraft client) {
@@ -58,10 +58,10 @@ final class WorldMaker implements BenchMod.Script {
             return;
         }
         double lap = 2 * Math.PI * Route.RADIUS / 20;
-        if (saving > 0) {
-            if (--saving == 0) {
+        if (leaving > 0) {
+            if (--leaving == 0) {
                 BenchMod.say("fin");
-                client.stop();
+                client.stop(); // and it saves the world
             }
         } else if (Game.near(client, Route.circle(seconds)) && game.settled(client, 2)) {
             BenchMod.say("hecho " + Math.round(seconds) + " de " + Math.round(lap) + ": " + game.loaded() + " trozos");
@@ -73,8 +73,7 @@ final class WorldMaker implements BenchMod.Script {
                 client.options.renderDistance().set(Route.VIEW_DISTANCE);
                 client.options.save();
                 Game.jump(client, Route.circle(0));
-                Game.command(client, "save-all flush");
-                saving = STEPS_TO_SAVE;
+                leaving = STEPS_TO_LEAVE;
             }
             game.startWaiting();
         }
