@@ -16,7 +16,7 @@ Ningún disco del portátil se puede escribir desde LUCIUS: al arrancar, el núc
 
 | # | Prueba | Nivel | Qué falta o qué hay que saber |
 |---|---|---|---|
-| 1 | Minecraft | completo | Java 25 va en el USB. El juego se descarga de Mojang en el portátil, porque no se puede repartir. En la máquina virtual, sin tarjeta gráfica, es nivel B |
+| 1 | Minecraft | completo | Java 25 va en el USB. El juego se descarga de Mojang en el portátil, porque no se puede repartir. En la máquina virtual, sin tarjeta gráfica, es nivel B: ahí lo dibuja el procesador, con OpenGL, porque el juego se salta el Vulkan por programa |
 | 2 | Arranque | completo | El tiempo de GRUB solo se conoce si el firmware lo apunta (tabla FPDT); si no, se dice |
 | 3 | Reposo | completo | |
 | 4 | Procesador y memoria | completo | |
@@ -33,6 +33,7 @@ Ningún disco del portátil se puede escribir desde LUCIUS: al arrancar, el núc
 
 - **Mismo programa en los dos.** Los propios, 7-Zip, fio, FFmpeg y x264 salen del mismo código, con el mismo Clang y las mismas opciones, en una sola orden (`programas/construir.sh`).
 - **Un solo corredor**, en Python, para los dos sistemas. Lo único distinto es cómo se arranca, cómo se cambia de sistema y cómo se restaura.
-- **La imagen de LUCIUS no se toca.** El modo de pruebas vive solo en el disco del USB: una cuenta que entra sola y tres servicios.
+- **La imagen de LUCIUS no se toca.** El modo de pruebas vive solo en el disco del USB: una cuenta que entra sola y un vigilante.
+- **Qué deja LUCIUS en el portátil: nada en sus discos.** Tampoco cambia el reloj del equipo, que Windows guarda en hora local, ni el orden de los arranques.
 - **Variación:** la distancia entre los cuartiles de las repeticiones, dividida entre la mediana. El mínimo y el máximo se dan siempre.
 - **Lo que no será igual:** Windows arranca de su disco interno y LUCIUS del USB. El portátil tiene 8 GB de memoria, y Minecraft pide 4 GB para Java en los dos.

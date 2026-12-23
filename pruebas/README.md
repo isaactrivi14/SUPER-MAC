@@ -1,11 +1,12 @@
 # Pruebas de rendimiento
 
-> LUCIUS frente a Windows en el mismo portátil: diez pruebas, los mismos programas en los dos sistemas y un informe que dice dónde gana cada uno. Por qué son así está en [plan.md](plan.md), y lo que pidió el responsable, en [PROMPT_PRUEBAS_RENDIMIENTO.md](../PROMPT_PRUEBAS_RENDIMIENTO.md).
+> LUCIUS frente a Windows en el mismo portátil: diez pruebas, los mismos programas en los dos sistemas y un informe que dice dónde gana cada uno. Para hacerlas hace falta esta [lista](PREPARACION.md). Por qué son así está en [plan.md](plan.md), y lo que pidió el responsable, en [PROMPT_PRUEBAS_RENDIMIENTO.md](../PROMPT_PRUEBAS_RENDIMIENTO.md).
 
 ## Qué hay en cada sitio
 
 | Dónde | Qué es |
 |---|---|
+| `PREPARACION.md` | Lo que hace falta de la persona, y los pasos |
 | `EMPEZAR.cmd` | Lo único que abre la persona, en Windows. Con `-SoloSO` repite solo LUCIUS, y con `-Quitar` deja Windows como estaba |
 | `correr.py` | Pasa las pruebas en el sistema donde se abre, y sigue donde estaba si se cortó |
 | `comparar.py` | Junta los resultados de los dos y escribe el informe |
@@ -13,8 +14,9 @@
 | `comun/` | Lo que comparten los dos sistemas: las pruebas, las cuentas, los resultados y el informe |
 | `so/`, `windows/` | Lo que cada sistema hace a su manera |
 | `programas/` | `medir` y `ver`, nuestros, y cómo se compilan con 7-Zip, fio y FFmpeg para los dos |
-| `usb/` | Cómo se monta lo que va en el USB |
-| `tests/` | Los tests: `python3 -m unittest discover -s pruebas/tests` |
+| `minecraft/` | El mod que mide, el mundo, y cómo se descarga el juego |
+| `usb/` | El disco para el USB: cómo se hace, se corta en partes y se graba desde Windows |
+| `tests/` | Los tests, `python3 -m unittest discover -s pruebas/tests`, y los ensayos de abajo |
 | `resultados/` | Una carpeta por corrida. No se sube al repositorio, porque describe el equipo |
 
 ## Los programas
@@ -29,6 +31,24 @@ Compila los cinco para Linux y para Windows desde el mismo código, con el mismo
 - **`ver`** abre una ventana con Vulkan: la escena 3D, la ventana que se mueve, el texto que se desplaza y la «app» que se abre en el arranque y en la multitarea.
 - **7-Zip** (LGPL; sin la parte de RAR, que no es libre), **fio** (GPL), **FFmpeg** y **x264** (GPL) salen del código que publica Ubuntu, comprobado con su SHA-256 en [fuentes.txt](programas/fuentes.txt).
 
+## Minecraft
+
+El mod (`minecraft/mod/`, con Fabric) vuela en círculo sobre un mundo hecho una vez con él mismo, después sobre terreno nuevo, y al final acelera los pasos del juego. Mueve la cámara según el tiempo y no según los cuadros, así que los dos sistemas hacen el mismo vuelo. Apunta el instante de cada cuadro en la memoria y solo escribe al terminar.
+
+**El juego no está en este repositorio ni en el USB**, porque es de Mojang y no se puede repartir: `minecraft/preparar.py` lo descarga de sus servidores en el portátil de quien lo ha comprado, con sus SHA-1.
+
+## El USB
+
+| Parte | Qué tiene | Quién la usa |
+|---|---|---|
+| 1 a 4 | LUCIUS, instalado como en cualquier equipo, con una capa que lo pone en modo de pruebas (`so/Containerfile`) | LUCIUS |
+| 5 · PRUEBAS, exFAT | Los programas, el corredor y los resultados | Los dos |
+| 6 · LUCIUS-NTFS | Nada: sitio para los archivos pequeños | Windows |
+
+`usb/hacer.sh` hace ese disco, `usb/partir.py` lo corta en partes de menos de 2 GB sin los huecos, y `usb/PREPARAR-USB.cmd` las graba desde Windows. Solo ofrece discos USB que no sean de Windows, enseña el nombre, el tamaño y el identificador, espera a que la persona escriba `BORRAR`, y comprueba lo descargado antes de borrar y lo escrito antes de terminar.
+
+El modo de pruebas vive solo en ese USB: una cuenta que entra sola, un vigilante que reinicia si algo se cuelga, y todos los demás discos en solo lectura desde que el núcleo los ve. LUCIUS lo comprueba antes de empezar, y si puede escribir en otro disco, no corre.
+
 ## El recorrido
 
 `EMPEZAR.cmd` elige LUCIUS solo para el próximo arranque, y cada sistema hace su parte y sigue donde estaba tras un reinicio. En qué va queda en `resultados/recorrido.json`; las reglas están en `comun/journey.py`, `windows/empezar.py` y `so/empezar.py`.
@@ -39,7 +59,15 @@ En Windows todo corre como usuario normal. Lo que necesita a un administrador (l
 
 ## Los ensayos
 
-Un commit con `[ensayo windows]` en su mensaje lanza `.github/workflows/pruebas.yml`: compila los programas (la primera vez; después los guarda), monta la carpeta del USB y pasa el recorrido entero, sin reiniciar, en un Windows de GitHub con un disco virtual que hace de USB. Cada minuto cuenta doble en Actions. Lo que mide ahí no dice nada de ningún equipo.
+Un commit que cambia algo de esta carpeta y lleva una de estas etiquetas en su mensaje lanza `.github/workflows/pruebas.yml`. Los programas, el mod y la imagen de LUCIUS se compilan la primera vez y se guardan. Lo que se mide ahí no dice nada de ningún equipo.
+
+| Etiqueta | Qué ensaya |
+|---|---|
+| `[ensayo windows]` | Un Windows de GitHub: graba un disco virtual con `PREPARAR-USB`, y pasa el recorrido entero sin reiniciar. Sus minutos cuentan doble |
+| `[ensayo lucius]` | El disco del USB en un portátil inventado (`tests/portatil.py`), con su firmware, su arranque seguro y un «Windows» en el disco de dentro: el primer arranque, las diez pruebas en corto, un cuelgue, un núcleo que se rompe y un firmware que prefiere el USB. El disco de dentro tiene que quedar igual, byte a byte |
+| `[ensayo minecraft]` | El vuelo entero en Linux, con el juego de verdad dibujado por el procesador |
+| `[ficha]` | Qué lleva la base de LUCIUS que influya en su velocidad |
+| `[entrega usb]` | No es un ensayo: hace el disco para una persona, sin el juego, lo arranca una vez y deja las partes en un borrador de versión, que solo ve quien puede escribir en el repositorio |
 
 ## Cómo se hace el informe
 

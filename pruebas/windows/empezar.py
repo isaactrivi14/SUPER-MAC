@@ -188,7 +188,7 @@ def run_windows(journey: Journey) -> None:
     own = system.letter_of(read_json(ROOT / "usb.json", {}).get("ntfs", ""))
     if own is None:
         raise Stop("No encuentro la partición LUCIUS-NTFS del USB.")
-    say("\nAhora le toca a Windows. Dura unas dos horas: no toques el equipo ni lo desconectes del cargador.")
+    say("\nAhora le toca a Windows. Dura de dos a tres horas: no toques el equipo ni lo desconectes del cargador.")
     done = subprocess.run([sys.executable, str(ROOT / "correr.py"), "--carpeta", str(journey.folder), "--propio", str(own / "pruebas"),
                            "--perfil", journey.profile], check=False)
     if done.returncode:
@@ -262,7 +262,7 @@ def start(journey: Journey, options: argparse.Namespace) -> None:
     get_game(options)
     if not options.si:
         say("\nGuarda tu trabajo y cierra tus programas: el equipo se reinicia solo. La primera vez, dos veces; en las dos entras tú en Windows.")
-        say("Durante unas cuatro horas no podrás usarlo. LUCIUS solo escribe en este USB.")
+        say("Durante cuatro a seis horas no podrás usarlo. LUCIUS solo escribe en este USB.")
         if ask("¿Empiezo? (s/n)") not in YES:
             raise Stop("De acuerdo: no he cambiado nada.")
     say("\nWindows pide permiso una vez, para poder elegir el próximo arranque.")

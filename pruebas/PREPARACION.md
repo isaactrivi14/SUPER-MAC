@@ -43,7 +43,7 @@ LUCIUS no escribe en ningún disco del portátil: al arrancar los deja en solo l
 2. Haz clic derecho en `LUCIUS-USB.zip` y elige «Extraer todo». En la carpeta que sale, abre `PREPARAR-USB.cmd`. Tarda entre cinco y veinte minutos, según el USB.
 3. Guarda tu trabajo y cierra tus programas. En la unidad PRUEBAS, abre `EMPEZAR.cmd`.
 4. El portátil reinicia, prueba LUCIUS un par de minutos y vuelve a Windows. **Entra con tu contraseña.** Si todo fue bien, reinicia otra vez y empieza lo largo.
-5. Déjalo unas dos horas con la tapa abierta, sin tocarlo y sin desconectar nada. Cuando vuelva Windows, **entra otra vez** y déjalo otras dos horas.
+5. Déjalo de dos a tres horas con la tapa abierta, sin tocarlo y sin desconectar nada. Cuando vuelva Windows, **entra otra vez** y déjalo otro tanto.
 6. Se abre el informe. Mándame por el chat el archivo `.zip` que está en `resultados`, y escribo la interpretación.
 
-Las dos horas por sistema son un cálculo mío: en un portátil no se ha hecho todavía.
+El tiempo es un cálculo mío, sumando lo que dura cada prueba: en un portátil no se ha hecho todavía.
