@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from .measure import Bench
 
 MARK = "PRUEBAS "
+NO_GRAPHICS = "Failed to create backend "  # the game says it once for each way of drawing that it tries
 STUTTER_NS = 50_000_000
 SEEN = ("api", "gpu", "ventana", "pantalla_completa", "wayland", "vista", "simulacion", "graficos")  # what the game really used
 
@@ -30,8 +31,14 @@ class Game:
         self.entered: Optional[float] = None
         self.memory: Optional[float] = None
         self.look = lambda: None  # how much memory the game has
+        self.failed: List[str] = []
 
     def line(self, line: str) -> None:
+        if NO_GRAPHICS in line:
+            self.failed.append(line.split(NO_GRAPHICS)[1].strip())
+            if len(self.failed) == 2:
+                # It would wait forever for somebody to close its message.
+                raise Unavailable(f"el juego no puede dibujar ni con {self.failed[0]} ni con {self.failed[1]}")
         if not line.startswith(MARK):
             return
         word = line[len(MARK):]

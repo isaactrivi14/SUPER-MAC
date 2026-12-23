@@ -20,7 +20,7 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, NamedTuple, Optional
+from typing import Any, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 HERE = Path(__file__).resolve().parent
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
@@ -30,6 +30,7 @@ READY = "listo.json"
 MEMORY = ("-Xms4G", "-Xmx4G")
 AT_ONCE = 16
 SYSTEMS = {"windows": "windows", "linux": "linux"}
+WINDOWS_11 = (10, 0, 22000)  # some options of the game depend on the version of Windows
 
 
 class Piece(NamedTuple):
@@ -115,10 +116,18 @@ def allowed(rules: Optional[List[Dict[str, Any]]], system: str) -> bool:
     for rule in rules:
         wanted = rule.get("os", {})
         fits = (wanted.get("name", system) == system and wanted.get("arch", "x86_64") in ("x86_64", "amd64")
-                and not rule.get("features") and "version" not in wanted and "versionRange" not in wanted)
+                and not rule.get("features") and "version" not in wanted and in_range(wanted.get("versionRange", {})))
         if fits:
             allow = rule["action"] == "allow"
     return allow
+
+
+def in_range(limits: Dict[str, str]) -> bool:
+    """Whether Windows 11 is between these versions. Only the rules of Windows have them."""
+    def numbers(text: str) -> Tuple[int, ...]:
+        return tuple(int(part) for part in text.split("."))
+
+    return numbers(limits.get("min", "0")) <= WINDOWS_11 < numbers(limits.get("max", "99"))
 
 
 def libraries(version: Dict[str, Any], system: str) -> List[Piece]:

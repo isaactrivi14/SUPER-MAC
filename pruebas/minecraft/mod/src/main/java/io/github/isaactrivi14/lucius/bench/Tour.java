@@ -170,7 +170,9 @@ final class Tour implements BenchMod.Script {
     /** What drew the world for real, and not what was asked for. */
     private void describe(Minecraft client) {
         Window window = client.getWindow();
+        var device = RenderSystem.getDevice().getDeviceInfo();
         result("api", RenderSystem.getBackendDescription());
+        result("gpu", device.name() + " (" + device.driverInfo() + ")");
         result("ventana", window.getWidth() + "x" + window.getHeight());
         result("pantalla_completa", client.options.fullscreen().get());
         result("wayland", window.isWayland());
