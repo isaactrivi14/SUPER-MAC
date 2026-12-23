@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# The theme of the two screens that always show the night of LUCIUS, the login and the lock: with
+# it the box of the password and its button are glass. [$i] is for KDE "do not let the account
+# change it"; only those two screens read this folder (usr/lib/systemd/user/plasma-login.service.d/
+# and image/build/57-lock-screen.sh).
+
+[Theme][$i]
+name=aurea-noche

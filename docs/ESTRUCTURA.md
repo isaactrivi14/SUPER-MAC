@@ -62,7 +62,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
 │   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel, el cristal de las aplicaciones y la pantalla de arranque
-│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio y de la terminal, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
+│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio y de la terminal, el cielo y el tema del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
 │   ├── plasma/               ✅ Colores, estilo de Plasma, tema global, controles de las aplicaciones, terminal y fondo
