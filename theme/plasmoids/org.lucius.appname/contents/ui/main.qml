@@ -16,12 +16,12 @@ PlasmoidItem {
     id: root
 
     /// Without a window in use it is the desktop, with the word that KDE has for it.
-    readonly property string name: {
+    property string name
+
+    function updateName(): void {
         const task = tasks.activeTask;
-        if (!task.valid) {
-            return i18ndc("kio6", "KFile System Bookmarks", "Desktop");
-        }
-        return tasks.data(task, TaskManager.AbstractTasksModel.AppName) || tasks.data(task, Qt.DisplayRole);
+        name = !task.valid ? i18ndc("kio6", "KFile System Bookmarks", "Desktop")
+            : tasks.data(task, TaskManager.AbstractTasksModel.AppName) || tasks.data(task, Qt.DisplayRole);
     }
 
     preferredRepresentation: fullRepresentation
@@ -53,5 +53,16 @@ PlasmoidItem {
         id: tasks
 
         groupMode: TaskManager.TasksModel.GroupDisabled
+
+        // The windows that were there before the panel come without a change of the one in use.
+        onActiveTaskChanged: Qt.callLater(root.updateName)
+        onCountChanged: Qt.callLater(root.updateName)
+        onDataChanged: (first, last, roles) => {
+            if (roles.length === 0 || roles.includes(TaskManager.AbstractTasksModel.AppName)) {
+                Qt.callLater(root.updateName);
+            }
+        }
     }
+
+    Component.onCompleted: updateName()
 }
