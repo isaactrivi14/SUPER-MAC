@@ -11,7 +11,7 @@
 .proto :is(h1, h2, h3, h4, p, dl, dd, ul) { margin: 0; padding: 0; }
 .proto ul { list-style: none; }
 .proto [hidden] { display: none !important; }
-.proto :is(button, input) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; }
+:where(.proto) :where(button, input) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; }
 .proto button { cursor: default; text-align: inherit; -webkit-tap-highlight-color: transparent; }
 .proto :is(.sets, .moments, .notes, .ether) button { cursor: pointer; }
 .proto :is(button, input, [tabindex]):focus-visible { outline: 2px solid var(--color-focus-ring); outline-offset: 2px; }
@@ -248,7 +248,7 @@
 .space i { position: absolute; border-radius: 2.5px; background: var(--color-background-raised); box-shadow: 0 1px 3px rgb(0 0 0 / .35); }
 .space[aria-current="true"] > span:first-child { box-shadow: 0 0 0 3px #fff, var(--shadow-control); }
 .names { position: absolute; inset: 0; z-index: 46; pointer-events: none; }
-.names span { position: absolute; left: 0; top: 0; padding: 4px 12px; border-radius: var(--radius-full); display: flex; align-items: center; gap: 7px; color: #fff; background: rgb(8 10 24 / .55); font: var(--typography-caption); font-weight: 600; white-space: nowrap; }
+.names > span { position: absolute; left: 0; top: 0; padding: 4px 12px; border-radius: var(--radius-full); display: flex; align-items: center; gap: 7px; color: #fff; background: rgb(8 10 24 / .55); font: var(--typography-caption); font-weight: 600; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ Lux */
 .luxbox { position: absolute; left: 0; right: 0; top: 14%; z-index: 70; width: 720px; margin-inline: auto; border-radius: var(--radius-widget); overflow: hidden; --glass-shadow: var(--shadow-window-active); }
@@ -323,7 +323,7 @@
 .grid7.names span { padding: 0; background: none; color: inherit; position: static; }
 .month .today { height: 26px; margin: -1px 0; border-radius: 50%; font-weight: 700; color: var(--color-text-on-accent); background: var(--color-accent-fill); }
 .month .has::after { content: ""; position: absolute; bottom: 1px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-accent-base); }
-.dhead { display: flex; align-items: center; gap: 8px; padding: 2px 4px 0 8px; }
+.dhead { height: 46px; padding: 0 10px 0 18px; border-radius: var(--radius-full); display: flex; align-items: center; gap: 8px; flex: none; }
 .dhead h3 { flex: 1; font: var(--typography-title3); letter-spacing: var(--typography-title3-tracking); }
 .dhead .btn[aria-pressed="true"] { color: var(--color-accent-option-violeta-on-fill) !important; background: var(--sheen), var(--color-accent-option-violeta-fill) !important; }
 .notes-list { min-height: 0; flex: 1; margin: 0 -14px; padding: 0 14px 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden auto; scrollbar-width: none; }
@@ -354,8 +354,12 @@
 .toast { position: absolute; left: 0; right: 0; bottom: 104px; z-index: 90; width: max-content; max-width: 620px; height: 34px; margin-inline: auto; padding: 0 16px; border-radius: var(--radius-full); font: var(--typography-control); pointer-events: none; }
 
 /* ------------------------------------------------------------------ the welcome */
-.welcome { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; background: rgb(8 10 24 / .18); }
+.welcome { position: absolute; inset: 0; z-index: 80; display: grid; place-items: center; }
 .wcard { width: 640px; height: 588px; padding: 26px 34px 24px; border-radius: 32px; display: flex; flex-direction: column; --glass-shadow: var(--shadow-window-active); }
+.cenit, .widgets { transition: translate var(--move) var(--ease); }
+.stage[data-new="si"] .cenit { translate: 0 -40px; }
+.stage:is(.overview, [data-new="si"], [data-shown="avisos"]) .widgets { translate: 420px 0; }
+.stage[data-new="si"] .handle { display: none; }
 .wmark .symbol { width: 30px; height: 30px; }
 .steps2 { position: relative; flex: 1; margin-top: 14px; }
 .step { position: absolute; inset: 0; }

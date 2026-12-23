@@ -20,7 +20,7 @@
   const running = new Set();
   let before = 0, rate = 1;
   function tick(now) {
-    const dt = clamp((now - before) / 1000, 0, 0.04) * rate;
+    const dt = clamp((now - before) / 1000, 0, 0.1) * rate;   // a slow computer shows fewer steps, not a slower movement
     before = now;
     for (const item of [...running]) item.step(dt);
     if (running.size) requestAnimationFrame(tick);
@@ -119,6 +119,7 @@
     }
     placeWidgets();
     settleDock();
+    if (general) overview(true);
   }
   const inside = ({ x, y, w, h }) => { const width = Math.min(w, W - 20), height = Math.min(h, H - 50); return { x: clamp(x, 60 - width, W - 60), y: clamp(y, 34, H - 60), w: width, h: height }; };
 
@@ -277,8 +278,9 @@
 
   // ---------------------------------------------------------------- dragging with the pointer
   function follow(event, { move, end }) {
-    stage.setPointerCapture(event.pointerId);
-    const listen = { pointermove: (next) => move(at(next), next), pointerup: (next) => stop(at(next), true), pointercancel: () => stop(null, false) };
+    // The pointer is held once it moves, not before: a click would then belong to the whole screen.
+    const hold = (next) => { if (!stage.hasPointerCapture(event.pointerId) && Math.hypot(next.clientX - event.clientX, next.clientY - event.clientY) > 3) stage.setPointerCapture(event.pointerId); };
+    const listen = { pointermove: (next) => { hold(next); move(at(next), next); }, pointerup: (next) => stop(at(next), true), pointercancel: () => stop(null, false) };
     function stop(point, kept) { for (const [name, handler] of Object.entries(listen)) stage.removeEventListener(name, handler); end(point, kept); }
     for (const [name, handler] of Object.entries(listen)) stage.addEventListener(name, handler);
   }
@@ -323,7 +325,8 @@
     const start = at(event), from = { ...win.move.at };
     follow(event, {
       move(point) {
-        const next = { w: sides.x ? Math.max(from.w + point.x - start.x, 320) : from.w, h: sides.y ? Math.max(from.h + point.y - start.y, 220) : from.h };
+        const w = Math.max(from.w + (point.x - start.x) * sides.x, 320), h = Math.max(from.h + (point.y - start.y) * sides.y, 220);
+        const next = { w, h, x: sides.x < 0 ? from.x + from.w - w : from.x, y: sides.y < 0 ? Math.max(from.y + from.h - h, 31) : from.y };
         Object.assign(win.move.at, next); Object.assign(win.move.to, next);
         win.zone = null;
         win.paint();
@@ -331,7 +334,19 @@
       end() { win.rect = { x: win.move.at.x, y: win.move.at.y, w: win.move.at.w, h: win.move.at.h }; settleDock(); },
     });
   }
-  const corner = (point, win) => { const { x, y, w, h } = win.move.at; return { x: point.x > x + w - 9, y: point.y > y + h - 9 }; };
+  // The edge under the pointer: 5 px inside the round outline and 6 px outside of it. Any side, like a real window.
+  function edgeAt({ x, y }) {
+    const round = 20;
+    for (const win of shown()) {
+      const { x: left, y: top, w, h } = win.move.at, right = left + w, bottom = top + h;
+      if (x < left - 6 || x > right + 6 || y < top - 6 || y > bottom + 6) continue;
+      const sx = x < left + round ? -1 : x > right - round ? 1 : 0, sy = y < top + round ? -1 : y > bottom - round ? 1 : 0;
+      const dx = sx < 0 ? left + round - x : sx ? x - right + round : 0, dy = sy < 0 ? top + round - y : sy ? y - bottom + round : 0;
+      if (win.zone === FULL || Math.hypot(dx, dy) < round - 5) return null;
+      return { win, x: sx, y: sy };
+    }
+    return null;
+  }
 
   // ---------------------------------------------------------------- overview, spaces and switcher
   function thumb(win, width, height) {
@@ -406,7 +421,7 @@
       show("cambiar");
     }
     picked = (picked + step + cards.length) % cards.length;
-    $$("button", panels.cambiar).forEach((button, i) => { button.setAttribute("aria-selected", String(i === picked)); if (i === picked) button.focus({ preventScroll: true }); });
+    [...panels.cambiar.children].forEach((button, i) => { button.setAttribute("aria-selected", String(i === picked)); if (i === picked) button.focus({ preventScroll: true }); });
   }
   function land() { const win = cards[picked]; hide(); if (win) open(win.key); }
 
@@ -437,12 +452,12 @@
   function overDock(point) {
     lensAt = point.x - W / 2;
     const was = nearest;
-    if (!lens.to.p) lens.go({ p: 1 }); else if (!running.has(lens)) lens.paint(lens.at);
+    if (!lens.to.p) lens.go({ p: 1 });
+    lens.paint(lens.at);
     if (was === nearest && waiting) return;
     clearTimeout(waiting);
-    const app = apps[nearest];
-    if (peeked && app && app.dataset.app !== peeked) hidePeek();
-    waiting = setTimeout(() => peek(app.dataset.app), 550);
+    if (peeked && apps[nearest].dataset.app !== peeked) hidePeek();
+    waiting = setTimeout(() => peek(apps[nearest].dataset.app), 550);
   }
   function leaveDock() { clearTimeout(waiting); waiting = 0; if (lens.to.p) lens.go({ p: 0 }); apps.forEach((app) => app.classList.remove("is-near")); }
   function peek(key) {
@@ -473,7 +488,7 @@
   const aside = new Move(({ y }) => { dock.style.transform = `translateY(${y}px)`; }, { y: 0 });
   function settleDock() {
     const half = dock.offsetWidth / 2, covered = !general && shown().some(({ rect }) => rect.y + rect.h > H - 92 && rect.x < W / 2 + half && rect.x + rect.w > W / 2 - half);
-    const away = covered && !near && shownPanel !== "pile" && shownPanel !== "bienvenida";
+    const away = stage.dataset.new === "si" || (covered && !near && shownPanel !== "pile");
     stage.dataset.dock = away ? "away" : "";
     if (aside.to.y !== (away ? 100 : 0)) aside.go({ y: away ? 100 : 0 });
   }
@@ -502,7 +517,7 @@
     closeMenu();
     hidePeek();
     leaveDock();
-    shownPanel = name;
+    stage.dataset.shown = shownPanel = name;
     opener = document.activeElement;
     panels[name].hidden = false;
     painter[name].go({ p: 1 }, { kind: "suave" });
@@ -512,14 +527,17 @@
   function hide() {
     const name = shownPanel, el = panels[name];
     if (!name) return;
-    shownPanel = "";
-    if (el.contains(document.activeElement) && opener?.isConnected && opener !== body) opener.focus({ preventScroll: true });
-    painter[name].go({ p: 0 }, { kind: "agil", then: () => { el.hidden = true; if (name === "bienvenida") el.style.background = ""; } });
+    stage.dataset.shown = shownPanel = "";
+    if (el.contains(document.activeElement)) {
+      if (opener?.isConnected && opener !== body && !opener.closest("[data-panel]")) opener.focus({ preventScroll: true });
+      else document.activeElement.blur();
+    }
+    painter[name].go({ p: 0 }, { kind: "agil", then: () => { el.hidden = true; } });
     mark(name, false);
     if (name === "general" && general) overview(false);
     settleDock();
   }
-  function mark(name, on) { for (const button of $$(`.status [data-arg="${name}"]`)) button.setAttribute("aria-expanded", String(on)); }
+  function mark(name, on) { $(`.status [data-st="${name}"]`)?.setAttribute("aria-expanded", String(on)); }
   const toast = $(".toast"), bubble = new Move(rise(toast, 10), { p: 0 });
   let gone = 0;
   function say(text) {
@@ -583,7 +601,7 @@
   // The shortcuts of the person: Super is the main key for who comes from a Mac, and Ctrl for the rest.
   function writeKeys() {
     for (const mark of $$("[data-keys]")) {
-      const [mac, win = mac] = mark.dataset.keys.split("|"), names = (profile === "win" ? win : mac).replace(/^M /, profile === "mac" ? "Super " : "Ctrl ").split(" ").filter(Boolean);
+      const [mac, win = mac] = mark.dataset.keys.split("|"), names = (profile === "mac" ? mac : win).replace(/^M /, profile === "mac" ? "Super " : "Ctrl ").split(" ").filter(Boolean);
       if (mark.closest(".menu")) mark.textContent = names.join(" + ");
       else mark.replaceChildren(...names.flatMap((name, i) => [...(i ? [" + "] : []), make("kbd", "", name)]));
     }
@@ -802,7 +820,11 @@
     let far = 0, last = { x: start.x, time: event.timeStamp }, speed = 0;
     follow(event, {
       move(point, next) { far = from + point.x - start.x; const x = far > 0 ? far : far * 0.2; speed = (point.x - last.x) / Math.max(next.timeStamp - last.time, 1) * 1000; last = { x: point.x, time: next.timeStamp }; move.at.x = move.to.x = x; move.speed.x = 0; move.paint(move.at); },
-      end() { if (far > 130 || (far > 30 && speed > 500)) dismiss(note, speed); else move.go({ x: 0 }); },
+      end(_, kept) {
+        const pile = note.closest(".group.folded");
+        if (kept && pile && Math.abs(far) < 5) DO.unfold("", $(".more", pile));
+        if (far > 130 || (far > 30 && speed > 500)) dismiss(note, speed); else move.go({ x: 0 });
+      },
     });
   }
 
@@ -851,6 +873,7 @@
   // ---------------------------------------------------------------- the moments of the page
   function clear() { closeMenu(); if (general) overview(false); hide(); hidePeek(); leaveDock(); }
   function reset(now = true) {
+    stage.dataset.new = "no";
     clear();
     for (const win of windows.values()) if (win.open) close(win, { now: true });
     order = []; space = 0; near = false;
@@ -872,12 +895,19 @@
     general() { clear(); overview(true); },
     control() { clear(); show("control"); },
     avisos() { clear(); show("avisos"); stage.dataset.unread = "no"; },
-    bienvenida() { clear(); step = 0; show("bienvenida"); goStep(0); },
+    bienvenida() {
+      clear();
+      for (const win of [...order]) close(win, { now: true });
+      stage.dataset.new = "si";
+      show("bienvenida");
+      goStep(0);
+    },
   };
   const LOOK = { cenit: 0, mosaicos: 0, escritorio: 0, control: 1, avisos: 1 };
   function go(name, toggle = false) {
     if (!MOMENTS[name]) return;
     if (toggle && shownPanel === name) { hide(); return; }
+    if (stage.dataset.new === "si" && name !== "bienvenida") reset();
     MOMENTS[name]();
     for (const button of $$(".moment")) button.setAttribute("aria-current", String(button.dataset.go === name));
     for (const note of $$("[data-note]")) note.hidden = note.dataset.note !== name;
@@ -920,7 +950,7 @@
   });
   stage.addEventListener("pointerdown", (event) => {
     if (event.button) return;
-    const { target: hit } = event, el = hit.closest(".windows > .win"), win = el && windows.get(el.dataset.win), panel = shownPanel && panels[shownPanel];
+    const { target: hit } = event, el = hit.closest(".windows > .win"), win = el && windows.get(el.dataset.win), panel = panels[shownPanel];
     if (menu && !hit.closest(".cenit")) closeMenu();
     if (general && win) { event.preventDefault(); overview(false, win); return; }
     if (general && !hit.closest(".spaces, .cenit")) { overview(false); return; }
@@ -928,13 +958,13 @@
     if (shownPanel && !answers && shownPanel !== "bienvenida" && !hit.closest(".status, .dockbar, .toast")) hide();
     const note = hit.closest(".note"), widget = hit.closest("[data-widget]");
     if (note && !hit.closest("button")) { dragNote(event, note); return; }
+    const side = general || hit.closest("[data-panel], .cenit, .dockbar, .arrivals") ? null : edgeAt(at(event));
+    if (side) { event.preventDefault(); if (side.win !== active) raise(side.win); resizeWindow(event, side.win, side); return; }
     if (widget) { dragWidget(event, widgets[widget.dataset.widget]); return; }
     if (!win || panel?.contains(hit)) return;
     if (win !== active) raise(win);
     if (hit.closest("button, input, .paper")) return;
-    const sides = corner(at(event), win);
-    if ((sides.x || sides.y) && win.zone !== FULL) resizeWindow(event, win, sides);
-    else if (hit.closest(".grip, .toolbar, .side")) { event.preventDefault(); dragWindow(event, win); }
+    if (hit.closest(".grip, .toolbar, .side")) { event.preventDefault(); dragWindow(event, win); }
   });
   stage.addEventListener("dblclick", (event) => { const el = event.target.closest(".windows > .win"); if (el && event.target.closest(".grip, .toolbar") && !event.target.closest("button")) enlarge(windows.get(el.dataset.win)); });
   let resting = 0;
@@ -946,8 +976,9 @@
     if (point.y > H - 6 && !near) { near = true; settleDock(); }
     if (near && point.y < H - 112 && !hit.closest(".peek")) { near = false; settleDock(); }
     if (peeked && !over && !hit.closest(".peek") && point.y < H - 260) hidePeek();
-    const el = hit.closest(".windows > .win"), win = el && windows.get(el.dataset.win), sides = win && !general && win.zone !== FULL ? corner(point, win) : {};
-    stage.style.cursor = sides.x && sides.y ? "nwse-resize" : sides.x ? "ew-resize" : sides.y ? "ns-resize" : "";
+    const el = hit.closest(".windows > .win"), win = el && windows.get(el.dataset.win);
+    const side = general || hit.closest("[data-panel], .cenit, .dockbar, .arrivals") ? null : edgeAt(point);
+    stage.style.cursor = !side ? "" : side.x && side.y ? (side.x === side.y ? "nwse-resize" : "nesw-resize") : side.x ? "ew-resize" : "ns-resize";
     // Resting on the blue light offers the places; going elsewhere puts them away.
     const blue = hit.closest(".tl.max");
     if (blue && !resting && shownPanel !== "places") resting = setTimeout(() => { resting = 0; placesFor(win); }, 380);
@@ -968,7 +999,7 @@
     else if (input.matches("[data-who]")) $("[data-initial]").textContent = (input.value.trim()[0] || "A").toUpperCase();
     else if (input.closest(".hours")) paintSky();
   });
-  const KEYS = { l: "lux", t: "cambiar", o: "general", c: "control", v: "avisos" };
+  const KEYS = { l: "lux", t: "cambiar", o: "general", c: "control", n: "avisos" };
   document.addEventListener("keydown", (event) => {
     const { key, target: hit } = event, writing = hit.closest?.("input:not([type=range]), [contenteditable]");
     const done = () => { event.preventDefault(); event.stopPropagation(); };

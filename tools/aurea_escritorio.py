@@ -104,7 +104,7 @@ WINDOW_MENU = ("Ventana", (
     Item("Colocar", sub=tuple(Item(label, keys, "zone", key) for key, label, keys in PLACES)),
     Item("Siempre encima", "", "pin", check=True), LINE,
     Item("Cambiar de ventana", "Super Tab|Alt Tab", "go", "cambiar"), Item("Vista general", "Ctrl ↑|Super Tab", "go", "general"),
-    Item("Llevar al otro escritorio", "", "space"), LINE, Item("Cerrar la ventana", "Super W|Alt F4", "close")))
+    Item("Llevar al otro escritorio", "", "space"), LINE, Item("Cerrar la ventana", "Super W|Ctrl W", "close")))
 EDIT = (Item("Deshacer", "M Z"), Item("Rehacer", "Mayús Super Z|Ctrl Y"), LINE, Item("Cortar", "M X"), Item("Copiar", "M C"), Item("Pegar", "M V"),
         Item("Seleccionar todo", "M A"))
 SYSTEM_MENU = (
@@ -302,7 +302,7 @@ def notices(a: kit.Assets) -> str:
         more = (f'<button type="button" class="more" data-do="unfold" aria-expanded="false"><span>{len(notes) - 1} más de {app}</span></button>' if len(notes) > 1 else "")
         out.append(f'<div class="group{" folded" if len(notes) > 1 else ""}">{cards}{more}</div>')
     return (f'<aside class="drawer" data-panel="avisos" role="dialog" aria-label="Avisos" hidden><div class="glass sheet">{month()}</div>'
-            f'<div class="dhead"><h3>Avisos</h3><button type="button" class="btn sm pill" data-set="enfoque" data-value="toggle">{g("moon", "s12")}Enfoque</button>'
+            f'<div class="dhead glass"><h3>Avisos</h3><button type="button" class="btn sm pill" data-set="enfoque" data-value="toggle">{g("moon", "s12")}Enfoque</button>'
             f'<button type="button" class="btn sm pill" data-do="clear">Vaciar</button></div><div class="notes-list">{"".join(out)}</div>'
             '<p class="none">No hay avisos nuevos.</p></aside>')
 
@@ -400,7 +400,7 @@ def welcome(a: kit.Assets) -> str:
     studios = "".join(f'<button type="button" class="opt studio" role="checkbox" aria-checked="{"true" if key in ("video", "musica") else "false"}" data-do="switch">{a.icon(key, 40, "lift")}'
                       f'<span class="fill"><b>{NAMES[key]}</b></span><span class="box" aria-hidden="true">{g("check")}</span></button>' for key in ("foto", "video", "musica", "codigo", "juegos"))
     keys = "".join(f'<tr><th scope="row">{what}</th><td><span class="kb" data-keys="{key}"></span></td></tr>' for what, key in (
-        ("Copiar", "M C"), ("Buscar", "Super Espacio"), ("Cambiar de ventana", "Super Tab|Alt Tab"), ("Cerrar", "Super W|Alt F4")))
+        ("Copiar", "M C"), ("Buscar", "Super Espacio"), ("Cambiar de ventana", "Super Tab|Alt Tab"), ("Salir de una aplicación", "Super Q|Alt F4")))
     skies = "".join(option("aspecto", value, title, on=value == "dia", art=f'<img src="{url}" alt="">') for value, title, url in (
         ("dia", "Día", a.sky("dia")), ("noche", "Noche", a.sky("noche")), ("aurora", "Aurora", a._url(kit.SKIES_DIR / "cielo-ocaso.webp"))))
     steps = (
@@ -412,7 +412,7 @@ def welcome(a: kit.Assets) -> str:
          '<label>Tu nombre<input type="text" value="Alex" autocomplete="off" data-who></label><label>Contraseña<input type="password" autocomplete="new-password" placeholder="En el prototipo no hace falta" disabled></label></div></div>'),
         ("¿De dónde vienes?", "Los botones de las ventanas y los atajos se quedan donde tu mano los busca.", '<div class="opts cols3">'
          + option("perfil", "mac", "De un Mac", "Botones a la izquierda", True, mini("mac")) + option("perfil", "win", "De Windows", "Botones a la derecha", art=mini("win"))
-         + option("perfil", "nuevo", "De ninguno", "Como un Mac, con Ctrl", art=mini("mac")) + f'</div><table class="keys">{keys}</table>'),
+         + option("perfil", "nuevo", "De ninguno", "A la izquierda, y con Ctrl", art=mini("mac")) + f'</div><table class="keys">{keys}</table>'),
         ("Qué vas a crear", "Cada Estudio trae sus programas y sus ajustes. Se quitan con un clic, sin dejar restos.", f'<div class="opts cols2">{studios}</div>'),
         ("Uriel", "Te ayuda y puede actuar por ti, siempre a la vista. Pensar en tu equipo no cuesta nada.", '<div class="opts">'
          + option("ia", "0", "En tu equipo", "Sin internet y sin coste. Recomendado", True, g("desktop"))
@@ -468,7 +468,8 @@ def curve(at, span: float, mark: float = 0, label: str = "") -> str:
     width, height, top = 240, 76, 14
     points = [(i / 80, at(i / 80 * span)) for i in range(81)]
     line = "M" + "L".join(f"{time * width:.1f} {height - 6 - value * (height - 6 - top):.1f}" for time, value in points)
-    stop = (f'<path class="stop" d="M{mark / span * width:.1f} {top - 8}V{height - 6}"/><text x="{mark / span * width + 5:.1f}" y="{height - 10}">{mark * 1000:.0f} ms</text>' if mark else "")
+    place, side = mark / span * width, ("end", -5) if mark / span > .75 else ("start", 5)
+    stop = (f'<path class="stop" d="M{place:.1f} {top - 8}V{height - 6}"/><text x="{place + side[1]:.1f}" y="{height - 10}" text-anchor="{side[0]}">{mark * 1000:.0f} ms</text>' if mark else "")
     return (f'<svg class="curve" viewBox="0 0 {width} {height}" role="img" aria-label="{label}"><path class="floor" d="M0 {top}H{width}M0 {height - 6}H{width}"/>{stop}'
             f'<path class="way" d="{line}"/></svg>')
 
@@ -566,9 +567,9 @@ MOMENTS = [
     Moment("general", "Vista general", "Todo a la vista, sin perder el sitio de nada. Arriba están los escritorios: el segundo guarda lo que no toca ahora.",
            "Ctrl ↑|Super Tab", "O", "El efecto Vista general de KWin"),
     Moment("control", "Centro de control", "Lo que se cambia a menudo, a un clic. El Material dice cuánto se ve a través de las cosas. Con Ahorro, el cristal pasa a Velo, que gasta menos.",
-           "Super A", "C", "Un plasmoide propio con los servicios de Plasma"),
+           "Ctrl Super A|Super A", "C", "Un plasmoide propio con los servicios de Plasma"),
     Moment("avisos", "Avisos", "Caen como una pluma y se juntan por aplicación. Con Enfoque se guardan sin molestar.",
-           "Super V", "V", "Las notificaciones de Plasma, con un diseño propio"),
+           "Ctrl Super N|Super N", "N", "Las notificaciones de Plasma, con un diseño propio"),
     Moment("bienvenida", "Bienvenida", "Ocho pasos y todo tiene una respuesta puesta. Prueba «De Windows»: los botones de las ventanas y los atajos cambian de verdad.",
            "", "", "Una aplicación propia, que se puede volver a abrir"),
 ]
