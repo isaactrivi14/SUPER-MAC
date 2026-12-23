@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Rehearses the LUCIUS side of the journey with the disk of the USB, in laptops that do not exist.
 
-    ensayo-lucius.py DISCO OBRA
+    ensayo-lucius.py [--solo-arranque] DISCO OBRA
 
 DISCO is what usb/hacer.sh makes; it is only read. It proves that LUCIUS starts from the USB with
 Secure Boot, does its part and gives the computer back to Windows, also when it hangs, and that it
@@ -9,6 +9,7 @@ writes nothing on the disk inside nor in the starts of the firmware. Runs as roo
 """
 from __future__ import annotations
 
+import argparse
 import base64
 import contextlib
 import json
@@ -276,11 +277,16 @@ def guarded(work: Callable[[], None]) -> None:
 
 
 def main() -> int:
-    disk, work = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--solo-arranque", action="store_true", help="solo el primer arranque: el disco es para una persona")
+    parser.add_argument("disk", type=Path, metavar="DISCO")
+    parser.add_argument("work", type=Path, metavar="OBRA")
+    options = parser.parse_args()
+    work = options.work.resolve()
     work.mkdir(parents=True, exist_ok=True)
-    rehearsal = Rehearsal(disk, work)
+    rehearsal = Rehearsal(options.disk.resolve(), work)
     laptop = rehearsal.laptop("portatil", secure=True, memory_mb=max(3072, rehearsal.memory_mb - 2000))
-    if rehearsal.first_start(laptop):
+    if rehearsal.first_start(laptop) and not options.solo_arranque:
         with ThreadPoolExecutor(3) as pool:
             list(pool.map(guarded, (rehearsal.prefers_usb, rehearsal.hangs, rehearsal.breaks)))
         guarded(lambda: rehearsal.everything(laptop))

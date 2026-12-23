@@ -6,6 +6,7 @@
 #   [ensayo lucius]     the disk for the USB, started in a virtual machine
 #   [ensayo minecraft]  the test of the game, drawn by the processor
 #   [ficha]             what the base of LUCIUS carries that matters for its speed, and what could be lighter
+#   [entrega usb]       the disk for the USB, for the person: started once and left in a draft release
 name: Ensayo de las pruebas
 
 on:
@@ -27,7 +28,9 @@ concurrency:
 jobs:
   programs:
     name: La carpeta del USB
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo ')
+    if: >-
+      github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo ')
+      || contains(github.event.head_commit.message, '[entrega usb]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -147,6 +150,43 @@ jobs:
 
       - name: Ensayar
         run: pruebas/tests/ensayo-lucius.sh carpeta imagen
+
+  delivery:
+    name: La imagen del USB
+    needs: programs
+    if: contains(github.event.head_commit.message, '[entrega usb]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write # the draft release
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar el ejecutor
+        run: .github/scripts/prepare-runner.sh
+
+      # The same image that the rehearsals have started.
+      - uses: actions/cache/restore@v4
+        id: kept
+        with:
+          path: imagen
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+      - name: Construir la imagen
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: pruebas/tests/imagen.sh imagen
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: carpeta-del-usb
+          path: carpeta
+
+      - name: Hacer el disco, arrancarlo una vez y cortarlo
+        run: pruebas/tests/ensayo-lucius.sh carpeta imagen partes
+
+      - name: Dejarlo en un borrador de versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pruebas/usb/entregar.sh partes
 
   minecraft:
     name: Minecraft

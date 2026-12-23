@@ -14,7 +14,9 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── AGENTS.md                 ✅ Reglas comunes de los agentes de IA: carriles, esfuerzo, ramas, comunicación y auditorías
 ├── CLAUDE.md                 ✅ El carril de Claude Code: sistema, Uriel e integración
 ├── GEMINI.md                 ✅ Los carriles de Antigravity (Gemini): diseño y experiencia, y laboratorio de IA
+├── PROMPT_PRUEBAS_RENDIMIENTO.md ✅ El encargo de las pruebas de rendimiento
 ├── CHANGELOG.md              ✅ Cambios por versión
+├── .claude/skills/           ✅ Órdenes propias de Claude Code: «/pruebas» repite las pruebas de rendimiento
 ├── .gitignore                ✅ Lo que Git no guarda: cachés, imágenes de disco y claves privadas
 ├── .containerignore          ✅ Lo que no hace falta para construir la imagen
 ├── LICENSE                   ✅ Licencia del código: GPL-3.0-or-later

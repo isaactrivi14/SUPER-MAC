@@ -1,12 +1,14 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-or-later
-rem Writes the disk of the performance tests on a USB. See preparar-usb.ps1.
-title Preparar el USB de las pruebas de LUCIUS
-set "LUCIUS_USB=%~f0"
-net session >nul 2>&1
-if errorlevel 1 (
-    powershell -NoProfile -Command "Start-Process -Verb RunAs -FilePath $env:LUCIUS_USB"
-    exit /b
+rem Opens preparar-usb.ps1, that writes the disk of the performance tests on a USB, as administrator.
+set "LUCIUS_USB=%~dp0preparar-usb.ps1"
+if not exist "%LUCIUS_USB%" (
+    echo Primero extrae el zip: clic derecho sobre el, "Extraer todo". Despues abre PREPARAR-USB.cmd en la carpeta que sale.
+    pause
+    exit /b 1
 )
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0preparar-usb.ps1"
-pause
+powershell -NoProfile -Command "Start-Process powershell -Verb RunAs -ErrorAction Stop -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File ' + [char]34 + $env:LUCIUS_USB + [char]34)" 2>nul
+if errorlevel 1 (
+    echo Sin ese permiso no puedo escribir en el USB. No he cambiado nada.
+    pause
+)
