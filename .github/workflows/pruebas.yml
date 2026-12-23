@@ -133,7 +133,7 @@ jobs:
         id: kept
         with:
           path: imagen
-          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!design/uriel/**', '!design/aurea/kit/**') }}
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!tools/aurea_uriel.py', '!tools/aurea_escritorio.py', '!design/uriel/**', '!design/escritorio/**', '!design/aurea/kit/**') }}
       - name: Construir la imagen
         if: steps.kept.outputs.cache-hit != 'true'
         run: pruebas/tests/imagen.sh imagen
@@ -170,7 +170,7 @@ jobs:
         id: kept
         with:
           path: imagen
-          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!design/uriel/**', '!design/aurea/kit/**') }}
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!tools/aurea_uriel.py', '!tools/aurea_escritorio.py', '!design/uriel/**', '!design/escritorio/**', '!design/aurea/kit/**') }}
       - name: Construir la imagen
         if: steps.kept.outputs.cache-hit != 'true'
         run: pruebas/tests/imagen.sh imagen
