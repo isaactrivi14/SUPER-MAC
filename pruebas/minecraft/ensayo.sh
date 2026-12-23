@@ -1,68 +1,57 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# First look at what the mod can use: it compiles the empty mod and shows the classes it will need.
-# Usage: ensayo.sh WORK_DIR   (with Java 25)
+# First rehearsal of the game: what its makers publish, the mod, the world and one measure, all drawn by the processor.
+# Usage: ensayo.sh WORK_DIR
 set -uo pipefail
 work="${1:?usage: ensayo.sh WORK_DIR}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mkdir -p "$work"
-gradle_version=9.9.4
-gradle_sha256=b2e9488498a2495d12f499d55c9a16fc48b1961ef051d384e13276e333de9f9b
-curl -fsSL -o "$work/gradle.zip" "https://services.gradle.org/distributions/gradle-$gradle_version-bin.zip"
-sha256sum --check --quiet <<< "$gradle_sha256  $work/gradle.zip" || exit 1
-unzip -q -o "$work/gradle.zip" -d "$work"
-gradle="$work/gradle-$gradle_version/bin/gradle"
+nproc; free -m | head -2
+sudo apt-get update -qq
+sudo apt-get install -qq --no-install-recommends xvfb mesa-vulkan-drivers libgl1-mesa-dri libglx-mesa0 vulkan-tools imagemagick x11-utils > /dev/null 2>&1
+python3 "$here/mirar-fuentes.py" "$here/fuentes.json" || exit 1
 
-echo "== Versiones"
-newest() { curl -fsSL "https://maven.fabricmc.net/net/fabricmc/$1/maven-metadata.xml" | grep -o '<version>[^<]*' | sed 's/<version>//' | grep -E "$2" | tail -n "${3:-6}"; }
-echo "loom:"; newest fabric-loom '^1\.(19|20)'
-echo "loader:"; newest fabric-loader '^0\.'
-echo "api:"; newest fabric-api/fabric-api '26\.4'
-java -version 2>&1
-
-echo "== Compilar"
-cp -r "$here/mod" "$work/mod"
-cd "$work/mod" || exit 1
-"$gradle" --no-daemon --console=plain build 2>&1 | tail -60
-
-echo "== Archivos"
-find ~/.gradle/caches "$work/mod/.gradle" -name '*.jar' \( -path '*minecraft*' -o -name 'fabric-*' \) -size +40k 2> /dev/null | head -80
-
-jar="$(find ~/.gradle/caches "$work/mod/.gradle" -name 'minecraft-merged*.jar' -o -name 'minecraft-client-only*.jar' 2> /dev/null | grep -v sources | head -1)"
-echo "== Clases de $jar"
-list="$(unzip -Z1 "$jar" | grep '\.class$')"
-grep -E 'net/minecraft/client/(Minecraft|Options|GraphicsPreset|InactivityFpsLimit)\.class|blaze3d/systems/[A-Za-z]*\.class|blaze3d/platform/Window\.class|worldselection/[A-Za-z]*\.class|server/ServerTickRateManager|gamerules/GameRules\.class|levelgen/WorldOptions\.class|world/level/LevelSettings|renderer/LevelRenderer\.class|storage/LevelStorageSource\.class|WorldPresets\.class|GraphicsApi|GpuBackend' <<< "$list" | sort | head -150
 show() {
-    for name in "$@"; do
-        echo "-- $name"
-        javap -cp "$jar" -public "$name" 2>&1 | cut -c1-260
-    done
+    jar="$(find ~/.gradle/caches -name 'minecraft-merged-deobf*.jar' 2> /dev/null | grep -v sources | head -1)"
+    for name in "$@"; do echo "-- $name"; javap -cp "$jar" -public "$name" 2>&1 | cut -c1-420; done
 }
-show net.minecraft.client.gui.screens.worldselection.WorldOpenFlows 'net.minecraft.world.level.LevelSettings' \
-    net.minecraft.world.level.levelgen.WorldOptions net.minecraft.world.level.levelgen.presets.WorldPresets \
-    net.minecraft.server.ServerTickRateManager net.minecraft.world.TickRateManager \
-    com.mojang.blaze3d.systems.RenderSystem com.mojang.blaze3d.systems.GpuDevice com.mojang.blaze3d.systems.DeviceInfo \
-    com.mojang.blaze3d.platform.Window net.minecraft.client.renderer.LevelRenderer net.minecraft.client.multiplayer.ClientChunkCache \
-    net.minecraft.client.GraphicsPreset net.minecraft.client.InactivityFpsLimit
-echo "-- net.minecraft.client.Minecraft"
-javap -cp "$jar" -public net.minecraft.client.Minecraft | cut -c1-260 | grep -E 'getInstance|Window|Renderer|Server|player|level|stop|setScreen|createWorldOpenFlows|gameDirectory|options|getFps|isPaused|Overlay|isLevelRunning|schedule|execute|GameMode'
-echo "-- net.minecraft.client.Options"
-javap -cp "$jar" -public net.minecraft.client.Options | cut -c1-260 | grep -iE 'distance|vsync|fps|framerate|graphics|fullscreen|pause|save|preset|limit|tutorial|onboard|sound|api|backend'
-echo "-- net.minecraft.server.MinecraftServer"
-javap -cp "$jar" -public net.minecraft.server.MinecraftServer | cut -c1-260 | grep -iE 'tickRate|command|execute|overworld|getLevel|PlayerList|save|halt|Average|GameRules'
-echo "-- net.minecraft.world.entity.Entity"
-javap -cp "$jar" -public net.minecraft.world.entity.Entity | cut -c1-260 | grep -E 'void (setPos|snapTo|setYRot|setXRot|setDeltaMovement|absSnapTo|setOldPosAndRot|moveOrInterpolateTo)|xo|yo;|zo'
-echo "-- net.minecraft.commands.Commands"
-javap -cp "$jar" -public net.minecraft.commands.Commands | cut -c1-260 | grep -iE 'perform'
+export DISPLAY=:77 VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json LIBGL_ALWAYS_SOFTWARE=1
+ls /usr/share/vulkan/icd.d
+Xvfb :77 -screen 0 854x480x24 > /dev/null 2>&1 &
+vulkaninfo --summary 2> /dev/null | grep -E "deviceName|apiVersion|driverInfo" | head -4
+( for turn in $(seq 1 40); do sleep 45; import -window root "$work/foto-$turn.png" 2> /dev/null; done ) &
+photos=$!
+WORK_DIR="$work/obra" timeout 1500 "$here/construir.sh" "$work/juego" 2>&1 | cut -c1-600
+status="${PIPESTATUS[0]}"
+kill "$photos" 2> /dev/null
+echo "== construir: $status"
+show net.minecraft.client.Minecraft 'net.minecraft.world.level.LevelSettings$DifficultySettings' net.minecraft.client.gui.Gui com.mojang.renderpearl.api.device.GpuDevice
+jar="$(find ~/.gradle/caches -name 'minecraft-merged-deobf*.jar' 2> /dev/null | grep -v sources | head -1)"
+unzip -Z1 "$jar" | grep -E 'renderpearl/api/device/' | head -40
+for name in $(unzip -Z1 "$jar" | grep -E 'renderpearl/api/device/[A-Za-z]*Info[A-Za-z$]*\.class' | sed 's/\.class$//; s|/|.|g'); do show "$name"; done
+echo "== fotos"
+photo() { convert "$1" -resize 640x -quality 60 "$work/f.jpg"; echo "-----BEGIN $(basename "$1" .png).jpg-----"; base64 -w 200 "$work/f.jpg"; echo "-----END $(basename "$1" .png).jpg-----"; }
+for file in $(ls -t "$work"/foto-*.png 2> /dev/null | head -3); do photo "$file"; done
+[[ "$status" == 0 ]] || { find "$work/obra/partida" -name '*.log' -size +0 | head -1 | xargs -r tail -120; exit 1; }
 
-echo "== Fabric"
-for module in fabric-rendering-v1 fabric-lifecycle-events-v1; do
-    file="$(find ~/.gradle/caches "$work/mod/.gradle" -name "$module*.jar" 2> /dev/null | grep -v sources | head -1)"
-    echo "$file"
-    unzip -Z1 "$file" | grep -E 'level/|Level.*Events|ServerChunk|ClientTick|ClientLifecycle|ServerTick' | grep -v 'impl\|mixin' | head -60
-    for name in $(unzip -Z1 "$file" | grep -E '/(LevelRenderEvents|ServerChunkEvents|ClientTickEvents|ClientLifecycleEvents|ServerTickEvents|LevelRenderContext|LevelTerrainRenderContext)[A-Za-z$]*\.class' | grep -v 'impl\|mixin' | sed 's/\.class$//; s|/|.|g'); do
-        echo "-- $name"
-        javap -cp "$file:$jar" -public "$name" 2>&1 | cut -c1-260
-    done
-done
+echo "== La medida"
+usb="$work/usb"
+mkdir -p "$usb"
+cp -r "$here/../comun" "$here/../correr.py" "$here/../config.json" "$usb/"
+mkdir -p "$usb/minecraft" && cp -r "$work/juego/." "$usb/minecraft/"
+cp "$here/preparar.py" "$usb/minecraft/"
+time python3 "$usb/minecraft/preparar.py"
+( for turn in $(seq 1 20); do sleep 30; import -window root "$work/medida-$turn.png" 2> /dev/null; done ) &
+photos=$!
+python3 "$usb/correr.py" --carpeta "$work/resultados" --propio "$work/propio" --perfil ensayo --pruebas 1 2>&1 | cut -c1-600
+kill "$photos" 2> /dev/null
+cat "$work/resultados/so.jsonl" "$work"/resultados/minecraft/*.txt; ls -la "$work/resultados/minecraft"
+cat "$work"/resultados/condiciones-so.json | head -60
+for file in "$work"/medida-*.png; do photo "$file"; done
+grep -vE 'Downloading|sound' "$work"/resultados/minecraft/*.log | tail -60
+python3 - "$usb/minecraft/listo.json" <<'PY'
+import json, sys
+for system, words in json.load(open(sys.argv[1]))["ordenes"].items():
+    print(system, [w if len(w) < 300 else w[:300] + "…" for w in words])
+PY
