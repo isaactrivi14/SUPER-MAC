@@ -66,7 +66,7 @@ La hizo Claude Code en la rama `asistente-ia`, por encargo del responsable duran
   - El nombre del sistema: LUCIUS en `os-release` y en «Acerca de este sistema», con el icono.
   - [ADR-007](../adr/ADR-007-estilo-de-aplicaciones.md), propuesto: los controles de las aplicaciones los dibuja Union, el motor nuevo de KDE.
 - **Cómo probarlo:** `python3 -m unittest discover -s tools -v` y `python3 -m unittest discover -s tests/image -v` en la raíz del repositorio. Para verlo, las capturas de la prueba de arranque en el workflow «Imagen».
-- **Evidencia:** Imagen 51168335495, en verde, con 66 de 66 comprobaciones del escritorio en la VM. Las capturas de [Día](../capturas/escritorio-dia.webp) y de [Noche](../capturas/escritorio-noche.webp) son de esa ejecución.
+- **Evidencia:** Imagen 51168335495, en verde, con 66 de 66 comprobaciones del escritorio en la VM. Las capturas del [README](../../README.md) son de una ejecución posterior, ya con el cristal.
 - **Lo que no puede ser igual que la maqueta**, porque depende de programas de KDE: el gestor de archivos lleva la barra lateral lisa y las tres luces encima, no dentro del cristal; los botones de una barra de herramientas van sueltos, no agrupados, y las esquinas de abajo de las ventanas son rectas.
 - **Decisiones para el responsable:**
   1. El contorno de los botones y los buscadores es suave (1,4:1) en el perfil Estándar, como en macOS; Luz pura lo refuerza. Recomiendo dejarlo.
@@ -103,7 +103,11 @@ El responsable pidió cristal para la barra de arriba y para casi todo lo que lo
   - El kit y las cinco maquetas, con el material nuevo.
 - **Lo que sigue opaco, y por qué:** los archivos, los documentos y las páginas de ajustes. Sobre cristal se leen peor, y desenfocar una ventana entera gasta más tarjeta gráfica.
 - **Cómo probarlo:** los tests de `tools/` comprueban el contraste sobre el peor fondo. La prueba de la VM mide el cristal en la pantalla: tiene que verse algo a través, y sin bordes nítidos (`tests/vm/qmp.py glass`). En el banco local, que no desenfoca, esa misma medida falla, como debe: de 14 a 59 donde el máximo es 6.
-- **Siguiente paso:** los menús, las barras de herramientas y las barras laterales de las aplicaciones, que KDE dibuja opacos. Necesitan un complemento propio. Esfuerzo: **xhigh**.
+- **Segunda parte, el mismo día:** los menús, las listas desplegables y las ayudas de todas las aplicaciones, y las barras de herramientas y laterales del gestor de archivos y del editor de texto. KDE los dibuja opacos, así que los pide un [estilo propio](../../shell/cristal/README.md) que se pone delante del suyo y le deja todo lo demás.
+- **Un fallo de KDE, esquivado:** en los sistemas de OSTree, el primer tema de cada sesión perdía el desenfoque en las cuatro esquinas del dock. Su próxima versión ya lo corrige; mientras tanto, el tema lo evita.
+- **Evidencia:** Imagen 51271349955, en verde, con 111 de 111 comprobaciones del escritorio. El borde más nítido que se ve a través del cristal, de 255: 3 en el dock, 2 en los menús, las barras y la terminal, y 3 en la barra de título de noche. Antes del arreglo, el dock daba 41. Capturas: [de día](../capturas/escritorio-dia.webp), [de noche](../capturas/escritorio-noche.webp) y [un menú](../capturas/menu-de-cristal.webp).
+- **Sin mirar todavía en pantalla:** las listas desplegables, y las ventanas con barras de cristal al 150 %.
+- **Siguiente paso:** el campo de la contraseña del inicio de sesión y del bloqueo, que KDE dibuja gris. Esfuerzo: **medium**.
 
 ## Cómo retomar
 

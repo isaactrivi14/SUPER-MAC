@@ -4,16 +4,18 @@ Sistema operativo para creadores: el diseño y la fluidez de Mac, la libertad y 
 
 Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo con ayuda de IA, y el trabajo de cada fase.
 
-![El escritorio de LUCIUS de día: la barra Cénit arriba, el gestor de archivos y las preferencias con las tres luces a la izquierda, y el dock Nimbo con los iconos en 3D](docs/capturas/escritorio-dia.webp)
+![El escritorio de LUCIUS de día: la barra Cénit arriba, el gestor de archivos con sus barras de cristal y las preferencias, con las tres luces a la izquierda, y el dock Nimbo con los iconos en 3D](docs/capturas/escritorio-dia.webp)
 
-*LUCIUS de verdad, el 22-12-2026: capturas de la prueba en una máquina virtual que la CI hace en cada cambio.*
+*LUCIUS de verdad, el 23-12-2026: capturas de la prueba en una máquina virtual que la CI hace en cada cambio.*
 
 | | |
 |---|---|
 | ![La pantalla de arranque: el Eclipse sobre un fondo índigo](docs/capturas/arranque.webp) | ![El asistente del primer arranque, con las tarjetas de Día y Noche](docs/capturas/primer-arranque.webp) |
 | Al encender | La primera vez: Día o Noche |
-| ![El escritorio de noche, con el gestor de archivos](docs/capturas/escritorio-noche.webp) | ![La barra de Uriel, pensando, sobre las ventanas](docs/capturas/barra-de-uriel.webp) |
+| ![El escritorio de noche, con el gestor de archivos delante de la terminal de cristal](docs/capturas/escritorio-noche.webp) | ![La barra de Uriel, con una petición escrita, sobre las ventanas](docs/capturas/barra-de-uriel.webp) |
 | De noche | La barra de Uriel, con Super + U |
+| ![El menú del escritorio, de cristal, sobre el Cielo de noche](docs/capturas/menu-de-cristal.webp) | ![La pantalla de bloqueo, con la hora y el campo de la contraseña](docs/capturas/bloqueo.webp) |
+| Un menú de cristal | Al volver |
 
 ## Estado
 
@@ -37,6 +39,8 @@ Este repositorio contiene el **prompt maestro** para diseñarlo y construirlo co
 | [design/marca/](design/marca/README.md) | El Eclipse: el símbolo, el nombre y el icono de LUCIUS. |
 | [design/aurea/v1/](design/aurea/v1/README.md) | Áurea v1 «Luz y cristal»: las primeras maquetas, los iconos y los Cielos en 3D. |
 | [docs/diseno/TEMA.md](docs/diseno/TEMA.md) | Cómo se convierte el diseño en el escritorio de verdad, sobre KDE Plasma. |
+| [pruebas/](pruebas/README.md) | Las diez pruebas de rendimiento de LUCIUS frente a Windows, con una sola orden. Todavía no se han hecho en ningún PC. |
+| [docs/rendimiento/PLAN.md](docs/rendimiento/PLAN.md) | Qué se cambiaría para que LUCIUS sea más rápido, en qué orden y qué medida decide cada cambio. |
 | [docs/ESTRUCTURA.md](docs/ESTRUCTURA.md) | Cómo se organiza el repositorio y en qué fase aparece cada parte. |
 | [docs/fases/FASE-1-ALBA.md](docs/fases/FASE-1-ALBA.md) | El plan de la Fase 1, con sus criterios de aceptación y el progreso. |
 | [docs/asistente/PLAN.md](docs/asistente/PLAN.md) | El plan del asistente Uriel, con sus preguntas; el avance, en [PROGRESO.md](docs/asistente/PROGRESO.md). |
