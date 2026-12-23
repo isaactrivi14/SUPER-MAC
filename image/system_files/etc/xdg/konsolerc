@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LUCIUS: the terminal starts with its own colours, on dark glass (theme/plasma/konsole/).
+[Desktop Entry]
+DefaultProfile=Lucius.profile

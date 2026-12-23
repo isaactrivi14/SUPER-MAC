@@ -8,6 +8,7 @@ Todo lo de esta carpeta lo genera [`tools/aurea_build.py`](../../tools/aurea_bui
 | `desktoptheme/` | El cristal de los paneles, menús, avisos y ayudas | `/usr/share/plasma/desktoptheme/` |
 | `look-and-feel/` | Los dos temas globales, con los paneles de la primera sesión | `/usr/share/plasma/look-and-feel/` |
 | `union/` | El estilo de los botones, campos y listas de las aplicaciones | `/usr/share/union/styles/` |
+| `konsole/` | La terminal: cristal oscuro, con sus dieciséis colores | `/usr/share/konsole/` |
 | `wallpapers/` | La ficha del fondo «Alba y Noche», que cambia con el tema; la imagen le añade los dos [cielos](../../design/aurea/v1/README.md) | `/usr/share/wallpapers/` |
 
 ```sh

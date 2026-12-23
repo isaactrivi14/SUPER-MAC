@@ -56,11 +56,13 @@ Union no tiene degradados ni sombras interiores, y una regla no distingue el pri
 | Lanzador, calendario, bandeja, avisos, volumen, cambio de ventana y ayudas de Plasma | Cristal | KWin |
 | Widgets del escritorio | Cristal | El propio Plasma |
 | Barras de título | Cristal | KWin, dentro de las piezas `mask-` de la decoración |
+| La terminal | Cristal oscuro, de día y de noche | KWin, porque se lo pide Konsole |
 | La barra de Uriel | Su propio cristal oscuro ([detalle](../../shell/uriel/README.md)) | KWin |
 
 - **Las piezas.** Cada SVG lleva tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás; si no, las normales, casi opacas.
 - **El desenfoque** es uno para todo el escritorio: `[Effect-blur]`, en [`/etc/xdg/kwinrc`](../../image/system_files/etc/xdg/kwinrc). Lo hace la tarjeta gráfica. KWin lo apaga si no hay, y en algunas muy antiguas.
 - **El texto secundario** tiene su propia tinta sobre cristal, que llega a 4,5:1 aunque detrás haya negro (Día) o blanco (Noche).
+- **Los colores de la terminal** salen de los tokens de Noche, aclarados solo lo justo para llegar a 4,5:1 aunque detrás haya un documento blanco. Es oscura siempre, porque así esperan el fondo los programas que se usan en ella. El perfil y los colores están en [`theme/plasma/konsole/`](../../theme/plasma/konsole/), y [`/etc/xdg/konsolerc`](../../image/system_files/etc/xdg/konsolerc) los elige.
 - **Lo que sigue opaco:** los archivos, los documentos y las páginas de ajustes, para leer bien. Con los perfiles Esencial y Luz pura, todo.
 
 ## Iconos

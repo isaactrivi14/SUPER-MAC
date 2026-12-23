@@ -202,6 +202,26 @@ class BuildTest(unittest.TestCase):
         for theme in ab.THEMES:
             self.assertEqual({key: int(value) for key, value in installed.items()}, ab.kwin_blur(ab.Look.of(theme)))
 
+    def test_the_terminal_can_be_read_over_anything(self) -> None:
+        """It is glass: behind there may be a white document, or a black film."""
+        scheme = read_config(self.files["konsole/Lucius.colorscheme"])
+        self.assertEqual(scheme["General"]["Blur"], "true")
+        opacity = float(scheme["General"]["Opacity"])
+        self.assertLess(opacity, 1)
+        background = [int(v) / 255 for v in scheme["Background"]["Color"].split(",")]
+        for behind in (ab.WHITE, (0, 0, 0)):
+            seen = ",".join(str(round(v * 255)) for v in ab.over(background, opacity, behind))
+            for name in ("Foreground", *(f"Color{number}{kind}" for number in range(1, 8) for kind in ("", "Intense"))):
+                self.assertGreaterEqual(contrast(scheme[name]["Color"], seen), 4.5, name)
+            self.assertGreaterEqual(contrast(scheme["Color0Intense"]["Color"], seen), 3, "the grey of the comments")
+        self.assertEqual(len({scheme[f"Color{number}"]["Color"] for number in range(8)}), 8)
+
+    def test_the_terminal_starts_with_its_profile(self) -> None:
+        name = read_config((ab.cc.ROOT / "image/system_files/etc/xdg/konsolerc").read_text(encoding="utf-8"))
+        profile = read_config(self.files[f"konsole/{name['Desktop Entry']['DefaultProfile']}"])
+        self.assertIn(f"konsole/{profile['Appearance']['ColorScheme']}.colorscheme", self.files)
+        self.assertTrue(profile["General"]["Name"], "Konsole leaves out a profile without a name")
+
     def test_a_tool_button_that_is_on_is_readable(self) -> None:
         """Its icon and text are the link colour, over a tint of the accent on the bar."""
         for theme in ab.THEMES:

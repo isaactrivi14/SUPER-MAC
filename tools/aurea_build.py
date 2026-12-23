@@ -1963,6 +1963,57 @@ def union_style() -> dict:
     return files
 
 
+# --------------------------------------------------------------------------- terminal
+
+TERMINAL = "Lucius"                    # the files of the terminal: its colours and its profile
+TERMINAL_OPACITY = 0.8                 # the glass; with less tint, its colours would have to get paler
+READABLE = 4.5
+WHITE = (1.0, 1.0, 1.0)
+
+
+def terminal_colours() -> dict:
+    """The colours of the terminal. It is dark glass day and night, because the programs that run in
+    it expect a dark background, so whatever is behind may be white: each colour of the text gets
+    only as much lighter as it needs to be read there."""
+    night = Look.of("noche")
+    background, ink = night.rgb("background.base"), night.rgb("text.primary")
+    worst = over(background, TERMINAL_OPACITY, WHITE)
+
+    def readable(colour: tuple, minimum: float = READABLE) -> tuple:
+        steps = (over(ink, step / 50, colour) for step in range(51))
+        return next(found for found in steps if cc.contrast(list(found), list(worst)) >= minimum)
+
+    error, success, warning, blue, violet, pink = (
+        night.rgb(f"{name}.text") for name in ("state.error", "state.success", "state.warning", "accent-option.celeste",
+                                               "accent-option.violeta", "accent-option.rosa"))
+    # In the order that the programs number them: black, red, green, yellow, blue, magenta, cyan and white.
+    text = [readable(colour) for colour in (error, success, warning, blue, mix(violet, pink, 0.4),
+                                            mix(success, blue, 0.5), night.rgb("text.on-glass"))]
+    # The bright black is the grey of the comments: apart from the rest, but not below 3:1.
+    pairs = {"0": (night.rgb("background.raised"), readable(night.rgb("text.disabled"), 3.0)),
+             **{str(n): (colour, over(ink, 0.4, colour)) for n, colour in enumerate(text, 1)}}
+    colours = {"Background": background, "BackgroundFaint": background, "BackgroundIntense": background,
+               "Foreground": ink, "ForegroundFaint": over(background, 0.25, ink), "ForegroundIntense": WHITE}
+    for number, (normal, bright) in pairs.items():
+        colours |= {f"Color{number}": normal, f"Color{number}Faint": over(background, 0.25, normal),
+                    f"Color{number}Intense": bright}
+    return colours
+
+
+def terminal() -> dict:
+    """What KDE's terminal starts with; image/system_files/etc/xdg/konsolerc chooses the profile."""
+    colours, night = terminal_colours(), Look.of("noche")
+    return {
+        f"{TERMINAL}.colorscheme": settings({
+            **{name: {"Color": triplet(colour)} for name, colour in sorted(colours.items())},
+            "General": {"Blur": "true", "Description": "LUCIUS", "Opacity": num(TERMINAL_OPACITY)}}),
+        f"{TERMINAL}.profile": settings({
+            "Appearance": {"ColorScheme": TERMINAL},
+            "Cursor Options": {"CustomCursorColor": triplet(night.rgb("accent.base")),
+                               "CustomCursorTextColor": triplet(colours["Background"]), "UseCustomCursorColor": "true"},
+            "General": {"Name": "LUCIUS", "TerminalMargin": "10"}})}
+
+
 # --------------------------------------------------------------------------- main
 
 def outputs() -> dict:
@@ -1977,6 +2028,8 @@ def outputs() -> dict:
         files[f"union/aurea/{name}"] = text
     for name, text in wallpaper().items():
         files[f"wallpapers/{name}"] = text
+    for name, text in terminal().items():
+        files[f"konsole/{name}"] = text
     return files
 
 

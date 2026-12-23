@@ -428,6 +428,9 @@ class BuildScriptsTest(unittest.TestCase):
             self.assertTrue((share / "plasma/plasmoids" / applet / "metadata.json").is_file(), applet)
         self.assertTrue((share / "licenses/lucius/CC-BY-SA-4.0.txt").is_file())
         self.assertEqual(self.config("etc/xdg/dolphinrc")["PlacesPanel"]["IconSize"], "16")
+        profile = self.config("etc/xdg/konsolerc")["Desktop Entry"]["DefaultProfile"]
+        colours = self.config(f"usr/share/konsole/{profile}")["Appearance"]["ColorScheme"]
+        self.assertTrue((share / f"konsole/{colours}.colorscheme").is_file(), colours)
 
     def test_the_first_session_shows_the_desktop(self) -> None:
         """KDE's Welcome Center opens by itself while the version that it saw last is empty."""
