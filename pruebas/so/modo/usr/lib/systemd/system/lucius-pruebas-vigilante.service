@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=Restarts the computer if the performance tests hang
+Wants=var-pruebas.mount
+After=var-pruebas.mount
+Before=display-manager.service
+
+[Service]
+ExecStart=/usr/libexec/lucius-pruebas/vigilante.sh
+RuntimeDirectory=lucius-pruebas
+Restart=on-failure
+# The tests keep every processor busy: this has to go first.
+CPUWeight=10000
+OOMScoreAdjust=-1000
+
+[Install]
+WantedBy=multi-user.target

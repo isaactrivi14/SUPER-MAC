@@ -24,6 +24,9 @@ RESTART, TO_WINDOWS, STAY = "reiniciar", "windows", ""
 def run_tests(journey: Journey) -> None:
     subprocess.run([sys.executable, str(ROOT / "correr.py"), "--carpeta", str(journey.folder), "--propio", str(Path.home() / "pruebas"),
                     "--perfil", journey.profile], check=False)
+    # What the system carried, next to what it did. After the tests, so that it takes nothing from them.
+    with open(journey.folder / "ficha-so.txt", "w", encoding="utf-8") as sheet:
+        subprocess.run(["bash", str(ROOT / "so" / "ficha.sh")], stdout=sheet, stderr=subprocess.STDOUT, timeout=300, check=False)
 
 
 def turn(journey: Journey) -> str:

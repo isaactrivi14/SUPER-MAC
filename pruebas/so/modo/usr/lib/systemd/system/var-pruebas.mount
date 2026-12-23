@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=The partition of the performance tests, which Windows reads too
+
+[Mount]
+What=/dev/disk/by-partuuid/@DATOS@
+Where=/var/pruebas
+Type=exfat
+# exFAT has no owners: it all belongs to the account of the tests, and the programs can run.
+Options=uid=pruebas,gid=pruebas,fmask=0022,dmask=0022
+
+[Install]
+WantedBy=multi-user.target

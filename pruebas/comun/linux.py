@@ -112,7 +112,6 @@ class Linux(Machine):
         cpu = re.search(r"(?m)^model name\s*:\s*(.+)$", read("/proc/cpuinfo"))
         governors = {read(str(path)) for path in Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_governor")}
         meminfo = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
-        secure_boot = list(Path("/sys/firmware/efi/efivars").glob("SecureBoot-*"))
         return {
             "sistema": release.get("PRETTY_NAME", "Linux"),
             "version": image.get("version", release.get("IMAGE_VERSION", "")),
@@ -127,7 +126,7 @@ class Linux(Machine):
             "cargador": [read(str(path)) for path in Path("/sys/class/power_supply").glob("A*/online")] != ["0"],
             "disco_de_arranque": boot_disk(),
             "sistema_de_archivos": output("findmnt", "--noheadings", "--output", "FSTYPE,OPTIONS", "/var"),
-            "arranque_seguro": secure_boot[0].read_bytes()[-1] == 1 if secure_boot else None,
+            "arranque_seguro": secure_boot(),
             "selinux": output("getenforce"),
             "protecciones_del_procesador": {path.name: read(str(path)) for path in
                                             sorted(Path("/sys/devices/system/cpu/vulnerabilities").glob("*"))},
@@ -141,6 +140,11 @@ def loader_seconds() -> Tuple[float, str]:
     if launched.isdigit() and ended.isdigit() and 0 < int(launched) < int(ended):
         return (int(ended) - int(launched)) / 1e9, ""
     return 0.0, "sin el tiempo del cargador: este equipo no lo apunta"
+
+
+def secure_boot() -> Optional[bool]:
+    variable = next(iter(Path("/sys/firmware/efi/efivars").glob("SecureBoot-*")), None)
+    return variable.read_bytes()[-1] == 1 if variable else None
 
 
 def boot_disk() -> str:
@@ -182,5 +186,6 @@ def problems(ours: str) -> List[str]:
 def start_facts() -> Dict[str, Any]:
     image = json.loads(read("/usr/share/lucius/image-info.json") or "{}")
     return {"version": image.get("version", ""), "nucleo": platform.release(), "segundos_encendido": round(time.monotonic(), 1),
+            "arranque_seguro": secure_boot(),
             "tarjetas": sorted(path.name for path in Path("/sys/class/drm").glob("card[0-9]")),
             "servicios_fallidos": output("systemctl", "list-units", "--failed", "--plain", "--no-legend").splitlines()}
