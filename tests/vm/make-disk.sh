@@ -6,7 +6,7 @@
 # among them. bootc-image-builder makes the same disk, but it unpacks the image once more
 # to work inside it and copies the disk twice at the end.
 #
-# Runs on Linux as root, with podman and losetup.
+# Runs on Linux as root, with podman, losetup and udev.
 # Usage: make-disk.sh IMAGE DISK [KERNEL_ARGUMENT...]
 #   IMAGE  a bootc image in root's container storage, e.g. localhost/lucius:ci
 #   DISK   the file to write, in raw format; it takes only the space in use
@@ -38,6 +38,22 @@ EOF
     mount "${device}p3" "$target/boot"
     mkdir "$target/boot/efi"
     mount "${device}p2" "$target/boot/efi"
+
+    # bootc asks findmnt for the identifiers of these file systems, and findmnt asks udev. If udev looked
+    # at a partition when it still had no format, the answer is empty: make it look until it knows them.
+    known() {
+        local place
+        for place in "$target" "$target/boot" "$target/boot/efi"; do
+            [[ -n "$(findmnt --noheadings --output UUID --mountpoint "$place")" ]] || return 1
+        done
+    }
+    for _ in {1..60}; do
+        if known; then break; fi
+        for part in "/sys/class/block/${device#/dev/}p"[234]; do echo change > "$part/uevent"; done
+        sleep 0.5
+    done
+    known || { echo "ERROR: udev does not see the file systems of $device" >&2; exit 1; }
+
     # The computer that runs this has no SELinux; the system of the disk does.
     BOOTC_SKIP_SELINUX_HOST_CHECK=true bootc install to-filesystem --generic-image \
         --skip-fetch-check "${@/#/--karg=}" "$target"
@@ -54,8 +70,8 @@ rm -f "$disk"
 truncate --size="${DISK_SIZE:-20G}" "$disk"
 device="$(losetup --find --show --partscan "$disk")"
 trap 'losetup --detach "$device"' EXIT
-# bootc takes the image out of the same storage, and has to see the processes of the host.
+# bootc takes the image out of the same storage, and has to see the processes and the udev of the host.
 podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
     --env ROOT_SIZE --env DISK_ID \
-    -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$self:/run/make-disk.sh:ro" \
+    -v /dev:/dev -v /run/udev:/run/udev:ro -v /var/lib/containers:/var/lib/containers -v "$self:/run/make-disk.sh:ro" \
     "$image" bash /run/make-disk.sh --inside "$device" "$@"

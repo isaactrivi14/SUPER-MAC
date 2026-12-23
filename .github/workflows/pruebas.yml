@@ -133,7 +133,7 @@ jobs:
         id: kept
         with:
           path: imagen
-          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!design/uriel/**', '!design/aurea/kit/**') }}
       - name: Construir la imagen
         if: steps.kept.outputs.cache-hit != 'true'
         run: pruebas/tests/imagen.sh imagen
@@ -165,15 +165,20 @@ jobs:
       - name: Preparar el ejecutor
         run: .github/scripts/prepare-runner.sh
 
-      # The same image that the rehearsals have started.
+      # The same image that the rehearsals have started, if it is still kept.
       - uses: actions/cache/restore@v4
         id: kept
         with:
           path: imagen
-          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore', '!tools/test_*', '!tools/aurea3d.py', '!design/uriel/**', '!design/aurea/kit/**') }}
       - name: Construir la imagen
         if: steps.kept.outputs.cache-hit != 'true'
         run: pruebas/tests/imagen.sh imagen
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: imagen
+          key: ${{ steps.kept.outputs.cache-primary-key }}
 
       - uses: actions/download-artifact@v5
         with:
