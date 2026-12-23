@@ -38,8 +38,6 @@ if sys.byteorder == "little":
     frames.byteswap()
 (folder / "cuadros.bin").write_bytes(frames.tobytes())
 (folder / "resultado.txt").write_text("api Vulkan 1.4\\ngpu una gráfica (su controlador)\\nventana 1920x1080\\nterreno_nuevo 12.5\\nms_tick 3.25\\n", encoding="utf-8")
-(folder / "logs").mkdir()
-(folder / "logs/latest.log").write_text("un registro")
 for word in ("mundo", "vuelo", "volado", "terreno", "pasos", "fin"):
     print("[10:00:00] [Render thread/INFO]: [STDOUT]: PRUEBAS " + word, flush=True)
 '''
@@ -141,6 +139,8 @@ class MeasureTest(unittest.TestCase):
         self.assertEqual(endings, {".bin", ".txt", ".log"})
         kept = next((self.root / "corrida" / "minecraft").glob("*.bin"))
         self.assertEqual(read_frames(kept)[:3], [0, 20 * MS, 40 * MS])
+        said = next((self.root / "corrida" / "minecraft").glob("*.log")).read_text(encoding="utf-8").splitlines()
+        self.assertEqual((len(said), said[-1]), (6, "[10:00:00] [Render thread/INFO]: [STDOUT]: PRUEBAS fin"))
 
 
 # ---------------------------------------------------------------- the orders that start the game

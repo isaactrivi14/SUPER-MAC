@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -21,6 +22,7 @@ class Failed(Exception):
 
 
 UNAVAILABLE_STATUS = 3  # what our programs return when the system lacks something
+TRACE = re.compile(r"\s+at |\s*\.\.\. \d+ ")  # where a Java program was: what went wrong is in the lines before
 
 
 def run(command: Sequence[object], limit: float, on_line: Callable[[str], None] = lambda line: None,
@@ -75,8 +77,8 @@ def run(command: Sequence[object], limit: float, on_line: Callable[[str], None] 
     if stopped:
         raise Failed(f"{name}: {stopped[0]}")
     if status != 0:
-        reason = next((line for line in reversed(lines) if line.strip()), f"estado {status}")
-        reason = reason.replace("ERROR: ", "")
+        reason = next((line for line in reversed(lines) if line.strip() and not TRACE.match(line)), f"estado {status}")
+        reason = reason.replace("ERROR: ", "").strip()
         raise (Unavailable if status == UNAVAILABLE_STATUS else Failed)(f"{name}: {reason}")
     return "\n".join(lines)
 

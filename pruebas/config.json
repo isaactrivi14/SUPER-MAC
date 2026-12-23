@@ -41,8 +41,8 @@
     "archivos": 2000,
     "video": {"clip": "clip-4k.mp4", "cuadros": 30},
     "graficos": {"escena_s": 4, "ventana_s": 4, "texto_s": 4},
-    "minecraft": {"vuelo_s": 30, "terreno_s": 15, "pasos": 200, "limite_s": 1200,
-      "sin_temperatura": {"vuelo_s": 30, "terreno_s": 15, "pasos": 200}},
+    "minecraft": {"vuelo_s": 30, "terreno_s": 45, "pasos": 200, "limite_s": 1200,
+      "sin_temperatura": {"vuelo_s": 30, "terreno_s": 45, "pasos": 200}},
     "multitarea": {"segundos": 20, "tramo_s": 5, "abrir_cada_s": 5, "segundos_sin_temperatura": 20}
   }
 }

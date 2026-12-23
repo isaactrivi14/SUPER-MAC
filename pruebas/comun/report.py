@@ -60,6 +60,9 @@ def sentences(comparison: Comparison) -> List[str]:
     counted, wins, loses, draws = comparison.counted, comparison.of(WINS), comparison.of(LOSES), comparison.of(DRAWS)
     if not counted:
         return ["Todavía no hay ninguna prueba con resultados de los dos sistemas."]
+    if comparison.rehearsal:  # nobody wins: these numbers could be taken for real ones
+        return [f"Es un ensayo corto: solo demuestra que todo corre. Han corrido en los dos sistemas {len(counted)} de las 10 pruebas, "
+                "y sus números no dicen cuál es más rápido."]
     total = comparison.overall
     first = f"LUCIUS gana en {len(wins)} de las {len(counted)} pruebas que se pueden comparar" + (f": {named(wins)}." if wins else ".")
     if total is not None:
@@ -74,8 +77,6 @@ def sentences(comparison: Comparison) -> List[str]:
     unstable = [quoted(result) for result in counted if result.unstable]
     third += f"; {joined(unstable)} no se {'estabiliza' if len(unstable) == 1 else 'estabilizan'}, así que ahí hay que fiarse menos." \
         if unstable else "."
-    if comparison.rehearsal:
-        third = "Es un ensayo corto: solo demuestra que todo corre, y los números no valen. " + third
     return [first, second, third]
 
 
@@ -342,7 +343,7 @@ for (const mark of document.querySelectorAll(".mark")) {
 def page(comparison: Comparison) -> str:
     parts = ['<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">',
              f"<title>LUCIUS frente a Windows, {escape(comparison.name)}</title><style>{PAGE_STYLE}{CHART_STYLE}</style></head><body><main>",
-             "<h1>LUCIUS frente a Windows</h1>", f'<p class="when">Corrida {escape(comparison.name)}, en el mismo equipo y con los mismos programas.</p>']
+             f"<h1>LUCIUS frente a Windows{' (ensayo)' if comparison.rehearsal else ''}</h1>", f'<p class="when">Corrida {escape(comparison.name)}, en el mismo equipo y con los mismos programas.</p>']
     if comparison.rehearsal:
         parts.append('<p class="warning"><strong>Es un ensayo.</strong> Solo demuestra que todo corre: los números no valen.</p>')
     parts += [f"<p>{escape(text)}</p>" for text in sentences(comparison)]
@@ -374,7 +375,7 @@ def page(comparison: Comparison) -> str:
 
 
 def short(comparison: Comparison) -> str:
-    lines = [f"# LUCIUS frente a Windows, {comparison.name}", ""]
+    lines = [f"# LUCIUS frente a Windows, {comparison.name}{' (ensayo)' if comparison.rehearsal else ''}", ""]
     for text in [*sentences(comparison), *comparison.interpretation.get("texto", [])]:
         lines += [text, ""]
     if comparison.counted:

@@ -14,9 +14,7 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.ServerTickRateManager;
 
 /** The measures: a flight over the world, new land, and the steps of the world as fast as they go. */
 final class Tour implements BenchMod.Script {
@@ -30,7 +28,7 @@ final class Tour implements BenchMod.Script {
     private final Path folder;
     private final int flightSeconds;
     private final int landSeconds;
-    private final int steps;
+    private final Sprint sprint;
 
     /** Made before the flight, so that writing down a frame asks for no memory. */
     private final long[] frames = new long[MOST_FRAMES];
@@ -39,8 +37,6 @@ final class Tour implements BenchMod.Script {
     private final Game game = new Game();
     private final AtomicInteger generated = new AtomicInteger();
     private final List<String> results = new ArrayList<>();
-    private volatile long sprintStart;
-    private volatile long sprintEnd;
 
     private Step step = Step.WORLD;
     private long since = System.nanoTime();
@@ -50,14 +46,8 @@ final class Tour implements BenchMod.Script {
         this.folder = folder;
         flightSeconds = Integer.parseInt(settings.getProperty("vuelo_s"));
         landSeconds = Integer.parseInt(settings.getProperty("terreno_s"));
-        steps = Integer.parseInt(settings.getProperty("pasos"));
+        sprint = new Sprint(Integer.parseInt(settings.getProperty("pasos")));
         ServerChunkEvents.CHUNK_GENERATE.register((level, chunk) -> generated.incrementAndGet());
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            ServerTickRateManager rate = server.tickRateManager();
-            if (sprintStart != 0 && sprintEnd == 0 && !rate.isSprinting()) {
-                sprintEnd = System.nanoTime();
-            }
-        });
     }
 
     @Override
@@ -109,27 +99,27 @@ final class Tour implements BenchMod.Script {
                 } else {
                     result("terreno_nuevo", generated.get() / seconds);
                     Game.jump(client, Route.circle(0));
+                    // Around who only watches no creatures appear, and the world would have little to do.
+                    Game.command(client, "gamemode creative @a");
                     go(Step.RETURN);
                 }
             }
             case RETURN -> {
                 if (Game.near(client, Route.circle(0)) && waited(client, seconds)) {
                     BenchMod.say("pasos");
+                    sprint.start(client.getSingleplayerServer());
                     go(Step.STEPS);
-                    var server = client.getSingleplayerServer();
-                    server.execute(() -> {
-                        server.tickRateManager().requestGameToSprint(steps);
-                        sprintStart = System.nanoTime();
-                    });
                 }
             }
             case STEPS -> {
-                if (sprintEnd != 0) {
-                    result("ms_tick", (sprintEnd - sprintStart) / 1e6 / steps);
+                if (sprint.milliseconds() > 0) {
+                    result("ms_tick", sprint.milliseconds());
                     Files.write(folder.resolve("resultado.txt"), results);
                     BenchMod.say("fin");
                     go(Step.END);
                     client.stop();
+                } else if (seconds > MOST_WAIT_S) {
+                    throw new IllegalStateException("los pasos del mundo no terminaron en " + MOST_WAIT_S + " s");
                 }
             }
             case END -> {
