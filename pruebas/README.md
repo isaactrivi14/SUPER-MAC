@@ -33,7 +33,7 @@ Compila los cinco para Linux y para Windows desde el mismo código, con el mismo
 
 ## Minecraft
 
-El mod (`minecraft/mod/`, con Fabric) vuela en círculo sobre un mundo hecho una vez con él mismo, después sobre terreno nuevo, y al final acelera los pasos del juego. Mueve la cámara según el tiempo y no según los cuadros, así que los dos sistemas hacen el mismo vuelo. Apunta el instante de cada cuadro en la memoria y solo escribe al terminar.
+El mod (`minecraft/mod/`, con Fabric) vuela en círculo sobre un mundo hecho una vez con él mismo, después sobre terreno nuevo, y al final hace que el mundo dé sus pasos seguidos, sin esperar (`/tick sprint`): dos veces, y solo cuenta la segunda, con criaturas alrededor como cuando alguien juega. Mueve la cámara según el tiempo y no según los cuadros, así que los dos sistemas hacen el mismo vuelo. Apunta el instante de cada cuadro en la memoria y solo escribe al terminar.
 
 **El juego no está en este repositorio ni en el USB**, porque es de Mojang y no se puede repartir: `minecraft/preparar.py` lo descarga de sus servidores en el portátil de quien lo ha comprado, con sus SHA-1.
 

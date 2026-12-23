@@ -46,10 +46,11 @@ sys.exit(bool(missing))
 PY
 
 echo "== Fotos"
+command -v cwebp > /dev/null || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends webp > /dev/null
 mapfile -t photos < <(find "$work/fotos" -name '*.png' | sort)
 for index in 1 "$(( ${#photos[@]} / 2 ))" "$(( ${#photos[@]} - 2 ))"; do
     [[ -n "${photos[$index]:-}" ]] || continue
-    convert "${photos[$index]}" -quality 70 "$work/foto-$index.jpg"
-    printf -- '-----BEGIN juego-%s.jpg-----\n%s\n-----END juego-%s.jpg-----\n' "$index" "$(base64 "$work/foto-$index.jpg")" "$index"
+    cwebp -quiet -q 70 "${photos[$index]}" -o "$work/foto-$index.webp"
+    printf -- '-----BEGIN juego-%s.webp-----\n%s\n-----END juego-%s.webp-----\n' "$index" "$(base64 "$work/foto-$index.webp")" "$index"
 done
 exit "$status"

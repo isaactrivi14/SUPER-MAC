@@ -298,7 +298,7 @@ if (Test-Path -LiteralPath $kept) {
     Remove-Item -LiteralPath $kept -Recurse -Force
 }
 
-Write-Host ("`nEl USB está listo. Se ha escrito a {0:N0} MB/s." -f $speed)
+Write-Host ("`nEl USB está listo. Él solo escribe a {0:N0} MB/s." -f $speed)
 if ($speed -lt $slow) {
     Write-Host 'Es un USB lento: las pruebas 5 y 6 medirán el USB más que los sistemas, y LUCIUS irá más despacio que en un SSD.'
 }

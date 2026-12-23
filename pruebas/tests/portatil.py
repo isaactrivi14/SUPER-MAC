@@ -210,7 +210,8 @@ class Laptop:
         end = time.monotonic() + 60
         while time.monotonic() < end:
             with contextlib.suppress(RuntimeError, KeyError, ValueError):  # it may be half written
-                if any("USB" in name for name in self.firmware.entries().values()):
+                order = self.firmware.order()
+                if any("USB" in name and number in order for number, name in self.firmware.entries().items()):
                     break
             time.sleep(0.2)
         self.turn_off()

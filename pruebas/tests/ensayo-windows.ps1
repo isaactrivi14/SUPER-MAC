@@ -234,7 +234,9 @@ foreach ($name in 'windows-avance.log', 'condiciones-windows.json', 'estado.json
 # Here there is neither a graphics card nor OpenGL. What can be seen is that the game starts with its order
 # of Windows, with the mod inside, and gets as far as its graphics. The whole flight is rehearsed in Linux.
 Write-Title 'El juego'
-Get-Content -Encoding UTF8 "$($run.FullName)\minecraft\*.log" -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+$said = @(Get-Content -Encoding UTF8 "$($run.FullName)\minecraft\*.log" -ErrorAction SilentlyContinue | Where-Object { $_ -notmatch '^\s+(- fabric|\|--|\\--|at )' })
+$said | Select-Object -First 160 | ForEach-Object { $_.Substring(0, [Math]::Min(300, $_.Length)) }
+Test-That 'el juego empieza con su orden de Windows, y el mod dentro' (($said -match 'Setting user: Pruebas') -and ($said -match '- lucius-pruebas'))
 $game = Get-Content -Encoding UTF8 "$($run.FullName)\windows.jsonl" | ConvertFrom-Json | Where-Object metrica -eq 'fps_promedio' | Select-Object -First 1
 Test-That "el juego arranca y llega a su grafica: $($game.valor) $($game.motivo)" (($null -ne $game.valor) -or ($game.motivo -match 'no puede dibujar'))
 Write-Title 'Medidas de Windows'

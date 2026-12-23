@@ -151,12 +151,16 @@ class ComparisonTest(unittest.TestCase):
         self.assertIn("Pierde en 1: «Arranque» (\u221220\u202f%)", second)
         self.assertIn("Entran 3 de las 10 pruebas", third)
 
-    def test_a_rehearsal_says_that_its_numbers_are_not_worth_anything(self) -> None:
+    def test_nobody_wins_in_a_rehearsal(self) -> None:
         self.fill()
         Run(self.folder, "so").update_state(perfil="ensayo")
         comparison = compare(self.folder)
-        self.assertIn("los números no valen", report.sentences(comparison)[2])
-        self.assertIn("Es un ensayo", report.page(comparison))
+        self.assertIn("sus números no dicen cuál es más rápido", " ".join(report.sentences(comparison)))
+        for text in (report.page(comparison), report.short(comparison)):
+            self.assertIn("LUCIUS frente a Windows", text)
+            self.assertIn("(ensayo)", text)
+            self.assertNotIn("gana en", text)
+            self.assertNotIn("Pierde en", text)
 
     def test_the_pages_have_everything_and_need_no_internet(self) -> None:
         self.fill()

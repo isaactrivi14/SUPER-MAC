@@ -167,6 +167,12 @@ class ProgramsTest(unittest.TestCase):
         with self.assertRaises(Unavailable):
             programs.run(["/no/hay/tal-programa"], 5)
 
+    def test_the_reason_of_a_java_program_is_not_where_it_was(self) -> None:
+        trace = ('Exception in thread "main" java.lang.IllegalStateException: no hay ventana', "\tat juego.Main.main(Main.java:23)",
+                 "Caused by: java.io.IOException: sin pantalla", "\tat juego.Window.open(Window.java:7)", "\t... 12 more", "")
+        with self.assertRaisesRegex(Failed, ": Caused by: java.io.IOException: sin pantalla$"):
+            self.python(f"import sys; print({chr(10).join(trace)!r}); sys.exit(1)")
+
 
 class ReadingsTest(unittest.TestCase):
     def test_seven_zip(self) -> None:

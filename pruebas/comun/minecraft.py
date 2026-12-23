@@ -29,6 +29,7 @@ class Game:
     """What the mod says while the game runs."""
 
     def __init__(self) -> None:
+        self.output: List[str] = []
         self.words: List[str] = []
         self.start = time.monotonic()
         self.entered: Optional[float] = None
@@ -37,6 +38,7 @@ class Game:
         self.failed: List[str] = []
 
     def line(self, line: str) -> None:
+        self.output.append(line)
         if NO_GRAPHICS in line:
             self.failed.append(line.split(NO_GRAPHICS)[1].strip())
             if len(self.failed) == 2:
@@ -128,7 +130,7 @@ def measure(bench: "Bench") -> Dict[str, Any]:
         programs.run(command, profile["limite_s"], line, bench.trouble, folder=folder, on_start=started)
         game.check()
     finally:
-        keep(bench, folder)
+        keep(bench, folder, game)
     said = dict(text.split(" ", 1) for text in (folder / "resultado.txt").read_text(encoding="utf-8").splitlines())
     write_seen(bench, {name: said[name] for name in SEEN if name in said})
     found: Dict[str, Any] = frame_values(read_frames(folder / "cuadros.bin"))
@@ -140,14 +142,16 @@ def measure(bench: "Bench") -> Dict[str, Any]:
     return found
 
 
-def keep(bench: "Bench", folder: Path) -> None:
-    """The moment of each frame, what the mod said and the log of the game, with the results: every number comes from there."""
+def keep(bench: "Bench", folder: Path, game: Game) -> None:
+    """The moment of each frame, what the mod left and all that the game said, with the results: every number comes from there."""
     target = bench.run.folder / "minecraft"
     target.mkdir(exist_ok=True)
     name = f"{bench.run.system}-{time.strftime('%H%M%S')}"
-    for source, ending in ((folder / "cuadros.bin", ".bin"), (folder / "resultado.txt", ".txt"), (folder / "logs" / "latest.log", ".log")):
+    for source, ending in ((folder / "cuadros.bin", ".bin"), (folder / "resultado.txt", ".txt")):
         if source.exists():
             shutil.copyfile(source, target / (name + ending))
+    # And not its own log, that ends before Java says why it could not go on.
+    (target / (name + ".log")).write_text("\n".join(game.output) + "\n", encoding="utf-8")
 
 
 def write_seen(bench: "Bench", seen: Dict[str, str]) -> None:

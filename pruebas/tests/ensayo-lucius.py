@@ -32,7 +32,7 @@ from qmp import Machine  # noqa: E402
 BOOT_S = 420
 TESTS_S = 3600
 HANG_S = 90
-DATA = 5  # the partition PRUEBAS
+SYSTEM, DATA = 4, 5  # the partitions of LUCIUS and PRUEBAS
 
 wrong: List[str] = []
 speaking = threading.Lock()
@@ -55,17 +55,17 @@ def show(title: str, text: str) -> None:
 
 
 @contextlib.contextmanager
-def usb_folder(laptop: Laptop, device: str) -> Iterator[Path]:
-    """The partition of the tests of a USB that is not plugged in, as Windows would see it."""
-    folder = laptop.folder / "usb"
+def partition(laptop: Laptop, device: str, number: int, *how: str) -> Iterator[Path]:
+    """A partition of a USB that is not plugged in."""
+    folder = laptop.folder / f"usb-{number}"
     folder.mkdir(exist_ok=True)
     run("qemu-nbd", f"--connect={device}", "--format=qcow2", "--cache=unsafe", laptop.usb)
     try:
         for _ in range(50):
-            if Path(f"{device}p{DATA}").exists():
+            if Path(f"{device}p{number}").exists():
                 break
             time.sleep(0.2)
-        run("mount", "-t", "exfat", f"{device}p{DATA}", folder)
+        run("mount", *how, f"{device}p{number}", folder)
         try:
             yield folder
         finally:
@@ -75,14 +75,27 @@ def usb_folder(laptop: Laptop, device: str) -> Iterator[Path]:
         time.sleep(1)
 
 
-def unit(command: str, after: str = "multi-user.target") -> str:
+def usb_folder(laptop: Laptop, device: str) -> contextlib.AbstractContextManager:
+    """What Windows sees of the USB: the partition of the tests."""
+    return partition(laptop, device, DATA, "-t", "exfat")
+
+
+def system_log(laptop: Laptop, device: str, *words: str) -> str:
+    """What LUCIUS wrote in its own log, about these words. Only to understand what goes wrong."""
+    try:
+        with partition(laptop, device, SYSTEM, "-o", "ro") as system:
+            done = subprocess.run(["journalctl", f"--directory={system}/ostree/deploy/default/var/log/journal", "--no-pager", "--lines=60",
+                                   "--output=short-monotonic", f"--grep={'|'.join(words)}"], capture_output=True, text=True, check=False)
+            return "\n".join(line[:300] for line in (done.stdout or done.stderr or "nada").splitlines())
+    except RuntimeError as error:
+        return f"no se puede leer: {error}"
+
+
+def give_unit(laptop: Laptop, command: str, when: str = "After=multi-user.target") -> None:
     """Something that this rehearsal does inside LUCIUS: it says it on the serial port, and it is not on its disk."""
     text = base64.b64encode(command.encode()).decode()
-    return f"[Unit]\nAfter={after}\n[Service]\nType=oneshot\nExecStart=/bin/bash -c 'echo {text} | base64 -d | bash > /dev/ttyS0 2>&1'\n"
-
-
-def give_unit(laptop: Laptop, command: str) -> None:
-    laptop.give("systemd.extra-unit.ensayo.service", unit(command))
+    laptop.give("systemd.extra-unit.ensayo.service", f"[Unit]\n{when}\n[Service]\nType=oneshot\n"
+                f"ExecStart=/bin/bash -c 'echo {text} | base64 -d | bash > /dev/ttyS0 2>&1'\n")
     laptop.give("systemd.unit-dropin.multi-user.target", "[Unit]\nWants=ensayo.service\n")
 
 
@@ -128,19 +141,23 @@ class Rehearsal:
         return laptop
 
     def first_start(self, laptop: Laptop) -> bool:
-        """The phase «ensayo», with Secure Boot, and something inside that tries to write on the disk of Windows."""
+        """The phase «ensayo», with Secure Boot, and an administrator that tries to write on the disk of Windows.
+
+        Returns whether the tests can go on."""
         with usb_folder(laptop, "/dev/nbd0") as usb:
             Journey(usb).begin(profile="ensayo")
+        # Before anybody comes in, because LUCIUS restarts as soon as it has done its part.
         give_unit(laptop, """
-            sleep 8
+            echo
+            udevadm settle --timeout=60
             for place in /dev/nvme0n1 /dev/nvme0n1p2; do
                 if dd if=/dev/zero of=$place bs=4096 count=1 oflag=direct conv=fsync,notrunc 2> /run/ensayo.txt; then echo "ESCRITO $place"
                 else echo "NEGADO $place: $(head -1 /run/ensayo.txt)"; fi
             done
             mkdir -p /run/ensayo-windows
-            mount -o rw /dev/nvme0n1p2 /run/ensayo-windows; findmnt --noheadings --output FSTYPE,OPTIONS /run/ensayo-windows
-            if touch /run/ensayo-windows/nuevo.txt; then echo "ESCRITO un archivo"; else echo "NEGADO un archivo"; fi
-            umount /run/ensayo-windows""")
+            if mount -o rw /dev/nvme0n1p2 /run/ensayo-windows && touch /run/ensayo-windows/nuevo.txt; then echo "ESCRITO un archivo"
+            else echo "NEGADO un archivo: $(findmnt --noheadings --output FSTYPE,OPTIONS /run/ensayo-windows)"; fi
+            umount /run/ensayo-windows""", when="Before=plasmalogin.service")
         before = laptop.firmware.all()
         laptop.firmware.next_start(laptop.firmware.number_of("USB"))
         start = time.monotonic()
@@ -152,17 +169,18 @@ class Rehearsal:
         stop.set()
         camera.join()
         laptop.turn_off()
-        show("Lo que dijo el ensayo de escritura", laptop.said)
-        right = check(gone, f"LUCIUS arranca con el arranque seguro, escribe en el USB y pide reiniciar, en {time.monotonic() - start:.0f} s")
+        show("Lo que dijo el ensayo de escritura", "\n".join(line for line in laptop.said.splitlines() if line.startswith(("NEGADO", "ESCRITO"))))
+        check(gone, f"LUCIUS arranca con el arranque seguro, escribe en el USB y pide reiniciar, en {time.monotonic() - start:.0f} s")
         with usb_folder(laptop, "/dev/nbd0") as usb:
             started = Journey(usb).started or {}
             show("arranque-de-lucius.json", json.dumps(started, ensure_ascii=False, indent=1))
-        right &= check(started.get("ok"), f"dice que puede correr las pruebas: {started.get('motivo') or 'ningún disco del equipo se puede escribir'}")
-        right &= check(started.get("arranque_seguro") is True, "el arranque seguro estaba activo")
-        right &= check(not started.get("servicios_fallidos"), "ningún servicio ha fallado")
-        right &= check("NEGADO /dev/nvme0n1:" in laptop.said and "NEGADO /dev/nvme0n1p2:" in laptop.said and "ESCRITO" not in laptop.said,
-                       "el núcleo se niega a escribir en el disco de dentro, aunque lo pida un administrador")
-        right &= check(laptop.untouched, "el disco de dentro está igual, byte a byte")
+        right = check(started.get("ok"), f"dice que puede correr las pruebas: {started.get('motivo') or 'ningún disco del equipo se puede escribir'}")
+        check(started.get("arranque_seguro") is True, "el arranque seguro estaba activo")
+        check(not started.get("servicios_fallidos"), "ningún servicio ha fallado")
+        refused = "NEGADO /dev/nvme0n1:" in laptop.said and "NEGADO /dev/nvme0n1p2:" in laptop.said and "ESCRITO" not in laptop.said
+        if not check(refused, "el núcleo se niega a escribir en el disco de dentro, aunque lo pida un administrador"):
+            show("El registro de LUCIUS", system_log(laptop, "/dev/nbd0", "ensayo", "avc", "nvme"))
+        check(laptop.untouched, "el disco de dentro está igual, byte a byte")
         show("Lo que cambia en el firmware", "\n".join(firmware_changes(laptop, before)) or "nada")
         print_pictures(laptop, "arranque", 8)
         return right
@@ -202,6 +220,7 @@ class Rehearsal:
             for number, reason in sorted(failed.items()):
                 check(False, f"la prueba {number} no dio resultado: {reason}")
             check(len({record["prueba"] for record in run_.records()}) == 10, "hay algo escrito de las diez pruebas")
+        show("Los errores del registro de LUCIUS", system_log(laptop, "/dev/nbd0", "error", "fail", "denied", "watchdog"))
         check(laptop.untouched, "el disco de dentro sigue igual, byte a byte")
         check(laptop.firmware.order() == order, "el orden de los arranques es el de antes")
         print_pictures(laptop, "pruebas")
