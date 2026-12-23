@@ -58,10 +58,10 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
 │   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel y la pantalla de arranque
-│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
+│   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio y de la terminal, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
-│   ├── plasma/               ✅ Colores, estilo de Plasma, tema global, controles de las aplicaciones y fondo
+│   ├── plasma/               ✅ Colores, estilo de Plasma, tema global, controles de las aplicaciones, terminal y fondo
 │   ├── aurorae/              ✅ Decoración de ventanas, con las tres luces
 │   ├── icons/                ✅ Los iconos 3D en todos los tamaños; los de línea se escriben al construir la imagen
 │   ├── apps/                 ✅ Ajustes de aplicaciones de KDE: la barra de herramientas de Dolphin
@@ -80,7 +80,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos y pantalla de arranque, con sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen
-    ├── vm/                   ✅ Arranque automático en QEMU, con informe, las comprobaciones de Uriel y un recorrido con capturas desde que se enciende hasta que se apaga
+    ├── vm/                   ✅ Arranque automático en QEMU sobre un disco recién instalado, con informe, las comprobaciones de Uriel, el primer arranque con una cuenta nueva y un recorrido con capturas desde que se enciende hasta que se apaga
     └── visual/               Capturas de referencia para detectar cambios visuales (Fase 2)
 ```
 

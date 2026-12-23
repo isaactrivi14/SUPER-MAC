@@ -43,7 +43,7 @@ flowchart LR
 | E9 | Cursores, iconos, sonidos y Cielos | Cursores Pluma (SVG convertidos a Xcursor en la construcción), set base de iconos Áurea para las apps del sistema (el resto hereda de Breeze), tema de sonidos (arranque «Acorde de Luz» de menos de 2 s, notificación, error y papelera) y cuatro Cielos: alba, día, ocaso y noche estrellada, con variantes clara y oscura. Todo original, generado por código o dibujado para LUCIUS. |
 | E10 | Controladores y códecs | Heredados de la base y verificados: Mesa con aceleración de video, códecs de FFmpeg completos e `intel-media-driver`; en `lucius-nvidia`, `libva-nvidia-driver` y los módulos firmados. |
 | E11 | Apps esenciales | Las del sistema van en la imagen: Arca (Dolphin, por ahora), Terminal (Konsole), Ajustes y Edén (Discover). En el primer arranque, un servicio instala desde Flathub Firefox, Gwenview, Okular, KCalc y Ark. Si la base ya trae alguna de estas apps como paquete RPM, se quita de la imagen para no duplicarla. |
-| E12 | Pruebas en VM | `tests/vm/`: en la CI, arranca el disco qcow2 en QEMU/KVM, espera a `graphical.target`, comprueba que no hay unidades fallidas y guarda una captura del escritorio. |
+| E12 | Pruebas en VM | `tests/vm/`: en la CI, instala la imagen en un disco con su propio bootc, la arranca en QEMU/KVM y hace lo que hará una persona: el primer arranque, la cuenta nueva, el inicio de sesión y un recorrido por el escritorio. Comprueba cada paso, que no hay unidades fallidas, y guarda capturas. |
 | E13 | Documentación | Cómo probar en una VM (también desde Windows), cómo instalar en un disco aparte, cómo actualizar y volver atrás, e inscripción de la clave MOK con NVIDIA. También `LICENSE` y `LICENSES/`. |
 | E14 | Mediciones de partida | Arranque (`systemd-analyze`), RAM y CPU en reposo en la VM y en tu PC, registrados en `docs/mediciones/`. Son la línea base de la Fase 7, no objetivos todavía. |
 
@@ -77,10 +77,10 @@ Para una persona a tiempo parcial (10–15 h por semana) con ayuda de Claude Cod
 
 ## Progreso
 
-| Hito | Estado el 22-12-2026 | Evidencia |
+| Hito | Estado el 23-12-2026 | Evidencia |
 |---|---|---|
 | M1 · Imagen mínima | **En curso.** La CI construye `lucius`, pasa `bootc container lint` y la arranca en QEMU/KVM hasta la pantalla gráfica del primer arranque. Falta publicarla y firmarla, que necesita la clave de firma. | Workflow «Imagen» de GitHub Actions: informe y captura de la prueba de arranque como artefacto de cada ejecución. |
-| M2 · Marca y tema | **En curso**, en la rama `asistente-ia`. Hecho: el generador del tema (E5), los paneles, las tipografías y los botones (E6), la decoración con las tres luces (E7), el logotipo, los iconos, dos Cielos, la pantalla de carga, el español de fábrica, y `os-release` y «Acerca de este sistema» con el nombre de LUCIUS (E4). Falta tu aprobación. | [El tema Áurea en KDE](../diseno/TEMA.md); el recorrido por el escritorio de una cuenta nueva en la VM, con 66 de 66 comprobaciones (Imagen 51168335495), y sus [capturas](../../README.md). |
+| M2 · Marca y tema | **En curso**, en la rama `asistente-ia`. Hecho: el generador del tema (E5), los paneles, las tipografías y los botones (E6), la decoración con las tres luces (E7), el logotipo, los iconos, dos Cielos, la pantalla de carga, el español de fábrica, y `os-release` y «Acerca de este sistema» con el nombre de LUCIUS (E4). Falta tu aprobación. | [El tema Áurea en KDE](../diseno/TEMA.md); el recorrido por el escritorio de una cuenta nueva en la VM, con 91 de 91 comprobaciones (Imagen 51213403517), y sus [capturas](../../README.md). |
 | M3 · Arranque, cursores, sonidos y Cielos | **En curso**, en la rama `asistente-ia`. Hecho: la pantalla de arranque y de apagado, el inicio de sesión, el bloqueo y el asistente del primer arranque con nuestra noche (E8), los iconos y dos Cielos. Faltan los cursores, los sonidos y dos Cielos (E9). | [Del encendido a la primera sesión](../diseno/TEMA.md#del-repositorio-a-la-primera-sesión); las capturas del workflow «Imagen». |
 | M4 · ISO y NVIDIA | Pendiente | — |
 
@@ -100,7 +100,7 @@ Lo que mostraron las dos primeras pruebas de arranque (máquina virtual de la CI
 | Riesgo | Mitigación |
 |---|---|
 | Los ejecutores de GitHub tienen poco disco para construir imágenes de sistema. | Liberar espacio al empezar el trabajo, como hace Universal Blue, y construir las variantes en trabajos separados. |
-| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) se agotan pronto: cada construcción con prueba de arranque tarda unos 30 minutos, así que caben unas 60 al mes. Además, cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Mientras siga privado, los cambios de documentación y de diseño no lanzan la construcción. |
+| Con el repositorio privado, los minutos de Actions del plan gratuito (2000 al mes) se agotan pronto: cada construcción con prueba de arranque tarda unos 25 minutos, así que caben unas 80 al mes. Además, cada PC necesitaría credenciales para descargar las actualizaciones. | Repositorio público (pregunta 3). Mientras siga privado, los cambios de documentación y de diseño no lanzan la construcción. |
 | La ISO, de varios GB, puede no caber en los artefactos de Actions o en una publicación de GitHub. | Comprobarlo en M4; alternativas: generarla con `just iso` en un PC con Linux, o subirla a un almacenamiento externo. |
 | Inscribir la clave MOK de NVIDIA confunde la primera vez. | Guía con capturas; la pantalla de MokManager se explica paso a paso. |
 | Plasma en una VM va lento sin aceleración 3D. | Usar virtio-gpu con aceleración donde se pueda; la fluidez solo se juzga en hardware real. |

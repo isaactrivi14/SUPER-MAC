@@ -40,13 +40,15 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - La pantalla de arranque de LUCIUS: la luz sale de detrás del mundo mientras el sistema arranca y se esconde al apagar. La dibuja `tools/aurea_boot.py` al construir la imagen, y va también al final del initramfs, sin volver a crearlo (`tools/initramfs_add.py`, `image/build/70-boot-screen.sh`).
 - El inicio de sesión, el bloqueo y el asistente del primer arranque llevan nuestro cielo de Noche. El asistente saluda con el nombre de LUCIUS en once idiomas y deja elegir entre Día y Noche con dos capturas del escritorio real (`image/build/56-first-boot.sh`, `theme/setup/`, `tools/setup_texts.py`).
 - Los temas Áurea Día y Áurea Noche tienen su miniatura en Preferencias del sistema (`theme/previews/`).
-- La prueba de la VM vigila la pantalla de arranque, recorre el asistente del primer arranque con el ratón, pasa por el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/boot_screen.py`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
+- La prueba de la VM hace lo que hará una persona con un PC nuevo: vigila la pantalla de arranque, recorre el asistente del primer arranque, crea su cuenta, entra con su contraseña y usa el escritorio con el teclado y el ratón, con una captura de cada paso (`tests/vm/first-boot.sh`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/boot_screen.py`, `tests/vm/qmp.py`).
 - ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.
 - Laboratorio de IA, fase K1 (`ia/`): 116 casos sintéticos con el formato real de la pantalla, el evaluador y sus tests.
 - Planes de Enlace, para enviar archivos entre LUCIUS, iPhone, Mac y Android (`docs/enlace/`), y de LUCIUS en un PC en la nube (`docs/nube/`), pendientes de aprobación.
 
 #### Cambiado
 
+- **Cristal en casi todo:** Cénit y Nimbo, siempre; las barras de título; lo que se abre desde los paneles; los widgets del escritorio, y la terminal, que tiene sus propios colores. Cristal es el material de fábrica, en lugar de Velo, y el texto secundario tiene una tinta propia para leerse encima (`docs/diseno/TEMA.md`, `theme/plasma/konsole/`).
+- La prueba de la VM instala la imagen con su propio bootc, como en un PC, en lugar de fabricar un disco aparte: de 17 minutos a entre 6 y 8 (`tests/vm/make-disk.sh`). Con eso y lo de abajo, una construcción pasa de unos 72 minutos a unos 25.
 - ADR-001 «Base del sistema», aceptado.
 - Licencias: los recursos de diseño de `theme/`, la documentación de `ia/` y las reglas de los agentes pasan a CC BY-SA 4.0, como pide ADR-003; las plantillas, los scripts y los notebooks siguen con GPL (entrega #4).
 - Plan: mientras Antigravity está en pausa, hasta hacia el 28-12-2026, sus carriles esperan y Claude Code adelanta el suyo y las entregas de Gemini.

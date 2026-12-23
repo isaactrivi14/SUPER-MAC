@@ -31,10 +31,10 @@ Uriel lee la pantalla por el árbol de accesibilidad (AT-SPI) y mantiene una cop
 |---|---|---|---|
 | A2.1 | El lector AT-SPI de la ventana activa (rol, nombre, valor, estados y acciones) y la orden `uriel screen`, probados en el contenedor y en la VM | high | ✅ 21-12-2026 |
 | A2.2 | El formato compacto, con la medida de los tokens de pantallas típicas, y una entrega al laboratorio de IA con el formato y ejemplos sintéticos | medium | ✅ 22-12-2026: [formato v2](FORMATO-PANTALLA.md), medido en la VM con tres apps de KDE |
-| A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ⏳ Escrito y ensayado el 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026). Falta verlo en la VM |
+| A2.3 | La geometría de las ventanas y las coordenadas de pantalla, con un script de KWin | high | ✅ 22-12-2026: [dónde está cada cosa](#a23--dónde-está-cada-cosa--22-12-2026), con los clics comprobados en la VM |
 | A2.4 | La copia viva: se actualiza con los eventos de AT-SPI y produce los cambios, con la latencia medida (objetivo: menos de 50 ms) | xhigh | ⏳ Hecho el [formato de los cambios](FORMATO-PANTALLA.md#los-cambios) y medido lo que avisan las aplicaciones ([diseño](#a24--la-copia-viva--preparada)). Para escribir la copia falta tu permiso para una dependencia |
 | A2.5 | Capturas con ScreenShot2 de KWin, solo de las zonas que cambian, con las contraseñas tapadas, reducidas y codificadas | high | Pendiente |
-| Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | ⏳ [`uriel ask` ya mira la pantalla](#preguntar-por-la-pantalla--22-12-2026). La revisión, al terminar A2.4 y A2.5 |
+| Cierre | `uriel ask` con la pantalla, en la VM con el servidor de prueba, y la revisión de la fase | medium | ⏳ [`uriel ask` ya mira la pantalla](#preguntar-por-la-pantalla--22-12-2026), también en la VM. La revisión, al terminar A2.4 y A2.5 |
 
 ### A2.1 y A2.2 · Leer la pantalla y contarla con pocos tokens — 22-12-2026
 
@@ -53,7 +53,7 @@ Uriel ya lee la ventana activa y la lista de ventanas abiertas, y las escribe co
   |---|---|---|
   | `services/`, con Rust 1.89 o posterior | `cargo test --workspace --locked` | `test result: ok` en cada bloque: 4, 36, 10 y 18 tests |
   | `services/`, con Xvfb, at-spi2-core, GTK 3 y PyGObject | `cargo build --workspace --locked && tests/atspi.sh` | 21 líneas `ATSPI … ok` y `ATSPI: todo bien` |
-  | GitHub Actions | Workflow «Imagen», paso «Prueba de arranque en máquina virtual» | `Uriel: 21 de 21 comprobaciones bien` y, en el registro, las tres pantallas en el formato compacto |
+  | GitHub Actions | Workflow «Imagen», paso «Prueba de arranque en máquina virtual» | `Uriel: 25 de 25 comprobaciones bien` y, en el registro, las tres pantallas en el formato compacto |
   | LUCIUS | `uriel screen` y `uriel screen --compact` | La ventana que tengas delante, como lista de elementos |
 
 - **Resultados:**
@@ -91,7 +91,8 @@ Uriel sabe en qué punto de la pantalla está cada ventana, y también cada bot�
   | LUCIUS | `uriel screen` | `* «Proyectos — Dolphin» — dolphin (activa), de 1010 × 850 en 190,90` |
   | LUCIUS | `uriel screen --json` | Un `"rect":[x,y,ancho,alto]` en cada elemento que se ve |
 
-- **Ensayo en el contenedor de Claude Code,** con Plasma 6.7.5 y KWin de verdad: los rectángulos caen encima de cada botón, archivo y carpeta de Dolphin, y de los botones de un diálogo dentro de otra ventana, al 100 % y al 150 %. Cuatro clics de cuatro abren lo que Uriel dijo. La prueba en la VM, con Plasma 6.8.4, va en la siguiente construcción de la imagen.
+- **Ensayo en el contenedor de Claude Code,** con Plasma 6.7.5 y KWin de verdad: los rectángulos caen encima de cada botón, archivo y carpeta de Dolphin, y de los botones de un diálogo dentro de otra ventana, al 100 % y al 150 %. Cuatro clics de cuatro abren lo que Uriel dijo.
+- **En la VM de la CI,** con Plasma 6.8.4 (Imagen 51176683207 y 51213403517, en verde): Uriel da el sitio de 17 de los 19 elementos de Konsole; los otros dos no se ven. En Dolphin, el ratón de la máquina virtual hace clic donde Uriel dice y se abre lo que tiene que abrirse: cuatro de cuatro, con la pantalla al 100 % y al 150 %.
 - **Métricas** (KWin 6.7.5, 4 CPU, sin GPU):
   - La primera lista llega 10 ms después de pedirla, y un cambio, a los 16 ms.
   - Cada lista le cuesta a KWin 0,18 ms con 10 ventanas y 0,45 ms con 20. Mientras se arrastra una ventana se envían 20 por segundo, así que son como mucho 9 ms de procesador por segundo. Sin cambios no se envía nada.
@@ -138,9 +139,10 @@ De ahí sale el diseño:
   - `uriel ask`: `--screen` y `--no-screen`. La línea de medidas dice si la ha mirado: `pantalla leída en 45 ms`.
 - **Cómo probarlo:** la [guía](../guias/uriel-modelo-local.md#pregunta-por-lo-que-tienes-en-la-pantalla) en LUCIUS, y `tests/atspi.sh` en `services/`, con once comprobaciones nuevas.
 - **Ensayo en el contenedor de Claude Code,** con KWrite sobre KWin de verdad: al modelo le llega el texto del documento, con sus menús y sus botones, y la lectura tarda 62 ms. Ahí se vio que Qt da por enfocados también cinco botones de la barra de estado; ya no salen así.
+- **En la VM de la CI** (Imagen 51213403517, en verde, con **25 de 25** comprobaciones de Uriel): a «¿Qué hay en mi pantalla?» le acompaña lo que hay en la terminal, leído en 49 ms, y `uriel ask` lo dice; con «¿Cuánto es dos y dos?» no la mira. Contesta el proveedor simulado.
 - **Decisiones:**
   - **No la mira siempre.** Una ventana corriente son entre 100 y 600 tokens, y en un PC sin tarjeta gráfica leerlos cuesta segundos. Lo decide una lista de palabras en español y en inglés («pantalla», «ventana», «esto», «este correo»…). Cuando falla, se dice con `--screen`.
-  - Como mucho, 8000 caracteres de pantalla (unos 2300 tokens), para que quepa con la respuesta en los 4096 que Ollama da por defecto. Si no cabe, se quitan los últimos elementos de la ventana y se dice cuántos.
+  - Como mucho, 8000 caracteres de pantalla (unos 2300 tokens), para que quepa con la respuesta en los 4096 que Ollama da por defecto en un PC con menos de 24 GB de memoria gráfica ([su documentación](https://docs.ollama.com/context-length)). Si no cabe, se quitan los últimos elementos de la ventana y se dice cuántos.
   - Si no se puede leer, el modelo lo sabe y tiene que decirlo, en vez de inventárselo.
 - **Limitaciones:** está probado que al modelo le llega lo que hay en la pantalla, y nada de las contraseñas. **Lo bien que lo cuenta depende del modelo, y no se ha medido con ninguno:** en la CI no hay modelos. Eso es K2, en el laboratorio, o tu PC con Ollama.
 
