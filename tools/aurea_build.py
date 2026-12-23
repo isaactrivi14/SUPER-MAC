@@ -15,7 +15,9 @@ It writes, under theme/plasma/:
 - union/: the Áurea style of the Union engine, which draws the buttons, fields and lists of
   the Qt Quick, Kirigami and QtWidgets applications;
 - wallpapers/: the packages of the skies, without their pictures: image/build/50-aurea.sh adds
-  the four of design/aurea/v1/cielos/, in pairs of one for Día and one for Noche.
+  the four of design/aurea/v1/cielos/, in pairs of one for Día and one for Noche;
+- konsole/: the glass and the colours of the terminal;
+- syntax-highlighting/: the colours of the code, for Kate, KWrite and whoever uses their editor.
 
 The window decoration is written by tools/aurea_aurorae.py.
 
@@ -2093,6 +2095,60 @@ def terminal() -> dict:
             "General": {"Name": "LUCIUS", "TerminalMargin": "10"}})}
 
 
+# --------------------------------------------------------------------------- code
+
+def code_colours(theme: str) -> dict:
+    """The colours of the text in Kate, KWrite and everything that uses their editor. Unless the
+    person chooses another, KDE takes the theme that has the background and the selection of the
+    colour scheme (Repository::themeForPalette)."""
+    look = Look.of(theme)
+    groups = scheme_groups(look)
+    page = groups["Colors:View"]["BackgroundNormal"]
+    selection, selected = (groups["Colors:Selection"][f"{ground}Normal"] for ground in ("Background", "Foreground"))
+    ink, grey, faint, link = (look.rgb(f"text.{name}") for name in ("primary", "secondary", "disabled", "link"))
+    violet, blue = (look.rgb(f"accent-option.{name}.text") for name in ("violeta", "celeste"))
+    green, orange, gold, pink, sky = (look.rgb(f"prism.{name}.text") for name in ("juegos", "foto", "ia", "contenido", "codigo"))
+    error, warning = (look.rgb(f"state.{name}.text") for name in ("error", "warning"))
+    teal = mix(green, blue, 0.5)
+
+    def tint(path: str, share: float = 1.0) -> tuple:
+        colour, alpha = look.rgba(path)
+        return over(colour, alpha * share, page)
+
+    text = {
+        "Normal": ink, "Keyword": violet, "ControlFlow": pink, "Function": blue, "Variable": teal, "Operator": grey,
+        "BuiltIn": violet, "Extension": sky, "Preprocessor": pink, "Import": violet, "DataType": gold, "Attribute": teal,
+        "String": green, "VerbatimString": green, "Char": green, "SpecialString": orange, "SpecialChar": orange,
+        "DecVal": orange, "BaseN": orange, "Float": orange, "Constant": orange,
+        "Comment": grey, "Documentation": mix(grey, green, 0.5), "Annotation": mix(grey, violet, 0.5),
+        "CommentVar": mix(grey, blue, 0.5), "RegionMarker": link, "Information": link, "Warning": warning,
+        "Alert": error, "Error": error, "Others": teal}
+    styles = {name: {"text-color": hexrgb(colour), "selected-text-color": hexrgb(selected)}
+              for name, colour in text.items()}
+    for name in ("Keyword", "ControlFlow", "Alert"):
+        styles[name]["bold"] = True
+    styles["Error"]["underline"] = True
+    styles["RegionMarker"]["background-color"] = hexrgb(tint("accent.subtle"))
+    styles["Alert"]["background-color"] = hexrgb(tint("state.error.solid", 0.12))
+
+    line, bad, attention, good = (tint(path) for path in ("border.subtle", "state.error.solid", "state.warning.solid",
+                                                          "state.success.solid"))
+    editor = {
+        # The numbers of the lines are on the page itself, and nothing separates them from the text.
+        "BackgroundColor": page, "IconBorder": page, "Separator": page, "CurrentLine": tint("surface.hover", 0.5),
+        "LineNumbers": mix(faint, grey, 0.3), "CurrentLineNumber": ink, "TextSelection": selection,
+        "IndentationLine": line, "TabMarker": line, "WordWrapMarker": line,
+        "CodeFolding": tint("accent.subtle"), "BracketMatching": tint("accent.base", 0.3),
+        "SearchHighlight": tint("state.warning.solid", 0.4), "ReplaceHighlight": tint("state.success.solid", 0.4),
+        "ModifiedLines": attention, "SavedLines": good, "SpellChecking": bad,
+        "MarkBookmark": tint("accent.base"), "MarkBreakpointActive": bad, "MarkBreakpointReached": attention,
+        "MarkBreakpointDisabled": faint, "MarkExecution": good, "MarkWarning": attention, "MarkError": bad,
+        "TemplateBackground": tint("surface.hover"), "TemplatePlaceholder": tint("accent.subtle"),
+        "TemplateFocusedPlaceholder": tint("accent.base", 0.3), "TemplateReadOnlyPlaceholder": tint("state.error.solid", 0.12)}
+    return {"metadata": {"copyright": ["LUCIUS"], "license": LICENSE, "name": LABELS[theme], "revision": 1},
+            "text-styles": styles, "editor-colors": {name: hexrgb(colour) for name, colour in editor.items()}}
+
+
 # --------------------------------------------------------------------------- main
 
 def outputs() -> dict:
@@ -2103,6 +2159,7 @@ def outputs() -> dict:
             files[f"desktoptheme/{STYLES[theme]}/{name}"] = text
         for name, text in global_theme(theme).items():
             files[f"look-and-feel/{GLOBAL[theme]}/{name}"] = text
+        files[f"syntax-highlighting/{STYLES[theme]}.theme"] = as_json(code_colours(theme))
     for name, text in union_style().items():
         files[f"union/aurea/{name}"] = text
     for name, text in wallpapers().items():

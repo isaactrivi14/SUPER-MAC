@@ -451,6 +451,8 @@ class BuildScriptsTest(unittest.TestCase):
         profile = self.config("etc/xdg/konsolerc")["Desktop Entry"]["DefaultProfile"]
         colours = self.config(f"usr/share/konsole/{profile}")["Appearance"]["ColorScheme"]
         self.assertTrue((share / f"konsole/{colours}.colorscheme").is_file(), colours)
+        self.assertEqual({path.name for path in (share / "org.kde.syntax-highlighting/themes").iterdir()},
+                         {"aurea-dia.theme", "aurea-noche.theme"})
 
     def test_the_first_session_shows_the_desktop(self) -> None:
         """KDE's Welcome Center opens by itself while the version that it saw last is empty."""

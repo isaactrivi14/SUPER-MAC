@@ -251,6 +251,32 @@ class BuildTest(unittest.TestCase):
         self.assertIn(f"konsole/{profile['Appearance']['ColorScheme']}.colorscheme", self.files)
         self.assertTrue(profile["General"]["Name"], "Konsole leaves out a profile without a name")
 
+    def test_the_code_has_the_colours_of_the_theme(self) -> None:
+        """KDE picks the colours of an editor by the background and the selection of the colour scheme."""
+        for theme in ab.THEMES:
+            code = json.loads(self.files[f"syntax-highlighting/{ab.STYLES[theme]}.theme"])
+            scheme = read_config(self.files[f"color-schemes/{ab.SCHEMES[theme]}.colors"])
+            page, selection = ("#" + "".join(f"{int(v):02x}" for v in scheme[f"Colors:{group}"]["BackgroundNormal"].split(","))
+                               for group in ("View", "Selection"))
+            editor = code["editor-colors"]
+            self.assertEqual((editor["BackgroundColor"], editor["TextSelection"]), (page, selection), theme)
+
+            def ratio(text: str, behind: str) -> float:
+                return ab.cc.contrast(*(ab.cc.parse_literal(colour)[0] for colour in (text, behind)))
+
+            # Every kind of text can be read on the page, on the line of the cursor and selected.
+            self.assertEqual(len(code["text-styles"]), 31)
+            for name, style in code["text-styles"].items():
+                for behind in (page, editor["CurrentLine"], style.get("background-color", page)):
+                    self.assertGreaterEqual(ratio(style["text-color"], behind), 4.5, f"{theme}: {name} on {behind}")
+                self.assertGreaterEqual(ratio(style["selected-text-color"], selection), 4.5, f"{theme}: {name}")
+            ink = code["text-styles"]["Normal"]["text-color"]
+            for name in ("SearchHighlight", "ReplaceHighlight", "BracketMatching", "CodeFolding", "TemplateBackground",
+                         "TemplatePlaceholder", "TemplateFocusedPlaceholder", "TemplateReadOnlyPlaceholder"):
+                self.assertGreaterEqual(ratio(ink, editor[name]), 4.5, f"{theme}: {name}")
+            self.assertGreaterEqual(ratio(editor["LineNumbers"], editor["IconBorder"]), 3, theme)
+            self.assertEqual(len(editor), 28)
+
     def test_a_tool_button_that_is_on_is_readable(self) -> None:
         """Its icon and text are the link colour, over a tint of the accent on the bar."""
         for theme in ab.THEMES:
