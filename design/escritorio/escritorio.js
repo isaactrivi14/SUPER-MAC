@@ -110,7 +110,7 @@
     W = small ? 1120 : Math.round(clamp(room / 0.92, 1280, 1600));
     H = Math.max(Math.round(W * 0.5625), 780);
     k = Math.max(room / W, small ? 0.72 : 0);
-    for (const [name, value] of [["--w", W], ["--h", H], ["--k", k]]) view.style.setProperty(name, value);
+    for (const [name, value] of [["--w", W], ["--h", H], ["--k", k], ["--room", Math.floor(room / k)]]) view.style.setProperty(name, value);
     if (!dockBases.length) measureDock();
     for (const win of windows.values()) {
       if (win.zone) win.rect = zoneBox(win.zone);
@@ -503,9 +503,9 @@
     fillers: () => {},
     pile: ({ p }) => $$("li", panels.pile).forEach((item, n) => {
       const part = clamp(p * 1.45 - n * 0.09, 0, 1.2);
-      item.style.transform = `translate(${-n * n * 5 * part}px, ${-n * 60 * part}px) rotate(${-n * 2.1 * part}deg)`;
+      item.style.transform = `translate(${n * n * 5 * part}px, ${-n * 60 * part}px) rotate(${n * 2.1 * part}deg)`;
       item.style.opacity = clamp(part * 3 - 0.4);
-      $("span:last-child", item).style.opacity = clamp(part * 2 - 0.9);
+      $(".glass", item).style.opacity = clamp(part * 2 - 0.9);
     }),
     bienvenida: rise($(".wcard"), 14), lux: rise(panels.lux, -14), peek: rise(panels.peek, 10), cambiar: rise(panels.cambiar, 0),
   };
@@ -872,8 +872,10 @@
 
   // ---------------------------------------------------------------- the moments of the page
   function clear() { closeMenu(); if (general) overview(false); hide(); hidePeek(); leaveDock(); }
+  // A new computer has nothing yet: the bars and the widgets wait outside, where the keyboard cannot reach them either.
+  function fresh(on) { stage.dataset.new = on ? "si" : "no"; for (const piece of [bar, dock, $(".widgets"), $(".handle")]) piece.inert = on; }
   function reset(now = true) {
-    stage.dataset.new = "no";
+    fresh(false);
     clear();
     for (const win of windows.values()) if (win.open) close(win, { now: true });
     order = []; space = 0; near = false;
@@ -898,7 +900,7 @@
     bienvenida() {
       clear();
       for (const win of [...order]) close(win, { now: true });
-      stage.dataset.new = "si";
+      fresh(true);
       show("bienvenida");
       goStep(0);
     },
@@ -909,7 +911,11 @@
     if (toggle && shownPanel === name) { hide(); return; }
     if (stage.dataset.new === "si" && name !== "bienvenida") reset();
     MOMENTS[name]();
-    for (const button of $$(".moment")) button.setAttribute("aria-current", String(button.dataset.go === name));
+    const row = $(".moments");
+    for (const button of $$(".moment")) {
+      button.setAttribute("aria-current", String(button.dataset.go === name));
+      if (button.dataset.go === name) row.scrollLeft = button.offsetLeft - row.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;     // on a phone the row is longer than the screen
+    }
     for (const note of $$("[data-note]")) note.hidden = note.dataset.note !== name;
     $(".extra").hidden = name !== "avisos";
     const spare = view.scrollWidth - view.clientWidth;
@@ -946,6 +952,7 @@
     if (layout) { const zones = data.layouts[layout], win = active; hide(); tile(win, zones[zone]); fill(zones, [win]); return; }
     if (button.matches(".mi")) { if (button.getAttribute("aria-expanded") === "true") closeMenu(); else openMenu(button.parentElement, event.detail === 0); return; }
     if (button.matches(".menu .it")) { if (button.matches("[aria-haspopup]")) { nest(button, true); return; } closeMenu(); }
+    if (button.matches(".dapp")) { clearTimeout(waiting); hidePeek(); }     // its preview waits for the next visit
     if (action) DO[action](arg, button);
   });
   stage.addEventListener("pointerdown", (event) => {
@@ -1099,6 +1106,7 @@
   still = asked.includes("foto");
   if (asked.includes("calma") || matchMedia("(prefers-reduced-motion: reduce)").matches) state.calma = "si";
   if (asked.includes("lento")) state.calma = "lento";
+  if (matchMedia("(prefers-reduced-transparency: reduce)").matches) state.material = "solido";
   for (const name of ["noche", "aurora"]) if (asked.includes(name)) state.tema = name;
   for (const name of ["velo", "solido"]) if (asked.includes(name)) state.material = name;
   const minutes = asked.map((word) => /^(\d{1,2})[.:](\d{2})$/.exec(word)).find(Boolean);
