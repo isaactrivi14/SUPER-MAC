@@ -61,11 +61,15 @@ if [[ -e "$hicolor/icon-theme.cache" ]]; then
     gtk-update-icon-cache --quiet --force "$hicolor" || rm "$hicolor/icon-theme.cache"
 fi
 
-# The sky has two pictures, and Plasma shows the one of the theme: dawn or night.
+# Each sky has two pictures, and Plasma shows the one of the theme. A new account has dawn and night;
+# noon and sunset are in the list of wallpapers.
 copy theme/plasma/wallpapers /usr/share/wallpapers
-sky="$root/usr/share/wallpapers/Lucius/contents"
-install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-alba.webp" "$sky/images/3840x2160.webp"
-install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-noche.webp" "$sky/images_dark/3840x2160.webp"
+sky() {
+    install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-$2.webp" "$root/usr/share/wallpapers/$1/contents/images/3840x2160.webp"
+    install -D -m 0644 "$ctx/design/aurea/v1/cielos/cielo-$3.webp" "$root/usr/share/wallpapers/$1/contents/images_dark/3840x2160.webp"
+}
+sky Lucius alba noche
+sky LuciusTarde dia ocaso
 
 install -D -m 0644 -t "$root/usr/share/licenses/lucius" "$ctx"/LICENSES/*.txt
 echo "Look installed: $(find "$root/usr/share/icons/aurea" -type f | wc -l) icon files, theme org.lucius.aurea"

@@ -74,7 +74,7 @@ Los cuatro cumplen WCAG 2.2 AA (4,5:1) como texto y como fondo de un botón con 
 |---|---|
 | [`capturas/`](capturas/) | Las cinco maquetas, a 916 × 572 px (WebP). |
 | [`iconos/`](iconos/) | Veintitrés iconos de 1024 × 1024 px con fondo transparente (WebP, calidad 96). Aplicaciones: Arca, Navegador, Uriel, los Estudios Foto, Vídeo, Música, Código y Juegos, Edén, Terminal, Ajustes, Descargas, Papelera, Calculadora, Notas, Captura y Monitor. Archivos y lugares: carpeta, documento, comprimido, disco, enlace e información. |
-| [`cielos/`](cielos/) | `cielo-alba` y `cielo-noche`, a 3840 × 2160 px (WebP, calidad 96). |
+| [`cielos/`](cielos/) | `cielo-alba`, `cielo-dia`, `cielo-ocaso` y `cielo-noche`, a 3840 × 2160 px (WebP, calidad 96). El mediodía y el ocaso llevan un grano de un solo nivel, que no se ve y quita los escalones de los degradados. |
 
 El tema de iconos del sistema sale de estos renders: ver [El tema Áurea en KDE](../../../docs/diseno/TEMA.md#iconos).
 

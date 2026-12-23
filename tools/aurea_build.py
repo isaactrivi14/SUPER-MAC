@@ -14,8 +14,8 @@ It writes, under theme/plasma/:
   the bottom;
 - union/: the Áurea style of the Union engine, which draws the buttons, fields and lists of
   the Qt Quick, Kirigami and QtWidgets applications;
-- wallpapers/: the package of the sky, without its pictures: image/build/50-aurea.sh adds
-  the dawn (Día) and the night (Noche) of design/aurea/v1/cielos/.
+- wallpapers/: the packages of the skies, without their pictures: image/build/50-aurea.sh adds
+  the four of design/aurea/v1/cielos/, in pairs of one for Día and one for Noche.
 
 The window decoration is written by tools/aurea_aurorae.py.
 
@@ -48,7 +48,8 @@ SCHEMES = {"dia": "AureaDia", "noche": "AureaNoche"}
 STYLES = {"dia": "aurea-dia", "noche": "aurea-noche"}
 GLOBAL = {"dia": "org.lucius.aurea", "noche": "org.lucius.aurea.noche"}
 DECORATION = {"dia": "lucius-dia", "noche": "lucius-noche"}
-WALLPAPER = "Lucius"                   # one package with both skies: Plasma changes them with the style
+WALLPAPER = "Lucius"                   # one package with two skies: Plasma changes them with the style
+OTHER_WALLPAPER = "LuciusTarde"        # the other two skies, for who prefers them
 ICONS = "aurea"                        # one theme: KDE paints its glyphs with the colour scheme
 LICENSE = "GPL-3.0-or-later"
 SPDX = "SPDX-License-Identifier"       # apart from its value, so that reuse does not read the templates
@@ -1118,12 +1119,13 @@ def global_theme(theme: str) -> dict:
     return files
 
 
-def wallpaper() -> dict:
-    """The sky: Plasma shows contents/images_dark/ while the style is dark, so it changes with the theme."""
+def wallpapers() -> dict:
+    """The skies: Plasma shows contents/images_dark/ while the style is dark, so they change with the theme."""
     accents = {theme: cc.build(theme, None)["color.accent.fill"]["value"]["hex"] for theme in THEMES}
-    return {f"{WALLPAPER}/metadata.json": as_json({
-        "KPlugin": {"Authors": AUTHORS, "Id": WALLPAPER, "License": "CC-BY-SA-4.0", "Name": "Alba y Noche"},
-        "X-KDE-PlasmaImageWallpaper-AccentColor": {"Dark": accents["noche"], "Light": accents["dia"]}})}
+    return {f"{package}/metadata.json": as_json({
+        "KPlugin": {"Authors": AUTHORS, "Id": package, "License": "CC-BY-SA-4.0", "Name": name},
+        "X-KDE-PlasmaImageWallpaper-AccentColor": {"Dark": accents["noche"], "Light": accents["dia"]}})
+            for package, name in ((WALLPAPER, "Alba y Noche"), (OTHER_WALLPAPER, "Mediodía y Ocaso"))}
 
 
 # --------------------------------------------------------------------------- the style of the applications
@@ -2080,7 +2082,7 @@ def outputs() -> dict:
             files[f"look-and-feel/{GLOBAL[theme]}/{name}"] = text
     for name, text in union_style().items():
         files[f"union/aurea/{name}"] = text
-    for name, text in wallpaper().items():
+    for name, text in wallpapers().items():
         files[f"wallpapers/{name}"] = text
     for name, text in terminal().items():
         files[f"konsole/{name}"] = text

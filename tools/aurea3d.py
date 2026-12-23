@@ -10,11 +10,11 @@
 #   python tools/aurea3d.py ASSET OUTPUT.png [--width W --height H --samples N]
 #   blender --background --python tools/aurea3d.py -- ASSET OUTPUT.png [...]
 #
-# ASSET: cielo-alba, cielo-noche, aureola, icon-<name> (see ICONS), or logo (the icon
+# ASSET: cielo-alba, cielo-dia, cielo-ocaso, cielo-noche, aureola, icon-<name> (see ICONS), or logo (the icon
 # of LUCIUS, from the drawing of lucius_logo.py).
 # The renders in design/aurea/v1/ are 1024 x 1024 for the icons (--samples 256 for the first
-# thirteen, 128 for the rest) and 3840 x 2160 for the wallpapers (--samples 192: 10 minutes
-# for the dawn and 20 for the night, on 4 CPU cores).
+# thirteen, 128 for the rest) and 3840 x 2160 for the wallpapers (--samples 192: between 7 minutes,
+# the noon and the sunset, and 20, the night, on 4 CPU cores).
 import argparse
 import math
 import sys
@@ -453,41 +453,52 @@ def halo(name, location, rotation, major, minor, glass_mat, light_mat=None, ligh
     return ring
 
 
-def build_cielo(scene, night=False):
-    if night:
-        backdrop(scene,
-                 stops=[(0.0, "#07071A"), (0.35, "#17123F"), (0.62, "#2C1F6E"), (0.85, "#1A1D5C"),
-                        (1.0, "#0B1033")],
-                 glow=((0.05, 0.02), "#FF9A5C", 0.2, 2.4), stars=2.2)
-        sky_world(scene, stops=[(0.0, "#0A0A20"), (0.5, "#1C1747"), (1.0, "#0D1030")],
-                  sun_dir=(0.3, 1.0, 0.2), sun_color="#3A2E8A", sun_power=4.0, strength=0.7)
-        orb_color, orb_strength = "#FFB46E", 9.0
-        ring = glass("Cristal noche", tint="#F1EEFF", roughness=0.02, dispersion=0.0, film=360.0)
-        core = emissive("Luz de noche", "#FFCB8E", 5.0)
-        area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1400, "#8FA2FF")
-        area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1600, "#B58BFF")
-    else:
-        backdrop(scene,
-                 stops=[(0.0, "#FFB08A"), (0.28, "#FF9FB8"), (0.55, "#D6A9F2"), (0.78, "#9CC4FF"),
-                        (1.0, "#7FB6FF")],
-                 glow=((0.05, 0.02), "#FFF4E2", 0.24, 1.6))
-        sky_world(scene, stops=[(0.0, "#FFD2C0"), (0.5, "#F4D7F2"), (1.0, "#BFD9FF")],
-                  sun_dir=(0.3, 1.0, 0.2), sun_color="#FFE9D2", sun_power=4.0, strength=0.9)
-        orb_color, orb_strength = "#FFE2B8", 6.0
-        ring = glass("Cristal alba", tint="#FFFFFF", roughness=0.02, dispersion=0.0, film=320.0)
-        core = emissive("Luz de alba", "#FFE0B0", 3.0)
-        area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, 1300, "#FFFFFF")
-        area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, 1200, "#FFC3D6")
+# The four skies: the same light at four moments. In `rings`, how each halo is turned (degrees).
+CIELOS = {
+    "alba": dict(
+        stops=[(0.0, "#FFB08A"), (0.28, "#FF9FB8"), (0.55, "#D6A9F2"), (0.78, "#9CC4FF"), (1.0, "#7FB6FF")],
+        glow=((0.05, 0.02), "#FFF4E2", 0.24, 1.6), stars=0.0,
+        sky=[(0.0, "#FFD2C0"), (0.5, "#F4D7F2"), (1.0, "#BFD9FF")], sun="#FFE9D2", strength=0.9,
+        tint="#FFFFFF", film=320.0, core=("#FFE0B0", 3.0), key=(1300, "#FFFFFF"), back=(1200, "#FFC3D6"),
+        rings=(((0.85, 0.0, 0.2), (70, -8, -22)), ((0.8, 1.2, 0.5), (52, 32, 18)))),
+    "dia": dict(
+        stops=[(0.0, "#C9F0FF"), (0.28, "#92D3FF"), (0.55, "#62AFFF"), (0.8, "#4590F7"), (1.0, "#3172E6")],
+        glow=((0.06, 0.05), "#FFFFFF", 0.26, 1.5), stars=0.0,
+        sky=[(0.0, "#F4FBFF"), (0.5, "#CDE8FF"), (1.0, "#8FC0FF")], sun="#FFFFFF", strength=1.0,
+        tint="#FFFFFF", film=300.0, core=("#FFF3D0", 3.2), key=(1500, "#FFFFFF"), back=(1100, "#CFE4FF"),
+        rings=(((0.85, 0.0, 0.22), (60, 12, 22)), ((0.8, 1.2, 0.5), (52, -32, 32)))),
+    "ocaso": dict(
+        stops=[(0.0, "#1E1550"), (0.3, "#6A2A86"), (0.55, "#C9446F"), (0.8, "#F07A4E"), (1.0, "#F9B66A")],
+        glow=((0.05, -0.02), "#FFC27A", 0.24, 2.0), stars=0.0,
+        sky=[(0.0, "#3A1E55"), (0.5, "#B0507E"), (1.0, "#F2A071")], sun="#FFB070", strength=0.75,
+        tint="#FFF4EC", film=340.0, core=("#FFC57E", 4.2), key=(1300, "#FFD9B8"), back=(1500, "#FF8FA0"),
+        rings=(((0.85, 0.0, 0.2), (76, 8, -12)), ((0.8, 1.2, 0.5), (58, -32, 24)))),
+    "noche": dict(
+        stops=[(0.0, "#07071A"), (0.35, "#17123F"), (0.62, "#2C1F6E"), (0.85, "#1A1D5C"), (1.0, "#0B1033")],
+        glow=((0.05, 0.02), "#FF9A5C", 0.2, 2.4), stars=2.2,
+        sky=[(0.0, "#0A0A20"), (0.5, "#1C1747"), (1.0, "#0D1030")], sun="#3A2E8A", strength=0.7,
+        tint="#F1EEFF", film=360.0, core=("#FFCB8E", 5.0), key=(1400, "#8FA2FF"), back=(1600, "#B58BFF"),
+        rings=(((0.85, 0.0, 0.2), (70, -8, -22)), ((0.8, 1.2, 0.5), (52, 32, 18)))),
+}
+
+
+def build_cielo(scene, moment):
+    look = CIELOS[moment]
+    backdrop(scene, stops=look["stops"], glow=look["glow"], stars=look["stars"])
+    sky_world(scene, stops=look["sky"], sun_dir=(0.3, 1.0, 0.2), sun_color=look["sun"], sun_power=4.0, strength=look["strength"])
+    ring = glass("Cristal", tint=look["tint"], roughness=0.02, dispersion=0.0, film=look["film"])
+    core = emissive("Luz", *look["core"])
+    area_light(scene, "Llave", (-4.5, -3.5, 4.5), (0.8, 0, 0.2), 3.5, *look["key"])
+    area_light(scene, "Contraluz", (4.0, 3.0, 2.5), (0.8, 0, 0.2), 3.0, *look["back"])
     # No dispersion in the skies: Cycles picks a random wavelength for each sample, and at 4K
     # that leaves coloured noise in the reflections. The thin film gives the iridescence.
     # The hero halo, thick glass with a faint warm core, right of centre.
-    halo("Aureola", (0.85, 0.0, 0.2), (math.radians(70), math.radians(-8), math.radians(-22)),
-         1.25, 0.2, ring, core, 0.035)
-    # A second, thinner halo crossing it in depth: its centre line stays 0.37 away from the
-    # other one, more than their two radii (0.25), so that the glass of both never meets.
+    (place, turn), (place_thin, turn_thin) = look["rings"]
+    halo("Aureola", place, tuple(map(math.radians, turn)), 1.25, 0.2, ring, core, 0.035)
+    # A second, thinner halo crossing it in depth: its centre line stays at least 0.36 away from
+    # the other one, more than their two radii (0.25), so that the glass of both never meets.
     thin = glass("Cristal fino", tint="#FFFFFF", roughness=0.03, dispersion=0.0, film=280.0)
-    halo("Anillo", (0.8, 1.2, 0.5), (math.radians(52), math.radians(32), math.radians(18)),
-         1.65, 0.05, thin)
+    halo("Anillo", place_thin, tuple(map(math.radians, turn_thin)), 1.65, 0.05, thin)
     camera(scene, (0.0, -6.2, 0.45), (0.35, 0.0, 0.2), lens=42, dof=(6.25, 4.0))
     scene.view_settings.view_transform = "Khronos PBR Neutral"
 
@@ -1157,10 +1168,9 @@ def main():
     scene.render.resolution_x = args.width
     scene.render.resolution_y = args.height
     scene.render.resolution_percentage = 100
-    if args.asset == "cielo-alba":
-        build_cielo(scene, night=False)
-    elif args.asset == "cielo-noche":
-        build_cielo(scene, night=True)
+    moment = args.asset.partition("cielo-")[2]
+    if moment in CIELOS:
+        build_cielo(scene, moment)
     elif args.asset == "aureola":
         build_aureola(scene)
     elif args.asset.startswith("icon-"):

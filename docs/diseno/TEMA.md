@@ -15,7 +15,7 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 | Las miniaturas del tema | [`theme/previews/`](../../theme/previews/) | Capturas de la máquina virtual de la CI |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
 | Nombre de la aplicación y reloj en Cénit, y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
-| Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
+| Fondos «Alba y Noche», el de una cuenta nueva, y «Mediodía y Ocaso», que se elige en la lista de fondos | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): cada fondo tiene dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
 
 ```sh
 python3 tools/aurea_build.py && python3 tools/aurea_aurorae.py   # si cambian los tokens

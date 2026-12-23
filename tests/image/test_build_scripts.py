@@ -435,6 +435,11 @@ class BuildScriptsTest(unittest.TestCase):
             for part in parts:
                 self.assertTrue((share / part).is_file(), part)
                 self.assertEqual((share / part).stat().st_mode & 0o777, 0o644, part)
+        # Whoever wants noon and sunset finds them in the list, and no package is without its two pictures.
+        skies = sorted((share / "wallpapers").glob("*/metadata.json"))
+        self.assertEqual([path.parent.name for path in skies], ["Lucius", "LuciusTarde"])
+        pictures = {(path.parent / "contents" / kind / "3840x2160.webp").read_bytes() for path in skies for kind in ("images", "images_dark")}
+        self.assertEqual(len(pictures), 4)
         self.assertTrue((share / "kxmlgui5/dolphin/dolphinui.rc").is_file())
         for applet in ("org.lucius.appname", "org.lucius.clock", "org.lucius.separator"):
             self.assertTrue((share / "plasma/plasmoids" / applet / "metadata.json").is_file(), applet)

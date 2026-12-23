@@ -9,9 +9,9 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) y [los cursores](#d3--los-cursores-pluma--23-12-2026) esperan tu visto bueno. Faltan dos Cielos |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | ✅ Todo dibujado, por Claude Code: hechos los iconos, [los cuatro Cielos en 4K](#d3--los-dos-cielos-que-faltaban--23-12-2026), [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) y [los cursores](#d3--los-cursores-pluma--23-12-2026) esperan tu visto bueno para entrar en la imagen |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
-| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
+| D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | En curso desde el 23-12-2026, por Claude Code |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
 
 ## D0 · Plan de diseño, inventario y crítica de Áurea v1 — 21-12-2026
@@ -157,7 +157,17 @@ Los cursores de E9: blancos, con un contorno suave y un leve halo. Los dibuja [`
   - Los dos formatos coinciden: comparados a tres tamaños, la diferencia media más alta es de 1,9 sobre 255.
   - KWin los dibuja en la sesión de prueba del contenedor, que lleva Plasma 6.7.5: la flecha, la barra de texto sobre un documento y las flechas de los bordes de una ventana.
 - **Sin comprobar:** cómo se ven en la imagen, que lleva Plasma 6.8.4, en una pantalla de verdad y en las aplicaciones de X11.
-- **Siguiente paso:** con tu visto bueno, meter los cursores y los sonidos en la imagen, en una sola construcción. Después, los dos Cielos que faltan, con nivel **high**.
+- **Siguiente paso:** con tu visto bueno, meter los cursores y los sonidos en la imagen, en una sola construcción.
+
+## D3 · Los dos Cielos que faltaban — 23-12-2026
+
+- **Qué son:** el mediodía y el ocaso. La misma aureola de cristal del alba y de la noche, con la luz de su hora: al mediodía, celeste y alta; en el ocaso, del naranja al violeta, con el sol bajo a la derecha. Los halos pequeños cambian de sitio en cada uno, así que los cuatro son familia y ninguno repite el dibujo de otro.
+- **Archivos:** `design/aurea/v1/cielos/cielo-dia.webp` (300 KB) y `cielo-ocaso.webp` (321 KB). Los dibuja `tools/aurea3d.py`, que ahora tiene los cuatro momentos en una sola tabla.
+- **Dónde se ven:** en un segundo fondo, «Mediodía y Ocaso» (`theme/plasma/wallpapers/LuciusTarde/`), que enseña el mediodía con el tema de Día y el ocaso con el de Noche. Se elige en la lista de fondos. El de una cuenta nueva sigue siendo «Alba y Noche».
+- **Órdenes ejecutadas**, en el contenedor de desarrollo: `python tools/aurea3d.py cielo-dia SALIDA.png --width 3840 --height 2160 --samples 192` (430 s) y lo mismo con `cielo-ocaso` (399 s). El render sale en PNG de 16 bits; antes de pasarlo a 8 se le suma un grano de un nivel, porque sin él los degradados hacen escalones.
+- **Resultados:** mirados enteros y a tamaño real en cuatro trozos: sin ruido, sin bordes rotos y sin que un halo pequeño toque al grande. Los tests comprueban que los dos fondos se instalan con sus cuatro imágenes y que ninguna se repite.
+- **Limitaciones:** la lista de fondos con los dos paquetes no se ha mirado todavía en la VM; la próxima construcción de la imagen los lleva. Un fondo que cambie solo con la hora es la opción Aurora de la Fase 2.
+- **Siguiente paso:** D5, el escritorio de la Fase 2, con nivel **high**.
 
 ## Cómo retomar
 
