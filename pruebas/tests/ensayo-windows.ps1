@@ -39,13 +39,27 @@ diskpart /s "$Work\diskpart.txt" | Select-Object -Last 2
 $disk = Get-Disk | Where-Object BusType -eq 'File Backed Virtual' | Select-Object -First 1
 $powershell = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 
-# As the person does it, but without the two questions. Twice: the second time, what was in it has to come back.
+# As a person has it: the parts where the browser leaves them, and the zip taken out in a folder next to
+# them, in a path with a space and a letter that is not ASCII.
+$download = "$Work\Descargas de Espa$([char] 0xF1)a"
+$unzipped = "$download\LUCIUS-USB"
+[void] (New-Item -ItemType Directory -Force -Path $unzipped)
+Copy-Item "$Parts\PREPARAR-USB.cmd" $unzipped
+'"abierto" | Set-Content "$PSScriptRoot\abierto.txt"' | Set-Content "$unzipped\preparar-usb.ps1"
+$null | & "$unzipped\PREPARAR-USB.cmd" | ForEach-Object { Write-Host "  $_" }
+foreach ($second in 1..30) { if (Test-Path "$unzipped\abierto.txt") { break }; Start-Sleep 1 }
+Test-That 'PREPARAR-USB.cmd abre lo que tiene al lado' (Test-Path "$unzipped\abierto.txt")
+Copy-Item "$Parts\preparar-usb.ps1", "$Parts\lucius-usb.json" $unzipped -Force
+Move-Item "$Parts\lucius-usb.[0-9]*" $download
+
+# What that opens, but without its two questions. Twice: the second time, what was in it has to come back.
 function Write-Usb {
-    & $powershell -NoProfile -ExecutionPolicy Bypass -File "$Parts\preparar-usb.ps1" -Rehearse $disk.UniqueId | ForEach-Object { Write-Host "  $_" }
+    & $powershell -NoProfile -ExecutionPolicy Bypass -File "$unzipped\preparar-usb.ps1" -Rehearse $disk.UniqueId | ForEach-Object { Write-Host "  $_" }
     Test-That 'preparar-usb.ps1 termina bien' ($LASTEXITCODE -eq 0)
     $script:usb = "$((Get-Disk | Where-Object UniqueId -eq $disk.UniqueId | Get-Partition | Get-Volume | Where-Object FileSystemLabel -eq 'PRUEBAS').DriveLetter):"
 }
 Write-Usb
+if ($script:wrong) { Write-Host 'Sin el USB no hay nada mas que ensayar.'; exit 1 }
 foreach ($name in 'resultados\antes\informe.md', 'minecraft\juego\uno.jar') {
     [void] (New-Item -ItemType Directory -Force (Split-Path "$usb\$name"))
     "lo de antes: $name" | Set-Content "$usb\$name"

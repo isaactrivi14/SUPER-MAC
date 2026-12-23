@@ -13,11 +13,12 @@
 # This file starts with the mark of UTF-8: without it, the PowerShell of Windows reads the accents wrong.
 [CmdletBinding()]
 param(
-    [string] $Folder = $PSScriptRoot,
+    [string] $Folder,  # where lucius-usb.json is; without it, the folder of this file
     [string] $Rehearse  # only for the rehearsals: the identifier of a virtual disk, that is not asked for
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $Folder) { $Folder = $PSScriptRoot }  # as the value of the parameter, Windows PowerShell 5.1 leaves it empty
 $word = 'BORRAR'
 $slow = 60  # MB a second: below it, the tests of the disk measure the USB and little else
 
@@ -179,7 +180,7 @@ $made = Get-Content -LiteralPath $list -Raw | ConvertFrom-Json
 Write-Host "`nCompruebo lo descargado antes de tocar nada."
 $files = foreach ($part in $made.partes) {
     $file = $Folder, (Split-Path $Folder) | Where-Object { $_ } | ForEach-Object { Join-Path $_ $part.nombre } |
-        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1 | Get-Item
+        Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1 | ForEach-Object { Get-Item -LiteralPath $_ }
     if (-not $file) { Stop-Here "Falta $($part.nombre). Descárgalo en la misma carpeta que los demás y vuelve a abrir este archivo." }
     if ($file.Length -ne $part.bytes -or (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $part.sha256) {
         Stop-Here "$($part.nombre) no se ha descargado bien. Bórralo, descárgalo otra vez y vuelve a abrir este archivo."
