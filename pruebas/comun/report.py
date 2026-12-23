@@ -232,7 +232,7 @@ def suspects(comparison: Comparison) -> List[str]:
         drift = comparison.conditions[system].get("reloj_desvio")
         if drift is not None and abs(drift) > 0.1:
             found.append(f"El reloj de {name} se desvía un {number(drift)} %: sus tiempos no son de fiar hasta que se corrija.")
-    if ours.get("gpu_tipo") == "programa":
+    if ours.get("gpu_tipo") == "por software":
         found.append("LUCIUS dibuja con el procesador, sin usar la gráfica.")
     if ours.get("controlador_usb") == "usb-storage" and windows.get("controlador_usb", "").lower() == "uaspstor":
         found.append("LUCIUS usa el USB sin UASP, y Windows con él.")

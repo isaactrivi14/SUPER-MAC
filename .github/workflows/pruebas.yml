@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Rehearses the performance tests of pruebas/ before they reach a real computer: the Windows side in
-# a Windows of GitHub. Its minutes count double, so it only runs when the last commit of a push asks
-# for it, with [ensayo windows] in its message. What it measures says nothing about any computer.
-# With [ficha] it reads what the base of LUCIUS carries that matters for its speed.
+# Rehearses the performance tests of pruebas/ before they reach a real computer. It only runs when the
+# last commit of a push asks for it in its message, and what it measures says nothing about any computer:
+#   [ensayo windows]    the Windows side, in a Windows of GitHub; its minutes count double
+#   [ensayo lucius]     the disk for the USB, started in a virtual machine
+#   [ensayo minecraft]  the mod, its world and the game, drawn by the processor
+#   [ficha]             what the base of LUCIUS carries that matters for its speed
 name: Ensayo de las pruebas
 
 on:
@@ -25,7 +27,10 @@ concurrency:
 jobs:
   programs:
     name: Programas para los dos sistemas
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[ensayo windows]') ||
+      contains(github.event.head_commit.message, '[ensayo lucius]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -74,6 +79,54 @@ jobs:
       - name: Ensayar
         shell: powershell
         run: pruebas\tests\ensayo-windows.ps1 -Folder carpeta
+
+  lucius:
+    name: LUCIUS desde el USB
+    needs: programs
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo lucius]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar el ejecutor
+        run: .github/scripts/prepare-runner.sh
+
+      # The image takes nine minutes and only changes with these folders.
+      - uses: actions/cache@v4
+        with:
+          path: imagen
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: carpeta-del-usb
+          path: carpeta
+
+      - name: Ensayar
+        run: pruebas/tests/ensayo-lucius.sh carpeta imagen
+
+  minecraft:
+    name: Minecraft
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo minecraft]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # What Loom downloads: the game, to compile against it, and its tools.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.gradle/caches
+          key: gradle-${{ hashFiles('pruebas/minecraft/mod/*.gradle', 'pruebas/minecraft/mod/gradle.properties') }}
+
+      - name: Ensayar
+        run: pruebas/minecraft/ensayo.sh "$RUNNER_TEMP/minecraft"
 
   sheet:
     name: Ficha de la base

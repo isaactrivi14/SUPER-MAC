@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# The test mode of LUCIUS: a layer that only the USB of the performance tests carries. It never goes
+# into the image that is published. The system stays as anybody uses it, with all its services. What
+# changes: an account that comes in by itself, nothing that locks, dims or suspends, every other disk
+# read-only, and a watchdog that restarts what hangs.
+#
+# Built by pruebas/usb/hacer.sh with the identifiers of the disk and of its partition of data.
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+ARG DISCO DATOS
+COPY modo/ /
+COPY --chmod=0755 vigilante.sh /usr/libexec/lucius-pruebas/vigilante.sh
+RUN set -eu; \
+    sed -i "s/@DISCO@/$DISCO/" /usr/lib/udev/rules.d/61-lucius-pruebas.rules; \
+    sed -i "s/@DATOS@/$DATOS/" /usr/lib/systemd/system/var-pruebas.mount; \
+    useradd --no-create-home --uid 1000 --comment Pruebas pruebas; \
+    touch /etc/plasma-setup-done; \
+    systemctl enable var-pruebas.mount lucius-pruebas-vigilante.service; \
+    systemctl --global enable lucius-pruebas.service; \
+    printf '\n[Daemon]\nAutolock=false\nLockOnResume=false\n' >> /etc/xdg/kscreenlockerrc; \
+    printf '\n[%s][Display]\nDimDisplayWhenIdle=false\nTurnOffDisplayWhenIdle=false\n\n[%s][SuspendAndShutdown]\nAutoSuspendAction=0\n' AC AC \
+        >> /etc/xdg/powerdevilrc

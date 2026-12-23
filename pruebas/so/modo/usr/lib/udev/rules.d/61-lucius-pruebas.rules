@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# LUCIUS does not touch Windows nor its files: from the first moment the kernel refuses to write on
+# any disk but this USB, which is known by the identifier of its partition table and never by its
+# number. The partitions of a disk that cannot be written cannot be written either. The tests check
+# it again before they begin (pruebas/comun/linux.py), and without it they do not run.
+ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL!="loop*|ram*|zram*|sr*|fd*|dm-*|md*", ENV{ID_PART_TABLE_UUID}!="@DISCO@", RUN+="/usr/sbin/blockdev --setro /dev/%k"

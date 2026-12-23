@@ -10,6 +10,8 @@
 # Usage: make-disk.sh IMAGE DISK [KERNEL_ARGUMENT...]
 #   IMAGE  a bootc image in root's container storage, e.g. localhost/lucius:ci
 #   DISK   the file to write, in raw format; it takes only the space in use
+# Optional environment: DISK_SIZE (20G); ROOT_SIZE, for a root that leaves room for more partitions,
+# and DISK_ID, the identifier of the partition table.
 set -euo pipefail
 
 # The second half, inside the image: make-disk.sh --inside DEVICE [KERNEL_ARGUMENT...]
@@ -17,12 +19,13 @@ if [[ "${1:-}" == --inside ]]; then
     device="$2"
     shift 2
     # BIOS boot, EFI, /boot and the root, with the types that systemd knows.
-    sfdisk --quiet "$device" <<'EOF'
+    sfdisk --quiet "$device" <<EOF
 label: gpt
+${DISK_ID:+label-id: $DISK_ID}
 size=1MiB, type=21686148-6449-6E6F-744E-656564454649, bootable
 size=512MiB, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B
 size=1GiB, type=0FC63DAF-8483-4772-8E79-3D69D8477DE4
-type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709
+${ROOT_SIZE:+size=$ROOT_SIZE, }type=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709
 EOF
     mkfs.fat -F 32 -n EFI-SYSTEM "${device}p2" > /dev/null
     mkfs.ext4 -q -L boot "${device}p3"
@@ -48,10 +51,11 @@ shift 2
 self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
 rm -f "$disk"
-truncate --size=20G "$disk"
+truncate --size="${DISK_SIZE:-20G}" "$disk"
 device="$(losetup --find --show --partscan "$disk")"
 trap 'losetup --detach "$device"' EXIT
 # bootc takes the image out of the same storage, and has to see the processes of the host.
 podman run --rm --privileged --pid=host --security-opt label=type:unconfined_t \
+    --env ROOT_SIZE --env DISK_ID \
     -v /dev:/dev -v /var/lib/containers:/var/lib/containers -v "$self:/run/make-disk.sh:ro" \
     "$image" bash /run/make-disk.sh --inside "$device" "$@"

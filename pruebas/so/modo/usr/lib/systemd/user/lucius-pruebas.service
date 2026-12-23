@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+[Unit]
+Description=The performance tests of LUCIUS
+After=plasma-workspace.target
+ConditionUser=pruebas
+ConditionPathExists=/var/pruebas/so/empezar.py
+
+[Service]
+# Where Plasma puts any application, so that the load competes as one of them.
+Slice=app.slice
+ExecStart=/usr/bin/python3 -B /var/pruebas/so/empezar.py
+
+[Install]
+WantedBy=plasma-workspace.target

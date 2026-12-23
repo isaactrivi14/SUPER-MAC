@@ -67,7 +67,6 @@ if ($driver) {
     }
 } else { 'no hay' }
 & "$usb\programas\listo\windows\ver.exe" info
-& "$usb\programas\listo\windows\medir.exe" clock 10
 
 # --------------------------------------------------- the part with privileges, by itself
 Write-Title 'La parte con privilegios, con un usuario que no los tiene'
@@ -126,6 +125,24 @@ $written
 Test-That 'el usuario no puede cambiar lo que corre con privilegios' ($written -and $written -notmatch 'ESCRITO')
 $change = "import subprocess; print(subprocess.run(['schtasks', '/change', '/tn', r'\LUCIUS Pruebas\usb', '/tr', 'cmd.exe'], capture_output=True).returncode)"
 Test-That 'ni cambiar las tareas' ((Invoke-As probador $change) -ne '0')
+
+# The false USB is not among the starts of this firmware. For a moment, the disk of the computer plays
+# its part, that is there: this way the next start is chosen for real, and then taken back.
+$kept = Get-Content "$protected\instalado.json" -Raw
+$played = $kept | ConvertFrom-Json
+$played.disco = (Get-Partition -DriveLetter $env:SystemDrive[0] | Get-Disk).Guid.Trim('{}')
+[IO.File]::WriteAllText("$protected\instalado.json", ($played | ConvertTo-Json))
+$look = Invoke-As probador ($ask -f 'mirar')
+$look
+if ($look -match "'entrada': '[^']+'") {
+    $next = Invoke-As probador ($ask -f 'usb')
+    $next
+    Test-That 'elige el proximo arranque sin tocar el orden' ($next -match "'ok': True")
+    cmd /c 'bcdedit /enum {fwbootmgr} 2>&1'
+    cmd /c 'bcdedit /deletevalue {fwbootmgr} bootsequence 2>&1'
+} else { 'Este firmware no tiene ninguna entrada de ese disco: aqui no se puede probar' }
+[IO.File]::WriteAllText("$protected\instalado.json", $kept)
+
 $end = Invoke-As probador ($ask -f 'fin')
 $end
 Test-That 'puede pedir el fin' ($end -match "'ok': True")

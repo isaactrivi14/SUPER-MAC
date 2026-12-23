@@ -54,8 +54,10 @@ def write_conditions(bench: Bench) -> None:
         return
     run.say("Condiciones del equipo")
     found = bench.machine.conditions()
-    for program, arguments, limit in (("ver", ["info"], 60), ("medir", ["frequency", bench.profile["frecuencia_s"]], 120),
-                                      ("medir", ["clock", bench.profile["reloj_s"]], 180)):
+    checks = [("ver", ["info"], 60), ("medir", ["frequency", bench.profile["frecuencia_s"]], 120)]
+    if run.system == "so":  # the clock to prove is the one of LUCIUS, and Windows does not let a program see the other one
+        checks.append(("medir", ["clock", bench.profile["reloj_s"]], 180))
+    for program, arguments, limit in checks:
         try:
             output = bench.program(program, *arguments, limit=limit)
         except (Failed, Unavailable) as error:

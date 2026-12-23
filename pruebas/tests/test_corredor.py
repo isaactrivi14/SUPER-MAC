@@ -110,6 +110,13 @@ class RunnerTest(unittest.TestCase):
         self.go([9], {"video": [Failed("no terminó en 900 s")]})
         self.assertEqual(self.lines("video_leer")[0]["motivo"], "falló dos veces: no terminó en 900 s; no terminó en 900 s")
 
+    def test_a_fault_of_the_runner_does_not_stop_the_others(self) -> None:
+        good = {name: 1.0 for name in ("llamada", "cambio_contexto", "crear_hilo", "crear_proceso", "fallo_pagina", "tuberia", "tcp_local")}
+        self.go([1, 7], {"minecraft": [KeyError("gpu")], "nucleo": [good]})
+        self.assertIn("error del corredor: KeyError: 'gpu'", self.lines("fps_promedio")[0]["motivo"])
+        self.assertEqual(len(self.lines("llamada")), 6)
+        self.assertIn("Traceback", (self.folder / "so-errores.log").read_text(encoding="utf-8"))
+
     def test_it_goes_on_where_it_was(self) -> None:
         run = Run(self.folder, "so")
         with contextlib.redirect_stdout(io.StringIO()):
