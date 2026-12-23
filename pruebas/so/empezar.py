@@ -44,7 +44,7 @@ def turn(journey: Journey) -> str:
     for problem in problems:
         run.say(f"LUCIUS no corre las pruebas: {problem}")
     if journey.phase == OURS and not problems:
-        system.notify("Pruebas de rendimiento", "Duran unas dos horas. No toques el equipo ni lo desconectes del cargador.")
+        system.notify("Pruebas de rendimiento", "Duran de dos a tres horas. No toques el equipo ni lo desconectes del cargador.")
         run_tests(journey)
     return RESTART
 
