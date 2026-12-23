@@ -48,6 +48,10 @@ class Machine:
         """Of the processor, in °C, or None if this system does not let see it."""
         return None
 
+    def memory_of(self, process: int) -> Optional[float]:
+        """What a process has in memory, in MiB."""
+        return None
+
     def boot(self, bench: "Bench") -> Dict[str, Any]:
         raise NotImplementedError
 
@@ -70,6 +74,11 @@ class Bench:
         self.pulse = pulse
         self.started = time.monotonic()
         self.readable_temperature = machine.temperature() is not None
+
+    @property
+    def thermometer(self) -> bool:
+        """What LUCIUS can read counts for both: without a thermometer, the heavy tests are short."""
+        return self.run.state().get("temperatura", self.readable_temperature)
 
     # ----------------------------------------------------------------- programs
     def path_of(self, name: str) -> Path:
@@ -191,8 +200,7 @@ class Bench:
         profile = self.profile["multitarea"]
         seconds, slice_ = profile["segundos"], profile["tramo_s"]
         notes = []
-        # What LUCIUS can read counts for both: without a thermometer, the heavy ones are short.
-        if not self.run.state().get("temperatura", self.readable_temperature) and seconds > profile["segundos_sin_temperatura"]:
+        if not self.thermometer and seconds > profile["segundos_sin_temperatura"]:
             seconds = profile["segundos_sin_temperatura"]
             notes.append(f"{seconds} s en vez de {profile['segundos']}: LUCIUS no puede leer la temperatura")
         result: Dict[str, float] = {}

@@ -141,6 +141,9 @@ class Windows(Machine):
         PowerPlan().restore()
         ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
 
+    def memory_of(self, process: int) -> Optional[float]:
+        return working_set(process)
+
     def boot(self, bench: Bench) -> Dict[str, Any]:
         """Windows measures its own start: with the same end as in LUCIUS, the CPU below 20 %."""
         end = time.monotonic() + bench.profile["arranque"]["limite_s"]
@@ -171,6 +174,26 @@ class Windows(Machine):
         found["cargador"] = on_mains()
         found["hilos"] = os.cpu_count()
         return found
+
+
+class MemoryCounters(ctypes.Structure):
+    _fields_ = [("size", ctypes.c_ulong), ("page_faults", ctypes.c_ulong),
+                *[(name, ctypes.c_size_t) for name in ("peak_working_set", "working_set", "peak_paged", "paged", "peak_nonpaged", "nonpaged",
+                                                       "pagefile", "peak_pagefile")]]
+
+
+def working_set(process: int) -> Optional[float]:
+    kernel = ctypes.WinDLL("kernel32")
+    kernel.OpenProcess.restype = ctypes.c_void_p
+    handle = kernel.OpenProcess(0x1000, False, process)  # only to ask about it
+    if not handle:
+        return None
+    counters = MemoryCounters(size=ctypes.sizeof(MemoryCounters))
+    try:
+        right = kernel.K32GetProcessMemoryInfo(ctypes.c_void_p(handle), ctypes.byref(counters), counters.size)
+    finally:
+        kernel.CloseHandle(ctypes.c_void_p(handle))
+    return counters.working_set / 2 ** 20 if right else None
 
 
 @contextlib.contextmanager

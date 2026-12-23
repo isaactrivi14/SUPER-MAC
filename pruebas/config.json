@@ -18,7 +18,8 @@
     "archivos": 20000,
     "video": {"clip": "clip-4k.mp4", "cuadros": 300},
     "graficos": {"escena_s": 30, "ventana_s": 20, "texto_s": 20},
-    "minecraft": {"vuelo_s": 120, "terreno_s": 120, "pasos": 1200, "limite_s": 1200},
+    "minecraft": {"vuelo_s": 120, "terreno_s": 120, "pasos": 1200, "limite_s": 1500,
+      "sin_temperatura": {"vuelo_s": 90, "terreno_s": 60, "pasos": 600}},
     "multitarea": {"segundos": 900, "tramo_s": 60, "abrir_cada_s": 30, "segundos_sin_temperatura": 180}
   },
   "ensayo": {
@@ -40,7 +41,8 @@
     "archivos": 2000,
     "video": {"clip": "clip-4k.mp4", "cuadros": 30},
     "graficos": {"escena_s": 4, "ventana_s": 4, "texto_s": 4},
-    "minecraft": {"vuelo_s": 15, "terreno_s": 15, "pasos": 200, "limite_s": 900},
+    "minecraft": {"vuelo_s": 30, "terreno_s": 15, "pasos": 200, "limite_s": 1200,
+      "sin_temperatura": {"vuelo_s": 30, "terreno_s": 15, "pasos": 200}},
     "multitarea": {"segundos": 20, "tramo_s": 5, "abrir_cada_s": 5, "segundos_sin_temperatura": 20}
   }
 }

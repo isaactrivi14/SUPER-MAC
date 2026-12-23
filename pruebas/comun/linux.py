@@ -74,6 +74,10 @@ class Linux(Machine):
         text = read(str(self.thermometer)) if self.thermometer else ""
         return int(text) / 1000 if text.lstrip("-").isdigit() else None
 
+    def memory_of(self, process: int) -> Optional[float]:
+        found = re.search(r"VmRSS:\s+(\d+)", read(f"/proc/{process}/status"))
+        return int(found[1]) / 1024 if found else None
+
     # -------------------------------------------------------------------- boot
     def boot(self, bench: Bench) -> Dict[str, Any]:
         """From the firmware giving way to a program that opens its window, with the CPU below 20 %.

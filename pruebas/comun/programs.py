@@ -25,8 +25,8 @@ UNAVAILABLE_STATUS = 3  # what our programs return when the system lacks somethi
 
 def run(command: Sequence[object], limit: float, on_line: Callable[[str], None] = lambda line: None,
         trouble: Callable[[], Optional[str]] = lambda: None, environment: Optional[Dict[str, str]] = None,
-        folder: Optional[Path] = None) -> str:
-    """The output of a program. on_line gets each line as soon as it is written.
+        folder: Optional[Path] = None, on_start: Callable[[int], None] = lambda number: None) -> str:
+    """The output of a program. on_line gets each line as soon as it is written, and on_start its process number.
 
     It is stopped when it goes over the limit of seconds, or when trouble() returns a reason.
     """
@@ -40,6 +40,7 @@ def run(command: Sequence[object], limit: float, on_line: Callable[[str], None] 
                                    text=True, encoding="utf-8", errors="replace", env=environment, cwd=folder, **options)
     except OSError as error:
         raise Unavailable(f"no se puede ejecutar {name}: {error}") from error
+    on_start(process.pid)
     stopped: List[str] = []
     ended = threading.Event()
 
