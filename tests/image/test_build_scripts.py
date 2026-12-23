@@ -41,6 +41,7 @@ URIEL_DATA = (
 )
 URIEL_BUS_NAME = "io.github.isaactrivi14.Uriel1"
 BAR_NAME = "io.github.isaactrivi14.UrielBar1"
+STYLES = "usr/lib64/qt6/plugins/styles"
 # The folders of the repository that 50-aurea.sh reads.
 LOOK_SOURCES = ("theme", "design", "tools", "LICENSES", "image/system_files")
 # What the build context of the image leaves out.
@@ -166,7 +167,7 @@ class BuildScriptsTest(unittest.TestCase):
                            (WIZARD_TEXTS, setup_texts.write({setup_texts.GREETING.encode(): b"Bienvenido al"}))):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
             (self.root / name).write_bytes(data)
-        # Stand-in for what the uriel-bar-build stage installs.
+        # Stand-ins for what the shell-build stage installs.
         self.bar = base / "uriel-bar"
         for relative, text in (("usr/bin/uriel-bar", "#!/bin/sh\necho 'uriel-bar 0.1.0'\n"),
                                (f"usr/share/kglobalaccel/{BAR_NAME}.desktop", "[Desktop Entry]\n"),
@@ -174,6 +175,12 @@ class BuildScriptsTest(unittest.TestCase):
             (self.bar / relative).parent.mkdir(parents=True, exist_ok=True)
             (self.bar / relative).write_text(text, encoding="utf-8")
         (self.bar / "usr/bin/uriel-bar").chmod(0o755)
+        self.cristal = base / "cristal"
+        for relative, text in ((f"{STYLES}/LuciusCristalStyle.so", "the glass"),
+                               ("usr/libexec/cristal-check", "#!/bin/sh\necho \"$QT_STYLE_OVERRIDE: CristalStyle over UnionStyle\" | cut -c8-\n")):
+            (self.cristal / relative).parent.mkdir(parents=True, exist_ok=True)
+            (self.cristal / relative).write_text(text, encoding="utf-8")
+        (self.cristal / "usr/libexec/cristal-check").chmod(0o755)
         # Stand-ins for the binaries of the uriel-build stage.
         self.uriel_bin = base / "uriel-bin"
         self.uriel_bin.mkdir()
@@ -192,7 +199,7 @@ class BuildScriptsTest(unittest.TestCase):
         env = dict(os.environ, IMAGE_NAME="lucius", IMAGE_REGISTRY=REGISTRY,
                    IMAGE_VERSION="45-20261221-abc1234", IMAGE_REVISION="abc1234def",
                    LUCIUS_ROOT=str(self.root), LUCIUS_CTX=str(self.ctx),
-                   URIEL_BIN=str(self.uriel_bin), URIEL_BAR=str(self.bar),
+                   URIEL_BIN=str(self.uriel_bin), URIEL_BAR=str(self.bar), CRISTAL=str(self.cristal),
                    PATH=f"{self.commands}{os.pathsep}{os.environ['PATH']}")
         env.update(extra)
         result = subprocess.run(["bash", str(BUILD / name)], env=env,
@@ -636,6 +643,33 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertEqual(keys["X-KDE-Shortcuts"], "Meta+U")
         self.assertFalse({"NoDisplay", "Hidden", "OnlyShowIn", "NotShowIn", "TryExec"} & set(keys))
 
+    # ------------------------------------------------- glass of the applications
+
+    def test_the_glass_takes_the_place_of_the_style_of_kde(self) -> None:
+        (self.root / STYLES / "UnionWidgetsStyle.so").write_text("of KDE", encoding="utf-8")
+        result = self.run_script("65-cristal.sh")
+        self.assertIn("Style of the applications: CristalStyle over UnionStyle", result.stdout)
+        self.assertEqual([path.name for path in (self.root / STYLES).iterdir()], ["LuciusCristalStyle.so"])
+        self.assertEqual((self.root / "usr/lib64/lucius/UnionWidgetsStyle.so").read_text(encoding="utf-8"), "of KDE")
+
+    def test_the_glass_needs_the_style_of_kde(self) -> None:
+        (self.root / STYLES / "UnionWidgetsStyle.so").unlink()
+        result = self.run_script("65-cristal.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("UnionWidgetsStyle.so is missing", result.stderr)
+
+    def test_the_image_does_not_build_without_the_glass(self) -> None:
+        (self.cristal / "usr/libexec/cristal-check").write_text("#!/bin/sh\necho QFusionStyle\n", encoding="utf-8")
+        result = self.run_script("65-cristal.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("the applications get the style 'QFusionStyle'", result.stderr)
+
+    def test_the_glass_answers_to_the_name_of_the_style_of_kde(self) -> None:
+        plugin = json.loads((ROOT / "shell/cristal/src/cristal.json").read_text(encoding="utf-8"))
+        theme = (ROOT / "theme/plasma/look-and-feel/org.lucius.aurea/contents/defaults").read_text(encoding="utf-8")
+        self.assertEqual(plugin["Keys"], ["Union"])
+        self.assertIn("widgetStyle=Union", theme)
+
     # ------------------------------------------------------------- base image
 
     def test_base_image_is_pinned_by_digest(self) -> None:
@@ -648,13 +682,14 @@ class BuildScriptsTest(unittest.TestCase):
         """What the build stages compile needs the libraries of the image."""
         text = CONTAINERFILE.read_text(encoding="utf-8")
         bases = re.findall(r"(?m)^FROM (ghcr\.io/ublue-os/\S+)( AS (\S+))?$", text)
-        self.assertEqual([stage for _, _, stage in bases], ["uriel-build", "uriel-bar-build", ""])
+        self.assertEqual([stage for _, _, stage in bases], ["uriel-build", "shell-build", ""])
         self.assertEqual(len({base for base, _, _ in bases}), 1)
         self.assertIn("--mount=type=bind,from=uriel-build,source=/out,target=/uriel ", text)
         self.assertIn("cargo build --manifest-path /src/Cargo.toml", text)
         self.assertIn("--locked --release", text)
-        self.assertIn("--mount=type=bind,from=uriel-bar-build,source=/out,target=/uriel-bar ", text)
-        self.assertIn("ctest --test-dir /build", text)
+        self.assertIn("--mount=type=bind,from=shell-build,source=/out,target=/shell ", text)
+        self.assertIn("for part in uriel cristal; do", text)
+        self.assertIn('ctest --test-dir "/build/$part"', text)
 
 
 if __name__ == "__main__":
