@@ -159,15 +159,12 @@ foreach ($key in "$current\WindowsUpdate\Auto Update\RebootRequired", "$current\
     if (Test-Path $key) { "Pide un reinicio: $key"; Rename-Item $key 'EnsayoDeLucius' -ErrorAction Continue }
 }
 $plan = (powercfg /getactivescheme) -join ''
-if (-not (Test-Path "$usb\minecraft\listo.json")) {
-    [void] (New-Item -ItemType Directory -Force "$usb\minecraft")
-    '{}' | Set-Content "$usb\minecraft\listo.json"
-}
 $options = '--si', '--sin-reiniciar', '--perfil', 'ensayo'
 cmd /c "$usb\EMPEZAR.cmd" @options
 Test-That 'EMPEZAR.cmd llega al primer reinicio' ($LASTEXITCODE -eq 0)
 Test-That 'hay seis tareas' (@(Get-ScheduledTask -TaskPath $tasks -ErrorAction SilentlyContinue).Count -eq 6)
 Get-Content "$usb\resultados\recorrido.json"
+Test-That 'EMPEZAR.cmd ha descargado el juego' (Test-Path "$usb\minecraft\listo.json")
 
 $rehearsal = "from pathlib import Path; from comun.journey import Journey; Journey(Path('$usb/')).write_start(ok=True, version='ensayo')"
 $tests = @"
@@ -208,6 +205,13 @@ foreach ($name in 'windows-avance.log', 'condiciones-windows.json', 'estado.json
     Write-Title $name
     Get-Content -Encoding UTF8 (Join-Path $run.FullName $name)
 }
+
+# Here there is neither a graphics card nor OpenGL. What can be seen is that the game starts with its order
+# of Windows, with the mod inside, and gets as far as its graphics. The whole flight is rehearsed in Linux.
+Write-Title 'El juego'
+Get-Content -Encoding UTF8 "$($run.FullName)\minecraft\*.log" -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+$game = Get-Content -Encoding UTF8 "$($run.FullName)\windows.jsonl" | ConvertFrom-Json | Where-Object metrica -eq 'fps_promedio' | Select-Object -First 1
+Test-That "el juego arranca y llega a su grafica: $($game.valor) $($game.motivo)" (($null -ne $game.valor) -or ($game.motivo -match 'no puede dibujar'))
 Write-Title 'Medidas de Windows'
 Get-Content -Encoding UTF8 (Join-Path $run.FullName 'windows.jsonl')
 
