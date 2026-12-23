@@ -184,7 +184,7 @@ ACTIONS = {
     "keyboard": "configure-shortcuts input-keyboard-virtual input-keyboard-virtual-on input-keyboard-virtual-show",
     "wrench": "tools configure-tools", "gear": "run-build run-build-configure",
     "pin": "window-pin pin", "pin-off": "window-unpin unpin", "key": "dialog-password password-copy password-generate",
-    "lock": "object-locked lock document-encrypt system-lock-screen", "unlock": "object-unlocked unlock document-decrypt",
+    "lock": "object-locked lock document-encrypt system-lock-screen emblem-readonly", "unlock": "object-unlocked unlock document-decrypt",
     "power": "system-shutdown", "restart": "view-refresh system-reboot object-rotate-right", "sync": "system-software-update update-none emblem-synchronizing",
     "logout": "system-log-out application-exit", "moon": "system-suspend system-hibernate system-suspend-hibernate",
     "users": "system-switch-user system-users group resource-group", "user": "user user-identity im-user avatar-default system-user-prompt",
@@ -300,7 +300,7 @@ MODULES = {
 def sheet_style() -> str:
     """The colours outside KDE; inside, KDE replaces this style with the ones of its scheme."""
     tokens = cc.build("dia", None)
-    colours = {"Text": "text.primary", "Highlight": "accent.fill", "PositiveText": "state.success.text",
+    colours = {"Text": "text.primary", "Highlight": "accent.fill", "Accent": "accent.base", "PositiveText": "state.success.text",
                "NeutralText": "state.warning.text", "NegativeText": "state.error.text"}
     rules = "".join(f".ColorScheme-{name}{{color:{tokens[f'color.{path}']['value'] if isinstance(tokens[f'color.{path}']['value'], str) else tokens[f'color.{path}']['value']['hex']}}}"
                     for name, path in colours.items())
@@ -422,7 +422,7 @@ class Theme:
         for size, span in SMALL.items():
             folder = self.folder(f"places/{size}", "Places", size, span, dense=True)
             for name, (glyph, _, _, others) in PLACES.items():
-                self.add(folder, f"{name} {others}", "svg", line_icon(style, glyph, size, "Highlight").encode())
+                self.add(folder, f"{name} {others}", "svg", line_icon(style, glyph, size, "Accent").encode())
         for size, span in LARGE_FIRST.items():
             folder = self.folder(f"places/{size}", "Places", size, span, dense=False)
             for name, (_, render, mark, others) in PLACES.items():
