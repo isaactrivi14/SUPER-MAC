@@ -205,16 +205,25 @@ class Laptop:
         return False
 
     def look_at_usb(self) -> None:
-        """Turns it on only until its firmware has written down where the USB is, right before starting something."""
+        """Turns it on only until its firmware has written down all its starts, with the USB, right before starting one.
+
+        It writes them one by one, so what it remembers is what it had when the list was whole, and not
+        what was there when the computer went off."""
         self.turn_on(once=True)
-        end = time.monotonic() + 60
-        while time.monotonic() < end:
+        moment = Firmware(self.folder / "momento.fd")
+        whole, end = b"", time.monotonic() + 60
+        while time.monotonic() < end and not whole:
+            now = self.firmware.path.read_bytes()
+            moment.path.write_bytes(now)
             with contextlib.suppress(RuntimeError, KeyError, ValueError):  # it may be half written
-                order = self.firmware.order()
-                if any("USB" in name and number in order for number, name in self.firmware.entries().items()):
-                    break
-            time.sleep(0.2)
+                entries = moment.entries()
+                if any("USB" in name for name in entries.values()) and sorted(entries) == sorted(moment.order()):
+                    whole = now
+            time.sleep(0.1)
         self.turn_off()
+        if not whole:
+            raise RuntimeError("the firmware does not show the USB")
+        self.firmware.path.write_bytes(whole)
 
     def turn_off(self) -> None:
         if self.process is not None and self.process.poll() is None:

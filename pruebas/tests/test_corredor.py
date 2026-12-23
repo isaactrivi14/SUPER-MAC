@@ -146,6 +146,10 @@ class ProgramsTest(unittest.TestCase):
         output = self.python("print('# mide'); print('llamada 0.063'); print('gpu Una gráfica larga'); print('fps 60')")
         self.assertEqual(programs.values(output), {"llamada": 0.063, "fps": 60.0})
 
+    def test_the_facts_come_without_what_the_driver_says(self) -> None:
+        output = "MESA: error: vdrm_device_connect failed\nradv/amdgpu: failed to initialize device.\n# nota\npantalla 1920x1080\ngpu Una Tarjeta (2)\n"
+        self.assertEqual(programs.facts(output), {"pantalla": "1920x1080", "gpu": "Una Tarjeta (2)"})
+
     def test_the_lines_arrive_while_it_runs(self) -> None:
         seen: List[float] = []
         self.python("import time\nfor _ in range(3): print('x', flush=True); time.sleep(0.3)", on_line=lambda line: seen.append(time.monotonic()))

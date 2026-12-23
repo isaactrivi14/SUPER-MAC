@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 from comun import runner  # noqa: E402
 from comun.catalogue import BY_NUMBER, ORDER  # noqa: E402
 from comun.measure import Bench, Machine  # noqa: E402
-from comun.programs import Failed, Pulse, Unavailable, values  # noqa: E402
+from comun.programs import Failed, Pulse, Unavailable, facts, values  # noqa: E402
 from comun.store import Run, read_json, write_json  # noqa: E402
 
 
@@ -63,8 +63,7 @@ def write_conditions(bench: Bench) -> None:
         except (Failed, Unavailable) as error:
             found[f"sin_{program}_{arguments[0]}"] = str(error)
             continue
-        found.update(values(output) if program == "medir" else
-                     dict(line.split(" ", 1) for line in output.splitlines() if " " in line and not line.startswith("#")))
+        found.update(values(output) if program == "medir" else facts(output))
     found["programas"] = read_json(ROOT / "programas" / "listo" / "programas.json", {})
     write_json(path, found)
     if run.system == "so":

@@ -96,6 +96,11 @@ def values(output: str) -> Dict[str, float]:
     return found
 
 
+def facts(output: str) -> Dict[str, str]:
+    """The «name whatever it is» lines. What the graphics driver says by itself comes in among them, with other kinds of names."""
+    return dict(re.findall(r"(?m)^([a-z_]+) (.*\S)", output))
+
+
 class Pulse:
     """Tells the watchdog of LUCIUS that there is progress: it restarts the computer without news."""
 
