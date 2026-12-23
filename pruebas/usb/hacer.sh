@@ -45,6 +45,16 @@ device="$(losetup --find --show --partscan "$disk")"
 target="$(mktemp --directory)"
 trap 'umount "$target" 2> /dev/null || true; losetup --detach "$device"; rmdir "$target"' EXIT
 
+# Linux adds the partitions a little after the disk, and not at all if another program had the disk
+# open just then: ask again until the last one is there.
+for _ in {1..20}; do
+    udevadm settle --timeout=5 || true
+    if [[ -b "${device}p6" ]]; then break; fi
+    partx --update "$device" 2> /dev/null || true
+    sleep 0.5
+done
+[[ -b "${device}p6" ]] || { echo "ERROR: Linux does not show the partitions of $device" >&2; exit 1; }
+
 mkfs.exfat -L PRUEBAS "${device}p5" > /dev/null
 mkfs.ntfs --quick --quiet --label LUCIUS-NTFS "${device}p6" 2> /dev/null
 mount "${device}p5" "$target"
