@@ -26,7 +26,8 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── workflows/
 │   │   ├── build.yml         ✅ Construye, comprueba, arranca en una VM, firma y publica las imágenes
 │   │   ├── iso.yml           Genera la ISO instalable bajo demanda (Fase 1, hito M4)
-│   │   └── checks.yml        ✅ Tokens, contraste, enlaces, scripts, workflows y licencias en cada cambio
+│   │   ├── checks.yml        ✅ Tokens, contraste, enlaces, scripts, workflows y licencias en cada cambio
+│   │   └── pruebas.yml       ✅ Ensayos de las pruebas de rendimiento, solo cuando el commit los pide
 │   ├── scripts/              ✅ Scripts de la CI: preparar el ejecutor, metadatos y verificación de la firma
 │   └── renovate.json5        ✅ Propone las actualizaciones de digests y versiones
 ├── docs/
@@ -43,6 +44,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── enlace/               ✅ Plan para enviar archivos entre LUCIUS, iPhone, Mac y Android
 │   ├── nube/                 ✅ Plan para usar LUCIUS en un PC en la nube
 │   ├── capturas/             ✅ LUCIUS de verdad, en la máquina virtual de la CI (las enseña el README)
+│   ├── rendimiento/          ✅ Plan de optimización frente a Windows: qué se cambiaría, en qué orden y qué medida lo decide
 │   └── mediciones/           Resultados de rendimiento con fecha y hardware (Fase 1)
 ├── prompts/                  ✅ Prompt maestro, prompts por fase, especificación del asistente y arranque de Gemini
 ├── design/
@@ -78,6 +80,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── studios/                  Definición de cada Estudio: apps, ajustes y Misiones (Fase 4)
 ├── puente/                   Compatibilidad con Windows (Fase 5)
 ├── ia/                       ✅ Laboratorio de IA en Kaggle: evaluación y afinado de los modelos locales de Uriel (ADR-006)
+├── pruebas/                  ✅ Pruebas de rendimiento de LUCIUS contra Windows en el mismo portátil, desde un USB
 ├── tools/                    ✅ Herramientas de desarrollo: tokens, enlaces, vista previa, escenas 3D, logotipo, kit, tema, decoración, iconos y pantalla de arranque, con sus tests
 └── tests/
     ├── image/                ✅ Tests de los scripts de construcción de la imagen

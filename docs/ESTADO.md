@@ -183,8 +183,11 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Laboratorio | 4. Dónde guardar un modelo afinado | Un conjunto privado de Kaggle, si llega a hacer falta |
 | Laboratorio | 5. Dependencias de los notebooks | Solo las de evaluación, y te pido permiso cuando toquen (K2) |
 
+**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
+
 | Quién | Qué | Esfuerzo |
 |---|---|---|
+| Claude Code | Pruebas de rendimiento: ensayar LUCIUS desde el USB y Minecraft en la CI, la skill `/pruebas` y la lista única para ti. Después, la corrida en tu portátil | medium |
 | Claude Code, por Gemini | Terminar el cristal: los menús, las barras de herramientas y las barras laterales de las aplicaciones, y el inicio de sesión | xhigh |
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
