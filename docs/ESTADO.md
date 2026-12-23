@@ -109,6 +109,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 6 | Aprobar el diseño: Áurea v1, [ADR-007](adr/ADR-007-estilo-de-aplicaciones.md) y las [cuatro decisiones](diseno/PROGRESO.md#d2--marca-y-tema-del-escritorio--22-12-2026) del tema | En el chat, con las capturas del escritorio real | Todo está aplicado con mis recomendaciones y se puede cambiar. |
 | 7 | Decidir sobre [Enlace](enlace/PLAN.md) (enviar archivos entre LUCIUS, iPhone y Android) y [LUCIUS en la nube](nube/PLAN.md) | En el chat | Los dos planes están listos y no empiezan sin tu visto bueno. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
+| 9 | Hacer la corrida de las pruebas de rendimiento, con [esta lista](../pruebas/PREPARACION.md), y mandarme el resultado | Tu portátil, con un USB de 32 GB o más que se borra entero. De cuatro a seis horas sin usarlo | Es lo único que dice cómo va LUCIUS frente a Windows. Hasta entonces no hay ninguna cifra real. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 25 minutos (antes del 22-12-2026, entre 40 y 75).
 
@@ -133,7 +134,7 @@ Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el model
 | Escritorio | Plasma y KWin 6.8.4; gestor de inicio de sesión: Plasma Login Manager 6.8.4 (sin SDDM) | Prueba de arranque, 21-12-2026 |
 | Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
 | Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
-| Arranque en la VM de la CI | Entre 42,1 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 al 23-12-2026, siempre con el disco recién instalado |
+| Arranque en la VM de la CI | Entre 42,1 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 al 23-12-2026, siempre con el disco recién instalado. El segundo arranque, desde el USB de la VM: 55,2 s, y 38,8 se los lleva el índice de los manuales ([plan](rendimiento/PLAN.md#6-arranque-y-apertura-de-aplicaciones)) |
 | Uriel en la VM de la CI | 25 de 25 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4, sabe dónde está cada cosa y responde sobre lo que hay en la pantalla con el proveedor simulado | Ejecución 51326608667 del workflow «Imagen», 23-12-2026 |
 | El escritorio en la VM de la CI | 113 de 113 comprobaciones, del arranque al apagado, con una cuenta creada en el asistente del primer arranque, que entra con su contraseña: el tema de Día y de Noche, los iconos, el cristal de los paneles, los menús, la terminal y las barras de las aplicaciones, la barra de Uriel, el inicio de sesión, el bloqueo y los discos del sistema escondidos | La misma ejecución |
 | Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
@@ -154,7 +155,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
 | Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 99 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 99 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
-| Tests de las pruebas de rendimiento | 78 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 78 tests» y «OK» |
+| Tests de las pruebas de rendimiento | 79 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 79 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
 | Uriel (Rust) | 93 tests, 23 comprobaciones de extremo a extremo y 50 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |
@@ -188,7 +189,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 
 | Quién | Qué | Esfuerzo |
 |---|---|---|
-| Claude Code | Pruebas de rendimiento: ensayar LUCIUS desde el USB y Minecraft en la CI, la skill `/pruebas` y la lista única para ti. Después, la corrida en tu portátil | medium |
+| Tú, y después Claude Code | Pruebas de rendimiento: todo está ensayado. Falta la corrida en tu portátil ([la lista](../pruebas/PREPARACION.md)); con los resultados, escribo la interpretación y tú decides qué se optimiza | medium |
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
 | Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |
