@@ -9,6 +9,7 @@
 #   keys press|type ...           the keyboard (tests/vm/qmp.py)
 #   shoot NAME                    a picture of the screen
 #   dark NAME                     a check: what is on the screen is the night
+#   glass NAME X Y WIDTH HEIGHT   a check: that part of the screen is glass, with its blur
 
 # click_on ROLE NAME [SCALE]: Uriel says where something is, and the mouse goes there.
 click_on() {
@@ -44,6 +45,21 @@ desktop_tour() {
     desktop opened Descargas
     click_on push_button Atrás
     desktop opened Proyectos
+
+    # The terminal is dark glass, also by day: here, over a window and over the sky. The parts
+    # of it that are looked at have no text.
+    desktop open terminal
+    keys type "ls"
+    keys press ret
+    shoot cristal-dia
+    glass glass-terminal-day 640 760 860 150
+    glass glass-title-day 1180 438 300 20
+    desktop close konsole
+    desktop maximize arca
+    shoot ventana-maximizada
+    desktop close dolphin
+
+    desktop open arca
     desktop open ajustes
     desktop read ajustes
     shoot ventanas-dia
@@ -81,6 +97,13 @@ desktop_tour() {
     desktop open terminal arca
     desktop read arca
     shoot ventanas-noche
+    keys click 1400 600
+    desktop in-front terminal
+    keys type "ls"
+    keys press ret
+    shoot cristal-noche
+    glass glass-terminal-night 640 760 860 150
+    glass glass-title-night 1180 438 300 20
     keys press meta_l u
     desktop bar idle
     keys type "abre mis proyectos"

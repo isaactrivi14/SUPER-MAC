@@ -259,6 +259,14 @@ dark() {
     echo "$1: brillo $brightness de 255" >> "$work/desktop.txt"
     check "$1" test "$brightness" -lt 150
 }
+# glass NAME X Y WIDTH HEIGHT: something is seen through that part of the screen, and blurred.
+glass() {
+    local name=$1 edge range
+    shift
+    read -r edge range <<< "$(python3 "$here/qmp.py" "$work/qmp.sock" glass "$@")"
+    echo "$name: el borde más nítido, $edge de 255; los colores cambian $range" >> "$work/desktop.txt"
+    check "$name" test "$(( ${edge:-255} <= 6 && ${range:-0} >= 8 ))" = 1
+}
 keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
 desktop() {
     printf '\n-- desktop-checks.sh %s\n' "$*"
