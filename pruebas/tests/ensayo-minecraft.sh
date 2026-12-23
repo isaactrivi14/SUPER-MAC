@@ -33,6 +33,7 @@ echo "== Lo que queda"
 cat "$results/so.jsonl"
 for file in "$results"/minecraft/*.txt; do cat "$file"; done
 ls -l "$results/minecraft"
+grep -ohE 'PRUEBAS .*' "$results"/minecraft/*.log | tail -n 20 || true
 grep -hE '"minecraft_|"sistema"|"gpu' "$results/condiciones-so.json"
 grep -hE 'WARN|ERROR' "$results"/minecraft/*.log | cut -c1-200 | sort | uniq -c | sort -rn | head -20
 python3 - "$results/so.jsonl" "$folder" <<'PY' || status=1

@@ -75,6 +75,11 @@ class SaidTest(unittest.TestCase):
         game = self.game(line + "Vulkan")
         with self.assertRaisesRegex(Unavailable, "ni con Vulkan ni con OpenGL"):
             game.line(line + "OpenGL")
+        # A Windows with no graphics card: its OpenGL is so old that Java ends the game.
+        fatal = "FATAL ERROR in native method: [LWJGL] Thread[#3,Render thread,5,main]: No context is current"
+        with self.assertRaisesRegex(Unavailable, "ni con Vulkan ni con OpenGL"):
+            self.game(line + "Vulkan", fatal)
+        self.assertEqual(self.game(fatal).failed, [])  # by itself, it can be anything else
 
 
 class FramesTest(unittest.TestCase):
