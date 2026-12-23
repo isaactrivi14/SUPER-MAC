@@ -73,8 +73,9 @@ function Get-BootElement($Object, [uint32] $Type, [switch] $Qualified) {
     try { return (Invoke-CimMethod -InputObject $Object -MethodName $method -Arguments $arguments).Element } catch { return $null }
 }
 
+# Nothing either in a computer without that list.
 function Get-BootList($Store, [uint32] $Type) {
-    $element = Get-BootElement (Open-BootObject $Store $bootManager) $Type
+    try { $element = Get-BootElement (Open-BootObject $Store $bootManager) $Type } catch { return @() }
     if ($element) { @($element.Ids) } else { @() }
 }
 
@@ -84,7 +85,7 @@ function Find-BootEntry($Disk) {
     $store = Open-BootStore
     $listed = Invoke-CimMethod -InputObject $store -MethodName EnumerateObjects -Arguments @{ Type = $firmwareApplications }
     $entries = @(foreach ($found in $listed.Objects) {
-        $object = Open-BootObject $store $found.Id
+        try { $object = Open-BootObject $store $found.Id } catch { continue }
         [pscustomobject] @{
             Id   = $found.Id
             Name = [string] (Get-BootElement $object $descriptionOf).String
@@ -127,19 +128,22 @@ try {
             Write-Answer @{ ok = $true; suceso = $fields; motivo = $reason }
         }
         'mirar' {
-            $entry = Find-BootEntry (Get-OurDisk)
-            Write-Answer @{ ok = $true; entrada = $entry.Name; bitlocker = Test-Protection }
+            $disk = Get-OurDisk
+            $entry, $reason = $null, ''
+            # If the list can't be read, the person picks the USB in the menu.
+            try { $entry = Find-BootEntry $disk } catch { $reason = "$_" }
+            Write-Answer @{ ok = $true; entrada = $entry.Name; motivo = $reason; bitlocker = Test-Protection }
         }
         'usb' {
             $entry = Find-BootEntry (Get-OurDisk)
-            if (-not $entry) { throw 'el firmware ya no muestra el USB' }
             $order = Get-BootList (Open-BootStore) $displayOrder
             Suspend-Protection
-            & $bcdedit /set '{fwbootmgr}' bootsequence $entry.Id | Out-Null
+            if ($entry) { & $bcdedit /set '{fwbootmgr}' bootsequence $entry.Id | Out-Null }
             $store = Open-BootStore
-            if ((Get-BootList $store $bootSequence) -notcontains $entry.Id) { throw 'el firmware no ha aceptado el proximo arranque' }
             if ("$(Get-BootList $store $displayOrder)" -ne "$order") { throw 'ha cambiado el orden de los arranques' }
-            Write-Answer @{ ok = $true; entrada = $entry.Name }
+            # Some firmwares show the USB and then do not take it: the person can still pick it in the menu.
+            $taken = [bool] ($entry -and (Get-BootList $store $bootSequence) -contains $entry.Id)
+            Write-Answer @{ ok = $true; entrada = $entry.Name; aceptado = $taken }
         }
         'a-mano' {
             [void] (Get-OurDisk)

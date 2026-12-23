@@ -162,10 +162,15 @@ $look
 if ($look -match "'entrada': '[^']+'") {
     $next = Invoke-As probador ($ask -f 'usb')
     $next
-    Test-That 'elige el proximo arranque sin tocar el orden' ($next -match "'ok': True")
+    Test-That 'elige el proximo arranque sin tocar el orden' ($next -match "'ok': True" -and $next -match "'aceptado': True")
     cmd /c 'bcdedit /enum {fwbootmgr} 2>&1'
     cmd /c 'bcdedit /deletevalue {fwbootmgr} bootsequence 2>&1'
-} else { 'Este firmware no tiene ninguna entrada de ese disco: aqui no se puede probar' }
+} else {
+    'Este firmware no tiene ninguna entrada de ese disco: elegirlo de verdad no se puede probar aqui'
+    $next = Invoke-As probador ($ask -f 'usb')
+    $next
+    Test-That 'si el firmware no deja elegirlo, lo dice, y lo elige la persona' ($next -match "'ok': True" -and $next -match "'aceptado': False")
+}
 [IO.File]::WriteAllText("$protected\instalado.json", $kept)
 
 $end = Invoke-As probador ($ask -f 'fin')

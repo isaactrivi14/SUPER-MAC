@@ -48,12 +48,12 @@ class Laptop:
     """`starts` says what each start of LUCIUS does: COMPLETE (all its tests), DEAD, OPEN_DISK, or the
     number of the test where it hangs. Those after the last one are COMPLETE."""
 
-    def __init__(self, folder: Path, starts: List[Any], shows_usb: bool = True, obeys: bool = True, usb_first: bool = False,
+    def __init__(self, folder: Path, starts: List[Any], shows_usb: bool = True, takes_usb: bool = True, obeys: bool = True, usb_first: bool = False,
                  encrypted: bool = False, accepts: bool = True, answers: str = "", cancels: bool = False) -> None:
         self.root = folder / "usb"
         self.protected = folder / "Program Files" / "LUCIUS Pruebas"
         self.starts = starts
-        self.shows_usb, self.obeys, self.usb_first = shows_usb, obeys, usb_first
+        self.shows_usb, self.takes_usb, self.obeys, self.usb_first = shows_usb, takes_usb, obeys, usb_first
         self.encrypted, self.accepts, self.answers, self.cancels = encrypted, accepts, list(answers), cancels
         self.next = ""  # the next start, only that one
         self.suspended = False
@@ -73,8 +73,9 @@ class Laptop:
             return {"ok": True, "entrada": "UEFI: USB de pruebas" if self.shows_usb else None}
         if action in ("usb", "a-mano"):
             self.suspended = self.encrypted
-            self.next = "usb" if action == "usb" and self.obeys else ""
-            return {"ok": True}
+            taken = action == "usb" and self.takes_usb
+            self.next = "usb" if taken and self.obeys else ""
+            return {"ok": True, "aceptado": taken}
         assert action == "fin", action
         shutil.rmtree(self.protected)
         self.suspended = False
@@ -249,6 +250,14 @@ class JourneyTest(unittest.TestCase):
         self.assert_both(laptop)
         self.assertEqual((laptop.restarts, laptop.menus), (2, 2))
         self.assertNotIn("usb", laptop.asked)
+        self.assertIn("Usar un dispositivo", laptop.text)
+
+    def test_a_firmware_that_shows_the_usb_and_does_not_take_it(self) -> None:
+        laptop = self.laptop(takes_usb=False, encrypted=True)
+        laptop.open()
+        self.assert_both(laptop)
+        self.assertEqual((laptop.restarts, laptop.menus), (2, 2))
+        self.assertEqual(laptop.asked, ["mirar", "usb", "a-mano", "mirar", "a-mano", "fin"])
         self.assertIn("Usar un dispositivo", laptop.text)
 
     def test_a_firmware_that_forgets_the_next_start(self) -> None:

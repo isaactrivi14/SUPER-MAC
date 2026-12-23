@@ -155,7 +155,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
 | Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 99 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 99 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
-| Tests de las pruebas de rendimiento | 79 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 79 tests» y «OK» |
+| Tests de las pruebas de rendimiento | 80 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 80 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
 | Uriel (Rust) | 93 tests, 23 comprobaciones de extremo a extremo y 50 de lectura de la pantalla, OK; dependencias sin avisos | En `services/`: `cargo test --workspace --locked` («test result: ok»), `cargo build --workspace --locked && tests/e2e.sh` («e2e: todo bien») y `tests/atspi.sh` («ATSPI: todo bien»); job «Uriel (Rust)» de la CI |
 | La barra de Uriel | 44 comprobaciones de la interfaz, el D-Bus y el contraste, y 3 de la ventana, OK | [shell/uriel](../shell/uriel/README.md#lo-que-está-medido); también al construir la imagen |
