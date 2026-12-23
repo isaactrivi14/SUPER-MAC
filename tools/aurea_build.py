@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_contrast as cc  # noqa: E402  (token loading, merging and alias resolution)
 import lucius_logo as logo  # noqa: E402  (the symbol of the splash screen)
-from aurea_aurorae import (BAR_SHADE, Layer, bounds_el, ceil_grid, hexrgb, mix, num, paint, path_el,  # noqa: E402
+from aurea_aurorae import (MATERIAL, Layer, bounds_el, ceil_grid, hexrgb, mix, num, paint, path_el,  # noqa: E402
                            phic, profile_stops, quantize, radial_stops, rect_el, shadow_layers, stop_el,
                            token_color, token_px, triplet)
 
@@ -65,6 +65,7 @@ CENIT_HEIGHT = 30
 NIMBO_HEIGHT = 76
 NIMBO_ICON = 64
 NIMBO_PITCH = 66                       # from one icon to the next
+BAR_SHADE = 0.5                        # how much of the base colour the tool bars have
 PANEL_PADDING = 10                     # at both ends of the panels
 PLASMA_SPACING = 4                     # what Panel.qml adds to the padding of the theme
 BUTTON_HEIGHT = 28
@@ -108,7 +109,7 @@ class Look:
 
     @property
     def bar(self) -> tuple:
-        """The bottom of the title bar of the window decoration: toolbars continue it."""
+        """The tool bars, close to what the glass of the title bar looks like on a plain background."""
         return over(self.rgb("background.base"), BAR_SHADE, self.rgb("background.raised"))
 
 
@@ -171,7 +172,8 @@ def frame_contrast(look: Look) -> float:
     return look.rgba("border.subtle")[1]
 
 
-def color_scheme(theme: str) -> str:
+def color_scheme(theme: str, on_glass: bool = False) -> str:
+    """The colours of the applications or, `on_glass`, those of what Plasma draws on its popups."""
     look = Look.of(theme)
     raised, primary = look.rgb("background.raised"), look.rgb("text.primary")
     secondary = look.rgb("text.secondary")
@@ -185,6 +187,8 @@ def color_scheme(theme: str) -> str:
              "ColorEffect=0", "ContrastAmount=0", "ContrastEffect=0", "Enable=true", "IntensityAmount=0.01",
              "IntensityEffect=2", ""]
     for group, colours in scheme_groups(look).items():
+        if on_glass and group not in ("Colors:Selection", "Colors:Complementary"):
+            colours = {**colours, "ForegroundInactive": look.rgb("text.on-glass")}
         lines += [f"[{group}]"] + [f"{key}={triplet(value)}" for key, value in colours.items()] + [""]
     lines += ["[General]", f"ColorScheme={SCHEMES[theme]}", f"Name={LABELS[theme]}", "shadeSortColumn=true", "",
               "[KDE]", "contrast=4", f"frameContrast={num(frame_contrast(look))}", "",
@@ -291,13 +295,14 @@ class Frame:
 
     CORNERS = ("topleft", "topright", "bottomleft", "bottomright")
 
-    def fill(self, fill, alpha: float = 1.0, inset: float = 0.0) -> "Frame":
-        """The whole shape, `inset` pixels inside the frame."""
-        d, r, c = inset, max(self.r - inset, 0.0), self.c
+    def fill(self, fill, alpha: float = 1.0, inset: float | tuple = 0.0) -> "Frame":
+        """The whole shape, `inset` pixels inside the frame, or (horizontal, vertical) ones."""
+        dx, dy = inset if isinstance(inset, tuple) else (inset, inset)
+        r, c = max(self.r - max(dx, dy), 0.0), self.c
         for name in self.CORNERS:
-            arc = [("L", d, d + r), ("A", r, 1, d + r, d)] if r else [("L", d, d)]
-            self.corner(name, [("M", d, c), *arc, ("L", c, d), ("L", c, c), ("Z",)], fill, alpha)
-        self.rect(d, d, self.w - d, self.h - d, fill, alpha, ("top", "left", "center", "right", "bottom"))
+            arc = [("L", dx, dy + r), ("A", r, 1, dx + r, dy)] if r else [("L", dx, dy)]
+            self.corner(name, [("M", dx, c), *arc, ("L", c, dy), ("L", c, c), ("Z",)], fill, alpha)
+        self.rect(dx, dy, self.w - dx, self.h - dy, fill, alpha, ("top", "left", "center", "right", "bottom"))
         return self
 
     def ring(self, width: float, fill, alpha: float = 1.0, inset: float = 0.0) -> "Frame":
@@ -468,6 +473,39 @@ def mask_frame(sheet: Sheet, prefix: str, radius: float, corner: int | None = No
     Frame(sheet, f"mask-{prefix}", radius, corner).fill((0.0, 0.0, 0.0)).done()
 
 
+def dock_mask(sheet: Sheet, prefix: str, radius: float) -> None:
+    """The mask of Nimbo: its round ends are two pieces, as long as the dock is thick.
+
+    It has no corner pieces because KSvg, up to KDE Frameworks 6.33, does not find the ones of a
+    mask when the files have the date 0, as OSTree leaves them: with the first theme of each
+    session, KWin did not blur them (docs/diseno/TEMA.md). A dock of another thickness stretches
+    the ends, a couple of pixels at most.
+    """
+    r, long, thick = radius, math.ceil(radius), NIMBO_HEIGHT
+    level = prefix == "south-"
+
+    def end(first: bool):
+        """The first end is the left one, or the top one of a dock that stands up."""
+        def draw(ox: float, oy: float) -> str:
+            points = [(long, 0), (r, 0), (0, r), (0, thick - r), (r, thick), (long, thick)]
+            if not first:
+                points = [(long - x, y) for x, y in points]
+            (x0, y0), (x1, y1), (x2, y2), (x3, y3), (x4, y4), (x5, y5) = \
+                [(ox + x, oy + y) if level else (ox + y, oy + x) for x, y in points]
+            arc = f"A {num(r)} {num(r)} 0 0 {0 if first == level else 1}"
+            return path_el([f"M {num(x0)} {num(y0)}", f"L {num(x1)} {num(y1)}", f"{arc} {num(x2)} {num(y2)}",
+                            f"L {num(x3)} {num(y3)}", f"{arc} {num(x4)} {num(y4)}", f"L {num(x5)} {num(y5)}", "Z"],
+                           (0.0, 0.0, 0.0), 1.0)
+        return draw
+
+    size = (long, thick) if level else (thick, long)
+    middle = (MID, thick) if level else (thick, MID)
+    sheet.element(f"mask-{prefix}{'left' if level else 'top'}", *size, end(True))
+    sheet.element(f"mask-{prefix}center", *middle,
+                  lambda x, y: rect_el(x, y, x + middle[0], y + middle[1], (0.0, 0.0, 0.0), 1.0))
+    sheet.element(f"mask-{prefix}{'right' if level else 'bottom'}", *size, end(False))
+
+
 def stretch(sheet: Sheet) -> Sheet:
     sheet.element("hint-stretch-borders", 4, 4)
     return sheet
@@ -501,7 +539,7 @@ def panel_background(look: Look, version: str) -> str:
     mask_frame(sheet, "north-", 0, 4)
     for side in ("south-", "west-", "east-"):          # Nimbo
         glass_frame(sheet, side, material, dock)
-        mask_frame(sheet, side, dock)
+        dock_mask(sheet, side, dock)
     shadow_frame(sheet, look.shadow("sidebar"), dock, look.rgba("border.edge"))
     sheet.hints("", "margin", 4, 4, 4, 4)
     # An applet of Nimbo that is not the task manager, such as the bin, has these margins: its
@@ -526,10 +564,17 @@ def popup(look: Look, version: str, title: str, material: str, radius: float, ma
 
 
 def widget_background(look: Look, version: str) -> str:
-    """The desktop widgets: their shadow is part of the desktop."""
+    """The desktop widgets: their shadow is part of the desktop.
+
+    Plasma blurs the wallpaper behind them itself, if it draws with the graphics card and finds
+    the `blurred-` pieces; the plain ones are for when it cannot."""
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: desktop widgets"))
     radius = look.radius("widget")
     glass_frame(sheet, "", glass(look, "solid" if version == "solid/" else "veil"), radius)
+    if version != "solid/":
+        glass_frame(sheet, "blurred-", glass(look, MATERIAL), radius)
+        Frame(sheet, "blurred-mask-", radius).fill((0.0, 0.0, 0.0)).done()
+        sheet.hints("blurred-", "margin", 16, 16, 16, 16)
     shadow_frame(sheet, look.shadow("panel"), radius, look.rgba("border.edge"))
     sheet.hints("", "margin", 16, 16, 16, 16)
     return sheet.text()
@@ -680,15 +725,17 @@ def line(look: Look) -> str:
 
 
 def menubaritem(look: Look) -> str:
-    """The titles of the application menu in Cénit."""
+    """The titles of the application menu in Cénit. They are as tall as the bar, and their pill
+    24 px. Plasma writes the ones under the pointer, or open, with the colour of a selection: they
+    need its background."""
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: menu bar"))
-    radius = look.radius("control") - 1
+    inset = (1, 3)
+    radius = look.radius("control") - 1 + max(inset)
     Frame(sheet, "normal-", radius).done()
-    Frame(sheet, "hover-", radius).fill(*look.rgba("surface.hover")).done()
-    thumb = look.rgba("control.thumb")
-    Frame(sheet, "pressed-", radius).fill(*thumb).ring(0.5, *look.rgba("border.edge")).done()
+    Frame(sheet, "hover-", radius).fill(look.rgb("accent.fill"), inset=inset).done()
+    Frame(sheet, "pressed-", radius).fill(look.rgb("accent.fill-pressed"), inset=inset).done()
     for prefix in ("normal-", "hover-", "pressed-"):
-        sheet.hints(prefix, "margin", 2, 9, 2, 9)
+        sheet.hints(prefix, "margin", 2, 10, 2, 10)
     return sheet.text()
 
 
@@ -805,6 +852,13 @@ def tabbar(look: Look) -> str:
 
 # --------------------------------------------------------------------------- the Plasma style
 
+# CSS gives a blur by the standard deviation of a Gaussian; KWin, by a strength from 1 to 15.
+# KWin halves the picture a few times and builds it again: these are the deviations, in pixels,
+# of what comes out (the variances of its passes, added up; src/plugins/blur in KWin 6.8).
+BLUR_DEVIATION = (2.1, 2.6, 7.1, 8.4, 15.2, 18.3, 21.6, 24.8, 28.1, 43.7, 52.8, 62.0, 71.2, 80.4, 89.6)
+COLOUR_STEPS = 255                     # KWin counts the strength of its noise in these
+
+
 def plasmarc(look: Look) -> str:
     saturation = look.number("material.glass-thin.saturation")
     return "\n".join([f"# {SPDX}: {LICENSE}", f"# {GENERATED}", "",
@@ -819,6 +873,15 @@ def as_json(value: dict) -> str:
     return json.dumps(value, indent=4, ensure_ascii=False) + "\n"
 
 
+def kwin_blur(look: Look) -> dict:
+    """What KWin does behind the glass, for its own group of kwinrc: one value for the whole desktop."""
+    material = f"material.{MATERIAL}"
+    radius = token_px(look.tokens, f"{material}.blur")
+    strength = next(n for n, deviation in enumerate(BLUR_DEVIATION, 1) if deviation >= radius)
+    return {"BlurStrength": strength, "NoiseStrength": round(look.number(f"{material}.noise") * COLOUR_STEPS),
+            "Saturation": round(look.number(f"{material}.saturation") * 100)}
+
+
 AUTHORS = [{"Name": "LUCIUS"}]
 
 
@@ -831,7 +894,7 @@ def plasma_style(theme: str) -> dict:
                         "Version": VERSION},
             "X-Plasma-API": "5.0"}),
         "plasmarc": plasmarc(look),
-        "colors": color_scheme(theme),
+        "colors": color_scheme(theme, on_glass=True),
         "widgets/tasks.svg": tasks(look),
         "widgets/viewitem.svg": viewitem(look),
         "widgets/button.svg": button(look),
@@ -848,8 +911,8 @@ def plasma_style(theme: str) -> dict:
     }
     for version in VERSIONS:
         files[f"{version}widgets/panel-background.svg"] = panel_background(look, version)
-        files[f"{version}dialogs/background.svg"] = popup(look, version, "popups", "veil", look.radius("sheet"), 8, "menu")
-        files[f"{version}widgets/tooltip.svg"] = popup(look, version, "tooltips", "glass-thick", look.radius("control"), 4, "menu")
+        files[f"{version}dialogs/background.svg"] = popup(look, version, "popups", MATERIAL, look.radius("sheet"), 8, "menu")
+        files[f"{version}widgets/tooltip.svg"] = popup(look, version, "tooltips", MATERIAL, look.radius("control"), 4, "menu")
         files[f"{version}widgets/background.svg"] = widget_background(look, version)
     return files
 
@@ -905,6 +968,7 @@ var cenit = new Panel;
 cenit.location = "top";
 cenit.height = {CENIT_HEIGHT};
 cenit.floating = false;
+cenit.opacity = "translucent";    // glass always, also over a window that takes the whole screen
 
 var launcher = cenit.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
@@ -914,23 +978,14 @@ cenit.addWidget("org.lucius.appname");
 cenit.addWidget("org.kde.plasma.appmenu");
 cenit.addWidget("org.kde.plasma.panelspacer");
 cenit.addWidget("org.kde.plasma.systemtray");
-
-var clock = cenit.addWidget("org.kde.plasma.digitalclock");
-clock.currentConfigGroup = ["Appearance"];
-clock.writeConfig("showDate", true);
-clock.writeConfig("dateDisplayFormat", 1);
-clock.writeConfig("dateFormat", "custom");
-clock.writeConfig("customDateFormat", "ddd d MMM");
-clock.writeConfig("autoFontAndSize", false);
-clock.writeConfig("fontFamily", "Inter");
-clock.writeConfig("fontSize", 10);
-clock.writeConfig("fontWeight", 500);
+cenit.addWidget("org.lucius.clock");
 
 // Nimbo: the dock, floating in the middle of the bottom edge.
 var nimbo = new Panel;
 nimbo.location = "bottom";
 nimbo.height = {NIMBO_HEIGHT};
 nimbo.floating = true;
+nimbo.opacity = "translucent";
 nimbo.alignment = "center";
 nimbo.lengthMode = "fit";
 nimbo.hiding = "dodgewindows";
@@ -1103,6 +1158,11 @@ UNION_CSS = """/* $spdx: $license */
     --aurea-face-hover: mix(var(--button-active-background-color), var(--button-active-text-color), 0.045);
     --aurea-face-press: mix(var(--button-active-background-color), var(--button-active-text-color), 0.12);
     --aurea-lift: 0px 1px 2px 0px rgba(0, 0, 0, 0.1);
+
+    /* What is written on glass is a part of the main colour: a grey would fade into the window
+       that is behind it. */
+    --aurea-soft: modify-color(var(--window-text-color) set-alpha 0.8);
+    --aurea-faded: modify-color(var(--window-text-color) set-alpha 0.45);
 }
 
 /* ---- buttons ---- */
@@ -1659,11 +1719,27 @@ menuitem {
             color: modify-color(var(--highlight-text-color) set-alpha 0.8);
         }
     }
+
+    &:disabled {
+        color: var(--aurea-faded);
+    }
+
+    shortcuttext {
+        color: var(--aurea-soft);
+
+        &:disabled {
+            color: var(--aurea-faded);
+        }
+    }
 }
 
 menuseparator {
     background-color: var(--aurea-edge);
     inset: 5px 9px 5px 9px;
+
+    &.with-title {
+        color: var(--aurea-soft);
+    }
 }
 
 menubaritem {
@@ -1941,6 +2017,57 @@ def union_style() -> dict:
     return files
 
 
+# --------------------------------------------------------------------------- terminal
+
+TERMINAL = "Lucius"                    # the files of the terminal: its colours and its profile
+TERMINAL_OPACITY = 0.8                 # the glass; with less tint, its colours would have to get paler
+READABLE = 4.5
+WHITE = (1.0, 1.0, 1.0)
+
+
+def terminal_colours() -> dict:
+    """The colours of the terminal. It is dark glass day and night, because the programs that run in
+    it expect a dark background, so whatever is behind may be white: each colour of the text gets
+    only as much lighter as it needs to be read there."""
+    night = Look.of("noche")
+    background, ink = night.rgb("background.base"), night.rgb("text.primary")
+    worst = over(background, TERMINAL_OPACITY, WHITE)
+
+    def readable(colour: tuple, minimum: float = READABLE) -> tuple:
+        steps = (over(ink, step / 50, colour) for step in range(51))
+        return next(found for found in steps if cc.contrast(list(found), list(worst)) >= minimum)
+
+    error, success, warning, blue, violet, pink = (
+        night.rgb(f"{name}.text") for name in ("state.error", "state.success", "state.warning", "accent-option.celeste",
+                                               "accent-option.violeta", "accent-option.rosa"))
+    # In the order that the programs number them: black, red, green, yellow, blue, magenta, cyan and white.
+    text = [readable(colour) for colour in (error, success, warning, blue, mix(violet, pink, 0.4),
+                                            mix(success, blue, 0.5), night.rgb("text.on-glass"))]
+    # The bright black is the grey of the comments: apart from the rest, but not below 3:1.
+    pairs = {"0": (night.rgb("background.raised"), readable(night.rgb("text.disabled"), 3.0)),
+             **{str(n): (colour, over(ink, 0.4, colour)) for n, colour in enumerate(text, 1)}}
+    colours = {"Background": background, "BackgroundFaint": background, "BackgroundIntense": background,
+               "Foreground": ink, "ForegroundFaint": over(background, 0.25, ink), "ForegroundIntense": WHITE}
+    for number, (normal, bright) in pairs.items():
+        colours |= {f"Color{number}": normal, f"Color{number}Faint": over(background, 0.25, normal),
+                    f"Color{number}Intense": bright}
+    return colours
+
+
+def terminal() -> dict:
+    """What KDE's terminal starts with; image/system_files/etc/xdg/konsolerc chooses the profile."""
+    colours, night = terminal_colours(), Look.of("noche")
+    return {
+        f"{TERMINAL}.colorscheme": settings({
+            **{name: {"Color": triplet(colour)} for name, colour in sorted(colours.items())},
+            "General": {"Blur": "true", "Description": "LUCIUS", "Opacity": num(TERMINAL_OPACITY)}}),
+        f"{TERMINAL}.profile": settings({
+            "Appearance": {"ColorScheme": TERMINAL},
+            "Cursor Options": {"CustomCursorColor": triplet(night.rgb("accent.base")),
+                               "CustomCursorTextColor": triplet(colours["Background"]), "UseCustomCursorColor": "true"},
+            "General": {"Name": "LUCIUS", "TerminalMargin": "10"}})}
+
+
 # --------------------------------------------------------------------------- main
 
 def outputs() -> dict:
@@ -1955,6 +2082,8 @@ def outputs() -> dict:
         files[f"union/aurea/{name}"] = text
     for name, text in wallpaper().items():
         files[f"wallpapers/{name}"] = text
+    for name, text in terminal().items():
+        files[f"konsole/{name}"] = text
     return files
 
 

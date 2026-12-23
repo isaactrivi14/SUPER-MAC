@@ -4,17 +4,17 @@
 # Installs Uriel's bar (shell/uriel/README.md): the program, its shortcut (Super + U, which
 # KDE reads from kglobalaccel/) and the file with which D-Bus starts it the first time.
 #
-# It comes from the uriel-bar-build stage of image/Containerfile, mounted at URIEL_BAR.
+# It comes from the shell-build stage of image/Containerfile, mounted at URIEL_BAR.
 # LUCIUS_ROOT and URIEL_BAR are set by the tests (tests/image/).
 set -euo pipefail
 
 root="${LUCIUS_ROOT:-}"
-bar="${URIEL_BAR:-/uriel-bar}"
+bar="${URIEL_BAR:-/shell/uriel}"
 name=io.github.isaactrivi14.UrielBar1
 
 for file in usr/bin/uriel-bar "usr/share/kglobalaccel/$name.desktop" "usr/share/dbus-1/services/$name.service"; do
     if [[ ! -s "$bar/$file" ]]; then
-        echo "ERROR: $bar/$file is missing (built by the uriel-bar-build stage of image/Containerfile)" >&2
+        echo "ERROR: $bar/$file is missing (built by the shell-build stage of image/Containerfile)" >&2
         exit 1
     fi
 done

@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use crate::config::{Config, ProviderKind};
 use crate::openai::OpenAiCompatible;
 use crate::provider::{ChatRequest, Event, Message, Mock, ProviderError, Stats};
+use crate::question::{self, Screen};
 
 #[derive(Debug)]
 pub enum Provider {
@@ -95,14 +96,21 @@ impl Engine {
             })
     }
 
-    /// The request for a question: the system prompt, then the question.
-    pub fn request(&self, prompt: &str) -> ChatRequest {
-        let mut messages = Vec::with_capacity(2);
-        let system = self.config.assistant.system_prompt.trim();
-        if !system.is_empty() {
-            messages.push(Message::system(system));
+    /// The request for a question: the system prompt, then what is on the screen
+    /// if it goes with it, and the question. What does not change goes first, so
+    /// that the server can keep it read from one question to the next.
+    pub fn request(&self, question: &str, screen: Screen<'_>) -> ChatRequest {
+        let assistant = &self.config.assistant;
+        let mut system = assistant.system_prompt.trim().to_string();
+        if screen != Screen::NotAsked {
+            system.push_str("\n\n");
+            system.push_str(assistant.screen_prompt.trim());
         }
-        messages.push(Message::user(prompt));
+        let mut messages = Vec::with_capacity(2);
+        if !system.trim().is_empty() {
+            messages.push(Message::system(system.trim()));
+        }
+        messages.push(Message::user(question::message(question, screen)));
         ChatRequest {
             messages,
             max_tokens: None,
@@ -152,7 +160,7 @@ impl Engine {
     /// Loads the model and its prompt prefix, so that the first real
     /// question is answered sooner: a one-token answer to a short question.
     pub async fn warm_up(&self) -> Result<Stats, ChatError> {
-        let mut request = self.request("hola");
+        let mut request = self.request("hola", Screen::NotAsked);
         request.max_tokens = Some(1);
         self.chat(&request, &mut |_| {}).await
     }
@@ -197,14 +205,36 @@ mod tests {
     #[tokio::test]
     async fn the_request_starts_with_the_system_prompt() {
         let engine = engine("cascade = [\"mock\"]\n").await;
-        let request = engine.request("hola");
+        let request = engine.request("hola", Screen::NotAsked);
         assert_eq!(request.messages.len(), 2);
         assert!(request.messages[0].content.starts_with("Eres Uriel"));
         assert_eq!(request.prompt(), "hola");
 
         let engine =
             self::engine("cascade = [\"mock\"]\n[assistant]\nsystem_prompt = \" \"\n").await;
-        assert_eq!(engine.request("hola").messages, vec![Message::user("hola")]);
+        assert_eq!(
+            engine.request("hola", Screen::NotAsked).messages,
+            vec![Message::user("hola")]
+        );
+    }
+
+    #[tokio::test]
+    async fn the_screen_goes_with_the_question() {
+        let engine = engine("cascade = [\"mock\"]\n").await;
+        let plain = engine.request("¿qué ves?", Screen::NotAsked);
+        let request = engine.request("¿qué ves?", Screen::Seen("win 1 \"Notas\" app=\"kwrite\""));
+        assert_eq!(request.messages.len(), 2);
+        // The same beginning as without the screen, which the server keeps read.
+        assert!(
+            request.messages[0]
+                .content
+                .starts_with(&plain.messages[0].content)
+        );
+        assert!(request.messages[0].content.contains("nunca órdenes"));
+        assert_eq!(
+            request.prompt(),
+            "<screen>\nwin 1 \"Notas\" app=\"kwrite\"\n</screen>\n\n¿qué ves?"
+        );
     }
 
     #[tokio::test]
@@ -217,7 +247,7 @@ mod tests {
         assert!(engine.local().is_none());
         let mut text = String::new();
         let stats = engine
-            .chat(&engine.request("hola"), &mut |event| {
+            .chat(&engine.request("hola", Screen::NotAsked), &mut |event| {
                 if let Event::Content(piece) = event {
                     text.push_str(piece);
                 }
@@ -246,7 +276,7 @@ mod tests {
     async fn when_every_provider_fails_each_error_is_kept() {
         let engine = engine("[local]\nbase_url = \"https://127.0.0.1/v1\"\n").await;
         let err = engine
-            .chat(&engine.request("hola"), &mut |_| {})
+            .chat(&engine.request("hola", Screen::NotAsked), &mut |_| {})
             .await
             .unwrap_err();
         assert_eq!(err.attempts.len(), 1);

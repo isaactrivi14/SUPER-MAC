@@ -4,7 +4,11 @@
 //! that names it, a role from a short and familiar vocabulary, and everything
 //! that comes from the screen in quotes, so that no text on the screen can
 //! pass for a line of the format.
+//!
+//! With the same lines, [`changes`] tells what is different from one snapshot
+//! to the next.
 
+use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 
 use crate::{Node, Snapshot, Window};
@@ -12,10 +16,142 @@ use crate::{Node, Snapshot, Window};
 /// Version of the compact format, for the prompts and the lab's examples.
 pub const COMPACT_VERSION: u32 = 2;
 
+/// What a line of the format is about.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+enum About {
+    Window(u32),
+    Element(u32),
+    /// The notes, and how many elements were not read.
+    Rest,
+}
+
+struct Line {
+    about: About,
+    depth: usize,
+    text: String,
+}
+
+impl Line {
+    fn unread(count: usize, depth: usize) -> Self {
+        Self {
+            about: About::Rest,
+            depth,
+            text: format!("… {count} more"),
+        }
+    }
+}
+
 /// Writes a snapshot in the compact format: the active window first, followed
 /// by its elements, and then the other windows.
 pub fn compact(snapshot: &Snapshot) -> String {
+    written(&lines_of(snapshot))
+}
+
+/// The same in about `max` characters. If it does not fit, the last elements of
+/// the active window are left out and a line tells how many; the windows stay.
+pub fn compact_within(snapshot: &Snapshot, max: usize) -> String {
+    let mut lines = lines_of(snapshot);
+    let size = |line: &Line| line.depth + line.text.chars().count() + 1;
+    let mut excess = lines.iter().map(size).sum::<usize>().saturating_sub(max);
+    if excess > 0 {
+        let inside = |line: &Line| line.depth > 0;
+        let start = lines.iter().position(inside).unwrap_or(lines.len());
+        let end = lines
+            .iter()
+            .rposition(inside)
+            .map_or(start, |last| last + 1);
+        let mut keep = end;
+        while excess > 0 && keep > start {
+            keep -= 1;
+            excess = excess.saturating_sub(size(&lines[keep]));
+        }
+        let left_out = lines[keep..end]
+            .iter()
+            .filter(|line| line.about != About::Rest)
+            .count();
+        lines.drain(keep..end);
+        if left_out > 0 {
+            lines.insert(keep, Line::unread(left_out, 1));
+        }
+    }
+    written(&lines)
+}
+
+fn written(lines: &[Line]) -> String {
     let mut out = String::new();
+    for Line { depth, text, .. } in lines {
+        let _ = writeln!(out, "{:depth$}{text}", "", depth = *depth);
+    }
+    out
+}
+
+/// What changed from one snapshot to the next: `+` and a line that is new, `~`
+/// and a line that is different, and `-` and the numbers that are gone. Empty if
+/// everything is the same. When another window comes to the front, the elements
+/// of the one before are still there, so they are not told as gone.
+pub fn changes(before: &Snapshot, after: &Snapshot) -> String {
+    let (old, new) = (lines_of(before), lines_of(after));
+    let known: HashMap<About, &str> = old
+        .iter()
+        .map(|line| (line.about, line.text.as_str()))
+        .collect();
+    let mut out = String::new();
+    for line in new.iter().filter(|line| line.about != About::Rest) {
+        let mark = match known.get(&line.about) {
+            None => '+',
+            Some(text) if *text != line.text => '~',
+            Some(_) => continue,
+        };
+        let _ = writeln!(out, "{mark} {}", line.text);
+    }
+    let left: HashSet<About> = new.iter().map(|line| line.about).collect();
+    let same_window = in_front(before) == in_front(after);
+    let mut elements = Vec::new();
+    let mut windows = Vec::new();
+    for line in old.iter().filter(|line| !left.contains(&line.about)) {
+        match line.about {
+            About::Element(id) if same_window => elements.push(id),
+            About::Window(id) => windows.push(id),
+            _ => {}
+        }
+    }
+    if !elements.is_empty() {
+        let _ = writeln!(out, "- {}", ranges(elements));
+    }
+    for id in windows {
+        let _ = writeln!(out, "- win {id}");
+    }
+    out
+}
+
+fn in_front(snapshot: &Snapshot) -> Option<u32> {
+    let window = snapshot.windows.iter().find(|window| window.active)?;
+    Some(window.id)
+}
+
+/// Numbers from the lowest to the highest, with the ones in a row together:
+/// `26-28, 31`.
+fn ranges(mut numbers: Vec<u32>) -> String {
+    numbers.sort_unstable();
+    let mut runs: Vec<(u32, u32)> = Vec::new();
+    for number in numbers {
+        match runs.last_mut() {
+            Some((_, last)) if number - *last <= 1 => *last = number,
+            _ => runs.push((number, number)),
+        }
+    }
+    let runs: Vec<String> = runs
+        .into_iter()
+        .map(|(first, last)| match last - first {
+            0 => first.to_string(),
+            _ => format!("{first}-{last}"),
+        })
+        .collect();
+    runs.join(", ")
+}
+
+fn lines_of(snapshot: &Snapshot) -> Vec<Line> {
+    let mut out = Vec::new();
     let active = snapshot.windows.iter().position(|window| window.active);
     if let Some(index) = active {
         let root = snapshot.active.as_ref();
@@ -40,38 +176,51 @@ pub fn compact(snapshot: &Snapshot) -> String {
             window_line(window, false, &[], &mut out);
         }
     }
+    let mut note = |text: String| {
+        out.push(Line {
+            about: About::Rest,
+            depth: 0,
+            text,
+        });
+    };
     if snapshot.windows.is_empty() {
-        out.push_str("no windows\n");
+        note("no windows".into());
     } else if active.is_none() {
-        out.push_str("no window is active\n");
+        note("no window is active".into());
     }
     if snapshot.unresponsive > 0 {
-        let _ = writeln!(out, "note: {} apps did not answer", snapshot.unresponsive);
+        note(format!(
+            "note: {} apps did not answer",
+            snapshot.unresponsive
+        ));
     }
     out
 }
 
-fn window_line(window: &Window, active: bool, states: &[&str], out: &mut String) {
-    let _ = write!(
-        out,
+fn window_line(window: &Window, active: bool, states: &[&str], out: &mut Vec<Line>) {
+    let mut text = format!(
         "win {} {} app={}",
         window.id,
         quote(&window.title),
         quote(&window.app)
     );
     if window.role != "frame" {
-        let _ = write!(out, " {}", role(&window.role));
+        let _ = write!(text, " {}", role(&window.role));
     }
     for state in states.iter().filter(|state| **state != "active") {
-        let _ = write!(out, " {state}");
+        let _ = write!(text, " {state}");
     }
     if active {
-        out.push_str(" active");
+        text.push_str(" active");
     }
-    out.push('\n');
+    out.push(Line {
+        about: About::Window(window.id),
+        depth: 0,
+        text,
+    });
 }
 
-fn node_lines(node: &Node, depth: usize, out: &mut String) {
+fn node_lines(node: &Node, depth: usize, out: &mut Vec<Line>) {
     let role = role(&node.role);
     let actions: Vec<String> = node
         .actions
@@ -102,38 +251,42 @@ fn node_lines(node: &Node, depth: usize, out: &mut String) {
         unread_line(node.unread, depth, out);
         return;
     }
-    let _ = write!(out, "{:depth$}{} {role}", "", node.id);
+    let mut text = format!("{} {role}", node.id);
     if !node.name.is_empty() {
-        let _ = write!(out, " {}", quote(&node.name));
+        let _ = write!(text, " {}", quote(&node.name));
     }
     match (node.value, &node.text) {
-        (Some(value), Some(text)) => {
-            let _ = write!(out, " = {} {}", number(value), quote(text));
+        (Some(value), Some(content)) => {
+            let _ = write!(text, " = {} {}", number(value), quote(content));
         }
         (Some(value), None) => {
-            let _ = write!(out, " = {}", number(value));
+            let _ = write!(text, " = {}", number(value));
         }
-        (None, Some(text)) => {
-            let _ = write!(out, " = {}", quote(text));
+        (None, Some(content)) => {
+            let _ = write!(text, " = {}", quote(content));
         }
         (None, None) => {}
     }
     for state in &states {
-        let _ = write!(out, " {state}");
+        let _ = write!(text, " {state}");
     }
     if !actions.is_empty() {
-        let _ = write!(out, " [{}]", actions.join(", "));
+        let _ = write!(text, " [{}]", actions.join(", "));
     }
-    out.push('\n');
+    out.push(Line {
+        about: About::Element(node.id),
+        depth,
+        text,
+    });
     for child in &node.children {
         node_lines(child, depth + 1, out);
     }
     unread_line(node.unread, depth + 1, out);
 }
 
-fn unread_line(unread: u32, depth: usize, out: &mut String) {
+fn unread_line(unread: u32, depth: usize, out: &mut Vec<Line>) {
     if unread > 0 {
-        let _ = writeln!(out, "{:depth$}… {unread} more", "");
+        out.push(Line::unread(unread as usize, depth));
     }
 }
 
@@ -514,6 +667,113 @@ mod tests {
                 r#"   4 heading "Ajustes rápidos""#,
             ])
         );
+    }
+
+    fn screen(windows: Vec<Window>, children: Vec<Node>) -> Snapshot {
+        let id = windows.iter().find(|window| window.active).map(|w| w.id);
+        Snapshot {
+            windows,
+            active: id.map(|id| Node {
+                children,
+                ..node(id, "frame", "")
+            }),
+            ..Snapshot::default()
+        }
+    }
+
+    #[test]
+    fn a_menu_opens_and_closes() {
+        let editor = || vec![window(1, "notas.txt — KWrite", "kwrite", true)];
+        let mut entry = node(8, "menu_item", "Archivo");
+        let closed = screen(editor(), vec![entry.clone()]);
+        entry.states = vec!["expanded".into()];
+        let mut menu = node(20, "popup_menu", "");
+        menu.children = vec![
+            node(21, "menu_item", "Nuevo"),
+            node(22, "menu_item", "Abrir…"),
+        ];
+        let open = screen(editor(), vec![entry, menu]);
+        assert_eq!(
+            changes(&closed, &open),
+            lines(&[
+                r#"~ 8 menuitem "Archivo" expanded"#,
+                r#"+ 20 menu"#,
+                r#"+ 21 menuitem "Nuevo""#,
+                r#"+ 22 menuitem "Abrir…""#,
+            ])
+        );
+        assert_eq!(
+            changes(&open, &closed),
+            lines(&[r#"~ 8 menuitem "Archivo""#, "- 20-22"])
+        );
+        assert_eq!(changes(&open, &open), "");
+    }
+
+    #[test]
+    fn another_window_comes_to_the_front() {
+        let before = screen(
+            vec![window(1, "notas.txt — KWrite", "kwrite", true)],
+            vec![node(2, "text", "")],
+        );
+        let after = screen(
+            vec![
+                window(9, "¿Guardar?", "kwrite", true),
+                window(1, "notas.txt — KWrite", "kwrite", false),
+            ],
+            vec![node(10, "push_button", "Guardar")],
+        );
+        assert_eq!(
+            changes(&before, &after),
+            lines(&[
+                r#"+ win 9 "¿Guardar?" app="kwrite" active"#,
+                r#"+ 10 button "Guardar""#,
+                r#"~ win 1 "notas.txt — KWrite" app="kwrite""#,
+            ])
+        );
+        // And it closes: the window goes, and with it what it had inside.
+        assert_eq!(
+            changes(&after, &before),
+            lines(&[
+                r#"~ win 1 "notas.txt — KWrite" app="kwrite" active"#,
+                r#"+ 2 textbox"#,
+                "- win 9",
+            ])
+        );
+        assert_eq!(changes(&before, &Snapshot::default()), "- win 1\n");
+    }
+
+    #[test]
+    fn a_long_screen_loses_its_last_elements_and_keeps_its_windows() {
+        let children = (3..=100)
+            .map(|id| node(id, "list_item", "Canción número tal"))
+            .collect();
+        let snapshot = screen(
+            vec![
+                window(1, "Música — Dolphin", "dolphin", true),
+                window(2, "~ — Konsole", "konsole", false),
+            ],
+            children,
+        );
+        let whole = compact(&snapshot);
+        assert_eq!(compact_within(&snapshot, whole.chars().count()), whole);
+        let cut = compact_within(&snapshot, 400);
+        assert!((350..430).contains(&cut.chars().count()), "{cut}");
+        assert!(cut.starts_with("win 1 \"Música — Dolphin\" app=\"dolphin\" active\n 3 "));
+        let kept = cut.matches("listitem").count();
+        assert!(cut.ends_with(&format!(
+            "\n … {} more\nwin 2 \"~ — Konsole\" app=\"konsole\"\n",
+            98 - kept
+        )));
+        // The windows are never left out, even if they do not fit.
+        assert_eq!(compact_within(&snapshot, 10).lines().count(), 3);
+    }
+
+    #[test]
+    fn numbers_in_a_row_go_together() {
+        assert_eq!(ranges(vec![31, 26, 28, 27]), "26-28, 31");
+        assert_eq!(ranges(vec![4, 6, 7]), "4, 6-7");
+        assert_eq!(ranges(vec![5, 5]), "5");
+        assert_eq!(ranges(vec![u32::MAX, 0]), "0, 4294967295");
     }
 
     #[test]

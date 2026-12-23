@@ -50,6 +50,9 @@ jobs:
       - name: Tests del laboratorio de IA (suite sintética y evaluador)
         run: python -m unittest discover -s ia/tests -v
 
+      - name: Tests de las pruebas de rendimiento
+        run: python -m unittest discover -s pruebas/tests -v
+
       - name: Enlaces internos de la documentación
         run: python tools/check_links.py
 

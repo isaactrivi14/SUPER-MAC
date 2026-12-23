@@ -26,9 +26,9 @@ wizard() {
     check wizard-night vm 'grep -x LookAndFeelPackage=org.lucius.aurea.noche /run/plasma-setup/.config/kdeglobals'
     next_page
 
-    # The account, with the keyboard in the first box. The second one fills itself in. Each
-    # password has a button beside, that takes the Tab key and does nothing with letters:
-    # the last password goes twice, so that one of them gets to its box.
+    # The account, with the keyboard in the first box. The second one fills itself in. From one
+    # password to the other there are two Tab keys: the first one stops at the button of the
+    # eye, and what is typed there goes to the box it is in.
     first=${name:0:1}
     keys press shift "${first,,}"
     keys type "${name:1}"
@@ -36,7 +36,6 @@ wizard() {
     keys press tab
     keys type "$password"
     keys press tab
-    keys type "$password"
     keys press tab
     keys type "$password"
     shoot asistente-cuenta 2

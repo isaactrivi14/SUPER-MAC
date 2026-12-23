@@ -113,7 +113,8 @@ class Suite(unittest.TestCase):
             for step in case["history"]:
                 self.assertIsNone(actions.schema_error(step["action"]), case["id"])
                 for line in step["changes"].splitlines():
-                    self.assertRegex(line, r"^(?:[+~] (?:win )?\d+ |- (?:win )?\d+$)", case["id"])
+                    self.assertRegex(line, r"^(?:[+~] (?:win )?\d+ |- (?:win \d+|\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)$)",
+                                     case["id"])
 
     def test_no_personal_data(self):
         text = make_suite.serialize(self.cases).decode()

@@ -77,7 +77,7 @@ enum Command {
     #[command(
         help_template = ASK_TEMPLATE,
         override_usage = "uriel ask [OPCIONES] <TEXTO>...",
-        after_help = "\nEjemplo: uriel ask \"¿qué tiempo hace en Marte?\"\nCtrl+C detiene la respuesta."
+        after_help = "\nEjemplos: uriel ask \"¿qué hay en mi pantalla?\"\n          uriel ask \"¿cuánto es la raíz de dos?\"\nCtrl+C detiene la respuesta. Uriel mira la pantalla si la pregunta habla de ella."
     )]
     Ask {
         /// No muestra la línea de medidas al terminar
@@ -87,6 +87,14 @@ enum Command {
         /// Escribe la respuesta y sus medidas como JSON, al terminar
         #[arg(long)]
         json: bool,
+
+        /// Mira la pantalla antes de contestar, hable de ella la pregunta o no
+        #[arg(long)]
+        screen: bool,
+
+        /// Contesta sin mirar la pantalla
+        #[arg(long, conflicts_with = "screen")]
+        no_screen: bool,
 
         /// La pregunta
         #[arg(required = true, num_args = 1.., trailing_var_arg = true, value_name = "TEXTO")]
@@ -147,6 +155,7 @@ enum Command {
 )]
 trait Uriel {
     fn ask(&self, prompt: &str) -> zbus::Result<u64>;
+    fn ask_looking(&self, prompt: &str, look: bool) -> zbus::Result<u64>;
     fn next(&self, id: u64) -> zbus::Result<(String, bool, String)>;
     fn cancel(&self, id: u64) -> zbus::Result<()>;
     fn status(&self) -> zbus::Result<String>;
@@ -165,7 +174,16 @@ async fn main() -> ExitCode {
         Err(err) => return usage_error(err),
     };
     match cli.command {
-        Command::Ask { quiet, json, text } => ask(&text.join(" "), quiet, json).await,
+        Command::Ask {
+            quiet,
+            json,
+            screen,
+            no_screen,
+            text,
+        } => {
+            let look = (screen || no_screen).then_some(screen);
+            ask(&text.join(" "), look, quiet, json).await
+        }
         Command::Status { json } => status(json).await,
         Command::Screen { json, compact, max } => screen(json, compact, max).await,
         Command::Bench {
@@ -245,12 +263,16 @@ fn fdo_message(err: &zbus::fdo::Error) -> String {
     }
 }
 
-async fn ask(prompt: &str, quiet: bool, json: bool) -> ExitCode {
+async fn ask(prompt: &str, look: Option<bool>, quiet: bool, json: bool) -> ExitCode {
     let proxy = match connect().await {
         Ok(proxy) => proxy,
         Err(code) => return code,
     };
-    let id = match proxy.ask(prompt).await {
+    let started = match look {
+        None => proxy.ask(prompt).await,
+        Some(look) => proxy.ask_looking(prompt, look).await,
+    };
+    let id = match started {
         Ok(id) => id,
         Err(err) => {
             eprintln!("uriel: {}", bus_message(&err));
@@ -313,6 +335,9 @@ async fn ask(prompt: &str, quiet: bool, json: bool) -> ExitCode {
 /// «— local · qwen3.5:4b · primer token 180 ms · 41,5 tokens/s · coste 0»
 fn stats_line(stats: &Stats) -> String {
     let mut parts = vec![format!("— {}", stats.provider), stats.model.clone()];
+    if let Some(ms) = stats.screen_ms {
+        parts.push(format!("pantalla leída en {ms} ms"));
+    }
     if let Some(ttft) = stats.ttft_ms {
         parts.push(format!("primer token {ttft} ms"));
         if let Some(content) = stats.first_content_ms.filter(|&c| c > ttft + 50) {
@@ -695,6 +720,7 @@ mod tests {
             tokens_per_sec: Some(41.53),
             finish_reason: Some("stop".into()),
             fast: true,
+            screen_ms: None,
         }
     }
 

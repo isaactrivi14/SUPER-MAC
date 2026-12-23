@@ -27,24 +27,28 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Uriel, paso A2.1 (rama `asistente-ia`): la biblioteca `uriel-screen`, que lee el árbol de accesibilidad (AT-SPI) del escritorio con zbus, sin dependencias nuevas; el método `Screen` de `urield`, que enciende la accesibilidad de la sesión, y la orden `uriel screen`. Nunca lee los campos de contraseña ni guarda texto en el registro. Con su prueba en un escritorio virtual con GTK (`services/tests/atspi.sh`) y en la VM de la CI con KWin y una app de Qt.
 - Uriel, paso A2.2: el formato compacto v2 de la pantalla (`docs/asistente/FORMATO-PANTALLA.md`), medido con tres aplicaciones de KDE en la VM: entre un 26 % y un 32 % menos de tokens que la v1.
 - Uriel, paso A2.3: dónde está cada ventana y cada elemento de la pantalla. Un guion que `urield` carga en KWin le cuenta las ventanas, y con la barra abierta Uriel sigue leyendo la ventana en la que se estaba trabajando. La prueba de la VM hace clic con el ratón donde Uriel dice (`services/uriel-screen/src/kwin.rs`, `kwin.js`).
+- Uriel contesta sobre lo que hay en la pantalla: `uriel ask "¿qué hay en mi pantalla?"` la lee antes de preguntar al modelo, y solo entonces. Se puede forzar, evitar o apagar (`services/uriel-core/src/question.rs`, `[assistant] screen` en `uriel.toml`).
+- El formato de los cambios de la pantalla: qué líneas son nuevas, cuáles son distintas y qué números ya no están. Es la primera pieza de la copia viva (A2.4), y la suite del laboratorio ya lo usa.
 - La barra de Uriel (`shell/uriel/`): una cápsula de cristal con un aura que responde a cuatro estados (escondida, en espera, escuchando y pensando), que se abre con Super + U y se maneja por D-Bus. Es la interfaz: contestar llega en A5.2, y la voz, en A8.
 - Marca: el símbolo Eclipse y el nombre, dibujados por código, y el icono en 3D (`design/marca/`, `tools/lucius_logo.py`).
-- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 189 pares de contraste en cada una.
+- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 191 pares de contraste en cada una.
 - Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
 - El tema del escritorio (`theme/`, `docs/diseno/TEMA.md`): colores, cristal de los paneles, tema global con Cénit y Nimbo, decoración de ventanas con las tres luces, controles de las aplicaciones con Union, 24 iconos en 3D y 212 de línea, la barra de herramientas de Dolphin y la pantalla de carga con el Eclipse. Lo generan `tools/aurea_build.py`, `tools/aurea_aurorae.py` y `tools/aurea_icons.py`.
 - El sistema se llama LUCIUS: `os-release` dice «LUCIUS 45 (Alba)», con Fedora como base, y «Acerca de este sistema» enseña el icono y sus datos (`image/build/22-os-release.sh`).
-- Cénit dice en negrita qué aplicación se está usando, y Nimbo separa la papelera con una línea (`theme/plasmoids/`).
+- Cénit dice en negrita qué aplicación se está usando y tiene su propio reloj, con la letra de los menús en cualquier monitor, y Nimbo separa la papelera con una línea (`theme/plasmoids/`).
 - La imagen instala el tema, las tipografías Inter y JetBrains Mono, los fondos y la barra de Uriel (`image/build/50-aurea.sh`, `image/build/60-uriel-bar.sh`), y sale en español hasta que se elija otro idioma (`image/build/25-language.sh`).
 - La pantalla de arranque de LUCIUS: la luz sale de detrás del mundo mientras el sistema arranca y se esconde al apagar. La dibuja `tools/aurea_boot.py` al construir la imagen, y va también al final del initramfs, sin volver a crearlo (`tools/initramfs_add.py`, `image/build/70-boot-screen.sh`).
 - El inicio de sesión, el bloqueo y el asistente del primer arranque llevan nuestro cielo de Noche. El asistente saluda con el nombre de LUCIUS en once idiomas y deja elegir entre Día y Noche con dos capturas del escritorio real (`image/build/56-first-boot.sh`, `theme/setup/`, `tools/setup_texts.py`).
 - Los temas Áurea Día y Áurea Noche tienen su miniatura en Preferencias del sistema (`theme/previews/`).
-- La prueba de la VM vigila la pantalla de arranque, recorre el asistente del primer arranque con el ratón, pasa por el inicio de sesión, entra con una cuenta nueva y recorre el escritorio con el teclado, con una captura de cada paso (`tests/vm/boot_screen.py`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/qmp.py`).
+- La prueba de la VM hace lo que hará una persona con un PC nuevo: vigila la pantalla de arranque, recorre el asistente del primer arranque, crea su cuenta, entra con su contraseña y usa el escritorio con el teclado y el ratón, con una captura de cada paso (`tests/vm/first-boot.sh`, `tests/vm/desktop-tour.sh`, `tests/vm/desktop-checks.sh`, `tests/vm/boot_screen.py`, `tests/vm/qmp.py`).
 - ADR-007 «Estilo de las aplicaciones», propuesto: Union, el motor nuevo de KDE, con Breeze como salida.
 - Laboratorio de IA, fase K1 (`ia/`): 116 casos sintéticos con el formato real de la pantalla, el evaluador y sus tests.
 - Planes de Enlace, para enviar archivos entre LUCIUS, iPhone, Mac y Android (`docs/enlace/`), y de LUCIUS en un PC en la nube (`docs/nube/`), pendientes de aprobación.
 
 #### Cambiado
 
+- **Cristal en casi todo:** Cénit y Nimbo, siempre; las barras de título; lo que se abre desde los paneles; los widgets del escritorio, y la terminal, que tiene sus propios colores. También los menús, las listas desplegables y las ayudas de las aplicaciones, y las barras del gestor de archivos y del editor, con un estilo propio que se pone delante del de KDE (`shell/cristal/`). Cristal es el material de fábrica, en lugar de Velo, y el texto secundario tiene una tinta propia para leerse encima (`docs/diseno/TEMA.md`, `theme/plasma/konsole/`).
+- La prueba de la VM instala la imagen con su propio bootc, como en un PC, en lugar de fabricar un disco aparte: de 17 minutos a entre 6 y 8 (`tests/vm/make-disk.sh`). Con eso y lo de abajo, una construcción pasa de unos 72 minutos a unos 25.
 - ADR-001 «Base del sistema», aceptado.
 - Licencias: los recursos de diseño de `theme/`, la documentación de `ia/` y las reglas de los agentes pasan a CC BY-SA 4.0, como pide ADR-003; las plantillas, los scripts y los notebooks siguen con GPL (entrega #4).
 - Plan: mientras Antigravity está en pausa, hasta hacia el 28-12-2026, sus carriles esperan y Claude Code adelanta el suyo y las entregas de Gemini.
@@ -66,6 +70,9 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - Uriel creía que el teclado en pantalla de KDE era la ventana en uso. Ahora no cuenta las ventanas de la maquinaria del escritorio, ni las vacías.
 - `grub-boot-success.service` fallaba en cada sesión, dos minutos después de entrar. Se apaga, porque aquí nadie lee lo que apunta.
 - La cuenta que creaba el asistente del primer arranque con el «Tema oscuro» se quedaba con el tema de Fedora.
+- Los menús de Cénit se quedaban en blanco sobre blanco al pasar el cursor, en Día. Ahora llevan el azul de acento detrás.
+- Cénit decía «Escritorio» si una ventana ya estaba abierta cuando nacía la barra. Ahora dice su nombre.
+- El fondo de pantalla se veía nítido en las cuatro esquinas del dock, sin desenfocar, con el primer tema de cada sesión. Es un fallo de KDE en los sistemas de OSTree, que su próxima versión ya corrige; el tema lo esquiva.
 
 ### Fase 0 · Génesis — 21-12-2026
 

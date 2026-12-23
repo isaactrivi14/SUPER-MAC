@@ -5,8 +5,12 @@
 Usage: qmp.py QMP_SOCKET screenshot OUTPUT.png
        qmp.py QMP_SOCKET press KEY...            all at once: «press meta_l u» is Super + U
        qmp.py QMP_SOCKET type TEXT               lower-case letters, digits and spaces
-       qmp.py QMP_SOCKET click X Y               a point of the 1920 x 1080 screen
+       qmp.py QMP_SOCKET click X Y [BUTTON]      a point of the 1920 x 1080 screen, with the left
+                                                 button or the one that is told
        qmp.py QMP_SOCKET brightness              says the average, from 0 (black) to 255
+       qmp.py QMP_SOCKET glass X Y WIDTH HEIGHT  two numbers, from 0 to 255, about a part of the
+                                                 screen: the sharpest edge between two points
+                                                 and how far the colours go
 
 The keys are the QKeyCode names of QEMU, and they get to the system like those of a real
 keyboard. The mouse needs a tablet in the machine (-device virtio-tablet-pci), and after a
@@ -26,7 +30,7 @@ from pathlib import Path
 HOLD_MS = 80
 SCREEN = (1920, 1080)
 AWAY = (1890, 540)  # nothing of the desktop is there
-LEAST = {"screenshot": 1, "press": 1, "type": 1, "click": 2, "brightness": 0}  # arguments
+LEAST = {"screenshot": 1, "press": 1, "type": 1, "click": 2, "brightness": 0, "glass": 4}  # arguments
 
 
 def key_name(character: str) -> str:
@@ -79,19 +83,34 @@ class Machine:
         self.command("input-send-event", {"events": events})
         time.sleep(HOLD_MS / 1000)
 
-    def click(self, x: str, y: str) -> None:
+    def click(self, x: str, y: str, button: str = "left") -> None:
         self.point(int(x), int(y))
         for down in (True, False):
-            self.command("input-send-event", {"events": [{"type": "btn", "data": {"button": "left", "down": down}}]})
+            self.command("input-send-event", {"events": [{"type": "btn", "data": {"button": button, "down": down}}]})
             time.sleep(HOLD_MS / 1000)
         self.point(*AWAY)
 
-    def brightness(self) -> None:
+    def points(self) -> tuple:
+        """How many points a row of the screen has, and the three colours of all of them."""
         with tempfile.TemporaryDirectory() as folder:
             picture = Path(folder) / "screen.ppm"
             self.command("screendump", {"filename": str(picture)})
-            points = picture.read_bytes().split(b"\n", 3)[3]
-        print(round(sum(points) / len(points)))
+            _, size, _, colours = picture.read_bytes().split(b"\n", 3)
+        return int(size.split()[0]), colours
+
+    def brightness(self) -> None:
+        _, colours = self.points()
+        print(round(sum(colours) / len(colours)))
+
+    def glass(self, x: str, y: str, width: str, height: str) -> None:
+        """Through glass that blurs, what is behind changes the colour little by little."""
+        across, colours = self.points()
+        left, top, right, bottom = int(x), int(y), int(x) + int(width), int(y) + int(height)
+        rows = [colours[3 * (row * across + left):3 * (row * across + right)] for row in range(top, bottom)]
+        beside = max(abs(a - b) for row in rows for a, b in zip(row, row[3:]))
+        below = max(abs(a - b) for row, following in zip(rows, rows[1:]) for a, b in zip(row, following))
+        reach = max(max(max(row[i::3]) for row in rows) - min(min(row[i::3]) for row in rows) for i in range(3))
+        print(max(beside, below), reach)
 
 
 def main(arguments: list) -> int:

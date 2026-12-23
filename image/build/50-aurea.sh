@@ -46,6 +46,7 @@ copy theme/plasma/look-and-feel /usr/share/plasma/look-and-feel
 copy theme/previews /usr/share/plasma/look-and-feel
 copy theme/plasmoids /usr/share/plasma/plasmoids
 copy theme/plasma/union /usr/share/union/styles
+copy theme/plasma/konsole /usr/share/konsole
 for decoration in "$ctx"/theme/aurorae/lucius-*; do
     copy "theme/aurorae/${decoration##*/}" "/usr/share/aurorae/themes/${decoration##*/}"
 done

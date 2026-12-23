@@ -1,0 +1,92 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Rehearses the performance tests of pruebas/ before they reach a real computer: the Windows side in
+# a Windows of GitHub. Its minutes count double, so it only runs when the last commit of a push asks
+# for it, with [ensayo windows] in its message. What it measures says nothing about any computer.
+# With [ficha] it reads what the base of LUCIUS carries that matters for its speed.
+name: Ensayo de las pruebas
+
+on:
+  push:
+    branches-ignore:
+      - evidencias
+    paths:
+      - "pruebas/**"
+      - ".github/workflows/pruebas.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  programs:
+    name: Programas para los dos sistemas
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      # They only change with their source: built once, they are kept.
+      - uses: actions/cache@v4
+        id: kept
+        with:
+          path: programas
+          key: programas-${{ hashFiles('pruebas/programas/**') }}
+
+      - name: Compilar
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq --no-install-recommends clang lld nasm make pkgconf glslang-tools \
+            g++-mingw-w64-x86-64-posix libvulkan-dev libwayland-dev libwayland-bin wayland-protocols \
+            zlib1g-dev python3-pil fonts-jetbrains-mono > /dev/null
+          WORK_DIR="$RUNNER_TEMP/obra" pruebas/programas/construir.sh programas
+
+      - name: La carpeta del USB
+        run: python3 pruebas/usb/carpeta.py usb --programas programas --obra "$RUNNER_TEMP/python"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carpeta-del-usb
+          path: usb
+          retention-days: 1
+          if-no-files-found: error
+
+  windows:
+    name: Windows
+    needs: programs
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo windows]')
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: carpeta-del-usb
+          path: carpeta
+
+      - name: Ensayar
+        shell: powershell
+        run: pruebas\tests\ensayo-windows.ps1 -Folder carpeta
+
+  sheet:
+    name: Ficha de la base
+    if: contains(github.event.head_commit.message, '[ficha]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar el ejecutor
+        run: .github/scripts/prepare-runner.sh
+
+      - name: Ficha
+        run: |
+          image="$(grep -oP '^FROM \Kghcr\S+$' image/Containerfile)"
+          sudo podman run --rm --volume "$PWD/pruebas/so:/so:ro" "$image" /so/ficha.sh

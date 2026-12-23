@@ -45,6 +45,17 @@ const FROM_WINDOW: u32 = 1;
 /// places there start at its corner (`getWindow` in Qt's atspiadaptor.cpp).
 const WINDOWS_WITHIN: [&str; 3] = ["dialog", "frame", "window"];
 
+/// Where the person types.
+const TYPED_IN: [&str; 5] = ["text", "entry", "password_text", "terminal", "spin_button"];
+/// What the person presses.
+const PRESSED: [&str; 5] = [
+    "push_button",
+    "push_button_menu",
+    "toggle_button",
+    "check_box",
+    "radio_button",
+];
+
 /// Time to wait for KWin when an application already says that another window
 /// is in front.
 const CATCH_UP: Duration = Duration::from_millis(50);
@@ -250,6 +261,7 @@ impl Reader {
             snapshot.truncated = truncated;
         }
         if let Some(root) = &mut snapshot.active {
+            settle_focus(root);
             // The window may have moved while it was being read, so this asks again.
             let before = in_use
                 .and_then(|index| pairs[index])
@@ -785,6 +797,26 @@ fn place(node: &mut Node, placement: Option<&Placement>) {
     }
 }
 
+/// Leaves the focus to the text in use. A button that hands its focus over to a
+/// text says it has it too: in Qt, all the ones of KWrite's status bar do.
+fn settle_focus(root: &mut Node) {
+    fn has(node: &Node, roles: &[&str]) -> bool {
+        roles.contains(&node.role.as_str()) && node.states.iter().any(|state| state == "focused")
+            || node.children.iter().any(|child| has(child, roles))
+    }
+    fn take(node: &mut Node, roles: &[&str]) {
+        if roles.contains(&node.role.as_str()) {
+            node.states.retain(|state| state != "focused");
+        }
+        for child in &mut node.children {
+            take(child, roles);
+        }
+    }
+    if has(root, &TYPED_IN) {
+        take(root, &PRESSED);
+    }
+}
+
 /// Counts the objects left in `level` as unread children of their parents.
 fn count_unread(arena: &mut [(Node, Option<usize>)], level: &[(Object, Option<usize>)]) {
     for (_, parent) in level {
@@ -882,6 +914,30 @@ mod tests {
             .collect();
         assert_eq!(inner, ["label", "text"]);
         assert!(assemble(Vec::new()).is_none());
+    }
+
+    #[test]
+    fn the_text_in_use_keeps_the_focus() {
+        // KWrite: the buttons of its status bar hand their focus to the text.
+        let focused = |role: &str| Node {
+            states: vec!["focused".into(), "expanded".into()],
+            ..node(role)
+        };
+        let said = |root: &Node| -> Vec<bool> {
+            root.children
+                .iter()
+                .map(|child| child.states.iter().any(|state| state == "focused"))
+                .collect()
+        };
+        let mut window = node("frame");
+        window.children = vec![focused("push_button"), focused("text"), focused("panel")];
+        settle_focus(&mut window);
+        assert_eq!(said(&window), [false, true, true]);
+        assert_eq!(window.children[0].states, ["expanded"]);
+        // Without a text in use, a button can have it.
+        window.children = vec![focused("push_button"), node("text")];
+        settle_focus(&mut window);
+        assert_eq!(said(&window), [true, false]);
     }
 
     #[test]

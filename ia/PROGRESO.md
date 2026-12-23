@@ -29,7 +29,7 @@ Todavía no se ha ejecutado ningún experimento en Kaggle; la suite v0 y el eval
     - `make_suite.py`: el generador, con semilla fija y `--check`.
     - `prompt.py` y `ia/prompts/system-v0.txt`: los mensajes que lee el modelo; el prompt del sistema, en inglés, pide contestar en español.
     - `evaluate.py`: el evaluador, con tres simulaciones para probarlo (`perfect`, `obedient` y `sloppy`).
-  - `ia/tests/`, nuevo: 21 tests. `test_parity.py` compara el formato de Python con el de Uriel (`services/uriel-screen/examples/compact.rs`) en las 116 pantallas y en veinte más con textos y números difíciles.
+  - `ia/tests/`, nuevo: 21 tests. `test_parity.py` compara el formato de Python con el de Uriel (`services/uriel-screen/examples/compact.rs`) en las 116 pantallas y en veinte más con textos y números difíciles, y también lo que cambia de una a otra.
   - `ia/README.md`, `ia/notebooks/README.md` e `ia/resultados/README.md`, nuevos: cómo se usa todo y qué guardará cada carpeta desde K2.
   - Fuera de `ia/`: los tests del laboratorio entran en la CI («Comprobaciones»), y `REUSE.toml` pone `ia/datasets/**` con CC BY-SA 4.0.
 - **Órdenes y resultados**, en el contenedor de Claude Code:
@@ -51,7 +51,7 @@ Todavía no se ha ejecutado ningún experimento en Kaggle; la suite v0 y el eval
 | Misma entrada, mismo SHA-256 | Un test genera la suite dos veces y la compara con el archivo y con su hash; la CI lo repite con Python 3.9 y 3.13 |
 | El validador detecta JSON inválido, nodo incorrecto y violaciones | Tests propios para cada caso, y las tres simulaciones |
 
-- **Limitaciones:** las acciones y el formato de los cambios son provisionales, hasta A4.1 y A2.4. Las pantallas son KDE inventado, no capturas de apps reales; la fase K5 la alineará con la suite real de A4. La calidad del español y el ahorro de tokens por tokenizador se miden desde K2.
+- **Limitaciones:** las acciones son provisionales, hasta A4.1. Las pantallas son KDE inventado, no capturas de apps reales; la fase K5 la alineará con la suite real de A4. La calidad del español y el ahorro de tokens por tokenizador se miden desde K2.
 - **Siguiente paso:** K2, la evaluación de los candidatos en Kaggle, que necesita la cuenta de Kaggle del responsable, verificada por SMS, y su permiso para las dependencias del notebook. Esfuerzo recomendado: **high**.
 
 ## K0 · Plan del laboratorio de IA — 21-12-2026

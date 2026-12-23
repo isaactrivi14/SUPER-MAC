@@ -1,6 +1,6 @@
 # El tema Áurea en KDE
 
-> Cómo llega el diseño al escritorio real: qué archivos hay, quién los genera y cómo se prueban. Última revisión: 22-12-2026.
+> Cómo llega el diseño al escritorio real: qué archivos hay, quién los genera y cómo se prueban. Última revisión: 23-12-2026.
 
 Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de verdad. Cinco generadores los convierten en los archivos que leen KDE y el arranque, y nada de lo generado se edita a mano.
 
@@ -14,7 +14,7 @@ Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de ver
 | La página «Día o Noche» del primer arranque y su cielo | [`theme/setup/`](../../theme/setup/) | Escrita a mano |
 | Las miniaturas del tema | [`theme/previews/`](../../theme/previews/) | Capturas de la máquina virtual de la CI |
 | Barra de herramientas del gestor de archivos | [`theme/apps/`](../../theme/apps/README.md) | Escrita a mano a partir de la de Dolphin |
-| Nombre de la aplicación en Cénit y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
+| Nombre de la aplicación y reloj en Cénit, y línea de la papelera en Nimbo | [`theme/plasmoids/`](../../theme/plasmoids/README.md) | Escritos a mano, con los colores del tema |
 | Fondo «Alba y Noche» | [`design/aurea/v1/cielos/`](../../design/aurea/v1/README.md): un solo fondo con dos imágenes, y Plasma enseña la del tema | [`tools/aurea3d.py`](../../tools/aurea3d.py) |
 
 ```sh
@@ -29,7 +29,7 @@ python3 -m unittest discover -s tools                            # falla si algo
 |---|---|---|
 | `Window` | `background.base` | Fondo de las ventanas y las barras laterales |
 | `View` | `background.raised`; la fila alterna, con `control.well` | Listas, documentos y campos de texto |
-| `Header` | La barra de título de la decoración | Barras de herramientas |
+| `Header` | `background.raised` con la mitad de `background.base` | Barras de herramientas |
 | `Button` | `control.surface-top` y `control.surface-bottom`, mezclados | Botones |
 | `Selection` | `accent.fill` con `text.on-accent` | Fila elegida y texto marcado |
 | `Tooltip` y `Complementary` | `background.raised` y los de Noche | Ayudas, y lo que va sobre el fondo de pantalla |
@@ -45,8 +45,27 @@ Union no tiene degradados ni sombras interiores, y una regla no distingue el pri
 ## Paneles
 
 - **Cénit** es un panel de Plasma de 30 px: el logotipo, el nombre de la aplicación en uso, su menú global, la bandeja y el reloj. **Nimbo** es otro de 76 px, flotante y centrado, con los iconos cada 66 px y una línea antes de la papelera. Los crea el tema global en la primera sesión.
-- El cristal son las nueve piezas de cada SVG: tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás, y las de `solid/` cuando una ventana toca el panel.
+- Son de cristal siempre, también con una ventana maximizada debajo. Los de KDE se vuelven opacos en cuanto una ventana los toca.
 - Los márgenes van por cada borde de la pantalla. Sin ellos, Plasma toma el tamaño de la esquina y dibuja la papelera a 22 px.
+
+## El cristal
+
+| Qué | Material | Quién lo desenfoca |
+|---|---|---|
+| Cénit y Nimbo | Cristal fino | KWin |
+| Lanzador, calendario, bandeja, avisos, volumen, cambio de ventana y ayudas de Plasma | Cristal | KWin |
+| Widgets del escritorio | Cristal | El propio Plasma |
+| Barras de título | Cristal | KWin, dentro de las piezas `mask-` de la decoración |
+| La terminal | Cristal oscuro, de día y de noche | KWin, porque se lo pide Konsole |
+| La barra de Uriel | Su propio cristal oscuro ([detalle](../../shell/uriel/README.md)) | KWin |
+| Menús, listas desplegables y ayudas de las aplicaciones, y el menú del escritorio | Cristal ([detalle](../../shell/cristal/README.md)) | KWin, porque se lo pide nuestro estilo |
+| Barras del gestor de archivos y del editor de texto | El mismo cristal que la barra de título | KWin, porque se lo pide nuestro estilo |
+
+- **Las piezas.** Cada SVG lleva tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás; si no, las normales, casi opacas.
+- **El desenfoque** es uno para todo el escritorio: `[Effect-blur]`, en [`/etc/xdg/kwinrc`](../../image/system_files/etc/xdg/kwinrc). Lo hace la tarjeta gráfica. KWin lo apaga si no hay, y en algunas muy antiguas.
+- **El texto secundario** tiene su propia tinta sobre cristal, que llega a 4,5:1 aunque detrás haya negro (Día) o blanco (Noche).
+- **Los colores de la terminal** salen de los tokens de Noche, aclarados solo lo justo para llegar a 4,5:1 aunque detrás haya un documento blanco. Es oscura siempre, porque así esperan el fondo los programas que se usan en ella. El perfil y los colores están en [`theme/plasma/konsole/`](../../theme/plasma/konsole/), y [`/etc/xdg/konsolerc`](../../image/system_files/etc/xdg/konsolerc) los elige.
+- **Lo que sigue opaco:** los archivos, los documentos y las páginas de ajustes, para leer bien. Con los perfiles Esencial y Luz pura, todo.
 
 ## Iconos
 
@@ -63,13 +82,14 @@ Son 1060 dibujos y 2328 nombres más que apuntan a ellos. Lo que falte sale de B
 
 ## Del repositorio a la primera sesión
 
-Cuatro pasos lo instalan todo al construir la imagen. Si falta algo sin lo que el diseño no funciona, la construcción se para y dice qué es.
+Cinco pasos lo instalan todo al construir la imagen. Si falta algo sin lo que el diseño no funciona, la construcción se para y dice qué es.
 
 | Paso | Qué hace |
 |---|---|
 | [`50-aurea.sh`](../../image/build/50-aurea.sh) | Pone las tipografías, copia el tema y junta los iconos |
 | [`55-system-files.sh`](../../image/build/55-system-files.sh) | Copia [`image/system_files/`](../../image/system_files/): los valores de fábrica, el cielo del inicio de sesión y del bloqueo, y lo que esconde los discos del sistema |
 | [`56-first-boot.sh`](../../image/build/56-first-boot.sh) | Cambia el fondo, el saludo y una página del asistente del primer arranque |
+| [`65-cristal.sh`](../../image/build/65-cristal.sh) | Pone nuestro estilo delante del de KDE y comprueba que los dos funcionan |
 | [`70-boot-screen.sh`](../../image/build/70-boot-screen.sh) | Dibuja la pantalla de arranque y la mete en el initramfs |
 
 | Momento | Qué se ve | De dónde sale |
@@ -104,6 +124,7 @@ KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba 
 | El panel de lugares de Dolphin tiene su propia regla, sin nada delante | KDE pinta esas filas sin decir a qué ventana pertenecen |
 | La configuración del inicio de sesión va en `/usr/lib/plasmalogin/plasmalogin.conf.d/`, no en `/etc/plasmalogin.conf.d/` | Los valores de Fedora se leen después de los de `/etc/plasmalogin.conf.d/`, y ganan |
 | Los paquetes de Fedora se piden con su arquitectura: `rsms-inter-fonts.noarch` | Un nombre suelto también vale por un programa: «union» instaló EMBOSS, 481 MB de programas de biología |
+| La máscara de Nimbo no tiene piezas de esquina: sus dos extremos son piezas enteras | KSvg, hasta la versión 6.33, no encuentra las esquinas de una máscara si los archivos tienen la fecha 0, como los deja OSTree. Con el primer tema de cada sesión, el dock salía sin desenfocar en las esquinas. KDE ya lo ha arreglado para la 6.34 |
 | En la barra de Dolphin, la primera palabra «version» tiene que ser el atributo | KDE toma la primera que encuentra, aunque esté en un comentario, y descarta el archivo |
 
 ## Cómo se prueba
@@ -119,4 +140,4 @@ KDE tiene rarezas que cuestan horas. Estas ya están resueltas, y las comprueba 
 - En inglés de Estados Unidos, el asistente del primer arranque saluda con el texto de KDE: es el idioma en el que está escrito y no tiene traducción que cambiar.
 - KDE avisa de que Union está en desarrollo. Si algo falla, basta con poner `widgetStyle=Breeze` en `/etc/xdg/kdeglobals`: los colores y los iconos se mantienen.
 - Las esquinas de abajo de las ventanas son rectas: Aurorae no puede recortarlas. Hace falta una decoración propia en C++.
-- La barra lateral de cristal de las maquetas, con las tres luces dentro, necesita un gestor de archivos propio. Está previsto para una fase posterior.
+- La barra lateral de las maquetas llega hasta arriba, con las tres luces dentro. La de Dolphin es de cristal, pero empieza debajo de las barras. Hace falta un gestor de archivos propio, previsto para una fase posterior.

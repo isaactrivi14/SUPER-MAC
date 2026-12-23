@@ -43,6 +43,16 @@ class QmpTest(unittest.TestCase):
             status, out, _ = self.run_main(Machine(b"P6\n2 2\n255\n" + points), "brightness")
             self.assertEqual((status, out.strip()), (0, expected))
 
+    def test_glass_tells_a_blurred_background_from_a_sharp_one(self) -> None:
+        def screen(column) -> bytes:
+            row = b"".join(bytes([column(x), 40, 200]) for x in range(32))
+            return b"P6\n32 8\n255\n" + row * 8
+
+        for name, column, expected in (("solid", lambda x: 90, "0 0"), ("blurred", lambda x: 90 + x, "1 23"),
+                                       ("sharp", lambda x: 90 if x < 16 else 130, "40 40")):
+            status, out, _ = self.run_main(Machine(screen(column)), "glass", "4", "2", "24", "4")
+            self.assertEqual((status, out.strip()), (0, expected), name)
+
     def test_a_click_goes_to_the_point_and_leaves(self) -> None:
         machine = Machine()
         self.assertEqual(self.run_main(machine, "click", "1919", "0")[0], 0)
@@ -50,9 +60,14 @@ class QmpTest(unittest.TestCase):
         self.assertEqual([event["data"]["value"] for event in events[:2]], [0x7FFF, 0])
         self.assertEqual([event["data"]["down"] for event in events if event["type"] == "btn"], [True, False])
         self.assertNotEqual([event["data"]["value"] for event in events[-2:]], [0x7FFF, 0])
+        for button, order in (("left", ("click", "5", "5")), ("right", ("click", "5", "5", "right"))):
+            machine = Machine()
+            self.assertEqual(self.run_main(machine, *order)[0], 0)
+            events = [event for _, arguments in machine.asked for event in arguments["events"]]
+            self.assertEqual({event["data"]["button"] for event in events if event["type"] == "btn"}, {button})
 
     def test_wrong_orders_show_the_help(self) -> None:
-        for arguments in ((), ("dance",), ("click", "5"), ("press",), ("command", "quit")):
+        for arguments in ((), ("dance",), ("click", "5"), ("glass", "0", "0", "9"), ("press",), ("command", "quit")):
             status, _, err = self.run_main(Machine(), *arguments)
             self.assertEqual(status, 2, arguments)
             self.assertIn("Usage: qmp.py", err)

@@ -148,6 +148,19 @@
       "over": "worst"
     },
     {
+      "fg": "color.text.on-glass",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Tinta de cristal sobre cristal"
+    },
+    {
+      "fg": "color.text.on-glass",
+      "bg": "color.surface.glass",
+      "min": 4.5,
+      "use": "Tinta de cristal sobre cristal, peor fondo",
+      "over": "worst"
+    },
+    {
       "fg": "color.text.primary",
       "bg": "color.surface.hover",
       "min": 4.5,

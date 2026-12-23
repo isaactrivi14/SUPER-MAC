@@ -145,6 +145,100 @@ class BuildTest(unittest.TestCase):
                     ratio = contrast(colours[name], colours["BackgroundNormal"])
                     self.assertGreaterEqual(ratio, least, f"{theme} {group} {name}: {ratio:.2f}")
 
+    def test_the_menus_under_the_pointer_can_be_read(self) -> None:
+        """Plasma writes them with the text of a selection, whatever their background is."""
+        for style in ab.STYLES.values():
+            colours = read_config(self.files[f"desktoptheme/{style}/colors"])["Colors:Selection"]
+            pieces = groups(self.svgs[f"desktoptheme/{style}/widgets/menubaritem.svg"])
+            for prefix in ("hover-", "pressed-"):
+                shape = list(pieces[prefix + "center"])[1]
+                self.assertEqual(shape.get("fill-opacity", "1"), "1", f"{style} {prefix}")
+                fill = ",".join(str(int(shape.get("fill")[i:i + 2], 16)) for i in (1, 3, 5))
+                ratio = contrast(colours["ForegroundNormal"], fill)
+                self.assertGreaterEqual(ratio, 4.5, f"{style} {prefix}: {ratio:.2f}")
+
+    def test_the_texts_on_glass_can_be_read(self) -> None:
+        """Over the worst background: black behind the glass of Día, white behind that of Noche."""
+        for theme, behind in (("dia", (0.0,) * 3), ("noche", (1.0,) * 3)):
+            tint, alpha = ab.Look.of(theme).rgba(f"surface.{ab.MATERIAL}")
+            self.assertLess(alpha, 1)
+            surface = ",".join(str(round(v * 255)) for v in ab.over(tint, alpha, behind))
+            colours = read_config(self.files[f"desktoptheme/{ab.STYLES[theme]}/colors"])
+            for group in ("Window", "View", "Header", "Tooltip"):
+                for name in ("ForegroundNormal", "ForegroundInactive"):
+                    ratio = contrast(colours[f"Colors:{group}"][name], surface)
+                    self.assertGreaterEqual(ratio, 4.5, f"{theme} {group} {name}: {ratio:.2f}")
+
+    def tint(self, path: str, prefix: str = "") -> float:
+        """The opacity of the middle of a frame."""
+        shape = list(groups(self.svgs[path])[f"{prefix}center"])[1]
+        return float(shape.get("fill-opacity", "1"))
+
+    def test_what_floats_is_glass(self) -> None:
+        """Glass where KWin blurs, nearly opaque where it does not, and solid where the user asks."""
+        for theme, style in ab.STYLES.items():
+            look = ab.Look.of(theme)
+            for name, prefix, material in (("widgets/panel-background", "north-", "glass-thin"), ("widgets/panel-background", "south-", "glass-thin"),
+                                           ("dialogs/background", "", "glass"), ("widgets/tooltip", "", "glass")):
+                self.assertAlmostEqual(self.tint(f"desktoptheme/{style}/translucent/{name}.svg", prefix), look.rgba(f"surface.{material}")[1], 3)
+                self.assertEqual(self.tint(f"desktoptheme/{style}/{name}.svg", prefix), ab.NO_BLUR_ALPHA)
+                self.assertEqual(self.tint(f"desktoptheme/{style}/solid/{name}.svg", prefix), 1)
+            # Plasma blurs behind the desktop widgets only with these pieces.
+            for version in ("", "translucent/"):
+                widgets = f"desktoptheme/{style}/{version}widgets/background.svg"
+                self.assertAlmostEqual(self.tint(widgets, "blurred-"), look.rgba("surface.glass")[1], 3)
+                self.assertEqual(self.tint(widgets, "blurred-mask-"), 1)
+                self.assertEqual(self.hint(widgets, "blurred-hint-left-margin", "width"), self.hint(widgets, "hint-left-margin", "width"))
+
+    def test_the_dock_is_blurred_up_to_its_corners(self) -> None:
+        """KSvg forgets the corner pieces of a mask when the files have the date 0, as in OSTree."""
+        thick, radius = ab.NIMBO_HEIGHT, round(ab.Look.of("noche").radius("dock"))
+        for style in ab.STYLES.values():
+            for version in ("", "translucent/", "solid/"):
+                path = f"desktoptheme/{style}/{version}widgets/panel-background.svg"
+                pieces = groups(self.svgs[path])
+                for side, ends, size in (("south", ("left", "right"), (radius, thick)), ("west", ("top", "bottom"), (thick, radius)),
+                                         ("east", ("top", "bottom"), (thick, radius))):
+                    mask = {name.rpartition("-")[2] for name in pieces if name.startswith(f"mask-{side}-")}
+                    self.assertEqual(mask, {*ends, "center"}, path)
+                    for end in ends:
+                        box = list(pieces[f"mask-{side}-{end}"])[0]
+                        self.assertEqual((float(box.get("width")), float(box.get("height"))), size, f"{path} {side} {end}")
+                        # The end has the two corners of the frame, and nothing else is round.
+                        self.assertEqual(list(pieces[f"mask-{side}-{end}"])[1].get("d").count("A"), 2)
+
+    def test_the_bars_stay_of_glass_over_a_window(self) -> None:
+        """Plasma's own panels turn solid when a window touches them."""
+        for theme in ab.GLOBAL.values():
+            script = self.files[f"look-and-feel/{theme}/contents/layouts/org.kde.plasma.desktop-layout.js"]
+            for panel in ("cenit", "nimbo"):
+                self.assertIn(f'{panel}.opacity = "translucent";', script)
+
+    def test_the_blur_of_kwin_is_the_one_of_the_material(self) -> None:
+        installed = read_config((ab.cc.ROOT / "image/system_files/etc/xdg/kwinrc").read_text(encoding="utf-8"))["Effect-blur"]
+        for theme in ab.THEMES:
+            self.assertEqual({key: int(value) for key, value in installed.items()}, ab.kwin_blur(ab.Look.of(theme)))
+
+    def test_the_terminal_can_be_read_over_anything(self) -> None:
+        """It is glass: behind there may be a white document, or a black film."""
+        scheme = read_config(self.files["konsole/Lucius.colorscheme"])
+        self.assertEqual(scheme["General"]["Blur"], "true")
+        opacity = float(scheme["General"]["Opacity"])
+        self.assertLess(opacity, 1)
+        background = [int(v) / 255 for v in scheme["Background"]["Color"].split(",")]
+        for behind in (ab.WHITE, (0, 0, 0)):
+            seen = ",".join(str(round(v * 255)) for v in ab.over(background, opacity, behind))
+            for name in ("Foreground", *(f"Color{number}{kind}" for number in range(1, 8) for kind in ("", "Intense"))):
+                self.assertGreaterEqual(contrast(scheme[name]["Color"], seen), 4.5, name)
+            self.assertGreaterEqual(contrast(scheme["Color0Intense"]["Color"], seen), 3, "the grey of the comments")
+        self.assertEqual(len({scheme[f"Color{number}"]["Color"] for number in range(8)}), 8)
+
+    def test_the_terminal_starts_with_its_profile(self) -> None:
+        name = read_config((ab.cc.ROOT / "image/system_files/etc/xdg/konsolerc").read_text(encoding="utf-8"))
+        profile = read_config(self.files[f"konsole/{name['Desktop Entry']['DefaultProfile']}"])
+        self.assertIn(f"konsole/{profile['Appearance']['ColorScheme']}.colorscheme", self.files)
+        self.assertTrue(profile["General"]["Name"], "Konsole leaves out a profile without a name")
+
     def test_a_tool_button_that_is_on_is_readable(self) -> None:
         """Its icon and text are the link colour, over a tint of the accent on the bar."""
         for theme in ab.THEMES:

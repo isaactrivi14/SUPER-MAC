@@ -65,6 +65,18 @@
         },
         "$description": "Texto secundario"
       },
+      "tinta-cristal": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2471,
+            0.2706,
+            0.3216
+          ],
+          "hex": "#3f4552"
+        },
+        "$description": "Texto secundario sobre Cristal, a 4,5:1 con el peor fondo. Derivado."
+      },
       "niebla": {
         "$value": {
           "colorSpace": "srgb",
@@ -175,6 +187,18 @@
           "hex": "#b9b4cc"
         },
         "$description": "Texto secundario"
+      },
+      "tinta-cristal": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.8471,
+            0.8314,
+            0.902
+          ],
+          "hex": "#d8d4e6"
+        },
+        "$description": "Texto secundario sobre Cristal, a 4,5:1 con el peor fondo. Derivado."
       },
       "pizarra": {
         "$value": {
@@ -1992,9 +2016,9 @@
     }
   },
   "material": {
-    "$description": "Materiales de las superficies. Se elige uno en Ajustes: Cristal, Velo (por defecto) o Sólido. Con Cristal, las superficies que solo llevan texto principal usan Cristal fino; los menús, avisos y diálogos usan Cristal denso con Cristal y con Velo. KWin aplica un solo desenfoque y una sola saturación a todo el escritorio: los del material elegido.",
+    "$description": "Materiales de las superficies. Se elige uno en Ajustes: Cristal (por defecto), Velo o Sólido. Con Cristal, las superficies que solo llevan texto principal usan Cristal fino; el texto secundario sobre Cristal lleva su propia tinta (color.text.on-glass). El Cristal denso es para lo que lleva mucho texto. KWin aplica un solo desenfoque y una sola saturación a todo el escritorio: los del material elegido.",
     "glass": {
-      "$description": "Cristal: el más transparente que admite texto secundario. Lux, barras laterales y paneles",
+      "$description": "Cristal, el material por defecto: el más transparente que admite texto secundario. Menús, avisos, paneles que se despliegan, barras de título y laterales, y Lux",
       "tint": {
         "$value": "{color.surface.glass}",
         "$type": "color"
@@ -2054,7 +2078,7 @@
       }
     },
     "glass-thick": {
-      "$description": "Cristal denso: menús, notificaciones y diálogos, con Cristal y con Velo",
+      "$description": "Cristal denso: lo que lleva mucho texto sobre cristal, con Cristal y con Velo",
       "tint": {
         "$value": "{color.surface.glass-thick}",
         "$type": "color"
@@ -2083,7 +2107,7 @@
       }
     },
     "veil": {
-      "$description": "Velo, el material por defecto: cristal más opaco, con todo el texto en 4,5:1 sobre cualquier fondo",
+      "$description": "Velo: cristal más opaco, con todo el texto en 4,5:1 sobre cualquier fondo",
       "tint": {
         "$value": "{color.surface.veil}",
         "$type": "color"

@@ -9,7 +9,7 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K y [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026). Faltan los cursores, los sonidos y dos Cielos |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). Faltan los cursores, los sonidos y dos Cielos |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
 | D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
@@ -85,9 +85,25 @@ La primera parte de D3 (E8 del [plan de la Fase 1](../fases/FASE-1-ALBA.md)): de
   - **El asistente** saluda con «Te damos la bienvenida a LUCIUS» y deja elegir entre Día y Noche con dos tarjetas. Se aplica al momento, y la cuenta nueva se queda con lo elegido.
   - **Las miniaturas del tema** en Preferencias del sistema, y los iconos que faltaban allí: la cartera, los emojis y el corrector ortográfico.
   - Cómo está hecho cada cosa y sus límites: [El tema Áurea en KDE](TEMA.md#la-pantalla-de-arranque).
-- **Evidencia:** en la misma ejecución, la pantalla de arranque se ve desde el segundo 17 hasta el 55, y la de apagado, hasta que la máquina se para ([arranque](../capturas/arranque.webp), [asistente](../capturas/primer-arranque.webp)). Las capturas enseñaron un fallo que las comprobaciones no veían: el inicio de sesión salía de día, porque los valores de Fedora se leen después de `/etc/plasmalogin.conf.d/`. Está corregido, y ahora la prueba mide que el inicio de sesión y el bloqueo salgan de noche.
+- **Evidencia:** en la misma ejecución, la pantalla de arranque se ve desde el segundo 17 hasta el 55, y la de apagado, hasta que la máquina se para ([arranque](../capturas/arranque.webp), [asistente](../capturas/primer-arranque.webp)). Las capturas enseñaron un fallo que las comprobaciones no veían: el inicio de sesión salía de día, porque los valores de Fedora se leen después de `/etc/plasmalogin.conf.d/`. Está corregido, y la prueba mide que el inicio de sesión y el bloqueo salgan de noche: así salen en Imagen 51213403517, donde una cuenta creada en el asistente entra con su contraseña y encuentra la noche que eligió.
 - **Lo que no puede ser igual que la maqueta:** la pantalla de inicio de sesión de KDE lleva la disposición dentro del programa. Se cambian el fondo, los colores, los iconos y la tipografía, pero no el sitio de cada cosa.
 - **Siguiente paso:** los cursores Pluma, los sonidos y los dos Cielos que faltan, con nivel **high**.
+
+## D3 · Cristal en casi todo — 23-12-2026
+
+El responsable pidió cristal para la barra de arriba y para casi todo lo que lo admita. Hasta ahora solo eran de cristal los paneles y lo que se abre desde ellos. La hace Claude Code en `asistente-ia`, y Antigravity la audita a su vuelta. Qué es de cristal y qué no: [El tema Áurea en KDE](TEMA.md#el-cristal).
+
+- **Qué cambió:**
+  - **Cristal es el material de fábrica**, en lugar de Velo: más transparente. Para que se siga leyendo, el texto secundario tiene una tinta propia, `color.text.on-glass`, y hay 191 pares de contraste comprobados.
+  - **Cénit y Nimbo son de cristal siempre**, también con una ventana maximizada.
+  - **Las barras de título**, que se funden con lo de detrás. Las luces, el título y el filo de luz se quedan encima.
+  - **La terminal**, de cristal oscuro de día y de noche, con dieciséis colores que se leen sobre cualquier fondo.
+  - **Los widgets del escritorio**, las ayudas y los avisos.
+  - El desenfoque de KWin, con la fuerza del diseño (26 px).
+  - El kit y las cinco maquetas, con el material nuevo.
+- **Lo que sigue opaco, y por qué:** los archivos, los documentos y las páginas de ajustes. Sobre cristal se leen peor, y desenfocar una ventana entera gasta más tarjeta gráfica.
+- **Cómo probarlo:** los tests de `tools/` comprueban el contraste sobre el peor fondo. La prueba de la VM mide el cristal en la pantalla: tiene que verse algo a través, y sin bordes nítidos (`tests/vm/qmp.py glass`). En el banco local, que no desenfoca, esa misma medida falla, como debe: de 14 a 59 donde el máximo es 6.
+- **Siguiente paso:** los menús, las barras de herramientas y las barras laterales de las aplicaciones, que KDE dibuja opacos. Necesitan un complemento propio. Esfuerzo: **xhigh**.
 
 ## Cómo retomar
 

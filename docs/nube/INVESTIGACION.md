@@ -28,7 +28,7 @@ Para comprobar las B directamente hay que permitir esos dominios en la configura
 | Ejecutor Linux x64 (`ubuntu-24.04`) | 2 CPU, 8 GB de RAM y 14 GB de SSD. En repositorios públicos: 4 CPU y 16 GB | G1 (D) |
 | `/dev/kvm` | Sí: «GitHub-hosted Linux runners support hardware acceleration for Android SDK tools», y desde el 02-04-2024 también en los de 2 vCPU. En LUCIUS ya funciona: la VM va con «UEFI, KVM, 2 CPU y 4 GB», sobre un AMD EPYC 7763 | G2 (D), G3 (B), P1 |
 | Tiempo | 6 h por trabajo, 35 días por ejecución y 20 trabajos a la vez | G4 (D) |
-| Minutos | 12 USD de cómputo incluido al mes, unos 2000 min de Linux a 0,006 USD/min. Cada construcción de LUCIUS con prueba de arranque gasta unos 45 min | G5 (D), P1 |
+| Minutos | 12 USD de cómputo incluido al mes, unos 2000 min de Linux a 0,006 USD/min. Cada construcción de LUCIUS con prueba de arranque gastaba unos 45 min al escribir esto; desde el 23-12-2026, unos 25 | G5 (D), P1 |
 | Almacenamiento | 500 MB compartidos entre artefactos y Packages; lo que pase, a 0,25 USD por GB y mes. Sin método de pago, se bloquea al llegar al límite | G5, G7 (D) |
 | ghcr.io | Imágenes de contenedor, privadas incluidas: «currently free», con un mes de aviso antes de cambiar | G6 (D) |
 
@@ -105,7 +105,7 @@ Requisitos y advertencias:
 | `qcow2`, `raw`, `vmdk` | `qcow2/disk.qcow2`, `image/disk.raw` [B6] | Oracle importa QCOW2 y VMDK [O2]; el raw sirve para GCP dentro de un tar.gz [C6] |
 | `anaconda-iso` | Instalador desatendido [B5 (B)] | Para el PC (hito M4), no para la nube |
 
-La acción oficial de bootc-image-builder avisa: «Only non-cloud types are currently tested» [B6]. No he medido tamaños ni tiempos. La CI actual ya genera el qcow2 dentro de los ~45 min de cada construcción [P1].
+La acción oficial de bootc-image-builder avisa: «Only non-cloud types are currently tested» [B6]. No he medido tamaños ni tiempos. La CI generaba el qcow2 dentro de los ~45 min de cada construcción [P1]. Desde el 23-12-2026 ya no lo usa: instala la imagen en un disco en bruto con su propio bootc, en 6 a 8 min ([`tests/vm/make-disk.sh`](../../tests/vm/make-disk.sh)).
 
 **c) Documentación:**
 - Fedora bootc tiene guías para GCP y AWS con `to-existing-root` [B4, B9 (B)]. La de GCP dice que bootc-image-builder todavía no genera imágenes para GCP, lo que choca con el tipo `gce`: probablemente está desfasada.
@@ -143,7 +143,7 @@ La acción oficial de bootc-image-builder avisa: «Only non-cloud types are curr
 | 6 | Parar la VM cuando no se use y borrarla al final | Responsable, o un script de Claude Code |
 
 - **Coste:** 300 USD / 0,134 USD/h ≈ 2240 h, más que las 2160 h de 90 días seguidos, sin contar el disco [C1, C7]. Al acabar, la cuenta de prueba se cierra sola [C1].
-- **Minutos de Actions:** cada ejecución del workflow gasta otros ~45 min [P1].
+- **Minutos de Actions:** cada ejecución del workflow gasta otros ~45 min [P1], o unos 25 desde el 23-12-2026.
 - **Otra forma de manejar Google Cloud:** el responsable guarda un token de una hora en el formulario seguro de credenciales y Claude Code usa su `gcloud`. No lo probé.
 - **Tailscale es una dependencia de terceros** y necesita tu permiso. Alternativas sin ella:
   - WireGuard: `wireguard-tools` ya viene en la base [U1];

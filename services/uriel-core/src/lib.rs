@@ -12,11 +12,13 @@ pub mod guard;
 pub mod metrics;
 pub mod openai;
 pub mod provider;
+pub mod question;
 pub mod sse;
 
 pub use config::{Config, ProviderKind};
 pub use engine::{ChatError, Engine};
 pub use provider::{ChatRequest, Event, Message, ProviderError, Role, Stats};
+pub use question::{Look, Screen};
 
 /// The well-known D-Bus name, object path and interface of `urield`.
 pub mod bus {

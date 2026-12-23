@@ -125,8 +125,11 @@ step_look() {
     echo "Plasma usa «$shell»"
     grep -E '^(KWin version|Qt Version|Compositing Type|OpenGL renderer string|OpenGL version string|Plugin|Theme|themeName|Scale|Geometry|Refresh Rate):' <<< "$windows"
     check "shell-in-use-$time" test "$shell" = "aurea-$time"
+    check "controls-in-use-$time" grep -q LuciusCristalStyle "/proc/$(pgrep -u "$UID" -x plasmashell | head -n 1)/maps"
     check "decoration-in-use-$time" grep -q "__aurorae__svg__lucius-$time" <<< "$windows"
     [[ "$time" == dia ]] || return 0
+    setting glass-blur 9 kwinrc Effect-blur BlurStrength
+    check bars-of-glass test "$(plasma 'print(panels().map(panel => panel.opacity).join(" "))')" = "translucent translucent"
     check fonts-inter grep -qE '^Inter(,|$)' <<< "$(fc-match --format '%{family}' Inter)"
     check blur-loaded test "$(bus call org.kde.KWin /Effects org.kde.kwin.Effects isEffectLoaded s blur)" = "b true"
     for icon in org.kde.dolphin org.kde.konsole systemsettings user-trash go-previous folder; do
@@ -158,28 +161,37 @@ sample_files() {
 application() {
     case $1 in
         arca) echo "org.kde.dolphin 190 90 1010 850" ;;
+        arca-aro) echo "org.kde.dolphin 620 120 1000 780" ;;  # its side bar, on the ring of the sky
         arca-150) echo "org.kde.dolphin 150 50 980 560" ;;  # on a screen at 150 %
         ajustes) echo "systemsettings 940 190 860 770" ;;
-        terminal) echo "org.kde.konsole 190 90 900 620" ;;
+        terminal) echo "org.kde.konsole 620 430 900 500" ;;  # half on arca, half on the wallpaper
         notas) echo "org.kde.kwrite 860 300 860 640" ;;
         *) return 1 ;;
     esac
 }
 
-place() {
+# tell_windows CLASS JAVASCRIPT: what KWin does with each «window» of an application.
+tell_windows() {
     local script id
     script=$(mktemp --suffix=.js)
     cat > "$script" <<EOF
 for (const window of workspace.windowList()) {
     if (window.normalWindow && window.resourceClass == "$1") {
-        window.frameGeometry = { x: $2, y: $3, width: $4, height: $5 };
+        $2
     }
 }
 EOF
-    id=$(bus call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$script" "place-$1-$RANDOM" | cut -d' ' -f2)
+    id=$(bus call org.kde.KWin /Scripting org.kde.kwin.Scripting loadScript ss "$script" "tell-$1-$RANDOM" | cut -d' ' -f2)
     bus call org.kde.KWin "/Scripting/Script$id" org.kde.kwin.Script run > /dev/null
     sleep 1
     rm -f "$script"
+}
+place() { tell_windows "$1" "window.setMaximize(false, false); window.frameGeometry = { x: $2, y: $3, width: $4, height: $5 };"; }
+
+step_maximize() {
+    local id
+    read -r id _ <<< "$(application "$1")"
+    tell_windows "$id" "window.setMaximize(true, true);"
 }
 
 # The program (app) or the title of the window in use, as Uriel sees it.
@@ -279,9 +291,11 @@ step_about() {
     check about-base window_says "basado en Fedora Linux"
 }
 
+# close [PROGRAM...]: all of them, unless it is told which ones.
 step_close() {
-    local program
-    for program in dolphin systemsettings konsole kwrite; do
+    local program programs=("$@")
+    (( $# )) || programs=(dolphin systemsettings konsole kwrite)
+    for program in "${programs[@]}"; do
         pkill -u "$UID" -x "$program"
     done
     sleep 1
@@ -359,12 +373,16 @@ step_health() {
         restarts=$(( restarts + count ))
     done
     check nothing-restarted test "$restarts" = 0
+    echo "Sonido: $(systemctl --user is-active pipewire wireplumber pipewire-pulse.socket | paste -sd' ')"
+    check sound-services systemctl --user --quiet is-active pipewire wireplumber
     failed=$(systemctl --user --failed --no-legend --plain)
     echo "Unidades de usuario fallidas: ${failed:-ninguna}"
     while read -r unit _; do
         [[ -n "$unit" ]] && journalctl --user -b --no-pager -o short-monotonic -n 20 -u "$unit"
     done <<< "$failed"
     check no-failed-user-units test -z "$failed"
+    # A mistake in one of our pieces of the panels is a line with its file.
+    check applets-without-errors test "$(journalctl --user -b --no-pager -o cat | grep -cE 'plasmoids/org\.lucius\.')" = 0
     echo "-- Lo que dicen los programas sobre el tema"
     journalctl --user -b --no-pager -o cat | grep -iE 'aurea|lucius|union|aurorae|uriel-bar' | sort | uniq -c | sort -rn | head -n 40
 }

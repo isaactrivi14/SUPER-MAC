@@ -1,0 +1,24 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "LUCIUS"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "The date and the time, as tall as the menus, and the calendar",
+        "Description[es]": "La fecha y la hora, del tamaño de los menús, y el calendario",
+        "Icon": "preferences-system-time",
+        "Id": "org.lucius.clock",
+        "License": "GPL-3.0-or-later",
+        "Name": "Clock and Calendar",
+        "Name[es]": "Reloj y calendario",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": [
+        "org.kde.plasma.time",
+        "org.kde.plasma.date"
+    ]
+}

@@ -12,6 +12,8 @@ use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 
+use crate::question::Look;
+
 /// The defaults, as installed in [`SYSTEM_PATH`].
 pub const DEFAULTS: &str = include_str!("../data/uriel.toml");
 
@@ -58,6 +60,9 @@ pub struct Config {
 #[serde(deny_unknown_fields)]
 pub struct AssistantConfig {
     pub system_prompt: String,
+    pub screen: Look,
+    pub screen_prompt: String,
+    pub screen_max_chars: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]

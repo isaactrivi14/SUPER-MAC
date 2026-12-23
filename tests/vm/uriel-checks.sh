@@ -164,6 +164,15 @@ for extra in dolphin systemsettings; do
     sleep 2
     compact_of "$extra" || echo "uriel screen --compact # $extra: sin lectura"
 done
+# A question about the screen takes it along (the end of A2). The mock provider
+# repeats what a model would read.
+printf 'cascade = ["mock"]\n[mock]\nreply = "{prompt}"\n' > "$config"
+ask ask "¿Qué hay en mi pantalla?"
+check ask-sees-the-screen grep -qE '^win [0-9]+ ".+" app="[^"]+"( .+)? active$' <<< "$out"
+check ask-says-it-looked grep -qE '· pantalla leída en [0-9]+ ms ·' /tmp/uriel-err
+ask ask "¿Cuánto es dos y dos?"
+check ask-without-looking test "$code/$out" = "0/¿Cuánto es dos y dos?"
+rm -f "$config"
 kill "$kwin_pid" 2> /dev/null
 wait "$kwin_pid" 2> /dev/null
 [[ "${nodes:-0}" -ge 5 ]] || { echo "-- kwin_wayland log"; tail -n 30 /tmp/uriel-kwin.log; }

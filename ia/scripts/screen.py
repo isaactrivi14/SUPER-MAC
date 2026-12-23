@@ -192,6 +192,54 @@ def compact(snapshot):
     return "".join(out)
 
 
+def changes(before, after):
+    """What changed from one snapshot to the next: `+` and a line that is new,
+    `~` and a line that is different, and `-` and the numbers that are gone.
+    When another window comes to the front, the elements of the one before are
+    still there, so they are not told as gone."""
+    old, new = _by_subject(before), _by_subject(after)
+    out = []
+    for about, line in new.items():
+        if about not in old:
+            out.append("+ %s\n" % line)
+        elif old[about] != line:
+            out.append("~ %s\n" % line)
+    gone = [about for about in old if about not in new]
+    elements = [number for kind, number in gone if kind == "element"]
+    if elements and _in_front(before) == _in_front(after):
+        out.append("- %s\n" % ranges(elements))
+    out += ["- win %d\n" % number for kind, number in gone if kind == "win"]
+    return "".join(out)
+
+
+def _by_subject(snapshot):
+    """The lines about windows and elements, without indent, by what they are about."""
+    found = {}
+    for line in compact(snapshot).splitlines():
+        line = line.lstrip(" ")
+        head = line.split(" ", 2)
+        if head[0] == "win":
+            found["win", int(head[1])] = line
+        elif head[0].isdigit():
+            found["element", int(head[0])] = line
+    return found
+
+
+def _in_front(snapshot):
+    return next((w["id"] for w in snapshot.get("windows", []) if w.get("active")), None)
+
+
+def ranges(numbers):
+    """Numbers in order, with the ones in a row together: `26-28, 31`."""
+    runs = []
+    for number in sorted(numbers):
+        if runs and number - runs[-1][1] <= 1:
+            runs[-1][1] = number
+        else:
+            runs.append([number, number])
+    return ", ".join("%d" % first if first == last else "%d-%d" % (first, last) for first, last in runs)
+
+
 def _window_line(window, active, states, out):
     line = "win %d %s app=%s" % (
         window.get("id", 0), quote(window.get("title", "")), quote(window.get("app", "")),

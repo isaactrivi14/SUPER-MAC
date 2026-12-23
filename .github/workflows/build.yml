@@ -28,6 +28,7 @@ on:
       - "design/marca/index.html"
       - "tools/aurea3d.py"
       - "ia/**"
+      - "pruebas/**"
       - "REUSE.toml"
   pull_request:
     paths-ignore:
@@ -46,6 +47,7 @@ on:
       - "design/marca/index.html"
       - "tools/aurea3d.py"
       - "ia/**"
+      - "pruebas/**"
       - "REUSE.toml"
   workflow_dispatch:
 
@@ -134,7 +136,8 @@ jobs:
             echo "Tamaño: $(sudo podman image ls --format '{{.Size}}' "$LOCAL_IMAGE")"
             sudo podman run --rm "$LOCAL_IMAGE" sh -c 'cat /usr/share/lucius/image-info.json;
               rpm -q kernel plasma-workspace kwin plasma-login-manager mesa-dri-drivers bootc podman \
-                aurorae layer-shell-qt qt6-qtbase rsms-inter-fonts jetbrains-mono-fonts || true;
+                aurorae layer-shell-qt qt6-qtbase kf6-ksvg rsms-inter-fonts jetbrains-mono-fonts \
+                mesa-vulkan-drivers vulkan-loader ffmpeg-libs intel-media-driver pipewire wireplumber flatpak || true;
               rpm -qf /usr/lib64/qt6/plugins/styles/UnionWidgetsStyle.so || true'
             echo '```'
             echo

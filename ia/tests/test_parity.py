@@ -2,9 +2,10 @@
 """The lab writes the screen exactly as Uriel does.
 
 It runs Uriel's writer (services/uriel-screen/examples/compact.rs) on the
-suite's snapshots and on awkward ones, and compares its text with the Python
-copy in ia/scripts/screen.py. It needs cargo: the Rust job of the CI runs it
-with URIEL_PARITY=1, and so does a local run when cargo is installed.
+suite's snapshots and on awkward ones, and on what changes from one to the
+next, and compares its text with the Python copy in ia/scripts/screen.py. It
+needs cargo: the Rust job of the CI runs it with URIEL_PARITY=1, and so does a
+local run when cargo is installed.
 """
 
 import json
@@ -87,17 +88,21 @@ def awkward():
 class Parity(unittest.TestCase):
     def test_same_text_as_uriel(self):
         self.assertIsNotNone(CARGO, "URIEL_PARITY=1 but cargo is not installed")
-        snaps = make_suite.build().snapshots + awkward()
+        suite = make_suite.build()
+        snaps = suite.snapshots + awkward()
+        steps = suite.steps + [(b, a) for a, b in suite.steps] + list(zip(snaps, snaps[1:])) + [(snaps[0], snaps[0])]
         run = subprocess.run(
             [CARGO, "run", "--quiet", "--locked", "--example", "compact", "-p", "uriel-screen"],
-            cwd=str(ROOT / "services"), input=json.dumps(snaps, ensure_ascii=False),
+            cwd=str(ROOT / "services"), input=json.dumps(snaps + steps, ensure_ascii=False),
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, universal_newlines=True, encoding="utf-8",
             timeout=1200, check=False)
         self.assertEqual(run.returncode, 0, run.stderr)
         rust = json.loads(run.stdout)
-        self.assertEqual(len(rust), len(snaps))
+        self.assertEqual(len(rust), len(snaps) + len(steps))
         for index, (snap, text) in enumerate(zip(snaps, rust)):
             self.assertEqual(screen.compact(snap), text, "snapshot %d" % index)
+        for index, ((before, after), text) in enumerate(zip(steps, rust[len(snaps):])):
+            self.assertEqual(screen.changes(before, after), text, "step %d" % index)
 
 
 if __name__ == "__main__":
