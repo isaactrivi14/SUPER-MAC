@@ -76,6 +76,24 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      # What Windows writes on the USB, with room in the place of LUCIUS: with it, it does not fit in an artifact.
+      - name: Las partes del USB, sin LUCIUS
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo windows]')
+        run: |
+          pruebas/usb/preparar-ejecutor.sh
+          sudo pruebas/usb/hacer.sh - usb "$RUNNER_TEMP/usb.raw"
+          sudo python3 pruebas/usb/partir.py "$RUNNER_TEMP/usb.raw" partes
+          ls -l partes
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo windows]')
+        with:
+          name: partes-del-usb
+          path: partes
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
   windows:
     name: Windows
     needs: programs
@@ -87,12 +105,12 @@ jobs:
 
       - uses: actions/download-artifact@v5
         with:
-          name: carpeta-del-usb
-          path: carpeta
+          name: partes-del-usb
+          path: partes
 
       - name: Ensayar
         shell: powershell
-        run: pruebas\tests\ensayo-windows.ps1 -Folder carpeta
+        run: pruebas\tests\ensayo-windows.ps1 -Parts partes
 
   lucius:
     name: LUCIUS desde el USB

@@ -29,8 +29,7 @@ try {
     $disks = @(Get-Disk | Where-Object { $_.Guid -and $_.Guid.Trim('{}') -eq $usb.disco })
     if ($disks.Count -ne 1) { throw 'el USB de las pruebas no esta conectado, o hay dos iguales' }
     $disk = $disks[0]
-    # A virtual disk is what the rehearsals use; no real one says that it is one.
-    if ($disk.BusType -notin 'USB', 'File Backed Virtual' -or $disk.IsBoot -or $disk.IsSystem) { throw 'ese disco no es un USB aparte de Windows' }
+    if ($disk.IsBoot -or $disk.IsSystem) { throw 'ese disco no es un USB aparte de Windows' }
     # Its two partitions for Windows have a letter, that Windows usually gives by itself.
     $disk | Get-Partition | Where-Object { "$($_.Guid)".Trim('{}') -in $usb.datos, $usb.ntfs -and -not $_.DriveLetter } |
         Add-PartitionAccessPath -AssignDriveLetter

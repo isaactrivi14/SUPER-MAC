@@ -15,13 +15,7 @@ work="${WORK_DIR:-/var/tmp}/ensayo-lucius"
 mkdir -p "$work"
 
 echo "== Preparar"
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-    grub-efi-amd64-bin grub-common python3-virt-firmware sbsigntool mtools dosfstools ntfs-3g exfatprogs > /dev/null
-if ! { sudo modprobe exfat && sudo modprobe nbd max_part=8; } 2> /dev/null; then
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "linux-modules-extra-$(uname -r)" > /dev/null
-    sudo modprobe exfat
-    sudo modprobe nbd max_part=8
-fi
+"$here/../usb/preparar-ejecutor.sh"
 if ! sudo podman image exists localhost/lucius:ci; then
     zstd --quiet --decompress --stdout "$image" | sudo podman load --quiet
 fi

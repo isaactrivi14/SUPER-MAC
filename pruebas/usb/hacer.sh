@@ -11,7 +11,8 @@
 #
 # Runs on Linux as root, with podman, losetup, sfdisk, exfatprogs and ntfs-3g.
 # Usage: hacer.sh IMAGE FOLDER DISK
-#   IMAGE   a LUCIUS image in root's container storage, e.g. localhost/lucius:ci
+#   IMAGE   a LUCIUS image in root's container storage, e.g. localhost/lucius:ci; or - for a disk that
+#           does not start, with room in its place: Windows only looks at the last two partitions
 #   FOLDER  the folder that carpeta.py puts together
 #   DISK    the file to write, in raw format; it takes only the space in use
 set -euo pipefail
@@ -25,10 +26,16 @@ layer=localhost/lucius-pruebas:latest
 
 new_id() { cat /proc/sys/kernel/random/uuid; }
 disk_id="$(new_id)" data_id="$(new_id)" ntfs_id="$(new_id)"
-podman build --quiet --build-arg BASE_IMAGE="$image" --build-arg DISCO="$disk_id" --build-arg DATOS="$data_id" \
-    --tag "$layer" --file "$here/../so/Containerfile" "$here/../so" > /dev/null
 # Any USB sold as 32 GB holds 27 GiB.
-DISK_ID="$disk_id" DISK_SIZE=27G ROOT_SIZE=12GiB "$repo/tests/vm/make-disk.sh" "$layer" "$disk"
+if [[ "$image" == - ]]; then
+    rm -f "$disk"
+    truncate --size=27G "$disk"
+    printf 'label: gpt\nlabel-id: %s\nsize=1MiB\nsize=512MiB\nsize=1GiB\nsize=12GiB\n' "$disk_id" | sfdisk --quiet "$disk"
+else
+    podman build --quiet --build-arg BASE_IMAGE="$image" --build-arg DISCO="$disk_id" --build-arg DATOS="$data_id" \
+        --tag "$layer" --file "$here/../so/Containerfile" "$here/../so" > /dev/null
+    DISK_ID="$disk_id" DISK_SIZE=27G ROOT_SIZE=12GiB "$repo/tests/vm/make-disk.sh" "$layer" "$disk"
+fi
 
 sfdisk --quiet --append "$disk" <<END
 size=11GiB, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=$data_id, name=PRUEBAS
@@ -47,10 +54,12 @@ umount "$target"
 
 # shim opens the loader that is next to it. If the program of the entries (fbx64) is there too, it
 # goes first: it adds LUCIUS to the firmware and puts it before Windows, for good.
-mount "${device}p2" "$target"
-rm -f "$target"/EFI/BOOT/fb*.efi
-cp "$target"/EFI/fedora/{grubx64.efi,mmx64.efi,grub.cfg,bootuuid.cfg} "$target/EFI/BOOT/"
-ls -l "$target/EFI" "$target/EFI/BOOT" "$target/EFI/fedora"
-umount "$target"
+if [[ "$image" != - ]]; then
+    mount "${device}p2" "$target"
+    rm -f "$target"/EFI/BOOT/fb*.efi
+    cp "$target"/EFI/fedora/{grubx64.efi,mmx64.efi,grub.cfg,bootuuid.cfg} "$target/EFI/BOOT/"
+    ls -l "$target/EFI" "$target/EFI/BOOT" "$target/EFI/fedora"
+    umount "$target"
+fi
 sfdisk --verify "$disk"
 echo "Disco hecho: $(du -h "$disk" | cut -f1) en uso"
