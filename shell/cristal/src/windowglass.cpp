@@ -14,6 +14,8 @@
 #include <QMenuBar>
 #include <QPainter>
 #include <QStatusBar>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QToolBar>
 #include <QWindow>
 
@@ -22,8 +24,15 @@ namespace
 /** The programs whose windows have been looked at with glass, one by one. */
 constexpr QLatin1StringView programs[] = {
     QLatin1StringView("dolphin"),
+    QLatin1StringView("konsole"),
     QLatin1StringView("kwrite"),
 };
+
+/** Where a widget is in its window. */
+QRect placeIn(const QMainWindow *window, const QWidget *widget)
+{
+    return QRect(widget->mapTo(window, QPoint()), widget->size());
+}
 
 /**
  * The list of places of KDE writes its titles with 60 % of the colour of the text and 40 % of the
@@ -107,10 +116,34 @@ QList<QRect> WindowGlass::areasOf(const QMainWindow *window)
     if (!right.isEmpty()) {
         areas.append(QRect(right.topLeft(), QPoint(whole.right(), right.bottom())));
     }
+    if (const QWidget *contents = window->centralWidget()) {
+        for (const QTabBar *tabs : contents->findChildren<QTabBar *>()) {
+            const auto pages = qobject_cast<const QTabWidget *>(tabs->parentWidget());
+            if (!pages || !shows(tabs)) {
+                continue;
+            }
+            const QRect row = placeIn(window, tabs);
+            const QRect side = placeIn(window, pages);
+            if (top > 0 && row.top() == top) {
+                areas.append(QRect(side.left(), row.top(), side.width(), row.height()));
+            }
+        }
+    }
     if (bottom < whole.height()) {
         areas.append(QRect(0, bottom, whole.width(), whole.height() - bottom));
     }
     return areas;
+}
+
+QRegion WindowGlass::terminalsOf(const QMainWindow *window)
+{
+    QRegion region;
+    for (const QWidget *widget : window->findChildren<QWidget *>()) {
+        if (widget->inherits("Konsole::TerminalDisplay") && widget->isVisibleTo(window)) {
+            region += placeIn(window, widget);
+        }
+    }
+    return region;
 }
 
 bool WindowGlass::eventFilter(QObject *watched, QEvent *event)
@@ -119,6 +152,12 @@ bool WindowGlass::eventFilter(QObject *watched, QEvent *event)
         // The first child of a window is its layout, which comes with it.
         if (auto window = qobject_cast<QMainWindow *>(watched)) {
             adopt(window);
+            // A child says which one it is some time after it has been added.
+            for (QObject *child : window->children()) {
+                if (child->inherits("Konsole::ViewManager")) {
+                    connect(child, SIGNAL(blurSettingChanged(bool)), this, SLOT(askAgain(bool)), Qt::UniqueConnection);
+                }
+            }
         }
     } else if (event->type() == QEvent::Paint) {
         const auto found = m_windows.find(watched);
@@ -158,24 +197,38 @@ void WindowGlass::release(QWidget *window)
     }
 }
 
+void WindowGlass::askAgain(bool blurBehindTerminals)
+{
+    auto window = qobject_cast<QMainWindow *>(sender()->parent());
+    const auto found = m_windows.find(window);
+    if (found != m_windows.end()) {
+        found->blurBehindTerminals = blurBehindTerminals;
+        found->material = nullptr;
+        window->update();
+    }
+}
+
 void WindowGlass::refresh(QMainWindow *window, Window &state)
 {
-    const QList<QRect> areas = window->isWindow() && Cristal::blurs() ? areasOf(window) : QList<QRect>();
+    const bool glass = window->isWindow() && Cristal::blurs();
+    const QList<QRect> areas = glass ? areasOf(window) : QList<QRect>();
+    QRegion blurred = glass && state.blurBehindTerminals ? terminalsOf(window) : QRegion();
+    for (const QRect &area : areas) {
+        blurred += area;
+    }
     const Cristal::Material *material = &Cristal::materialFor(window->palette());
-    if ((state.areas == areas && state.material == material) || !window->windowHandle()) {
+    if ((state.areas == areas && state.blurred == blurred && state.material == material) || !window->windowHandle()) {
         return;
     }
     const bool sameParts = state.areas.size() == areas.size() && state.material == material;
-    state = {areas, material};
+    state.areas = areas;
+    state.blurred = blurred;
+    state.material = material;
     if (!areas.isEmpty() && !sameParts) {
         makeTitlesReadable(window, material->textOnGlass);
     }
-    QRegion region;
-    for (const QRect &area : areas) {
-        region += area;
-    }
     // An empty region would be the whole window.
-    KWindowEffects::enableBlurBehind(window->windowHandle(), !region.isEmpty(), region);
+    KWindowEffects::enableBlurBehind(window->windowHandle(), !blurred.isEmpty(), blurred);
     window->update();
 }
 

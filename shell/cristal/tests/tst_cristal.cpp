@@ -3,21 +3,80 @@
 #include "cristalstyle.h"
 #include "glass.h"
 #include "shadow.h"
+#include "touches.h"
 #include "windowglass.h"
 
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QComboBox>
 #include <QDockWidget>
+#include <QDialog>
+#include <QHBoxLayout>
 #include <QLabel>
+#include <QListView>
 #include <QMainWindow>
 #include <QMenu>
 #include <QPainter>
+#include <QPushButton>
+#include <QScrollBar>
 #include <QStatusBar>
 #include <QStyleFactory>
 #include <QStyleOption>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QTest>
 #include <QToolBar>
+#include <QToolButton>
+
+/** The parts of the widgets of KDE that the style looks at. It knows them by their names. */
+class KFilePlacesView : public QListView
+{
+    Q_OBJECT
+
+public:
+    using QListView::QListView;
+    using QListView::viewportMargins;
+
+    QSize sizeHint() const override
+    {
+        return QSize(140, 200);
+    }
+};
+
+class KUrlNavigator : public QWidget
+{
+    Q_OBJECT
+
+public:
+    KUrlNavigator()
+        : m_field(new QComboBox(this))
+    {
+        auto layout = new QHBoxLayout(this);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->addWidget(m_field);
+        m_field->hide();
+    }
+
+    void type(bool typing)
+    {
+        m_field->setVisible(typing);
+        Q_EMIT editableStateChanged(typing);
+    }
+
+Q_SIGNALS:
+    void editableStateChanged(bool editable);
+
+private:
+    QComboBox *m_field;
+};
+
+namespace Konsole
+{
+class TerminalDisplay : public QWidget
+{
+    Q_OBJECT
+};
+}
 
 namespace
 {
@@ -41,9 +100,21 @@ public:
         }
     }
 
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *) const override
+    {
+        if (control == CC_ScrollBar) {
+            painter->fillRect(option->rect, QColor(colour));
+        } else if (const auto button = qstyleoption_cast<const QStyleOptionToolButton *>(option);
+                   button && button->features && !button->state.testFlag(State_AutoRaise)) { // as Union does
+            painter->fillRect(option->rect, QColor(colour));
+        }
+    }
+
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const override
     {
-        if (element == CE_ToolBar || element == CE_ShapedFrame) {
+        const auto button = qstyleoption_cast<const QStyleOptionButton *>(option);
+        const QStyleOptionButton::ButtonFeatures main = QStyleOptionButton::DefaultButton | QStyleOptionButton::AutoDefaultButton;
+        if (element == CE_ToolBar || element == CE_ShapedFrame || (button && button->features.testAnyFlags(main))) {
             painter->fillRect(option->rect, QColor(colour));
         } else {
             QProxyStyle::drawControl(element, option, painter, widget);
@@ -275,6 +346,146 @@ private Q_SLOTS:
         QCOMPARE(picture(&menu).pixel(menu.width() / 2, 2), Solid::colour);
         qApp->setStyle(new CristalStyle(new Solid, true));
         QCOMPARE(window.grab().toImage(), before);
+    }
+
+    void theTabsUnderTheBarsAreOfGlass()
+    {
+        QMainWindow window;
+        window.resize(640, 480);
+        QToolBar *bar = window.addToolBar(QStringLiteral("Principal"));
+        bar->addAction(QStringLiteral("Nueva pestaña"));
+        auto pages = new QTabWidget;
+        pages->setDocumentMode(true);
+        for (const QString &name : {QStringLiteral("Uno"), QStringLiteral("Dos")}) {
+            pages->addTab(new Konsole::TerminalDisplay, name);
+        }
+        window.setCentralWidget(pages);
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+
+        const int row = pages->tabBar()->height();
+        QCOMPARE(WindowGlass::areasOf(&window), QList<QRect>({QRect(0, 0, 640, bar->height()), QRect(0, bar->height(), 640, row)}));
+        // Only the terminal that is on top, and all of it.
+        const QWidget *terminal = pages->currentWidget();
+        QCOMPARE(WindowGlass::terminalsOf(&window), QRegion(QRect(terminal->mapTo(&window, QPoint()), terminal->size())));
+
+        // The tabs that are inside a page have a background of their own, and stay as they are.
+        pages->tabBar()->hide();
+        auto page = new QTabWidget;
+        page->addTab(new QWidget, QStringLiteral("Dentro"));
+        auto box = new QWidget;
+        (new QHBoxLayout(box))->addWidget(page);
+        window.setCentralWidget(box);
+        QCOMPARE(WindowGlass::areasOf(&window).size(), 1);
+    }
+
+    void aRaisedToolButtonHasAFace()
+    {
+        const auto hasFace = [](const QStyleOptionToolButton &button) {
+            QImage image(button.rect.size(), QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            qApp->style()->drawComplexControl(QStyle::CC_ToolButton, &button, &painter);
+            return image.pixel(45, 2) == Solid::colour;
+        };
+        // Qt Quick says nothing of the menu.
+        QStyleOptionToolButton option;
+        option.rect = QRect(0, 0, 90, 28);
+        option.text = QStringLiteral("Reiniciar");
+        QVERIFY(hasFace(option));
+        QCOMPARE(Touches::raised(&option)->text, option.text);
+        option.state |= QStyle::State_AutoRaise;
+        QVERIFY(!hasFace(option));
+
+        // QtWidgets does, and it reaches the style below as it is.
+        QToolButton button;
+        button.resize(90, 28);
+        QCOMPARE(picture(&button).pixel(45, 2), Solid::colour);
+        option.state = {};
+        option.features = QStyleOptionToolButton::MenuButtonPopup;
+        QVERIFY(!Touches::raised(&option));
+    }
+
+    void aDialogHasOnlyOneMainButton()
+    {
+        QDialog dialog;
+        auto layout = new QHBoxLayout(&dialog);
+        auto open = new QPushButton(QStringLiteral("Abrir"));
+        auto cancel = new QPushButton(QStringLiteral("Cancelar"));
+        layout->addWidget(open);
+        layout->addWidget(cancel);
+        open->setDefault(true);
+        dialog.show();
+        QVERIFY(cancel->autoDefault());
+        QCOMPARE(picture(open).pixel(4, 4), Solid::colour);
+        QVERIFY(picture(cancel).pixel(4, 4) != Solid::colour);
+    }
+
+    void aScrollBarHasNoThumbWhenEverythingFits()
+    {
+        QScrollBar bar(Qt::Vertical);
+        bar.resize(12, 200);
+        bar.setRange(0, 0);
+        QVERIFY(picture(&bar).pixel(6, 100) != Solid::colour);
+        bar.setRange(0, 10);
+        QCOMPARE(picture(&bar).pixel(6, 100), Solid::colour);
+    }
+
+    void thePlacesKeepAwayFromTheEdges_data()
+    {
+        QTest::addColumn<int>("chosen");
+        QTest::addColumn<int>("width");
+        QTest::newRow("nobody has chosen a width") << 0 << 160;
+        QTest::newRow("somebody has made it narrower") << 120 << 120;
+        QTest::newRow("somebody has made it wider") << 260 << 260;
+    }
+
+    void thePlacesKeepAwayFromTheEdges()
+    {
+        QFETCH(int, chosen);
+        QFETCH(int, width);
+        QMainWindow window;
+        window.resize(640, 480);
+        auto panel = new QDockWidget(&window);
+        auto places = new KFilePlacesView;
+        panel->setWidget(places);
+        window.addDockWidget(Qt::LeftDockWidgetArea, panel);
+        window.setCentralWidget(new QWidget);
+        if (chosen) {
+            window.resizeDocks({panel}, {chosen}, Qt::Horizontal);
+        }
+        window.show();
+        QTRY_COMPARE(panel->width(), width);
+        QCOMPARE(places->viewportMargins(), QMargins(10, 0, 10, 0));
+
+        // The theme changes from day to night, and it does not get wider again.
+        qApp->setStyle(new CristalStyle(new Solid, true));
+        QTest::qWait(50);
+        QCOMPARE(panel->width(), width);
+        qApp->setStyle(new Solid);
+        QCOMPARE(places->viewportMargins(), QMargins());
+        qApp->setStyle(new CristalStyle(new Solid, true));
+    }
+
+    void theLocationKeepsAwayFromTheRoundEnd()
+    {
+        KUrlNavigator location;
+        const QMargins none;
+        const QMargins start(8, 0, 0, 0);
+        location.show();
+        QCOMPARE(location.layout()->contentsMargins(), start);
+        location.type(true);
+        QCOMPARE(location.layout()->contentsMargins(), none);
+        location.type(false);
+        QCOMPARE(location.layout()->contentsMargins(), start);
+        location.setLayoutDirection(Qt::RightToLeft);
+        location.type(false);
+        QCOMPARE(location.layout()->contentsMargins(), QMargins(0, 0, 8, 0));
+
+        KUrlNavigator typing;
+        typing.type(true);
+        typing.show();
+        QCOMPARE(typing.layout()->contentsMargins(), none);
     }
 
     void aWindowInsideAnotherStaysAsItWas()

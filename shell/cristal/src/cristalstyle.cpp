@@ -4,6 +4,7 @@
 
 #include "glass.h"
 #include "popupglass.h"
+#include "touches.h"
 #include "windowglass.h"
 
 #include <QApplication>
@@ -56,7 +57,17 @@ void CristalStyle::polish(QWidget *widget)
         m_popups->add(widget, Cristal::tooltipRadius);
     } else if (auto window = qobject_cast<QMainWindow *>(widget); window && m_windows) {
         m_windows->adopt(window);
+    } else if (Touches::isPlaces(widget)) {
+        Touches::indentPlaces(widget);
+    } else if (Touches::isLocation(widget)) {
+        Touches::indentLocation(widget);
+        connect(widget, SIGNAL(editableStateChanged(bool)), this, SLOT(indentLocation()), Qt::UniqueConnection);
     }
+}
+
+void CristalStyle::indentLocation()
+{
+    Touches::indentLocation(qobject_cast<QWidget *>(sender()));
 }
 
 void CristalStyle::unpolish(QWidget *widget)
@@ -65,6 +76,7 @@ void CristalStyle::unpolish(QWidget *widget)
     if (m_windows) {
         m_windows->release(widget);
     }
+    Touches::undoIndent(widget);
     QProxyStyle::unpolish(widget);
 }
 
@@ -72,6 +84,26 @@ int CristalStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, co
 {
     // The text of a tooltip needs room beside the rounded corners.
     return metric == PM_ToolTipLabelFrameWidth ? 6 : QProxyStyle::pixelMetric(metric, option, widget);
+}
+
+QSize CristalStyle::sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &contents, const QWidget *widget) const
+{
+    if (type == CT_ToolButton) {
+        if (const auto button = Touches::raised(option)) {
+            return QProxyStyle::sizeFromContents(type, &*button, contents, widget);
+        }
+    }
+    return QProxyStyle::sizeFromContents(type, option, contents, widget);
+}
+
+QRect CristalStyle::subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl part, const QWidget *widget) const
+{
+    if (control == CC_ToolButton) {
+        if (const auto button = Touches::raised(option)) {
+            return QProxyStyle::subControlRect(control, &*button, part, widget);
+        }
+    }
+    return QProxyStyle::subControlRect(control, option, part, widget);
 }
 
 void CristalStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
@@ -117,8 +149,30 @@ void CristalStyle::drawControl(ControlElement element, const QStyleOption *optio
             return;
         }
         break;
+    case CE_PushButton:
+    case CE_PushButtonBevel:
+    case CE_PushButtonLabel:
+        if (const auto button = Touches::ordinary(option)) {
+            QProxyStyle::drawControl(element, &*button, painter, widget);
+            return;
+        }
+        break;
     default:
         break;
     }
     QProxyStyle::drawControl(element, option, painter, widget);
+}
+
+void CristalStyle::drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget) const
+{
+    if (control == CC_ScrollBar && Touches::isIdleScrollBar(option)) {
+        return;
+    }
+    if (control == CC_ToolButton) {
+        if (const auto button = Touches::raised(option)) {
+            QProxyStyle::drawComplexControl(control, &*button, painter, widget);
+            return;
+        }
+    }
+    QProxyStyle::drawComplexControl(control, option, painter, widget);
 }

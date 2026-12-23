@@ -5,3 +5,7 @@ LookAndFeelPackage=org.lucius.aurea
 DefaultLightLookAndFeel=org.lucius.aurea
 DefaultDarkLookAndFeel=org.lucius.aurea.noche
 unionStyle=aurea
+
+# The dialogs to open and to save, with the side bar as wide as the design has it.
+[KFileDialog Settings]
+Speedbar Width=200

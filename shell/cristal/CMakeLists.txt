@@ -29,6 +29,8 @@ qt_add_library(cristalstyle STATIC
     src/popupglass.h
     src/shadow.cpp
     src/shadow.h
+    src/touches.cpp
+    src/touches.h
     src/windowglass.cpp
     src/windowglass.h
 )

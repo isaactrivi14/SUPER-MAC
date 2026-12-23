@@ -8,18 +8,23 @@
 #include <QList>
 #include <QObject>
 #include <QRect>
+#include <QRegion>
 
 class QMainWindow;
 class QPainter;
 class QWidget;
 
 /**
- * The windows of the applications whose bars are of glass: the tool bars above, the side panels
- * and the status bar. The glass goes on from the one of the title bar, which KWin paints.
+ * The windows of the applications whose bars are of glass: the tool bars above, the tabs that are
+ * right under them, the side panels and the status bar. The glass goes on from the one of the title
+ * bar, which KWin paints.
  *
  * The window becomes translucent and this paints its background: the usual colour under the
  * contents, so that nothing changes there, and glass under the bars. The bars themselves paint
  * no background of their own (see CristalStyle).
+ *
+ * The terminals of KDE paint their own glass as soon as the window lets them, so KWin has to blur
+ * what is behind them too.
  */
 class WindowGlass : public QObject
 {
@@ -43,15 +48,24 @@ public:
     /** The parts of a window that are of glass, from its bars and its side panels. */
     static QList<QRect> areasOf(const QMainWindow *window);
 
+    /** The terminals of a window. */
+    static QRegion terminalsOf(const QMainWindow *window);
+
     /** Watches the whole program: it is the only way to know of a window before it exists on the
      *  screen, and later it cannot become translucent. */
     bool eventFilter(QObject *watched, QEvent *event) override;
+
+private Q_SLOTS:
+    /** The terminal has asked KWin for a blur of its own, or for none, and has undone this one. */
+    void askAgain(bool blurBehindTerminals);
 
 private:
     struct Window
     {
         QList<QRect> areas; // none while there is no blur
-        const Cristal::Material *material = nullptr;
+        QRegion blurred;
+        const Cristal::Material *material = nullptr; // none until KWin has been asked
+        bool blurBehindTerminals = true;
     };
 
     void refresh(QMainWindow *window, Window &state);
