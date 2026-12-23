@@ -12,7 +12,7 @@ La **Fase 1 · Alba está en curso** y LUCIUS ya tiene su propia cara: enciende 
 |---|---|---|---|
 | 0 | Génesis | Aprobada el 21-12-2026, con las recomendaciones por defecto | [Preguntas y respuestas](#respuestas-de-la-fase-0) |
 | 1 | Alba | En curso: M1 espera tu clave; M2, tu aprobación, y M3 está en curso | [FASE-1-ALBA.md](fases/FASE-1-ALBA.md#progreso) |
-| 2 | Cielo | Pendiente | — |
+| 2 | Cielo | Pendiente; su diseño ya se puede [probar en el navegador](../design/escritorio/README.md) | — |
 | 3 | Uriel | Pendiente; el asistente adelanta sus fases A1 (terminada) y A2 (en curso), y la barra de A5 | [Progreso del asistente](asistente/PROGRESO.md) |
 | 4 | Estudios | Pendiente | — |
 | 5 | Puente | Pendiente | — |
@@ -44,6 +44,7 @@ Lo que mostró la prueba de arranque está en el [plan de la Fase 1](fases/FASE-
 | Botones, controles y cinco maquetas, en Día y en Noche | [design/aurea/kit](../design/aurea/kit/index.html) y [maquetas](../design/aurea/maquetas/) | Hechos |
 | El tema del escritorio real | [docs/diseno/TEMA.md](diseno/TEMA.md) | En la imagen, en la rama `asistente-ia` |
 | La experiencia de Uriel: cómo contesta, mira, actúa y pide permiso | [design/uriel](../design/uriel/README.md), un prototipo que se prueba en el navegador | Hecho; espera [dos decisiones tuyas](diseno/PROGRESO.md#d4--uriel-de-cerca--23-12-2026) |
+| El escritorio de la Fase 2: menús, dock, búsqueda, ventanas, avisos y bienvenida | [design/escritorio](../design/escritorio/README.md), otro prototipo que se usa en el navegador | Hecho; espera tu opinión ([detalle](diseno/PROGRESO.md#d5--cielo-de-cerca--23-12-2026)) |
 | Lo que se toma de macOS | [INSPIRACION-MACOS.md](INSPIRACION-MACOS.md) | Hecho |
 | Lienzo editable, con los controles de material y acento | <https://claude.ai/artifact/3uooY4G4doq5WEvibQ5uhe> (privado) | Las primeras maquetas |
 
@@ -154,7 +155,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Qué | Resultado del 23-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
-| Tests de los tokens, el logotipo, el kit, el tema, los iconos, los cursores, los sonidos, la pantalla de arranque y el prototipo de Uriel | 129 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 129 tests» y «OK» |
+| Tests de los tokens, el logotipo, el kit, el tema, los iconos, los cursores, los sonidos, la pantalla de arranque y los dos prototipos | 154 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 154 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests de las pruebas de rendimiento | 80 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 80 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
@@ -169,7 +170,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 **Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó sus dos planes, que ya están fusionados en `asistente-ia` (`docs/diseno/PLAN.md` e `ia/PLAN.md`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). **El 22-12-2026 pediste que Claude Code haga también sus tareas mientras no está.**
 
-Desde entonces están hechos A2.2, A2.3, K1, D1, D2, D4 y buena parte de D3: el arranque, el inicio de sesión, el asistente del primer arranque y [el cristal](diseno/PROGRESO.md#d3--cristal-en-casi-todo--23-12-2026).
+Desde entonces están hechos A2.2, A2.3, K1, D1, D2, D4, D5 y todo lo que hay que dibujar en D3. De D3 falta meter en la imagen los cursores y los sonidos, si te gustan.
 
 Estas son las respuestas que aplico a las preguntas de sus planes. Son las recomendaciones de Gemini, salvo en el laboratorio, donde sigo mi auditoría. Puedes cambiar cualquiera:
 
@@ -194,7 +195,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
 | Tú, y después Claude Code | [Los cursores](diseno/PROGRESO.md#d3--los-cursores-pluma--23-12-2026) y [los sonidos](diseno/PROGRESO.md#d3--los-sonidos--23-12-2026): decir si te gustan. Con tu visto bueno entran en la imagen, los dos a la vez | medium |
-| Claude Code, por Gemini | D5, el prototipo del escritorio de la Fase 2: en curso. K2 a K5 necesitan tu cuenta de Kaggle | high |
+| Claude Code, por Gemini | D6: comparar las maquetas con las capturas de la VM (ejecución 51326608667), corregir el tema y comprobarlo en una sola construcción. No necesita nada de ti. K2 a K5 sí: tu cuenta de Kaggle | medium |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |
 | Tú | Lo de la tabla [Lo que necesito de ti](#lo-que-necesito-de-ti) | — |

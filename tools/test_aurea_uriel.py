@@ -29,7 +29,7 @@ SHARED = set("acts btn cap cenit danger foot i lead lg line mat-solido me mi nim
 def classes(css: str) -> set[str]:
     """The class names in the selectors of a style sheet."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    return {name for selector in re.findall(r"([^{}]+)\{", css) for name in re.findall(r"\.([a-zA-Z][\w-]*)", selector)}
+    return {name for selector in re.findall(r"(?:^|[{}])([^{}]+)(?=\{)", css) for name in re.findall(r"\.([a-zA-Z][\w-]*)", selector)}
 
 
 def panel(state: str) -> str:
