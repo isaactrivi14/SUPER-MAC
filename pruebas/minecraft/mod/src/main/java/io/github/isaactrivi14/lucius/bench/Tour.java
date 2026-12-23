@@ -171,7 +171,7 @@ final class Tour implements BenchMod.Script {
     private void describe(Minecraft client) {
         Window window = client.getWindow();
         var device = RenderSystem.getDevice().getDeviceInfo();
-        result("api", RenderSystem.getBackendDescription());
+        result("api", device.backendName());
         result("gpu", device.name() + " (" + device.driverInfo() + ")");
         result("ventana", window.getWidth() + "x" + window.getHeight());
         result("pantalla_completa", client.options.fullscreen().get());
