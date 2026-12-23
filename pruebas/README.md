@@ -96,9 +96,9 @@ A 23-12-2026, en GitHub Actions y **nunca en el portátil**. Ningún equipo de a
 |---|---|---|
 | **LUCIUS desde el USB**, en un portátil inventado con arranque seguro | Arranca, escribe en el USB, pasa **las diez pruebas** y pide volver a Windows. Ni un administrador puede escribir en el disco de dentro, que queda igual, byte a byte, y el orden de los arranques no cambia | 51326608661 |
 | **Lo que puede ir mal en LUCIUS** | Si las pruebas se cuelgan o el núcleo se rompe, el equipo reinicia solo y vuelve Windows; con un firmware que prefiere el USB, LUCIUS pide Windows por su nombre | 51326608661 |
-| **`PREPARAR-USB`**, en un Windows de verdad | Graba y comprueba un disco virtual dos veces, y la segunda conserva los resultados y el juego | 51332938388 |
-| **El recorrido de Windows**, sin reiniciar | Una sola ventana de permiso; las tareas, que otro usuario no puede ni abrir ni cambiar; nueve pruebas con resultado; el informe; y al final, todo como estaba | 51332938388 |
-| **Minecraft en Windows** | El juego de Mojang se descarga y empieza con el mod, y ahí se queda: ese equipo no lo puede dibujar | 51332938388 |
+| **`PREPARAR-USB`**, en un Windows de verdad | Graba y comprueba un disco virtual dos veces, y la segunda conserva los resultados y el juego | 51374991867 |
+| **El recorrido de Windows**, sin reiniciar | Una sola ventana de permiso; las tareas, que otro usuario no puede ni abrir ni cambiar; nueve pruebas con resultado; el informe; y al final, todo como estaba | 51374991867 |
+| **Minecraft en Windows** | El juego de Mojang se descarga y empieza con el mod, y ahí se queda: ese equipo no lo puede dibujar | 51374991867 |
 | **Minecraft en Linux** | El vuelo entero, dibujado por el procesador; dentro de LUCIUS, también | 51332938388 y 51326608661 |
 | La comparación | Con los datos inventados del encargo: +20 %, +25 %, −20 % y empate | Los tests |
 
