@@ -494,12 +494,11 @@ class BuildScriptsTest(unittest.TestCase):
         self.run_script("55-system-files.sh")
         for path in ("usr/lib/plasmalogin/plasmalogin.conf.d/10-lucius.conf", "etc/xdg/kscreenlockerrc"):
             config = self.config(path)
-            plugin = config["Greeter"]["WallpaperPlugin"]
-            picture = config[f"Greeter][Wallpaper][{plugin}][General"]["Image"]
-            folder, _, variant = picture.partition("#")
-            self.assertEqual(variant, "dark", path)
-            package = self.root / folder.replace("file:///", "")
-            self.assertTrue((package / "contents/images_dark/3840x2160.webp").is_file(), folder)
+            self.assertEqual(config["Greeter"]["WallpaperPlugin"], "org.kde.image", path)
+            choice = config["Greeter][Wallpaper][org.kde.image][General"]
+            self.assertEqual(choice["Image"], choice["PreviewImage"], path)
+            picture = self.root / choice["Image"].replace("file:///", "")
+            self.assertEqual(picture.read_bytes(), (ROOT / "theme/login/noche.webp").read_bytes(), path)
         # Fedora's /usr/lib/plasmalogin/defaults.conf wins over what is in this folder.
         self.assertFalse((self.root / "etc/plasmalogin.conf.d").exists())
 

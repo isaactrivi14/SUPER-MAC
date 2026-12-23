@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# The lock screen: the night of LUCIUS, whichever theme the desktop has.
+# The lock screen: the night of LUCIUS, whichever theme the desktop has, with a veil behind the
+# hour (tools/aurea_sky.py).
 
 [Greeter]
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-DynamicMode=3
-Image=file:///usr/share/wallpapers/Lucius/#dark
-PreviewImage=file:///usr/share/wallpapers/Lucius/#dark
+Image=file:///usr/share/lucius/noche/cielo.webp
+PreviewImage=file:///usr/share/lucius/noche/cielo.webp

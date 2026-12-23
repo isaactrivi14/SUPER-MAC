@@ -71,6 +71,8 @@ sky() {
 }
 sky Lucius alba noche
 sky LuciusTarde dia ocaso
+# The night of the login and lock screens, with a veil behind the hour.
+install -D -m 0644 "$ctx/theme/login/noche.webp" "$root/usr/share/lucius/noche/cielo.webp"
 
 install -D -m 0644 -t "$root/usr/share/licenses/lucius" "$ctx"/LICENSES/*.txt
 echo "Look installed: $(find "$root/usr/share/icons/aurea" -type f | wc -l) icon files, theme org.lucius.aurea"
