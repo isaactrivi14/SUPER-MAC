@@ -28,6 +28,7 @@ on:
       - "design/marca/index.html"
       - "tools/aurea3d.py"
       - "ia/**"
+      - "pruebas/**"
       - "REUSE.toml"
   pull_request:
     paths-ignore:
@@ -46,6 +47,7 @@ on:
       - "design/marca/index.html"
       - "tools/aurea3d.py"
       - "ia/**"
+      - "pruebas/**"
       - "REUSE.toml"
   workflow_dispatch:
 

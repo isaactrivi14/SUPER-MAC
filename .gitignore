@@ -20,6 +20,12 @@ cosign.key
 kaggle.json
 .kaggle/
 
+# Performance tests (pruebas/): what is built for the USB, and results with data of the computer
+/pruebas/salida/
+/pruebas/resultados/*/
+/pruebas/programas/listo/
+/pruebas/datos/
+
 # Operating system files
 .DS_Store
 Thumbs.db

@@ -15,7 +15,7 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 [[annotations]]
 path = [
     "design/**", "docs/**", "prompts/**", "README.md", "CHANGELOG.md",
-    "AGENTS.md", "CLAUDE.md", "GEMINI.md",
+    "AGENTS.md", "CLAUDE.md", "GEMINI.md", "PROMPT_PRUEBAS_RENDIMIENTO.md", "pruebas/**.md",
     # Design assets of the theme; its templates and scripts stay GPL.
     "theme/**.svg", "theme/**.webp", "theme/**.png", "theme/**.jpg", "theme/**.jxl",
     "theme/**.oga", "theme/**.ogg", "theme/**.wav", "theme/**.md",

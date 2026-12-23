@@ -1,0 +1,5 @@
+# Name, path in Ubuntu's archive and SHA-256 of the programs that others have written.
+7zip 7/7zip/7zip_23.01+dfsg.orig.tar.xz 6978363c749f4d83b256912eb4138e6447b74b37af24ec74146097607581bb88
+fio f/fio/fio_3.36.orig.tar.gz 0a07354876ca4d23518f8aa88682f23866455bbd2ff2d0f055d6e4b72f156553
+x264 x/x264/x264_0.164.3108+git31e19f9.orig.tar.gz 41606cb8e788a7f8c4514290646d4ba5c7bc68d9e1ccd1a73f446a90546913eb
+ffmpeg f/ffmpeg/ffmpeg_6.1.1.orig.tar.xz 8684f4b00f94b85461884c3719382f1261f0d9eb3d59640a1f4ac0873616f968
