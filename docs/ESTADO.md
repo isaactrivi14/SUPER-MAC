@@ -195,7 +195,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
 | Tú, y después Claude Code | [Los cursores](diseno/PROGRESO.md#d3--los-cursores-pluma--23-12-2026) y [los sonidos](diseno/PROGRESO.md#d3--los-sonidos--23-12-2026): decir si te gustan. Con tu visto bueno entran en la imagen, los dos a la vez | medium |
-| Claude Code, por Gemini | D6: comparar las maquetas con las capturas de la VM, en la próxima imagen. K2 a K5 necesitan tu cuenta de Kaggle | medium |
+| Claude Code, por Gemini | D6: comparar las maquetas con las capturas de la VM (ejecución 51326608667), corregir el tema y comprobarlo en una sola construcción. No necesita nada de ti. K2 a K5 sí: tu cuenta de Kaggle | medium |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |
 | Tú | Lo de la tabla [Lo que necesito de ti](#lo-que-necesito-de-ti) | — |

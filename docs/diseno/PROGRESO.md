@@ -192,7 +192,7 @@ El escritorio de la Fase 2 en un prototipo que se usa de verdad, en el navegador
 - **Decisiones para el responsable**, sin prisa, porque son de la Fase 2:
   1. **Quién convierte `Super + C` en copiar** con el perfil de Mac. Recomiendo una pieza pequeña dentro de KWin, con excepciones para terminales y juegos.
   2. **`Super + U` es de Uriel en los dos perfiles.** Recomiendo dejarlo así, aunque algunos programas subrayen con esa tecla en un Mac.
-- **Siguiente paso:** D6, comparar las maquetas con las capturas de la VM, con nivel **medium**. Necesita una imagen nueva, que ya tocará al meter los cursores y los sonidos.
+- **Siguiente paso:** D6, comparar las maquetas con las capturas de la VM y corregir el tema, con nivel **medium**. Empieza con las capturas de la ejecución 51326608667; los arreglos se comprueban en una sola construcción de la imagen, que lleva también los cursores y los sonidos si ya te gustan.
 
 ## Cómo retomar
 
