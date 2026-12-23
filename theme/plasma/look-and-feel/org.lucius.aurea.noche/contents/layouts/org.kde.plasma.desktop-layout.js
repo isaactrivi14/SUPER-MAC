@@ -6,6 +6,7 @@ var cenit = new Panel;
 cenit.location = "top";
 cenit.height = 30;
 cenit.floating = false;
+cenit.opacity = "translucent";    // glass always, also over a window that takes the whole screen
 
 var launcher = cenit.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
@@ -22,6 +23,7 @@ var nimbo = new Panel;
 nimbo.location = "bottom";
 nimbo.height = 76;
 nimbo.floating = true;
+nimbo.opacity = "translucent";
 nimbo.alignment = "center";
 nimbo.lengthMode = "fit";
 nimbo.hiding = "dodgewindows";

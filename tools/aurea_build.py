@@ -37,7 +37,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_contrast as cc  # noqa: E402  (token loading, merging and alias resolution)
 import lucius_logo as logo  # noqa: E402  (the symbol of the splash screen)
-from aurea_aurorae import (BAR_SHADE, Layer, bounds_el, ceil_grid, hexrgb, mix, num, paint, path_el,  # noqa: E402
+from aurea_aurorae import (MATERIAL, Layer, bounds_el, ceil_grid, hexrgb, mix, num, paint, path_el,  # noqa: E402
                            phic, profile_stops, quantize, radial_stops, rect_el, shadow_layers, stop_el,
                            token_color, token_px, triplet)
 
@@ -65,6 +65,7 @@ CENIT_HEIGHT = 30
 NIMBO_HEIGHT = 76
 NIMBO_ICON = 64
 NIMBO_PITCH = 66                       # from one icon to the next
+BAR_SHADE = 0.5                        # how much of the base colour the tool bars have
 PANEL_PADDING = 10                     # at both ends of the panels
 PLASMA_SPACING = 4                     # what Panel.qml adds to the padding of the theme
 BUTTON_HEIGHT = 28
@@ -108,7 +109,7 @@ class Look:
 
     @property
     def bar(self) -> tuple:
-        """The bottom of the title bar of the window decoration: toolbars continue it."""
+        """The tool bars, close to what the glass of the title bar looks like on a plain background."""
         return over(self.rgb("background.base"), BAR_SHADE, self.rgb("background.raised"))
 
 
@@ -171,7 +172,8 @@ def frame_contrast(look: Look) -> float:
     return look.rgba("border.subtle")[1]
 
 
-def color_scheme(theme: str) -> str:
+def color_scheme(theme: str, on_glass: bool = False) -> str:
+    """The colours of the applications or, `on_glass`, those of what Plasma draws on its popups."""
     look = Look.of(theme)
     raised, primary = look.rgb("background.raised"), look.rgb("text.primary")
     secondary = look.rgb("text.secondary")
@@ -185,6 +187,8 @@ def color_scheme(theme: str) -> str:
              "ColorEffect=0", "ContrastAmount=0", "ContrastEffect=0", "Enable=true", "IntensityAmount=0.01",
              "IntensityEffect=2", ""]
     for group, colours in scheme_groups(look).items():
+        if on_glass and group not in ("Colors:Selection", "Colors:Complementary"):
+            colours = {**colours, "ForegroundInactive": look.rgb("text.on-glass")}
         lines += [f"[{group}]"] + [f"{key}={triplet(value)}" for key, value in colours.items()] + [""]
     lines += ["[General]", f"ColorScheme={SCHEMES[theme]}", f"Name={LABELS[theme]}", "shadeSortColumn=true", "",
               "[KDE]", "contrast=4", f"frameContrast={num(frame_contrast(look))}", "",
@@ -527,10 +531,17 @@ def popup(look: Look, version: str, title: str, material: str, radius: float, ma
 
 
 def widget_background(look: Look, version: str) -> str:
-    """The desktop widgets: their shadow is part of the desktop."""
+    """The desktop widgets: their shadow is part of the desktop.
+
+    Plasma blurs the wallpaper behind them itself, if it draws with the graphics card and finds
+    the `blurred-` pieces; the plain ones are for when it cannot."""
     sheet = stretch(Sheet(f"{LABELS[look.theme]}: desktop widgets"))
     radius = look.radius("widget")
     glass_frame(sheet, "", glass(look, "solid" if version == "solid/" else "veil"), radius)
+    if version != "solid/":
+        glass_frame(sheet, "blurred-", glass(look, MATERIAL), radius)
+        Frame(sheet, "blurred-mask-", radius).fill((0.0, 0.0, 0.0)).done()
+        sheet.hints("blurred-", "margin", 16, 16, 16, 16)
     shadow_frame(sheet, look.shadow("panel"), radius, look.rgba("border.edge"))
     sheet.hints("", "margin", 16, 16, 16, 16)
     return sheet.text()
@@ -808,6 +819,13 @@ def tabbar(look: Look) -> str:
 
 # --------------------------------------------------------------------------- the Plasma style
 
+# CSS gives a blur by the standard deviation of a Gaussian; KWin, by a strength from 1 to 15.
+# KWin halves the picture a few times and builds it again: these are the deviations, in pixels,
+# of what comes out (the variances of its passes, added up; src/plugins/blur in KWin 6.8).
+BLUR_DEVIATION = (2.1, 2.6, 7.1, 8.4, 15.2, 18.3, 21.6, 24.8, 28.1, 43.7, 52.8, 62.0, 71.2, 80.4, 89.6)
+COLOUR_STEPS = 255                     # KWin counts the strength of its noise in these
+
+
 def plasmarc(look: Look) -> str:
     saturation = look.number("material.glass-thin.saturation")
     return "\n".join([f"# {SPDX}: {LICENSE}", f"# {GENERATED}", "",
@@ -822,6 +840,15 @@ def as_json(value: dict) -> str:
     return json.dumps(value, indent=4, ensure_ascii=False) + "\n"
 
 
+def kwin_blur(look: Look) -> dict:
+    """What KWin does behind the glass, for its own group of kwinrc: one value for the whole desktop."""
+    material = f"material.{MATERIAL}"
+    radius = token_px(look.tokens, f"{material}.blur")
+    strength = next(n for n, deviation in enumerate(BLUR_DEVIATION, 1) if deviation >= radius)
+    return {"BlurStrength": strength, "NoiseStrength": round(look.number(f"{material}.noise") * COLOUR_STEPS),
+            "Saturation": round(look.number(f"{material}.saturation") * 100)}
+
+
 AUTHORS = [{"Name": "LUCIUS"}]
 
 
@@ -834,7 +861,7 @@ def plasma_style(theme: str) -> dict:
                         "Version": VERSION},
             "X-Plasma-API": "5.0"}),
         "plasmarc": plasmarc(look),
-        "colors": color_scheme(theme),
+        "colors": color_scheme(theme, on_glass=True),
         "widgets/tasks.svg": tasks(look),
         "widgets/viewitem.svg": viewitem(look),
         "widgets/button.svg": button(look),
@@ -851,8 +878,8 @@ def plasma_style(theme: str) -> dict:
     }
     for version in VERSIONS:
         files[f"{version}widgets/panel-background.svg"] = panel_background(look, version)
-        files[f"{version}dialogs/background.svg"] = popup(look, version, "popups", "veil", look.radius("sheet"), 8, "menu")
-        files[f"{version}widgets/tooltip.svg"] = popup(look, version, "tooltips", "glass-thick", look.radius("control"), 4, "menu")
+        files[f"{version}dialogs/background.svg"] = popup(look, version, "popups", MATERIAL, look.radius("sheet"), 8, "menu")
+        files[f"{version}widgets/tooltip.svg"] = popup(look, version, "tooltips", MATERIAL, look.radius("control"), 4, "menu")
         files[f"{version}widgets/background.svg"] = widget_background(look, version)
     return files
 
@@ -908,6 +935,7 @@ var cenit = new Panel;
 cenit.location = "top";
 cenit.height = {CENIT_HEIGHT};
 cenit.floating = false;
+cenit.opacity = "translucent";    // glass always, also over a window that takes the whole screen
 
 var launcher = cenit.addWidget("org.kde.plasma.kickoff");
 launcher.currentConfigGroup = ["General"];
@@ -924,6 +952,7 @@ var nimbo = new Panel;
 nimbo.location = "bottom";
 nimbo.height = {NIMBO_HEIGHT};
 nimbo.floating = true;
+nimbo.opacity = "translucent";
 nimbo.alignment = "center";
 nimbo.lengthMode = "fit";
 nimbo.hiding = "dodgewindows";

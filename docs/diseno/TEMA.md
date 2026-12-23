@@ -1,6 +1,6 @@
 # El tema Áurea en KDE
 
-> Cómo llega el diseño al escritorio real: qué archivos hay, quién los genera y cómo se prueban. Última revisión: 22-12-2026.
+> Cómo llega el diseño al escritorio real: qué archivos hay, quién los genera y cómo se prueban. Última revisión: 23-12-2026.
 
 Los [tokens de Áurea](../../design/aurea/README.md) son la única fuente de verdad. Cinco generadores los convierten en los archivos que leen KDE y el arranque, y nada de lo generado se edita a mano.
 
@@ -29,7 +29,7 @@ python3 -m unittest discover -s tools                            # falla si algo
 |---|---|---|
 | `Window` | `background.base` | Fondo de las ventanas y las barras laterales |
 | `View` | `background.raised`; la fila alterna, con `control.well` | Listas, documentos y campos de texto |
-| `Header` | La barra de título de la decoración | Barras de herramientas |
+| `Header` | `background.raised` con la mitad de `background.base` | Barras de herramientas |
 | `Button` | `control.surface-top` y `control.surface-bottom`, mezclados | Botones |
 | `Selection` | `accent.fill` con `text.on-accent` | Fila elegida y texto marcado |
 | `Tooltip` y `Complementary` | `background.raised` y los de Noche | Ayudas, y lo que va sobre el fondo de pantalla |
@@ -45,8 +45,23 @@ Union no tiene degradados ni sombras interiores, y una regla no distingue el pri
 ## Paneles
 
 - **Cénit** es un panel de Plasma de 30 px: el logotipo, el nombre de la aplicación en uso, su menú global, la bandeja y el reloj. **Nimbo** es otro de 76 px, flotante y centrado, con los iconos cada 66 px y una línea antes de la papelera. Los crea el tema global en la primera sesión.
-- El cristal son las nueve piezas de cada SVG: tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás, y las de `solid/` cuando una ventana toca el panel.
+- Son de cristal siempre, también con una ventana maximizada debajo. Los de KDE se vuelven opacos en cuanto una ventana los toca.
 - Los márgenes van por cada borde de la pantalla. Sin ellos, Plasma toma el tamaño de la esquina y dibuja la papelera a 22 px.
+
+## El cristal
+
+| Qué | Material | Quién lo desenfoca |
+|---|---|---|
+| Cénit y Nimbo | Cristal fino | KWin |
+| Lanzador, calendario, bandeja, avisos, volumen, cambio de ventana y ayudas de Plasma | Cristal | KWin |
+| Widgets del escritorio | Cristal | El propio Plasma |
+| Barras de título | Cristal | KWin, dentro de las piezas `mask-` de la decoración |
+| La barra de Uriel | Su propio cristal oscuro ([detalle](../../shell/uriel/README.md)) | KWin |
+
+- **Las piezas.** Cada SVG lleva tinte, borde, brillo, reflejo y sombra. Plasma usa las de `translucent/` cuando KWin desenfoca lo que hay detrás; si no, las normales, casi opacas.
+- **El desenfoque** es uno para todo el escritorio: `[Effect-blur]`, en [`/etc/xdg/kwinrc`](../../image/system_files/etc/xdg/kwinrc). Lo hace la tarjeta gráfica. KWin lo apaga si no hay, y en algunas muy antiguas.
+- **El texto secundario** tiene su propia tinta sobre cristal, que llega a 4,5:1 aunque detrás haya negro (Día) o blanco (Noche).
+- **Lo que sigue opaco:** los archivos, los documentos y las páginas de ajustes, para leer bien. Con los perfiles Esencial y Luz pura, todo.
 
 ## Iconos
 

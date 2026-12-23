@@ -2,3 +2,10 @@
 # LUCIUS: the borders of the windows are the ones of the theme, not the ones that KWin recommends.
 [org.kde.kdecoration2]
 BorderSizeAuto=false
+
+# The glass of Áurea: the blur, the grain and the saturation of the material «Cristal», in the
+# units of KWin (kwin_blur, in tools/aurea_build.py). They are the same for the whole desktop.
+[Effect-blur]
+BlurStrength=9
+NoiseStrength=5
+Saturation=190

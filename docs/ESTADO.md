@@ -151,7 +151,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 | Qué | Resultado del 22-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
-| Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 189 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
+| Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
 | Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 87 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 87 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 35 y 6 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |

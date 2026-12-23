@@ -157,6 +157,51 @@ class BuildTest(unittest.TestCase):
                 ratio = contrast(colours["ForegroundNormal"], fill)
                 self.assertGreaterEqual(ratio, 4.5, f"{style} {prefix}: {ratio:.2f}")
 
+    def test_the_texts_on_glass_can_be_read(self) -> None:
+        """Over the worst background: black behind the glass of Día, white behind that of Noche."""
+        for theme, behind in (("dia", (0.0,) * 3), ("noche", (1.0,) * 3)):
+            tint, alpha = ab.Look.of(theme).rgba(f"surface.{ab.MATERIAL}")
+            self.assertLess(alpha, 1)
+            surface = ",".join(str(round(v * 255)) for v in ab.over(tint, alpha, behind))
+            colours = read_config(self.files[f"desktoptheme/{ab.STYLES[theme]}/colors"])
+            for group in ("Window", "View", "Header", "Tooltip"):
+                for name in ("ForegroundNormal", "ForegroundInactive"):
+                    ratio = contrast(colours[f"Colors:{group}"][name], surface)
+                    self.assertGreaterEqual(ratio, 4.5, f"{theme} {group} {name}: {ratio:.2f}")
+
+    def tint(self, path: str, prefix: str = "") -> float:
+        """The opacity of the middle of a frame."""
+        shape = list(groups(self.svgs[path])[f"{prefix}center"])[1]
+        return float(shape.get("fill-opacity", "1"))
+
+    def test_what_floats_is_glass(self) -> None:
+        """Glass where KWin blurs, nearly opaque where it does not, and solid where the user asks."""
+        for theme, style in ab.STYLES.items():
+            look = ab.Look.of(theme)
+            for name, prefix, material in (("widgets/panel-background", "north-", "glass-thin"), ("widgets/panel-background", "south-", "glass-thin"),
+                                           ("dialogs/background", "", "glass"), ("widgets/tooltip", "", "glass")):
+                self.assertAlmostEqual(self.tint(f"desktoptheme/{style}/translucent/{name}.svg", prefix), look.rgba(f"surface.{material}")[1], 3)
+                self.assertEqual(self.tint(f"desktoptheme/{style}/{name}.svg", prefix), ab.NO_BLUR_ALPHA)
+                self.assertEqual(self.tint(f"desktoptheme/{style}/solid/{name}.svg", prefix), 1)
+            # Plasma blurs behind the desktop widgets only with these pieces.
+            for version in ("", "translucent/"):
+                widgets = f"desktoptheme/{style}/{version}widgets/background.svg"
+                self.assertAlmostEqual(self.tint(widgets, "blurred-"), look.rgba("surface.glass")[1], 3)
+                self.assertEqual(self.tint(widgets, "blurred-mask-"), 1)
+                self.assertEqual(self.hint(widgets, "blurred-hint-left-margin", "width"), self.hint(widgets, "hint-left-margin", "width"))
+
+    def test_the_bars_stay_of_glass_over_a_window(self) -> None:
+        """Plasma's own panels turn solid when a window touches them."""
+        for theme in ab.GLOBAL.values():
+            script = self.files[f"look-and-feel/{theme}/contents/layouts/org.kde.plasma.desktop-layout.js"]
+            for panel in ("cenit", "nimbo"):
+                self.assertIn(f'{panel}.opacity = "translucent";', script)
+
+    def test_the_blur_of_kwin_is_the_one_of_the_material(self) -> None:
+        installed = read_config((ab.cc.ROOT / "image/system_files/etc/xdg/kwinrc").read_text(encoding="utf-8"))["Effect-blur"]
+        for theme in ab.THEMES:
+            self.assertEqual({key: int(value) for key, value in installed.items()}, ab.kwin_blur(ab.Look.of(theme)))
+
     def test_a_tool_button_that_is_on_is_readable(self) -> None:
         """Its icon and text are the link colour, over a tint of the accent on the bar."""
         for theme in ab.THEMES:

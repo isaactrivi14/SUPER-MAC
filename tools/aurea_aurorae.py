@@ -9,7 +9,9 @@ profile (standard, Luz pura) this script writes theme/aurorae/lucius-<variant>/ 
   window, for the active and the inactive window, plus the maximized title bars. The
   pieces carry the window shadow (the layers of shadow.window.*, each a Gaussian blur
   approximated with gradients), a 1 px outline, the title bar with radius.window top
-  corners, its top highlight and its bottom hairline;
+  corners, its top highlight and its bottom hairline. The bar is of glass: it lets
+  through what KWin blurs behind it, inside the shape of the pieces called mask-*. In
+  Luz pura, whose materials are solid, it is opaque and there is no mask;
 - close.svg, minimize.svg, maximize.svg and restore.svg: the three lights, in the eight
   states that Aurorae knows (active, hover, pressed, deactivated and their -inactive
   twins). restore.svg is the maximize light of a maximized window;
@@ -65,10 +67,11 @@ BOTTOM_BORDER = 1                      # BorderSize=NoSides keeps 1 to 4 px; the
 EDGE = 40                              # length of the stretched edge pieces in decoration.svg
 SHEET_GAP = 24                         # space between the frames laid out in decoration.svg
 
-# Title bar: a sheen of the glass highlight at the top, a touch of the base colour at the
-# bottom. The highlight line fades along the top corners.
+# Cristal, the default material of the design: the title bars, and what Plasma opens.
+MATERIAL = "glass"
+# Title bar: a sheen of the glass highlight at the top. The highlight line fades along the
+# top corners.
 BAR_SHEEN = 0.35
-BAR_SHADE = 0.5
 # Lights: a soft radial gradient, lighter at the top, and a gloss on the upper half.
 LIGHT_TINT = 0.32
 LIGHT_SHADE = 0.12
@@ -173,13 +176,11 @@ class Palette:
     profile: str | None
     radius: float
     hairline: float
-    bar_top: tuple
-    bar_bottom: tuple
-    bar_inactive: tuple
-    bar_maximized: tuple
+    bar_top: tuple                # the top of the bar of the active window, with its sheen
+    bar: tuple                    # the rest of it, and the bars without focus or maximized
+    bar_alpha: tuple              # how opaque both are
     body: tuple
-    rule: tuple                   # the hairline under the title bar, composited
-    rule_inactive: tuple
+    rule: tuple | None            # the hairline under an opaque title bar, composited
     outline: tuple
     outline_alpha: float
     highlight: tuple
@@ -197,6 +198,11 @@ class Palette:
     shadow_inactive: tuple
     control_shadow: tuple
     duration: float
+
+    @property
+    def glass(self) -> bool:
+        """The bar lets the background through."""
+        return self.bar_alpha[1] < 1
 
 
 def shadow_layers(tokens: dict, path: str) -> tuple:
@@ -218,14 +224,15 @@ def palette(theme: str, profile: str | None) -> Palette:
     standard = cc.build(theme, None)
     style = PROFILE_STYLE[profile]
     raised, _ = token_color(tokens, "color.background.raised")
-    base, _ = token_color(tokens, "color.background.base")
     highlight, highlight_alpha = token_color(tokens, "color.border.glass-highlight")
     subtle, subtle_alpha = token_color(tokens, "color.border.subtle")
-    if style["flat"]:
-        bar_top = bar_bottom = raised
-    else:
-        bar_top = quantize(mix(raised, highlight, highlight_alpha * BAR_SHEEN))
-        bar_bottom = quantize(mix(raised, base, BAR_SHADE))
+    tint, tint_alpha = token_color(tokens, f"color.surface.{MATERIAL}")
+    glass = tint_alpha < 1
+    # The sheen lies over the tint: both together are one colour, a little more opaque.
+    sheen = 0.0 if style["flat"] else highlight_alpha * BAR_SHEEN
+    top_alpha = 1 - (1 - tint_alpha) * (1 - sheen)
+    # A glass bar has no line below: it goes on in the tool bar.
+    rule = None if glass else quantize(mix(tint, subtle, subtle_alpha))
     lights = {}
     for kind in ("close", "minimize", "maximize"):
         lights[kind] = Light(*(token_color(tokens, f"color.window-control.{kind}.{part}")[0]
@@ -238,14 +245,12 @@ def palette(theme: str, profile: str | None) -> Palette:
     return Palette(
         theme=theme, profile=profile,
         radius=token_px(tokens, "radius.window"), hairline=hairline,
-        bar_top=bar_top, bar_bottom=bar_bottom, bar_inactive=raised, bar_maximized=raised,
-        body=raised,
-        rule=quantize(mix(bar_bottom, subtle, subtle_alpha)),
-        rule_inactive=quantize(mix(raised, subtle, subtle_alpha)),
+        bar_top=quantize(mix(tint, highlight, sheen / top_alpha)), bar=tint, bar_alpha=(top_alpha, tint_alpha),
+        body=raised, rule=rule,
         outline=subtle, outline_alpha=subtle_alpha,
         highlight=highlight, highlight_alpha=0.0 if style["flat"] else highlight_alpha,
         text_active=token_color(tokens, "color.text.primary")[0],
-        text_inactive=token_color(tokens, "color.text.secondary")[0],
+        text_inactive=token_color(tokens, "color.text.on-glass" if glass else "color.text.secondary")[0],
         lights=lights, light_inactive=Light(inactive_fill, inactive_ring, inactive_ring),
         ring_width=ring_width, glyph_width=style["glyph_width"],
         glyphs_always=style["glyphs_always"], flat=style["flat"],
@@ -498,6 +503,13 @@ class Frame:
 
     # ---- layers, bottom to top
 
+    def around(self, corner: Corner, x: float, y: float) -> list:
+        """The part of a top corner's piece that is outside the window, up to x and y inwards."""
+        r, mirror = self.geo.radius, corner.sx > 0
+        left, top = -self.geo.pad[2 if mirror else 0], -self.geo.pad[1]
+        return [("M", left, top), ("L", x, top), ("L", x, 0), ("L", r, 0), ("A", r, 0, 0, r), ("L", 0, y),
+                ("L", left, y), ("Z",)]
+
     def shadows(self) -> None:
         geo, sheet = self.geo, self.sheet
         layers = self.pal.shadow_active if self.active else self.pal.shadow_inactive
@@ -513,7 +525,9 @@ class Frame:
                 "right": sheet.linear(f"{g}-right", (self.x(right + s3), 0), (self.x(right - s3), 0), stops),
             }
             for piece in ("top", "bottom", "left", "right"):
-                self.rect(piece, *self.rects[piece], side[piece])
+                x0, y0, x1, y1 = self.rects[piece]
+                # Glass would let the shadow below it show.
+                self.rect(piece, x0, y0, x1, 0 if piece == "top" and self.pal.glass else y1, side[piece])
             for corner in CORNERS:
                 r = corner_radius(layer, geo.radius, corner)
                 reach = r + corner_shift(layer, geo.radius, corner)
@@ -528,6 +542,12 @@ class Frame:
                 in_y = (cy, py1) if corner.sy < 0 else (py0, cy)
                 horizontal = side["top" if corner.sy < 0 else "bottom"]
                 vertical = side["left" if corner.sx < 0 else "right"]
+                if self.pal.glass and corner.sy < 0:
+                    mirror = corner.sx > 0
+                    self.path(corner.name, self.around(corner, geo.width - cx if mirror else cx, cy), radial, mirror=mirror)
+                    self.rect(corner.name, in_x[0], py0, in_x[1], 0, horizontal)
+                    self.rect(corner.name, *((geo.width, cy, px1, py1) if mirror else (px0, cy, 0, py1)), vertical)
+                    continue
                 self.rect(corner.name, out_x[0], out_y[0], out_x[1], out_y[1], radial)
                 self.rect(corner.name, in_x[0], py0, in_x[1], py1, horizontal)
                 self.rect(corner.name, out_x[0], in_y[0], out_x[1], in_y[1], vertical)
@@ -539,8 +559,9 @@ class Frame:
         for piece in ("topleft", "topright"):
             mirror = piece == "topright"
             edge = il if not mirror else ir
+            inside = [("L", edge, 0), ("L", r, 0), ("A", r, 0, 0, r), ("L", 0, it)] if pal.glass else [("L", edge, it)]
             self.path(piece, [("M", -hl, it), ("L", -hl, r), ("A", r + hl, 1, r, -hl),
-                              ("L", edge, -hl), ("L", edge, it), ("Z",)], colour, alpha, mirror)
+                              ("L", edge, -hl), *inside, ("Z",)], colour, alpha, mirror)
         self.rect("top", il, -hl, w - ir, 0, colour, alpha)
         self.rect("left", -hl, it, 0, h - ib, colour, alpha)
         self.rect("right", w, it, w + hl, h - ib, colour, alpha)
@@ -560,17 +581,17 @@ class Frame:
         geo, pal = self.geo, self.pal
         w, r, t = geo.width, geo.radius, TITLE_HEIGHT
         il, ir = geo.inner[0], geo.inner[2]
-        if self.active and pal.bar_top != pal.bar_bottom:
+        fill, opacity = pal.bar, pal.bar_alpha[1]
+        if self.active and pal.bar_top != pal.bar:
             fill = self.sheet.linear(f"{self.tag}-bar", (0, self.y(0)), (0, self.y(t)),
-                                     [(0, pal.bar_top), (1, pal.bar_bottom)])
-        else:
-            fill = pal.bar_top if self.active else pal.bar_inactive
+                                     [(0, pal.bar_top, pal.bar_alpha[0]), (1, pal.bar, opacity)])
+            opacity = 1.0
         for piece in ("topleft", "topright"):
             mirror = piece == "topright"
             edge = il if not mirror else ir
             self.path(piece, [("M", 0, t), ("L", 0, r), ("A", r, 1, r, 0), ("L", edge, 0),
-                              ("L", edge, t), ("Z",)], fill, mirror=mirror)
-        self.rect("top", il, 0, w - ir, t, fill)
+                              ("L", edge, t), ("Z",)], fill, opacity, mirror=mirror)
+        self.rect("top", il, 0, w - ir, t, fill, opacity)
         # The highlight follows the top edge and fades along the corners.
         hl, alpha = pal.hairline, pal.highlight_alpha
         if self.active and alpha > 0:
@@ -583,15 +604,31 @@ class Frame:
                 self.path(piece, [("M", 0, r), ("A", r, 1, r, 0), ("L", edge, 0), ("L", edge, hl),
                                   ("L", r, hl), ("A", r - hl, 0, hl, r), ("Z",)], glow, mirror=mirror)
             self.rect("top", il, 0, w - ir, hl, pal.highlight, alpha)
-        rule = pal.rule if self.active else pal.rule_inactive
-        for piece in ("topleft", "top", "topright"):
-            self.rect(piece, 0, t - pal.hairline, w, t, rule)
+        if pal.rule:
+            for piece in ("topleft", "top", "topright"):
+                self.rect(piece, 0, t - pal.hairline, w, t, pal.rule)
+
+    def mask(self) -> list:
+        """The shape that KWin blurs behind: the window. Only its title bar lets it be seen."""
+        geo = self.geo
+        for piece in ("topleft", "topright"):
+            mirror = piece == "topright"
+            edge, r = geo.inner[2 if mirror else 0], geo.radius
+            self.path(piece, [("M", 0, geo.inner[1]), ("L", 0, r), ("A", r, 1, r, 0), ("L", edge, 0),
+                              ("L", edge, geo.inner[1]), ("Z",)], BLACK, mirror=mirror)
+        for piece in PIECES:
+            if piece not in ("topleft", "topright"):
+                self.rect(piece, 0, 0, geo.width, geo.height - BOTTOM_BORDER, BLACK)
+        return self.elements()
 
     def groups(self) -> list:
         self.shadows()
         self.outline()
         self.body()
         self.title_bar()
+        return self.elements()
+
+    def elements(self) -> list:
         out = []
         for name in PIECES:
             x0, y0, x1, y1 = self.rects[name]
@@ -611,15 +648,18 @@ def decoration_svg(pal: Palette, idp: str = "", standalone: bool = True) -> str:
     # Maximized: FrameSvg draws only the centre, stretched over the whole window, so the
     # title bar can only be flat.
     mx = fw + SHEET_GAP
-    for n, (name, fill) in enumerate((("decoration-maximized", pal.bar_maximized),
-                                      ("decoration-maximized-inactive", pal.bar_inactive))):
+    for n, name in enumerate(("decoration-maximized", "decoration-maximized-inactive")):
         y0 = n * (TITLE_HEIGHT + SHEET_GAP)
         body.append(f'<g id="{idp}{name}-center">' + bounds_el(mx, y0, mx + EDGE, y0 + TITLE_HEIGHT)
-                    + rect_el(mx, y0, mx + EDGE, y0 + TITLE_HEIGHT, fill) + "</g>")
+                    + rect_el(mx, y0, mx + EDGE, y0 + TITLE_HEIGHT, pal.bar, pal.bar_alpha[1]) + "</g>")
+    height = 2 * fh + SHEET_GAP
+    if pal.glass:
+        body += Frame(sheet, geo, pal, True, (0, height + SHEET_GAP), "mask", "mask").mask()
+        height += SHEET_GAP + fh
     hint_y = 2 * (TITLE_HEIGHT + SHEET_GAP)
     body.append(f'<rect id="{idp}hint-stretch-borders" x="{num(mx)}" y="{num(hint_y)}" width="4" height="4" '
                 'fill="#000000" fill-opacity="0"/>')
-    return svg_document(mx + EDGE, 2 * fh + SHEET_GAP,
+    return svg_document(mx + EDGE, height,
                         f"{variant_label(pal.theme, pal.profile)}: window frame", sheet.defs, body, standalone)
 
 
@@ -643,7 +683,7 @@ def glyph_points(kind: str) -> list:
 def light_look(state: str, pal: Palette, light: Light) -> dict:
     """Colours and effects of a light in one of Aurorae's eight states."""
     inactive_window = state.endswith("inactive")
-    bar = pal.bar_inactive if inactive_window else mix(pal.bar_top, pal.bar_bottom, LIGHT_Y / TITLE_HEIGHT)
+    bar = pal.bar if inactive_window else mix(pal.bar_top, pal.bar, LIGHT_Y / TITLE_HEIGHT)
     gray = pal.light_inactive
     kind = state.replace("-inactive", "")
     if state == "inactive":
@@ -770,10 +810,12 @@ def preview_data(theme: str, profile: str | None, pal: Palette) -> dict:
     geo = geometry(pal)
     tokens = cc.build(theme, profile)
 
-    def css(path: str) -> str:
-        rgb, alpha = token_color(tokens, path)
+    def rgba(rgb: tuple, alpha: float) -> str:
         r, g, b = (round(c * 255) for c in rgb)
         return f"rgb({r} {g} {b} / {num(alpha)})" if alpha < 1 else hexrgb(rgb)
+
+    def css(path: str) -> str:
+        return rgba(*token_color(tokens, path))
 
     pieces = {}
     for prefix, origin_y in (("decoration", 0), ("decoration-inactive", geo.frame_size[1] + SHEET_GAP)):
@@ -781,10 +823,11 @@ def preview_data(theme: str, profile: str | None, pal: Palette) -> dict:
             pieces[f"{prefix}-{name}"] = [x0 + geo.pad[0], y0 + geo.pad[1] + origin_y, x1 - x0, y1 - y0]
     return {
         "name": variant_name(theme, profile), "label": variant_label(theme, profile),
-        "theme": theme, "pad": list(geo.pad), "margins": list(geo.margins), "pieces": pieces,
+        "theme": theme, "radius": pal.radius, "pad": list(geo.pad), "margins": list(geo.margins), "pieces": pieces,
         "text": [hexrgb(pal.text_active), hexrgb(pal.text_inactive)],
-        "bar": [hexrgb(pal.bar_top), hexrgb(pal.bar_bottom), hexrgb(pal.bar_inactive),
-                hexrgb(pal.rule), hexrgb(pal.rule_inactive)],
+        "bar": [rgba(pal.bar_top, pal.bar_alpha[0]), rgba(pal.bar, pal.bar_alpha[1])],
+        "rule": hexrgb(pal.rule) if pal.rule else "transparent",
+        "blur": [token_px(tokens, f"material.{MATERIAL}.blur"), tokens[f"material.{MATERIAL}.saturation"]["value"]],
         "client": {
             "base": css("color.background.base"), "sunken": css("color.background.sunken"),
             "text": css("color.text.primary"), "secondary": css("color.text.secondary"),
@@ -837,6 +880,7 @@ h1 { font: 700 28px/1.2 Inter, sans-serif; letter-spacing: -0.02em; }
   radial-gradient(50% 40% at 70% 85%, rgb(120 90 200 / .35), transparent 70%),
   linear-gradient(176deg, #070a1a 0%, #111842 55%, #2a2152 100%); }
 .win { position: absolute; }
+.behind { position: absolute; left: 0; top: 0; right: 0; }
 .piece, .light { position: absolute; display: block; overflow: visible; }
 .title { position: absolute; display: flex; align-items: center; justify-content: center;
   font: 700 15px/1 Inter, sans-serif; letter-spacing: -0.13px; white-space: nowrap; overflow: hidden; }
@@ -939,6 +983,10 @@ function decorated(v, parent, x, y, w, h, opts) {
   const t = LAYOUT.titleHeight;
   const win = el("div", "win", parent);
   Object.assign(win.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px" });
+  // What KWin does behind the glass of the title bar.
+  const blur = "blur(" + d.blur[0] + "px) saturate(" + d.blur[1] + ")";
+  Object.assign(el("div", "behind", win).style, { height: t + "px", backdropFilter: blur, webkitBackdropFilter: blur,
+    borderRadius: opts.maximized ? "0" : d.radius + "px " + d.radius + "px 0 0" });
   if (opts.maximized) {
     // FrameSvg stretches the maximized centre over the whole window.
     const id = v + "--" + (opts.active ? "decoration-maximized" : "decoration-maximized-inactive") + "-center";
@@ -992,7 +1040,7 @@ function board(id, title, scenes) {
 for (const v of ["lucius-dia", "lucius-noche"]) {
   board("tablero-" + DATA[v].theme, DATA[v].label, [
     [v, "Activa", { active: true }],
-    [v, "Sin foco: barra plana, luces grises y título secundario", { active: false, title: "Notas" }],
+    [v, "Sin foco: barra sin brillo, luces grises y título secundario", { active: false, title: "Notas" }],
     [v, "Puntero sobre las luces: aparecen los símbolos", { active: true, state: "hover" }],
     [v, "Maximizada: sin sombra ni esquinas", { active: true, maximized: true }],
   ]);
@@ -1025,13 +1073,13 @@ board("tablero-windows", "Perfil Windows: las luces a la derecha, en el orden de
     const d = DATA[v];
     el("div", "head left", grid).textContent = d.label;
     for (const [state, , maximized] of states) {
-      const strip = el("div", "strip", grid);
+      const strip = el("div", "strip sky-" + d.theme, grid);
       const bar = el("div", "", strip);
       const inactive = state.endsWith("inactive");
       Object.assign(bar.style, { position: "absolute", left: "0", top: "0", width: "100px", height: "36px",
         transformOrigin: "0 0", transform: "scale(2)",
-        background: inactive || maximized ? d.bar[2] : "linear-gradient(" + d.bar[0] + ", " + d.bar[1] + ")",
-        boxShadow: maximized ? "none" : "inset 0 -1px 0 " + d.bar[inactive ? 4 : 3] });
+        background: inactive || maximized ? d.bar[1] : "linear-gradient(" + d.bar[0] + ", " + d.bar[1] + ")",
+        boxShadow: maximized ? "none" : "inset 0 -1px 0 " + d.rule });
       lights(v, bar, LAYOUT.titleEdge, state, maximized);
     }
   }

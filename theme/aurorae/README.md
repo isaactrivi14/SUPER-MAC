@@ -30,13 +30,14 @@ Los tests, que la CI pasa en «Tests de las herramientas», fallan si los archiv
 
 | Elemento | Valor |
 |---|---|
-| Barra de título | 36 px de alto, opaca: `color.background.raised` con un degradado muy suave hacia `color.background.base` y una línea de 1 px de `color.border.subtle` debajo. Es múltiplo de 4, y no 38 px, para que el borde de la barra caiga en píxeles enteros también al 125, 150 y 175 %, como los cortes entre las piezas del marco |
+| Barra de título | 36 px de alto, de cristal: `color.surface.glass`, con un brillo muy suave arriba. No lleva línea debajo, para que siga en la barra de herramientas. En Luz pura es opaca y sí la lleva: 1 px de `color.border.subtle`. Es múltiplo de 4, y no 38 px, para que el borde de la barra caiga en píxeles enteros también al 125, 150 y 175 %, como los cortes entre las piezas del marco |
 | Esquinas | 20 px arriba (`radius.window`); rectas abajo (ver [Limitaciones](#limitaciones)) |
-| Luces | 13 px, a 8 px entre sí y la primera a 20 px del borde. Quedan centradas entre el borde superior y la línea, con 11 px arriba y abajo. Cada luz responde en una zona de 21 × 36 px |
+| Luces | 13 px, a 8 px entre sí y la primera a 20 px del borde. Quedan centradas en la barra, con 11 px arriba y abajo. Cada luz responde en una zona de 21 × 36 px |
 | Contorno | 1 px de `color.border.subtle` alrededor de la ventana; abajo ocupa el píxel de borde que deja `NoSides` |
 | Brillo | 1 px de `color.border.glass-highlight` en el borde superior, que se apaga a lo largo de las esquinas |
 | Sombra | Las capas de `shadow.window.active` y `shadow.window.inactive`, cada una como un desenfoque gaussiano (σ = desenfoque / 2) hecho con degradados. El margen, de 72 px a los lados, 56 arriba y 88 abajo, deja que se apague del todo |
-| Título | Centrado en la ventana: el hueco `_` de la derecha (`ExplicitButtonSpacer=63`) mide lo mismo que las tres luces. `color.text.primary` con foco y `color.text.secondary` sin él |
+| Desenfoque | KWin desenfoca lo que hay detrás de la barra dentro de las piezas `mask-` de `decoration.svg`, que tienen la forma de la ventana. Debajo del cristal no hay sombra ni contorno, porque se verían |
+| Título | Centrado en la ventana: el hueco `_` de la derecha (`ExplicitButtonSpacer=63`) mide lo mismo que las tres luces. `color.text.primary` con foco y `color.text.on-glass` sin él; en Luz pura, `color.text.secondary` |
 
 La sombra se comparó en Chromium con una `box-shadow` de CSS con los mismos tokens, sobre un fondo gris: la diferencia máxima es de 6 niveles sobre 255, y la media, de 0,3, al 100 y al 125 %.
 
@@ -49,7 +50,7 @@ La sombra se comparó en Chromium con una `box-shadow` de CSS con los mismos tok
 | Pulsada | Más oscura, y el símbolo también, para no bajar de 3:1 | Igual |
 | Sin foco | Grises (`color.window-control.inactive.*`) y planas; con el puntero encima vuelven sus colores y símbolos | Plana, sin brillo |
 | Desactivada | Gris al 40 % (`opacity.disabled`) | Igual |
-| Maximizada | Las mismas, con `restore.svg` en lugar de `maximize.svg` | Plana, sin sombra, esquinas ni línea inferior |
+| Maximizada | Las mismas, con `restore.svg` en lugar de `maximize.svg` | Plana, sin sombra ni esquinas |
 
 En **Luz pura**, los anillos miden 1,5 px (crecen como `border-width.focus`, de 2 a 3 px), el contorno y la línea salen opacos de sus tokens y todo es plano: la barra, sin degradado ni brillo, y las luces, sin relieve ni sombra, para que cada color sea el que comprueba [`contrast.json`](../../design/aurea/contrast.json). Además, los símbolos se ven siempre, porque el color no debe ser la única pista (WCAG 1.4.1), y con el puntero encima la luz se aclara.
 
@@ -87,7 +88,8 @@ Las letras de los botones son: `M` menú de la ventana, `N` menú de la aplicaci
 ## Limitaciones
 
 - **Esquinas inferiores rectas.** Aurorae no recorta la ventana: la aplicación pinta hasta el borde, y redondear abajo pediría un borde de al menos 6 px (0,293 × 20 px) del color de la ventana. KWin 6.7.5 sí recorta las esquinas de la ventana entera cuando la decoración le da un radio (`KDecoration3::Decoration::borderRadius`), pero Aurorae no lo usa.
-- **Maximizada.** Aurorae estira el centro de `decoration-maximized` por toda la barra, así que solo puede ser plana y sin línea inferior.
+- **Maximizada.** Aurorae estira el centro de `decoration-maximized` por toda la barra, así que solo puede ser plana.
+- **Sin tarjeta gráfica no hay desenfoque.** KWin lo apaga, y la barra queda translúcida sobre lo que haya detrás; el título se sigue leyendo a 4,5:1 o más. Plasma sí tiene piezas opacas para ese caso; Aurorae, no.
 - **Sombra.** Aurorae la recorta del marco, la rasteriza a escala 1 y solo la vuelve a generar al cambiar el foco o al maximizar. Después de redimensionar, KWin estira la anterior hasta el siguiente cambio de foco, y las esquinas de la sombra se deforman un poco. En pantallas HiDPI, el contorno de los lados y de arriba, que forma parte de la sombra, se ve algo más suave.
 - **Escalas fraccionarias.** Todas las piezas miden múltiplos de 4 px, pero las líneas de 1 px pueden verse suaves al 125, 150 o 175 %.
 - **Ventanas muy pequeñas.** Por debajo de 88 × 80 px, las piezas de las esquinas se solapan.

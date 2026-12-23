@@ -141,7 +141,7 @@ class GeneratorTest(unittest.TestCase):
             layout = {key: int(value) for key, value in rc["Layout"].items()}
             tokens = cc.build(theme, profile)
             for key, path in (("ActiveTextColor", "color.text.primary"),
-                              ("InactiveTextColor", "color.text.secondary")):
+                              ("InactiveTextColor", "color.text.secondary" if profile else "color.text.on-glass")):
                 expected = ",".join(str(round(c * 255)) for c in tokens[path]["value"]["components"])
                 self.assertEqual(rc["General"][key], expected, f"{name}: {key}")
             # Three 13 px lights, 8 px apart, the first one 20 px from the window edge.
@@ -210,6 +210,38 @@ class GeneratorTest(unittest.TestCase):
                 x0, y0, x1, y1 = bounds(found[f"{prefix}-center"])
                 self.assertEqual(y1 - y0, int(layout["TitleHeight"]), f"{name} {prefix}")
 
+    def test_the_title_bar_is_glass(self) -> None:
+        """KWin blurs what is behind the mask, and only the glass is there: neither the shadow nor
+        the outline of the window. The materials of Luz pura are solid."""
+        for theme, profile in aa.VARIANTS:
+            name = aa.variant_name(theme, profile)
+            found = groups(self.svg(f"{name}/decoration.svg"))
+            layout = read_rc(self.files[f"{name}/{name}rc"].decode("utf-8"))["Layout"]
+            opacity = cc.build(theme, profile)["color.surface.glass"]["value"].get("alpha", 1)
+            for state in ("decoration-maximized-center", "decoration-maximized-inactive-center"):
+                self.assertAlmostEqual(float(list(found[state])[1].get("fill-opacity", "1")), opacity, 3, f"{name} {state}")
+            if profile:
+                self.assertEqual(opacity, 1, name)
+                self.assertFalse([piece for piece in found if piece.startswith("mask")], name)
+                continue
+            self.assertLess(opacity, 1, name)
+            for prefix in ("decoration", "decoration-inactive"):
+                x0, y0, x1, y1 = bounds(found[f"{prefix}-top"])
+                edge = y0 + int(layout["PaddingTop"])
+                below = []
+                for element in list(found[f"{prefix}-top"])[1:]:
+                    ends = [y for _, y in points(element)]
+                    if max(ends) > edge + 0.01 and min(ends) < edge + aa.TITLE_HEIGHT - 0.01:
+                        below.append(element)
+                self.assertEqual(len(below), 2 if prefix == "decoration" else 1, f"{name} {prefix}: the bar, and its highlight")
+            for piece in aa.PIECES:
+                frame, mask = bounds(found[f"decoration-{piece}"]), bounds(found[f"mask-{piece}"])
+                self.assertEqual((frame[2] - frame[0], frame[3] - frame[1]), (mask[2] - mask[0], mask[3] - mask[1]), f"{name} {piece}")
+                for element in list(found[f"mask-{piece}"])[1:]:
+                    self.assertEqual((element.get("fill"), element.get("fill-opacity")), ("#000000", None), f"{name} mask-{piece}")
+                    for x, y in points(element):
+                        self.assertTrue(mask[0] <= x <= mask[2] and mask[1] <= y <= mask[3], f"{name} mask-{piece}")
+
     def test_buttons_have_every_state(self) -> None:
         for theme, profile in aa.VARIANTS:
             name = aa.variant_name(theme, profile)
@@ -240,13 +272,19 @@ class GeneratorTest(unittest.TestCase):
             pal = aa.palette(theme, profile)
             low = cc.minimum(3.0, profile)
             text = cc.minimum(4.5, profile)
-            for bar in (pal.bar_top, pal.bar_bottom):
-                self.assertGreaterEqual(contrast(pal.text_active, bar), text, name)
-            self.assertGreaterEqual(contrast(pal.text_inactive, pal.bar_inactive), text, name)
-            self.assertGreaterEqual(contrast(pal.light_inactive.ring, pal.bar_inactive), low, name)
+            # The titles can be read over any background; the lights, over that of the theme.
+            worst = aa.BLACK if theme == "dia" else aa.WHITE
+            base = aa.token_color(cc.build(theme, profile), "color.background.base")[0]
+            top, bar = ((lambda below, c=colour, a=alpha: aa.mix(below, c, a))
+                        for colour, alpha in ((pal.bar_top, pal.bar_alpha[0]), (pal.bar, pal.bar_alpha[1])))
+            for behind in (base, worst):
+                for glass in (top, bar):
+                    self.assertGreaterEqual(contrast(pal.text_active, glass(behind)), text, name)
+                self.assertGreaterEqual(contrast(pal.text_inactive, bar(behind)), text, name)
+            self.assertGreaterEqual(contrast(pal.light_inactive.ring, bar(base)), low, name)
             for kind, light in pal.lights.items():
-                for bar in (pal.bar_top, pal.bar_bottom, pal.bar_inactive):
-                    self.assertGreaterEqual(contrast(light.ring, bar), low, f"{name} {kind} ring")
+                for glass in (top, bar):
+                    self.assertGreaterEqual(contrast(light.ring, glass(base)), low, f"{name} {kind} ring")
                 for state in ("active", "hover", "pressed", "hover-inactive", "pressed-inactive"):
                     look = aa.light_look(state, pal, light)
                     if look["glyph"] is None:

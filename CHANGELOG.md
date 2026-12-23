@@ -31,7 +31,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - El formato de los cambios de la pantalla: qué líneas son nuevas, cuáles son distintas y qué números ya no están. Es la primera pieza de la copia viva (A2.4), y la suite del laboratorio ya lo usa.
 - La barra de Uriel (`shell/uriel/`): una cápsula de cristal con un aura que responde a cuatro estados (escondida, en espera, escuchando y pensando), que se abre con Super + U y se maneja por D-Bus. Es la interfaz: contestar llega en A5.2, y la voz, en A8.
 - Marca: el símbolo Eclipse y el nombre, dibujados por código, y el icono en 3D (`design/marca/`, `tools/lucius_logo.py`).
-- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 189 pares de contraste en cada una.
+- Áurea en los tokens: los tres materiales, el Oro como quinto acento, los radios nuevos y el perfil de alto contraste Luz pura; seis combinaciones y 191 pares de contraste en cada una.
 - Kit de interfaz y cinco maquetas en Día y en Noche, generados desde los tokens (`design/aurea/kit/`, `design/aurea/maquetas/`, `tools/aurea_kit.py`).
 - El tema del escritorio (`theme/`, `docs/diseno/TEMA.md`): colores, cristal de los paneles, tema global con Cénit y Nimbo, decoración de ventanas con las tres luces, controles de las aplicaciones con Union, 24 iconos en 3D y 212 de línea, la barra de herramientas de Dolphin y la pantalla de carga con el Eclipse. Lo generan `tools/aurea_build.py`, `tools/aurea_aurorae.py` y `tools/aurea_icons.py`.
 - El sistema se llama LUCIUS: `os-release` dice «LUCIUS 45 (Alba)», con Fedora como base, y «Acerca de este sistema» enseña el icono y sus datos (`image/build/22-os-release.sh`).
