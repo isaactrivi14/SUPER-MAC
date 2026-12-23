@@ -8,6 +8,9 @@
   background: var(--color-background-base); color: var(--color-text-primary);
 }
 .proto.calm { --move: 0ms; }
+.calm :is([data-panel], .toast, .arrivals .note):not([hidden]) { animation: appear var(--cross) both; }
+@keyframes appear { from { opacity: 0; } }
+.still, .still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }     /* for the captures */
 .proto :is(h1, h2, h3, h4, p, dl, dd, ul) { margin: 0; padding: 0; }
 .proto ul { list-style: none; }
 .proto [hidden] { display: none !important; }

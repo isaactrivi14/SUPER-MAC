@@ -172,7 +172,11 @@
       win.el.classList.toggle("inactive", win !== active);
       win.el.inert = win.min || win.space !== space;
     });
-    for (const app of $$(".dapp", dock)) app.classList.toggle("is-open", Boolean(windows.get(app.dataset.app)?.open));
+    for (const app of $$(".dapp", dock)) {
+      const on = Boolean(windows.get(app.dataset.app)?.open);
+      app.classList.toggle("is-open", on);
+      if (on) app.setAttribute("aria-description", "Abierta"); else app.removeAttribute("aria-description");
+    }
     menusOf(active ? active.key : "arca");
     settleDock();
   }
@@ -430,7 +434,8 @@
   let dockBases = [], lensAt = 0, nearest = -1, near = false, waiting = 0, peeked = "";
   function measureDock() { const width = dock.offsetWidth; dockBases = apps.map((app) => app.offsetLeft + app.offsetWidth / 2 - width / 2); }
   function dockAt(centre, p) {
-    const sizes = dockBases.map((base) => { const d = Math.abs(base - centre) / REACH; return 1 + (d < 1 ? BIG * Math.cos(d * Math.PI / 2) ** 2 * p : 0); });
+    const most = calm() ? 0 : BIG;     // growing is moving, too
+    const sizes = dockBases.map((base) => { const d = Math.abs(base - centre) / REACH; return 1 + (d < 1 ? most * Math.cos(d * Math.PI / 2) ** 2 * p : 0); });
     const grown = sizes.reduce((sum, size) => sum + (size - 1) * 56, 0);
     let shift = -grown / 2;
     const places = dockBases.map((base, i) => { const extraWidth = (sizes[i] - 1) * 56, spot = base + shift + extraWidth / 2; shift += extraWidth; return spot; });
@@ -716,7 +721,8 @@
   }
   function launch() { const entry = hits[chosen]; hide(); if (entry) entry.run(); }
   function luxKey(event) {
-    const wide = hits[chosen]?.big, step = { ArrowDown: wide ? 7 : 1, ArrowUp: wide ? -7 : -1, ArrowRight: wide ? 1 : 0, ArrowLeft: wide ? -1 : 0 }[event.key];
+    const wide = hits[chosen]?.big, row = wide ? getComputedStyle($(".appgrid", found)).gridTemplateColumns.split(" ").length : 1;
+    const step = { ArrowDown: row, ArrowUp: -row, ArrowRight: wide ? 1 : 0, ArrowLeft: wide ? -1 : 0 }[event.key];
     if (step) { choose(chosen + step); $(`#hit-${chosen}`).scrollIntoView({ block: "nearest" }); return true; }
     if (event.key === "Enter") { launch(); return true; }
     if (event.key === "Tab" && !event.shiftKey) { ask(field.value.trim()); return true; }
@@ -1104,6 +1110,7 @@
   // ---------------------------------------------------------------- start
   const asked = decodeURIComponent(location.hash.slice(1)).split(",").filter(Boolean);
   still = asked.includes("foto");
+  body.classList.toggle("still", still);
   if (asked.includes("calma") || matchMedia("(prefers-reduced-motion: reduce)").matches) state.calma = "si";
   if (asked.includes("lento")) state.calma = "lento";
   if (matchMedia("(prefers-reduced-transparency: reduce)").matches) state.material = "solido";

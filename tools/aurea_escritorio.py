@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import functools
 import html
 import json
 import math
@@ -427,6 +428,7 @@ def welcome(a: kit.Assets) -> str:
 
 # --------------------------------------------------------------------------- Éter: the gestures and their numbers
 
+@functools.lru_cache(maxsize=None)     # the curves ask for it at every point
 def motion() -> dict:
     """The values of motion of the tokens, by their short name."""
     return {path[len("motion."):]: token["value"] for path, token in kit.cc.build("dia", None).items() if path.startswith("motion.")}
@@ -566,7 +568,7 @@ MOMENTS = [
            "Ctrl Super A|Super A", "C", "Un plasmoide propio con los servicios de Plasma"),
     Moment("avisos", "Avisos", "Caen como una pluma y se juntan por aplicación. Con Enfoque se guardan sin molestar.",
            "Ctrl Super N|Super N", "N", "Las notificaciones de Plasma, con un diseño propio"),
-    Moment("bienvenida", "Bienvenida", "Ocho pasos y todo tiene una respuesta puesta. Prueba «De Windows»: los botones de las ventanas y los atajos cambian de verdad.",
+    Moment("bienvenida", "Bienvenida", "Ocho pasos, casi todos con una respuesta ya puesta. Prueba «De Windows»: los botones de las ventanas y los atajos cambian de verdad.",
            "", "", "Una aplicación propia, que se puede volver a abrir"),
 ]
 
