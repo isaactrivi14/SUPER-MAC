@@ -200,7 +200,7 @@ ACTIONS = {
     "bookmark": "bookmark-new bookmarks bookmark-add bookmarks-organize", "star": "non-starred rating-unrated", "star-on": "starred favorite rating",
     "mail": "mail-message mail-message-new mail-send mail-unread internet-mail", "chat": "dialog-messages", "flag": "flag",
     "bell": "notifications", "bell-off": "notifications-disabled notification-disabled", "globe": "internet-services globe",
-    "palette": "color-management color-picker", "contrast": "contrast color-mode-black-white",
+    "palette": "color-management color-picker", "contrast": "contrast color-mode-black-white lighttable",
     "access": "accessibility", "sidebar-r": "",
 }
 
@@ -245,7 +245,7 @@ DEVICES = {
     "printer": "printer cups cupsprinter", "keyboard": "input-keyboard", "mouse": "input-mouse", "touchpad": "input-touchpad input-touchscreen",
     "gamepad": "input-gamepad input-gaming", "camera": "camera-photo camera-web", "camcorder": "camera-video",
     "mic": "audio-input-microphone", "headphones": "audio-headphones audio-headset", "speaker": "audio-speakers audio-card",
-    "disc": "drive-optical media-optical media-optical-audio media-optical-video media-optical-data", "card": "media-flash media-flash-sd-mmc",
+    "disc": "drive-optical media-optical media-optical-video media-optical-data", "card": "media-flash media-flash-sd-mmc",
     "cpu": "cpu", "music": "emblem-music media-album-track",
 }
 
@@ -279,14 +279,14 @@ MODULES = {
     RED: {"bell": "preferences-desktop-notification preferences-desktop-notification-bell", "lock": "preferences-desktop-screensaver "
           "preferences-system-login", "shield": "preferences-security preferences-security-firewall"},
     PINK: {"volume-2": "preferences-desktop-sound", "music": "preferences-desktop-multimedia emblem-music-symbolic", "sparkle": "preferences-desktop-effects "
-           "preferences-system-splash", "play": "preferences-desktop-animations preferences-desktop-launch-feedback"},
+           "preferences-system-splash", "play": "preferences-desktop-animations preferences-desktop-launch-feedback", "disc": "media-optical-audio"},
     VIOLET: {"palette": "preferences-desktop-color", "contrast": "preferences-desktop-theme preferences-desktop-theme-global "
              "preferences-desktop-theme-applications preferences-desktop-plasma-theme preferences-desktop-plasma", "grid": "preferences-desktop-icons",
              "group": "preferences-desktop-activities", "desktop": "preferences-desktop-virtual"},
-    INDIGO: {"windows": "preferences-system-windows preferences-system-windows-behavior preferences-system-tabbox", "moon": "lighttable",
-             "window": "preferences-desktop-theme-windowdecorations",
-             "bolt": "preferences-system-windows-actions", "move": "preferences-desktop-gestures-screenedges preferences-system-windows-move "
-             "preferences-desktop-navigation", "search": "preferences-desktop-search preferences-desktop-baloo baloo krunner"},
+    INDIGO: {"windows": "preferences-system-windows preferences-system-windows-behavior preferences-system-tabbox",
+             "window": "preferences-desktop-theme-windowdecorations", "bolt": "preferences-system-windows-actions",
+             "move": "preferences-desktop-gestures-screenedges preferences-system-windows-move preferences-desktop-navigation",
+             "search": "preferences-desktop-search preferences-desktop-baloo baloo krunner"},
     SLATE: {"controls": "preferences-desktop", "keyboard": "preferences-desktop-keyboard", "keyboard ": "preferences-desktop-keyboard-shortcut",
             "mouse": "preferences-desktop-mouse preferences-desktop-peripherals", "touchpad": "preferences-desktop-touchpad", "cursor": "preferences-desktop-cursors",
             "pen": "preferences-desktop-tablet", "tablet": "preferences-desktop-touchscreen preferences-desktop-gestures-touch", "drive": "preferences-system-disks",
