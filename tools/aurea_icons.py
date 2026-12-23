@@ -47,6 +47,7 @@ SPDX = "SPDX-License-Identifier"
 
 # Size of the drawing: the sizes it serves.
 TILE_SIZES = {16: (1, 18), 22: (19, 27), 32: (28, 40), 48: (41, 56), 64: (57, 96), 128: (97, 192), 256: (193, 1024)}
+WIZARD_SIZE = 512                      # of the logo, for the last page of the wizard in high density screens
 LARGE = {size: span for size, span in TILE_SIZES.items() if size >= 32}
 LINE_SIZES = {16: (1, 20), 22: (21, 31), 32: (32, 1024)}
 SMALL = {16: (1, 20), 22: (21, 31)}
@@ -493,6 +494,10 @@ def sources() -> dict[str, Path]:
     return {name: BRAND if name == "lucius" else RENDERS / f"{name}.webp" for name in sorted(used)}
 
 
+def sizes(name: str) -> list[int]:
+    return [*TILE_SIZES, WIZARD_SIZE] if name == "lucius" else list(TILE_SIZES)
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -507,7 +512,7 @@ def draw_tiles() -> dict[str, str]:
         hashes[source.relative_to(ROOT).as_posix()] = digest(source)
         solid = image.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
         image = image.crop(solid)
-        for size in TILE_SIZES:
+        for size in sizes(name):
             fill = 1.0 if size < 32 else 0.94 if size == 32 else 0.875
             if name == "carpeta":
                 fill = 1.0 if size <= 32 else 0.94
@@ -545,7 +550,7 @@ def stale(renders: bool = True) -> list[str]:
     The build of the image does not have the renders, only what was drawn from them."""
     recorded = json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.is_file() else {}
     wanted = {path.relative_to(ROOT).as_posix() for path in sources().values()}
-    wanted |= {f"theme/icons/{size}/{name}.png" for size in TILE_SIZES for name in sources()}
+    wanted |= {f"theme/icons/{size}/{name}.png" for name in sources() for size in sizes(name)}
     problems = [f"not in the manifest: {name}" for name in sorted(wanted - set(recorded))]
     problems += [f"not used: {name}" for name in sorted(set(recorded) - wanted)]
     for name in sorted(wanted & set(recorded)):

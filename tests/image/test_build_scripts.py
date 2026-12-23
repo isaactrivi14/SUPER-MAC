@@ -20,6 +20,7 @@ import os
 import re
 import shlex
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -56,8 +57,9 @@ FONT = "/usr/share/fonts/rsms-inter-fonts/Inter-Regular.ttf"
 PLYMOUTH = "usr/share/plymouth"
 INITRAMFS = "usr/lib/modules/7.3.9-300.fc45.x86_64/initramfs.img"
 BASE_INITRAMFS = b"070701 what Fedora has tested"
-# The page of KDE's first-boot wizard that is changed, and where its texts are.
+# The page of KDE's first-boot wizard that is changed, the picture of the last one, and where its texts are.
 WIZARD_PAGE = "usr/share/plasma/packages/org.kde.plasmasetup.prepare/contents/ui/main.qml"
+WIZARD_FAREWELL = "usr/share/plasma/packages/org.kde.plasmasetup.finished/contents/ui/konqi-calling.png"
 WIZARD_TEXTS = "usr/share/locale/es/LC_MESSAGES/org.kde.plasmasetup.mo"
 GREETER = "usr/libexec/kscreenlocker_greet"  # what draws the lock screen
 REGISTRY = "ghcr.io/example"
@@ -165,6 +167,7 @@ class BuildScriptsTest(unittest.TestCase):
                            (f"{PLYMOUTH}/plymouthd.defaults", b"[Daemon]\nTheme=bgrt\nShowDelay=0\n"),
                            ("etc/plymouth/plymouthd.conf", b"# Administrator customizations go in this file\n"),
                            (f"{spinner}/keyboard.png", b""), (f"{spinner}/capslock.png", b""), (WIZARD_PAGE, b"// KDE\n"),
+                           (WIZARD_FAREWELL, b"dragons"),
                            (WIZARD_TEXTS, setup_texts.write({setup_texts.GREETING.encode(): b"Bienvenido al"})),
                            (GREETER, b'#!/bin/sh\necho "KDE: $XDG_CONFIG_DIRS: $*"\n')):
             (self.root / name).parent.mkdir(parents=True, exist_ok=True)
@@ -552,6 +555,12 @@ class BuildScriptsTest(unittest.TestCase):
         self.assertTrue((wallpapers / "Fedora/contents/images_dark/3840x2160.webp").is_file())
         texts = setup_texts.read((self.root / WIZARD_TEXTS).read_bytes())
         self.assertIn(b"LUCIUS", texts[setup_texts.GREETING.encode()])
+        # The logo, and not the dragons of KDE, is in the last page: at its size, and at double.
+        farewell = self.root / WIZARD_FAREWELL
+        sides = {name: struct.unpack(">II", farewell.with_name(name).read_bytes()[16:24])
+                 for name in (farewell.name, f"{farewell.stem}@2x.png")}
+        self.assertEqual(sides, {"konqi-calling.png": (256, 256), "konqi-calling@2x.png": (512, 512)})
+        self.assertIn("LUCIUS", farewell.with_name(f"{farewell.name}.license").read_text(encoding="utf-8"))
         # The page applies our themes, and shows the pictures that come with them.
         page = (self.root / WIZARD_PAGE).read_text(encoding="utf-8")
         themes = set(re.findall(r'theme: "([^"]+)"', page))
@@ -561,10 +570,12 @@ class BuildScriptsTest(unittest.TestCase):
             self.assertTrue((self.root / picture[1:].replace("${card.theme}", theme)).is_file(), theme)
 
     def test_the_wizard_has_to_be_the_one_that_we_know(self) -> None:
-        (self.root / WIZARD_PAGE).unlink()
-        result = self.run_script("56-first-boot.sh", check=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("the wizard has no", result.stderr)
+        for part in (WIZARD_PAGE, WIZARD_FAREWELL):
+            (self.root / part).unlink()
+            result = self.run_script("56-first-boot.sh", check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(f"the wizard has no {part.removeprefix('usr/share/')}", result.stderr)
+            (self.root / part).touch()
 
     # -------------------------------------------------------------- boot screen
 
