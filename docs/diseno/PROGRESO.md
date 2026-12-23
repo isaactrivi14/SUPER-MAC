@@ -9,7 +9,7 @@
 | D0 | Plan de diseño, inventario y crítica honesta de Áurea v1 | high | ✅ Propuesta lista el 21-12-2026 en `gemini/diseno`; espera tu aprobación |
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
-| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) esperan a que los escuches. Faltan los cursores y dos Cielos |
+| D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). [Los cuatro sonidos](#d3--los-sonidos--23-12-2026) y [los cursores](#d3--los-cursores-pluma--23-12-2026) esperan tu visto bueno. Faltan dos Cielos |
 | D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
 | D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
@@ -141,7 +141,23 @@ Los cuatro sonidos de E9, dibujados con sumas de ondas en Python, sin muestras d
 - **Cómo escucharlos:** `python3 tools/aurea_sounds.py CARPETA` deja un tema de sonidos de freedesktop en `CARPETA/lucius`.
 - **Evidencia:** 5 tests (duración, volumen, sin chasquidos al empezar ni al acabar, los dos lados igual de fuertes, y que la misma partitura dé siempre el mismo archivo), con Python 3.9 y 3.13.
 - **Limitación:** no los he oído. Los he comprobado con medidas y con su espectro, y si suenan bonitos lo decides tú.
-- **Siguiente paso:** con tu visto bueno, meterlos en la imagen y comprobar en la VM que Plasma los usa. Mientras, los cursores Pluma, con nivel **high**.
+- **Siguiente paso:** con tu visto bueno, meterlos en la imagen y comprobar en la VM que Plasma los usa.
+
+## D3 · Los cursores Pluma — 23-12-2026
+
+Los cursores de E9: blancos, con un contorno suave y un leve halo. Los dibuja [`tools/aurea_cursors.py`](../../tools/aurea_cursors.py), sin partir de los de nadie. **Todavía no están en la imagen: esperan tu visto bueno.**
+
+![Los cursores, de día y de noche](../../design/aurea/kit/capturas/cursores.webp)
+
+- **La idea:** la flecha es una pluma de dos caras, con la luz arriba a la izquierda como todo en Áurea. Lo que espera es el Eclipse, con su luz dando la vuelta al mundo en 1,2 segundos.
+- **Qué hay:** 25 cursores que responden a 108 nombres: todos los de la web (CSS) y los antiguos de X11. Los poco usados, como el cuentagotas, los hereda de los de KDE.
+- **Dos formatos desde una sola descripción:** SVG, que es lo que dibuja KWin a cualquier tamaño, y Xcursor, para las aplicaciones de X11.
+- **Evidencia:**
+  - 8 tests: los nombres, que apunten con la punta, que se vean sobre claro y sobre oscuro, que la vuelta de la luz no dé saltos y que los archivos estén bien hechos. Con Python 3.9 y 3.13.
+  - Los dos formatos coinciden: comparados a tres tamaños, la diferencia media más alta es de 1,9 sobre 255.
+  - KWin 6.8 los dibuja en la sesión de prueba del contenedor: la flecha, la barra de texto sobre un documento y las flechas de los bordes de una ventana.
+- **Sin comprobar:** cómo se ven en una pantalla de verdad y en las aplicaciones de X11.
+- **Siguiente paso:** con tu visto bueno, meter los cursores y los sonidos en la imagen, en una sola construcción. Después, los dos Cielos que faltan, con nivel **high**.
 
 ## Cómo retomar
 

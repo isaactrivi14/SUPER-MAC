@@ -52,6 +52,7 @@ Cinco escenas de 1920 × 1080 hechas con los componentes del kit, los iconos y l
 | [Centro de control y widgets](kit/capturas/centro-de-control.webp) | Los módulos del panel y tres widgets |
 | [Cénit y Nimbo](kit/capturas/cenit-y-nimbo.webp) | La barra en reposo y mientras Uriel actúa; Nimbo en reposo y con el icono que crece bajo el cursor |
 | [Materiales](kit/capturas/materiales.webp) | Cristal fino, Cristal, Velo y Sólido sobre el mismo Cielo |
+| [Cursores](kit/capturas/cursores.webp) | «Pluma»: los 25 cursores, de día y de noche. No salen del kit, sino de [`tools/aurea_cursors.py`](../../tools/aurea_cursors.py) |
 | [Con Sólido](kit/capturas/solido.webp) y [Con Luz pura](kit/capturas/luz-pura.webp) | Los mismos componentes sin transparencia y en alto contraste |
 
 ### Cómo regenerarlo
