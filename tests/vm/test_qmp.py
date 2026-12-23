@@ -60,6 +60,11 @@ class QmpTest(unittest.TestCase):
         self.assertEqual([event["data"]["value"] for event in events[:2]], [0x7FFF, 0])
         self.assertEqual([event["data"]["down"] for event in events if event["type"] == "btn"], [True, False])
         self.assertNotEqual([event["data"]["value"] for event in events[-2:]], [0x7FFF, 0])
+        for button, order in (("left", ("click", "5", "5")), ("right", ("click", "5", "5", "right"))):
+            machine = Machine()
+            self.assertEqual(self.run_main(machine, *order)[0], 0)
+            events = [event for _, arguments in machine.asked for event in arguments["events"]]
+            self.assertEqual({event["data"]["button"] for event in events if event["type"] == "btn"}, {button})
 
     def test_wrong_orders_show_the_help(self) -> None:
         for arguments in ((), ("dance",), ("click", "5"), ("glass", "0", "0", "9"), ("press",), ("command", "quit")):

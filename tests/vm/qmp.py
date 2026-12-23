@@ -5,7 +5,8 @@
 Usage: qmp.py QMP_SOCKET screenshot OUTPUT.png
        qmp.py QMP_SOCKET press KEY...            all at once: «press meta_l u» is Super + U
        qmp.py QMP_SOCKET type TEXT               lower-case letters, digits and spaces
-       qmp.py QMP_SOCKET click X Y               a point of the 1920 x 1080 screen
+       qmp.py QMP_SOCKET click X Y [BUTTON]      a point of the 1920 x 1080 screen, with the left
+                                                 button or the one that is told
        qmp.py QMP_SOCKET brightness              says the average, from 0 (black) to 255
        qmp.py QMP_SOCKET glass X Y WIDTH HEIGHT  two numbers, from 0 to 255, about a part of the
                                                  screen: the sharpest edge between two points
@@ -82,10 +83,10 @@ class Machine:
         self.command("input-send-event", {"events": events})
         time.sleep(HOLD_MS / 1000)
 
-    def click(self, x: str, y: str) -> None:
+    def click(self, x: str, y: str, button: str = "left") -> None:
         self.point(int(x), int(y))
         for down in (True, False):
-            self.command("input-send-event", {"events": [{"type": "btn", "data": {"button": "left", "down": down}}]})
+            self.command("input-send-event", {"events": [{"type": "btn", "data": {"button": button, "down": down}}]})
             time.sleep(HOLD_MS / 1000)
         self.point(*AWAY)
 

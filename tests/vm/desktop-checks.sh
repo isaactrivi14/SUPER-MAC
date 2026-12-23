@@ -125,6 +125,7 @@ step_look() {
     echo "Plasma usa «$shell»"
     grep -E '^(KWin version|Qt Version|Compositing Type|OpenGL renderer string|OpenGL version string|Plugin|Theme|themeName|Scale|Geometry|Refresh Rate):' <<< "$windows"
     check "shell-in-use-$time" test "$shell" = "aurea-$time"
+    check "controls-in-use-$time" grep -q LuciusCristalStyle "/proc/$(pgrep -u "$UID" -x plasmashell | head -n 1)/maps"
     check "decoration-in-use-$time" grep -q "__aurorae__svg__lucius-$time" <<< "$windows"
     [[ "$time" == dia ]] || return 0
     setting glass-blur 9 kwinrc Effect-blur BlurStrength
@@ -160,6 +161,7 @@ sample_files() {
 application() {
     case $1 in
         arca) echo "org.kde.dolphin 190 90 1010 850" ;;
+        arca-aro) echo "org.kde.dolphin 620 120 1000 780" ;;  # its side bar, on the ring of the sky
         arca-150) echo "org.kde.dolphin 150 50 980 560" ;;  # on a screen at 150 %
         ajustes) echo "systemsettings 940 190 860 770" ;;
         terminal) echo "org.kde.konsole 620 430 900 500" ;;  # half on arca, half on the wallpaper
@@ -371,6 +373,8 @@ step_health() {
         restarts=$(( restarts + count ))
     done
     check nothing-restarted test "$restarts" = 0
+    echo "Sonido: $(systemctl --user is-active pipewire wireplumber pipewire-pulse.socket | paste -sd' ')"
+    check sound-services systemctl --user --quiet is-active pipewire wireplumber
     failed=$(systemctl --user --failed --no-legend --plain)
     echo "Unidades de usuario fallidas: ${failed:-ninguna}"
     while read -r unit _; do

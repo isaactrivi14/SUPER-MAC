@@ -21,13 +21,34 @@ click_on() {
 }
 
 desktop_tour() {
-    # The night of the first-boot wizard has come to the account, and now it changes to the day.
+    # The night of the first-boot wizard has come to the account. The dock is glass up to its
+    # corners, that KSvg forgets in the first theme of a session (tools/aurea_build.py).
     desktop ready
     desktop look noche
     shoot primer-escritorio
+    glass glass-dock-night 1131 1010 9 48
+
+    # The menus are glass from the first one, and so are the bars of the file manager: both are
+    # looked at where they have no text, over the ring of the sky.
+    keys click 1452 300 right
+    shoot menu-noche
+    glass glass-menu 1602 312 140 84
+    keys press esc
+    desktop open arca-aro
+    shoot arca-noche
+    glass glass-sidebar-night 630 680 110 190
+
+    # It changes to the day with that window open.
     desktop change dia
     desktop look dia
+    shoot arca-dia
+    glass glass-sidebar-day 630 680 110 190
+    keys press alt f3
+    shoot menu-ventana
+    keys press esc
+    desktop close dolphin
     shoot escritorio-dia
+    glass glass-dock-day 1131 1010 9 48
 
     # The corner of the screen is the clock, and a click on the clock is the calendar.
     keys click 1919 1
