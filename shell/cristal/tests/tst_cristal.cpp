@@ -18,6 +18,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QScrollBar>
 #include <QStatusBar>
 #include <QStyleFactory>
@@ -70,6 +71,31 @@ private:
     QComboBox *m_field;
 };
 
+class DolphinStatusBar : public QWidget
+{
+    Q_OBJECT
+
+public:
+    DolphinStatusBar()
+    {
+        auto box = new QScrollArea(this);
+        box->setFrameShape(QFrame::NoFrame);
+        box->setWidgetResizable(true);
+        box->setWidget(new QWidget);
+        auto layout = new QHBoxLayout(this);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->addWidget(box);
+    }
+
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        QStyleOption option;
+        option.initFrom(this);
+        style()->drawPrimitive(QStyle::PE_PanelStatusBar, &option, &painter, this);
+    }
+};
+
 namespace Konsole
 {
 class TerminalDisplay : public QWidget
@@ -114,7 +140,7 @@ public:
     {
         const auto button = qstyleoption_cast<const QStyleOptionButton *>(option);
         const QStyleOptionButton::ButtonFeatures main = QStyleOptionButton::DefaultButton | QStyleOptionButton::AutoDefaultButton;
-        if (element == CE_ToolBar || element == CE_ShapedFrame || (button && button->features.testAnyFlags(main))) {
+        if (element == CE_ToolBar || element == CE_ShapedFrame || element == CE_ProgressBar || (button && button->features.testAnyFlags(main))) {
             painter->fillRect(option->rect, QColor(colour));
         } else {
             QProxyStyle::drawControl(element, option, painter, widget);
@@ -421,6 +447,25 @@ private Q_SLOTS:
         QVERIFY(picture(cancel).pixel(4, 4) != Solid::colour);
     }
 
+    void theBarOfADiskIsAProgressBar()
+    {
+        const QStyle *style = qApp->style();
+        QVERIFY(style->metaObject()->indexOfClassInfo("X-KDE-CustomElements") >= 0);
+        QWidget widget;
+        QCOMPARE(style->styleHint(Touches::askForPart, nullptr, &widget), 0);
+        widget.setObjectName(QStringLiteral("CE_CapacityBar"));
+        const int part = style->styleHint(Touches::askForPart, nullptr, &widget);
+        QVERIFY(part != 0);
+
+        QStyleOptionProgressBar option;
+        option.rect = QRect(0, 0, 60, 12);
+        QImage image(option.rect.size(), QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        style->drawControl(QStyle::ControlElement(part), &option, &painter, &widget);
+        QCOMPARE(image.pixel(30, 6), Solid::colour);
+    }
+
     void aScrollBarHasNoThumbWhenEverythingFits()
     {
         QScrollBar bar(Qt::Vertical);
@@ -486,6 +531,16 @@ private Q_SLOTS:
         typing.type(true);
         typing.show();
         QCOMPARE(typing.layout()->contentsMargins(), none);
+    }
+
+    void theStatusOfAPageShowsItsBackground()
+    {
+        DolphinStatusBar status;
+        status.resize(300, 26);
+        QCOMPARE(picture(&status).pixel(150, 13), Solid::colour);
+        qApp->setStyle(new Solid);
+        QVERIFY(picture(&status).pixel(150, 13) != Solid::colour);
+        qApp->setStyle(new CristalStyle(new Solid, true));
     }
 
     void aWindowInsideAnotherStaysAsItWas()

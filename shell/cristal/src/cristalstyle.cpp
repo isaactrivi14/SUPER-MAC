@@ -62,6 +62,8 @@ void CristalStyle::polish(QWidget *widget)
     } else if (Touches::isLocation(widget)) {
         Touches::indentLocation(widget);
         connect(widget, SIGNAL(editableStateChanged(bool)), this, SLOT(indentLocation()), Qt::UniqueConnection);
+    } else if (Touches::isPageStatus(widget)) {
+        Touches::uncover(widget);
     }
 }
 
@@ -77,7 +79,18 @@ void CristalStyle::unpolish(QWidget *widget)
         m_windows->release(widget);
     }
     Touches::undoIndent(widget);
+    if (Touches::isPageStatus(widget)) {
+        Touches::uncover(widget, false);
+    }
     QProxyStyle::unpolish(widget);
+}
+
+int CristalStyle::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *more) const
+{
+    if (hint == Touches::askForPart && widget && widget->objectName() == QLatin1StringView("CE_CapacityBar")) {
+        return static_cast<int>(Touches::capacityBar);
+    }
+    return QProxyStyle::styleHint(hint, option, widget, more);
 }
 
 int CristalStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
@@ -136,6 +149,9 @@ void CristalStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *o
 
 void CristalStyle::drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
+    if (element == Touches::capacityBar) {
+        element = CE_ProgressBar;
+    }
     switch (element) {
     case CE_ShapedFrame: // the list of a combo box is a frame
         if (const int radius = m_popups->radiusOfGlass(widget)) {

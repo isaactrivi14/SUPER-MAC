@@ -17,6 +17,7 @@ class WindowGlass;
 class CristalStyle : public QProxyStyle
 {
     Q_OBJECT
+    Q_CLASSINFO("X-KDE-CustomElements", "true") // or the widgets of KDE do not ask for their own parts
 
 public:
     /** Takes the style that draws the controls, and owns it from now on. */
@@ -30,6 +31,7 @@ public:
     void unpolish(QApplication *application) override;
     void unpolish(QWidget *widget) override;
 
+    int styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *more) const override;
     int pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const override;
     QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &contents, const QWidget *widget) const override;
     QRect subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl part, const QWidget *widget) const override;

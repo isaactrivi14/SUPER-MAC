@@ -1991,6 +1991,16 @@ framewindow
     border: 1px solid var(--aurea-edge);
     border-radius: ${menu}px;
 }
+
+/* The status of a page, as the one of each tab of Dolphin: it goes on from the contents, under a
+   thin line. The one of a whole window keeps the colour of the bars. */
+statusbar {
+    border-top: var(--aurea-line);
+}
+
+tabwidget statusbar {
+    background-color: var(--view-background-color);
+}
 """
 
 MARKS = {

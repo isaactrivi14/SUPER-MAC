@@ -7,6 +7,7 @@
 #include <QDockWidget>
 #include <QLayout>
 #include <QMainWindow>
+#include <QScrollArea>
 #include <QStyleOptionSlider>
 #include <QTimer>
 
@@ -92,5 +93,20 @@ void Touches::undoIndent(QWidget *widget)
         ScrollArea::setMargins(static_cast<QAbstractScrollArea *>(widget), QMargins());
     } else if (isLocation(widget)) {
         widget->layout()->setContentsMargins(0, 0, 0, 0);
+    }
+}
+
+bool Touches::isPageStatus(const QWidget *widget)
+{
+    return widget->inherits("DolphinStatusBar");
+}
+
+void Touches::uncover(QWidget *pageStatus, bool uncovered)
+{
+    for (const auto box : pageStatus->findChildren<QScrollArea *>(Qt::FindDirectChildrenOnly)) {
+        box->viewport()->setAutoFillBackground(!uncovered);
+        if (QWidget *parts = box->widget()) {
+            parts->setAutoFillBackground(!uncovered);
+        }
     }
 }

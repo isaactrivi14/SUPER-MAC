@@ -1,5 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# LUCIUS: the icons of the list and of the side bar, with the sizes of the design.
+# LUCIUS: the status in a row of its own, and not in a box over the files. And the icons of the
+# list and of the side bar, with the sizes of the design.
+[General]
+ShowStatusBar=FullWidth
+
 [DetailsMode]
 PreviewSize=22
 

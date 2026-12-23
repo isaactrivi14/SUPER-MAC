@@ -16,6 +16,14 @@ class QWidget;
 namespace Touches
 {
 /**
+ * The bar that shows how full a disk is, a part that only KDE has. Its widget asks for the number
+ * of the part with this hint, taking the name of the part for a moment (see KStyleExtensions). When
+ * nobody answers, it paints one with the metal of twenty years ago.
+ */
+constexpr auto askForPart = QStyle::StyleHint(0xff000001);
+constexpr auto capacityBar = QStyle::ControlElement(QStyle::CE_CustomBase + 1);
+
+/**
  * A raised tool button of Qt Quick, told as those of QtWidgets are: they always say how their menu
  * would open, even without one. Union gives no face to the buttons that say nothing, and their
  * text ends up on whatever is behind them. Nothing for the buttons that are drawn right.
@@ -46,4 +54,11 @@ void indentLocation(QWidget *location);
 
 /** Leaves either of them as KDE made it, for another style. */
 void undoIndent(QWidget *widget);
+
+/** The status of a page of the file manager. It asks the style for a background, and then covers it
+ *  with the one of the box where it keeps its parts. */
+bool isPageStatus(const QWidget *widget);
+
+/** Lets the background of the style be seen, or covers it again. */
+void uncover(QWidget *pageStatus, bool uncovered = true);
 }
