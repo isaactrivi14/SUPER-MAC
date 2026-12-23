@@ -47,7 +47,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 
 #### Cambiado
 
-- **Cristal en casi todo:** Cénit y Nimbo, siempre; las barras de título; lo que se abre desde los paneles; los widgets del escritorio, y la terminal, que tiene sus propios colores. Cristal es el material de fábrica, en lugar de Velo, y el texto secundario tiene una tinta propia para leerse encima (`docs/diseno/TEMA.md`, `theme/plasma/konsole/`).
+- **Cristal en casi todo:** Cénit y Nimbo, siempre; las barras de título; lo que se abre desde los paneles; los widgets del escritorio, y la terminal, que tiene sus propios colores. También los menús, las listas desplegables y las ayudas de las aplicaciones, y las barras del gestor de archivos y del editor, con un estilo propio que se pone delante del de KDE (`shell/cristal/`). Cristal es el material de fábrica, en lugar de Velo, y el texto secundario tiene una tinta propia para leerse encima (`docs/diseno/TEMA.md`, `theme/plasma/konsole/`).
 - La prueba de la VM instala la imagen con su propio bootc, como en un PC, en lugar de fabricar un disco aparte: de 17 minutos a entre 6 y 8 (`tests/vm/make-disk.sh`). Con eso y lo de abajo, una construcción pasa de unos 72 minutos a unos 25.
 - ADR-001 «Base del sistema», aceptado.
 - Licencias: los recursos de diseño de `theme/`, la documentación de `ia/` y las reglas de los agentes pasan a CC BY-SA 4.0, como pide ADR-003; las plantillas, los scripts y los notebooks siguen con GPL (entrega #4).
@@ -72,6 +72,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - La cuenta que creaba el asistente del primer arranque con el «Tema oscuro» se quedaba con el tema de Fedora.
 - Los menús de Cénit se quedaban en blanco sobre blanco al pasar el cursor, en Día. Ahora llevan el azul de acento detrás.
 - Cénit decía «Escritorio» si una ventana ya estaba abierta cuando nacía la barra. Ahora dice su nombre.
+- El fondo de pantalla se veía nítido en las cuatro esquinas del dock, sin desenfocar, con el primer tema de cada sesión. Es un fallo de KDE en los sistemas de OSTree, que su próxima versión ya corrige; el tema lo esquiva.
 
 ### Fase 0 · Génesis — 21-12-2026
 

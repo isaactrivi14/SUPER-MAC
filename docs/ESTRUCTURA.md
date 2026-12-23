@@ -57,7 +57,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │       └── v1/               ✅ Áurea v1 «Luz y cristal»: las primeras maquetas y los renders de iconos y Cielos
 ├── image/                    ✅ Todo lo que entra en la imagen del sistema
 │   ├── Containerfile         ✅ Receta de la imagen; las variantes se eligen con argumentos (lucius-nvidia en M4)
-│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel y la pantalla de arranque
+│   ├── build/                ✅ Scripts numerados que corren al construir: política de firmas, información de la imagen, nombre del sistema, idioma, ajustes de hardware, Uriel, el tema, los archivos del sistema, el primer arranque, la barra de Uriel, el cristal de las aplicaciones y la pantalla de arranque
 │   ├── system_files/         ✅ Archivos que se copian tal cual a /: los valores de fábrica del escritorio y de la terminal, el cielo del inicio de sesión y del bloqueo, las opciones del núcleo y los discos que no se enseñan
 │   └── disk_config/          Configuración de bootc-image-builder para la ISO y los discos de VM (Fase 1)
 ├── theme/                    ✅ El tema del escritorio, generado desde los tokens con tools/
@@ -70,6 +70,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 │   ├── previews/             ✅ Las miniaturas del tema, sacadas de capturas reales
 │   └── cursors/              Cursores Pluma (SVG que se convierten a Xcursor)
 ├── shell/                    Shell propio: Cénit, Nimbo, Lux, Mosaicos (Fase 2)
+│   ├── cristal/              ✅ El cristal de los menús y las barras de las aplicaciones: un estilo de Qt, en C++
 │   └── uriel/                ✅ La barra de Uriel, en C++ y QML
 ├── eter/                     Efectos y animaciones sobre KWin, en C++ y QML (Fase 2)
 ├── services/                 ✅ Servicios en Rust (workspace de Cargo): uriel-core, uriel-screen (lee la pantalla), el servicio urield y la orden uriel

@@ -40,6 +40,8 @@ Cada criterio, de 1 a 5; el total es la suma ponderada.
 
 Antes de darla por buena hay que verla en la máquina virtual de la CI, con Dolphin, Ajustes, Konsole y KWrite.
 
+**El cristal** (23-12-2026). Union no puede pedir a KWin que desenfoque lo que hay detrás de un menú o de una barra. Lo hace un complemento propio de unas mil líneas de C++, [`shell/cristal/`](../../shell/cristal/README.md), que se pone delante de Union, dibuja solo el fondo de cristal y le deja todo lo demás. Es mucho menos que la opción 4, que tendría que dibujar cada control. Si Union falla, el complemento usa Breeze.
+
 ## Consecuencias
 
 - **A favor:** un solo archivo, sacado de los tokens, cambia todas las aplicaciones de KDE a la vez.

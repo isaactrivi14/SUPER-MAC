@@ -153,7 +153,7 @@ Una cápsula flotante de cristal oscuro, con un aura azul que cuenta lo que hace
 - **Qué es LUCIUS por dentro, para esto:** una imagen de Fedora Kinoite con KDE Plasma sobre Wayland, sin kernel propio, con Qt Quick y aceleración gráfica. No había ninguna capa flotante, y a Uriel solo se llegaba por la terminal. De las rutas de la especificación, es la de «entorno Linux nativo»: una capa *layer-shell* con un shader GLSL.
 - **Qué cambió:**
   - `shell/uriel/`, nuevo: el programa `uriel-bar`, en C++ y QML, sin dependencias que Plasma no traiga ya. Cómo encaja, las órdenes y el D-Bus están en [su README](../../shell/uriel/README.md).
-  - `image/Containerfile` (etapa `uriel-bar-build`) e `image/build/60-uriel-bar.sh`: se compila, pasa sus pruebas y se instala al construir la imagen. El compilador no entra en el sistema.
+  - `image/Containerfile` (etapa `shell-build`) e `image/build/60-uriel-bar.sh`: se compila, pasa sus pruebas y se instala al construir la imagen. El compilador no entra en el sistema.
   - `tests/vm/desktop-tour.sh` la prueba en la VM con el teclado.
 - **Cómo se conecta Uriel (A5.2):** la barra avisa con la señal `Submitted` y espera; quien contesta llama a `SetState("thinking")` y, al acabar, a `SetState("idle")`. El nivel del micrófono (A8) entra por `SetLevel`.
 - **Decisiones:**
