@@ -268,6 +268,15 @@ glass() {
     echo "$name: el borde más nítido, $edge de 255; los colores cambian $range" >> "$work/desktop.txt"
     check "$name" test "$(( ${edge:-255} <= 6 && ${range:-0} >= 8 ))" = 1
 }
+# page NAME dia|noche X Y WIDTH HEIGHT: that part of the screen has the colour of the documents of that theme.
+page() {
+    local name=$1 scheme=$here/../../theme/plasma/color-schemes/Aurea${2^}.colors wanted seen far
+    shift 2
+    wanted=$(sed -n '/^\[Colors:View\]$/,/^$/s/^BackgroundNormal=//p' "$scheme")
+    read -r seen far <<< "$(python3 "$here/qmp.py" "$work/qmp.sock" colour "$wanted" "$@")"
+    echo "$name: el color es $seen, y el del tema, $wanted" >> "$work/desktop.txt"
+    check "$name" test "${far:-255}" -le 3
+}
 keys() { python3 "$here/qmp.py" "$work/qmp.sock" "$@" || log "AVISO: no se pudo usar el teclado: $*"; }
 desktop() {
     printf '\n-- desktop-checks.sh %s\n' "$*"

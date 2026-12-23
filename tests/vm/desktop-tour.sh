@@ -10,6 +10,8 @@
 #   shoot NAME                    a picture of the screen
 #   dark NAME [X Y WIDTH HEIGHT]  a check: the screen, or that part of it, is the night
 #   glass NAME X Y WIDTH HEIGHT   a check: that part of the screen is glass, with its blur
+#   page NAME dia|noche X Y WIDTH HEIGHT
+#                                 a check: that part has the colour of the documents of that theme
 
 # click_on ROLE NAME [SCALE]: Uriel says where something is, and the mouse goes there.
 click_on() {
@@ -43,6 +45,11 @@ desktop_tour() {
     desktop look dia
     shoot arca-dia
     glass glass-sidebar-day 630 680 110 190
+    # The terminal of the file manager is glass too, under its files.
+    keys press f4
+    shoot arca-terminal
+    glass glass-panel-day 640 780 960 90
+    keys press f4
     keys press alt f3
     shoot menu-ventana
     keys press esc
@@ -79,6 +86,14 @@ desktop_tour() {
     desktop maximize arca
     shoot ventana-maximizada
     desktop close dolphin
+
+    # The code of the editor has the colours of the theme, and a dialog, one main button.
+    desktop open codigo
+    shoot codigo-dia
+    keys press ctrl o
+    shoot abrir-dia
+    keys press esc
+    desktop close kwrite
 
     desktop open arca
     desktop open ajustes
@@ -126,6 +141,9 @@ desktop_tour() {
     shoot cristal-noche
     glass glass-terminal-night 640 760 860 150
     glass glass-title-night 1180 438 300 20
+    keys press ctrl shift t
+    shoot pestanas-noche
+    glass glass-tabs-night 1210 518 270 18
     keys press meta_l u
     desktop bar idle
     keys type "abre mis proyectos"
@@ -135,6 +153,10 @@ desktop_tour() {
     desktop close
     desktop notify
     shoot escritorio-noche
+    desktop open codigo
+    shoot codigo-noche
+    page page-night noche 1000 800 480 80
+    desktop close
 
     # A screen at 150 %, as many laptops have.
     desktop scale 1.5
@@ -146,6 +168,12 @@ desktop_tour() {
     shoot escala-150
     desktop close
     desktop scale 1
+
+    # The other two skies of the image, sunset and noon.
+    desktop wallpaper LuciusTarde
+    shoot escritorio-ocaso
+    desktop change dia
+    shoot escritorio-mediodia
 
     desktop session-check
     desktop health

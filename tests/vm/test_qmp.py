@@ -58,6 +58,14 @@ class QmpTest(unittest.TestCase):
             status, out, _ = self.run_main(Machine(screen(column)), "glass", "4", "2", "24", "4")
             self.assertEqual((status, out.strip()), (0, expected), name)
 
+    def test_the_colour_of_a_page_is_the_one_it_has_most_of(self) -> None:
+        # Three points of the page and one of a letter; out of the part, another colour.
+        page, letter, other = bytes([15, 20, 40]), bytes([240, 240, 250]), bytes([200, 0, 0])
+        machine = Machine(b"P6\n3 2\n255\n" + page + letter + other + page + page + other)
+        for wanted, expected in (("15,20,40", "15,20,40 0"), ("35,38,41", "15,20,40 20"), ("14,21,40", "15,20,40 1")):
+            status, out, _ = self.run_main(machine, "colour", wanted, "0", "0", "2", "2")
+            self.assertEqual((status, out.strip()), (0, expected))
+
     def test_a_click_goes_to_the_point_and_leaves(self) -> None:
         machine = Machine()
         self.assertEqual(self.run_main(machine, "click", "1919", "0")[0], 0)
@@ -72,7 +80,7 @@ class QmpTest(unittest.TestCase):
             self.assertEqual({event["data"]["button"] for event in events if event["type"] == "btn"}, {button})
 
     def test_wrong_orders_show_the_help(self) -> None:
-        for arguments in ((), ("dance",), ("click", "5"), ("glass", "0", "0", "9"), ("press",), ("command", "quit")):
+        for arguments in ((), ("dance",), ("click", "5"), ("glass", "0", "0", "9"), ("colour", "0", "0", "9", "9"), ("press",), ("command", "quit")):
             status, _, err = self.run_main(Machine(), *arguments)
             self.assertEqual(status, 2, arguments)
             self.assertIn("Usage: qmp.py", err)

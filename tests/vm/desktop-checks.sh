@@ -9,7 +9,7 @@
 #
 #   ready             the session is there, with its two panels and without the splash
 #   look dia|noche    what the global theme sets, and what KWin and Plasma use
-#   open NAME...      opens applications (arca, ajustes, terminal, notas) and puts them in place
+#   open NAME...      opens applications (arca, ajustes, terminal, codigo) and puts them in place
 #   read NAME...      Uriel reads their windows
 #   places            the side bar of the file manager, that is in front
 #   where ROLE NAME [SCALE]   where Uriel says that something of the window in use is
@@ -24,6 +24,7 @@
 #   bar STATE         the bar gets to a state (idle, listening, thinking, hidden)
 #   set STATE [LEVEL] asks the bar for a state, with the command that people use
 #   change dia|noche  changes the theme, as System Settings does
+#   wallpaper NAME    changes the wallpaper for another one of the image
 #   session-check     shell/uriel/tests/session_check.py, from ~/session_check.py
 #   health            nothing has crashed or restarted
 #
@@ -151,10 +152,35 @@ sample_files() {
     local folder="$HOME/Proyectos" file
     mkdir -p "$folder/Referencias" "$folder/Entregas" "$folder/Sonido"
     for file in "Aurora — montaje.mp4" "Aurora — mezcla final.wav" "Portada del sencillo.png" \
-        "Guion — versión 4.html" sombreador.glsl Notas.txt copia.zip script.py; do
+        "Guion — versión 4.html" sombreador.glsl Notas.txt copia.zip; do
         [[ -e "$folder/$file" ]] || head -c 20000 /dev/urandom > "$folder/$file"
     done
     printf 'Montar el vídeo del sencillo\nEnviar la portada\nLlamar al estudio\n' > "$folder/Notas.txt"
+    cat > "$folder/script.py" << 'END'
+"""Estrellas para la portada: cada una, con su brillo."""
+import math
+import random
+
+ANCHO, ALTO = 1920, 1080
+COLORES = {"oro": "#f0ba4a", "luz": "#eef1ff"}
+
+
+class Estrella:
+    def __init__(self, x: float, y: float, brillo: float = 0.5) -> None:
+        self.x, self.y, self.brillo = x, y, brillo  # de 0 a 1
+
+    def radio(self) -> float:
+        return 1.5 + 3 * math.sqrt(self.brillo)
+
+
+def cielo(cuantas: int):
+    for _ in range(cuantas):
+        if random.random() > 0.2:
+            yield Estrella(random.uniform(0, ANCHO), random.uniform(0, ALTO))
+
+
+print(f"{len(list(cielo(200)))} estrellas en oro {COLORES['oro']}")
+END
 }
 
 # The application that a short name stands for, and where its window goes: x y width height.
@@ -165,7 +191,7 @@ application() {
         arca-150) echo "org.kde.dolphin 150 50 980 560" ;;  # on a screen at 150 %
         ajustes) echo "systemsettings 940 190 860 770" ;;
         terminal) echo "org.kde.konsole 620 430 900 500" ;;  # half on arca, half on the wallpaper
-        notas) echo "org.kde.kwrite 860 300 860 640" ;;
+        codigo) echo "org.kde.kwrite 620 130 900 780" ;;
         *) return 1 ;;
     esac
 }
@@ -211,7 +237,7 @@ step_open() {
         program=${id##*.}
         case $name in
             arca*) launch dolphin "$HOME/Proyectos" ;;
-            notas) launch kwrite "$HOME/Proyectos/Notas.txt" ;;
+            codigo) launch kwrite "$HOME/Proyectos/script.py" ;;
             *) launch "$program" ;;
         esac
         check "open-$name" within 60 program_is_active "$program"
@@ -363,6 +389,11 @@ step_change() {
     [[ "$1" == dia ]] || package+=.$1
     plasma-apply-lookandfeel -a "$package"
     sleep 6
+}
+
+step_wallpaper() {
+    check "wallpaper-$1" plasma-apply-wallpaperimage "/usr/share/wallpapers/$1"
+    sleep 2
 }
 
 # Does KWin ask who takes a screenshot? 6.7 did, and in the source of 6.8.4 the question is gone. It is no
