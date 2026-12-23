@@ -5,11 +5,12 @@
 # were the USB, a second user without privileges, and goes through the whole journey without restarting.
 # What LUCIUS would do is played by a few lines of Python. Only ASCII here: see condiciones.ps1.
 #
-# Usage: ensayo-windows.ps1 -Folder FOLDER [-Work FOLDER]     FOLDER: what usb/carpeta.py makes
+# Usage: ensayo-windows.ps1 -Parts FOLDER [-Work FOLDER]     what usb/partir.py leaves
 [CmdletBinding()]
-param([Parameter(Mandatory)] [string] $Folder, [string] $Work = 'D:\ensayo')
+param([Parameter(Mandatory)] [string] $Parts, [string] $Work = 'D:\ensayo')
 
 $ErrorActionPreference = 'Stop'
+$Parts = (Resolve-Path $Parts).Path
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $protected = Join-Path $env:ProgramFiles 'LUCIUS Pruebas'
 $tasks = '\LUCIUS Pruebas\'
@@ -30,25 +31,36 @@ powercfg /list
 cmd /c 'bcdedit /enum firmware 2>&1' | Select-Object -First 40
 
 # ------------------------------------------------------------------ the false USB
-Write-Title 'El disco virtual que hace de USB'
+Write-Title 'El disco virtual que hace de USB, grabado con PREPARAR-USB'
 [void] (New-Item -ItemType Directory -Force -Path $Work)
 $vdisk = Join-Path $Work 'usb.vhdx'
-$script = "create vdisk file=`"$vdisk`" maximum=20480 type=expandable`nattach vdisk`n"
-[IO.File]::WriteAllText("$Work\diskpart.txt", $script)
+[IO.File]::WriteAllText("$Work\diskpart.txt", "create vdisk file=`"$vdisk`" maximum=30720 type=expandable`nattach vdisk`n")
 diskpart /s "$Work\diskpart.txt" | Select-Object -Last 2
 $disk = Get-Disk | Where-Object BusType -eq 'File Backed Virtual' | Select-Object -First 1
-Initialize-Disk -Number $disk.Number -PartitionStyle GPT
-Get-Partition -DiskNumber $disk.Number -ErrorAction SilentlyContinue | Remove-Partition -Confirm:$false
-$data = New-Partition -DiskNumber $disk.Number -Size 14GB -AssignDriveLetter
-[void] ($data | Format-Volume -FileSystem exFAT -NewFileSystemLabel PRUEBAS)
-$ntfs = New-Partition -DiskNumber $disk.Number -UseMaximumSize -AssignDriveLetter
-[void] ($ntfs | Format-Volume -FileSystem NTFS -NewFileSystemLabel LUCIUS-NTFS)
-$disk = Get-Disk -Number $disk.Number
-$usb = "$($data.DriveLetter):"
-Copy-Item -Path "$Folder\*" -Destination "$usb\" -Recurse
-$ids = [ordered] @{ disco = $disk.Guid.Trim('{}'); datos = $data.Guid.Trim('{}'); ntfs = $ntfs.Guid.Trim('{}') }
-[IO.File]::WriteAllText("$usb\usb.json", ($ids | ConvertTo-Json))
+$powershell = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
+
+# As the person does it, but without the two questions. Twice: the second time, what was in it has to come back.
+function Write-Usb {
+    & $powershell -NoProfile -ExecutionPolicy Bypass -File "$Parts\preparar-usb.ps1" -Rehearse $disk.UniqueId | ForEach-Object { Write-Host "  $_" }
+    Test-That 'preparar-usb.ps1 termina bien' ($LASTEXITCODE -eq 0)
+    $script:usb = "$((Get-Disk | Where-Object UniqueId -eq $disk.UniqueId | Get-Partition | Get-Volume | Where-Object FileSystemLabel -eq 'PRUEBAS').DriveLetter):"
+}
+Write-Usb
+foreach ($name in 'resultados\antes\informe.md', 'minecraft\juego\uno.jar') {
+    [void] (New-Item -ItemType Directory -Force (Split-Path "$usb\$name"))
+    "lo de antes: $name" | Set-Content "$usb\$name"
+}
+Write-Usb
+foreach ($name in 'resultados\antes\informe.md', 'minecraft\juego\uno.jar') {
+    Test-That "vuelve al USB: $name" ((Get-Content "$usb\$name" -ErrorAction SilentlyContinue) -eq "lo de antes: $name")
+}
+Remove-Item -Recurse "$usb\resultados\antes", "$usb\minecraft\juego"
+$ids = Get-Content "$usb\usb.json" -Raw | ConvertFrom-Json
 $ids | ConvertTo-Json
+$seen = Get-Disk | Where-Object UniqueId -eq $disk.UniqueId
+Test-That 'es el disco que se hizo, por su identificador' ($seen.Guid.Trim('{}') -eq $ids.disco)
+$seen | Get-Partition | ForEach-Object { "particion $($_.PartitionNumber): $($_.DriveLetter) $($_.Type) $([int] ($_.Size / 1MB)) MB $((Get-Volume -Partition $_ -ErrorAction SilentlyContinue).FileSystem)" }
+Test-That 'la particion LUCIUS-NTFS se puede usar' ([bool] ($seen | Get-Partition | Get-Volume | Where-Object { $_.FileSystemLabel -eq 'LUCIUS-NTFS' -and $_.DriveLetter }))
 $python = "$usb\python\python.exe"
 $env:PYTHONUTF8 = '1'
 & $python --version
@@ -92,7 +104,6 @@ function Invoke-As([string] $User, [string] $Code) {
 }
 icacls $Work /grant '*S-1-5-32-545:(OI)(CI)M' | Out-Null
 
-$powershell = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
 & $powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$usb\windows\instalar.ps1" -UserSid $sid
 Test-That 'instalar.ps1 termina bien' ($LASTEXITCODE -eq 0)
 if (Test-Path "$usb\resultados\instalar.json") { Get-Content "$usb\resultados\instalar.json" }
@@ -159,15 +170,12 @@ foreach ($key in "$current\WindowsUpdate\Auto Update\RebootRequired", "$current\
     if (Test-Path $key) { "Pide un reinicio: $key"; Rename-Item $key 'EnsayoDeLucius' -ErrorAction Continue }
 }
 $plan = (powercfg /getactivescheme) -join ''
-if (-not (Test-Path "$usb\minecraft\listo.json")) {
-    [void] (New-Item -ItemType Directory -Force "$usb\minecraft")
-    '{}' | Set-Content "$usb\minecraft\listo.json"
-}
 $options = '--si', '--sin-reiniciar', '--perfil', 'ensayo'
 cmd /c "$usb\EMPEZAR.cmd" @options
 Test-That 'EMPEZAR.cmd llega al primer reinicio' ($LASTEXITCODE -eq 0)
 Test-That 'hay seis tareas' (@(Get-ScheduledTask -TaskPath $tasks -ErrorAction SilentlyContinue).Count -eq 6)
 Get-Content "$usb\resultados\recorrido.json"
+Test-That 'EMPEZAR.cmd ha descargado el juego' (Test-Path "$usb\minecraft\listo.json")
 
 $rehearsal = "from pathlib import Path; from comun.journey import Journey; Journey(Path('$usb/')).write_start(ok=True, version='ensayo')"
 $tests = @"
@@ -208,6 +216,13 @@ foreach ($name in 'windows-avance.log', 'condiciones-windows.json', 'estado.json
     Write-Title $name
     Get-Content -Encoding UTF8 (Join-Path $run.FullName $name)
 }
+
+# Here there is neither a graphics card nor OpenGL. What can be seen is that the game starts with its order
+# of Windows, with the mod inside, and gets as far as its graphics. The whole flight is rehearsed in Linux.
+Write-Title 'El juego'
+Get-Content -Encoding UTF8 "$($run.FullName)\minecraft\*.log" -ErrorAction SilentlyContinue | Select-Object -First 60 | ForEach-Object { $_.Substring(0, [Math]::Min(200, $_.Length)) }
+$game = Get-Content -Encoding UTF8 "$($run.FullName)\windows.jsonl" | ConvertFrom-Json | Where-Object metrica -eq 'fps_promedio' | Select-Object -First 1
+Test-That "el juego arranca y llega a su grafica: $($game.valor) $($game.motivo)" (($null -ne $game.valor) -or ($game.motivo -match 'no puede dibujar'))
 Write-Title 'Medidas de Windows'
 Get-Content -Encoding UTF8 (Join-Path $run.FullName 'windows.jsonl')
 

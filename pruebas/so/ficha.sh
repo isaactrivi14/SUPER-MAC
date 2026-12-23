@@ -23,6 +23,8 @@ show() {
 section "Sistema"
 show /usr/share/lucius/image-info.json
 rpm -q kernel-core systemd plasma-workspace kwin mesa-vulkan-drivers qt6-qtbase btrfs-progs tuned scx-scheds 2>&1
+rpm -qa --queryformat '%{NAME} %{VERSION}, ' 'libva*' 'intel-*' 'mesa*' 'igt*' 2>&1 # what decodes video and draws
+echo
 running && uname -a
 show /proc/cmdline
 grep -hs . /usr/lib/bootc/kargs.d/*.toml
@@ -102,6 +104,10 @@ systemd-analyze time 2>&1
 systemd-analyze critical-chain --no-pager graphical.target 2>&1
 systemd-analyze blame --no-pager 2>&1 | head -40
 if [[ $EUID -ne 0 ]]; then
+    section "Lo que esta persona guarda para ir más rápido"
+    for cache in ~/.cache/fontconfig ~/.cache/*/qmlcache ~/.cache/ksycoca6* ~/.cache/icon-cache.kcache ~/.cache/plasma_theme_* ~/.cache/mesa_shader_cache* ~/.cache/union; do
+        [[ -e $cache ]] && printf '%s: %s archivos, %s\n' "$cache" "$(find "$cache" -type f | wc -l)" "$(du -sh "$cache" | cut -f1)"
+    done
     section "Tiempo de la sesión"
     systemd-analyze --user time 2>&1
     systemd-analyze --user critical-chain --no-pager 2>&1

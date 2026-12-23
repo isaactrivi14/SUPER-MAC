@@ -4,8 +4,9 @@
 # last commit of a push asks for it in its message, and what it measures says nothing about any computer:
 #   [ensayo windows]    the Windows side, in a Windows of GitHub; its minutes count double
 #   [ensayo lucius]     the disk for the USB, started in a virtual machine
-#   [ensayo minecraft]  the mod, its world and the game, drawn by the processor
-#   [ficha]             what the base of LUCIUS carries that matters for its speed
+#   [ensayo minecraft]  the test of the game, drawn by the processor
+#   [ficha]             what the base of LUCIUS carries that matters for its speed, and what could be lighter
+#   [entrega usb]       the disk for the USB, for the person: started once and left in a draft release
 name: Ensayo de las pruebas
 
 on:
@@ -26,11 +27,10 @@ concurrency:
 
 jobs:
   programs:
-    name: Programas para los dos sistemas
+    name: La carpeta del USB
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      contains(github.event.head_commit.message, '[ensayo windows]') ||
-      contains(github.event.head_commit.message, '[ensayo lucius]')
+      github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo ')
+      || contains(github.event.head_commit.message, '[entrega usb]')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -52,13 +52,48 @@ jobs:
             zlib1g-dev python3-pil fonts-jetbrains-mono > /dev/null
           WORK_DIR="$RUNNER_TEMP/obra" pruebas/programas/construir.sh programas
 
-      - name: La carpeta del USB
-        run: python3 pruebas/usb/carpeta.py usb --programas programas --obra "$RUNNER_TEMP/python"
+      # The mod, Fabric, Java and the world, that the game itself makes in five minutes. Never the game.
+      - uses: actions/cache@v4
+        id: game
+        with:
+          path: juego
+          key: juego-${{ hashFiles('pruebas/minecraft/**') }}
+
+      - uses: actions/setup-java@v5
+        if: steps.game.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Hacer el mod y el mundo
+        if: steps.game.outputs.cache-hit != 'true'
+        run: WORK_DIR="$RUNNER_TEMP/juego" pruebas/minecraft/construir.sh juego
+
+      - name: Juntarlo todo
+        run: python3 pruebas/usb/carpeta.py usb --programas programas --juego juego --obra "$RUNNER_TEMP/python"
 
       - uses: actions/upload-artifact@v4
         with:
           name: carpeta-del-usb
           path: usb
+          retention-days: 1
+          if-no-files-found: error
+
+      # What Windows writes on the USB, with room in the place of LUCIUS: with it, it does not fit in an artifact.
+      - name: Las partes del USB, sin LUCIUS
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo windows]')
+        run: |
+          pruebas/usb/preparar-ejecutor.sh
+          sudo pruebas/usb/hacer.sh - usb "$RUNNER_TEMP/usb.raw"
+          sudo python3 pruebas/usb/partir.py "$RUNNER_TEMP/usb.raw" partes
+          ls -l partes
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo windows]')
+        with:
+          name: partes-del-usb
+          path: partes
+          compression-level: 0
           retention-days: 1
           if-no-files-found: error
 
@@ -73,12 +108,12 @@ jobs:
 
       - uses: actions/download-artifact@v5
         with:
-          name: carpeta-del-usb
-          path: carpeta
+          name: partes-del-usb
+          path: partes
 
       - name: Ensayar
         shell: powershell
-        run: pruebas\tests\ensayo-windows.ps1 -Folder carpeta
+        run: pruebas\tests\ensayo-windows.ps1 -Parts partes
 
   lucius:
     name: LUCIUS desde el USB
@@ -92,11 +127,21 @@ jobs:
       - name: Preparar el ejecutor
         run: .github/scripts/prepare-runner.sh
 
-      # The image takes nine minutes and only changes with these folders.
-      - uses: actions/cache@v4
+      # The image takes nine minutes and only changes with these folders. It is kept as soon as it is
+      # made: a rehearsal that goes wrong does not have to build it again.
+      - uses: actions/cache/restore@v4
+        id: kept
         with:
           path: imagen
           key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+      - name: Construir la imagen
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: pruebas/tests/imagen.sh imagen
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: imagen
+          key: ${{ steps.kept.outputs.cache-primary-key }}
 
       - uses: actions/download-artifact@v5
         with:
@@ -106,27 +151,59 @@ jobs:
       - name: Ensayar
         run: pruebas/tests/ensayo-lucius.sh carpeta imagen
 
+  delivery:
+    name: La imagen del USB
+    needs: programs
+    if: contains(github.event.head_commit.message, '[entrega usb]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write # the draft release
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Preparar el ejecutor
+        run: .github/scripts/prepare-runner.sh
+
+      # The same image that the rehearsals have started.
+      - uses: actions/cache/restore@v4
+        id: kept
+        with:
+          path: imagen
+          key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+      - name: Construir la imagen
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: pruebas/tests/imagen.sh imagen
+
+      - uses: actions/download-artifact@v5
+        with:
+          name: carpeta-del-usb
+          path: carpeta
+
+      - name: Hacer el disco, arrancarlo una vez y cortarlo
+        run: pruebas/tests/ensayo-lucius.sh carpeta imagen partes
+
+      - name: Dejarlo en un borrador de versión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: pruebas/usb/entregar.sh partes
+
   minecraft:
     name: Minecraft
+    needs: programs
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo minecraft]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v5
+      - uses: actions/download-artifact@v5
         with:
-          distribution: temurin
-          java-version: 25
-
-      # What Loom downloads: the game, to compile against it, and its tools.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches
-          key: gradle-${{ hashFiles('pruebas/minecraft/mod/*.gradle', 'pruebas/minecraft/mod/gradle.properties') }}
+          name: carpeta-del-usb
+          path: carpeta
 
       - name: Ensayar
-        run: pruebas/minecraft/ensayo.sh "$RUNNER_TEMP/minecraft"
+        run: pruebas/tests/ensayo-minecraft.sh carpeta
 
   sheet:
     name: Ficha de la base
@@ -142,4 +219,4 @@ jobs:
       - name: Ficha
         run: |
           image="$(grep -oP '^FROM \Kghcr\S+$' image/Containerfile)"
-          sudo podman run --rm --volume "$PWD/pruebas/so:/so:ro" "$image" /so/ficha.sh
+          sudo podman run --rm --volume "$PWD/pruebas/so:/so:ro" "$image" sh -c "/so/ficha.sh; /so/aligerar.sh"

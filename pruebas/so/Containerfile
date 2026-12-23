@@ -3,7 +3,8 @@
 # The test mode of LUCIUS: a layer that only the USB of the performance tests carries. It never goes
 # into the image that is published. The system stays as anybody uses it, with all its services. What
 # changes: an account that comes in by itself, nothing that locks, dims or suspends, every other disk
-# read-only, and a watchdog that restarts what hangs.
+# read-only, a clock of the computer that nobody sets (Windows keeps it in local time), and a watchdog
+# that restarts what hangs.
 #
 # Built by pruebas/usb/hacer.sh with the identifiers of the disk and of its partition of data.
 ARG BASE_IMAGE
@@ -17,6 +18,8 @@ RUN set -eu; \
     sed -i "s/@DATOS@/$DATOS/" /usr/lib/systemd/system/var-pruebas.mount; \
     useradd --no-create-home --uid 1000 --comment Pruebas pruebas; \
     touch /etc/plasma-setup-done; \
+    sed -i 's/^rtcsync/#&/' /etc/chrony.conf; \
+    if grep -E '^(rtcsync|rtcautotrim)' /etc/chrony.conf; then exit 1; fi; \
     systemctl enable var-pruebas.mount lucius-pruebas-vigilante.service; \
     systemctl --global enable lucius-pruebas.service; \
     printf '\n[Daemon]\nAutolock=false\nLockOnResume=false\n' >> /etc/xdg/kscreenlockerrc; \

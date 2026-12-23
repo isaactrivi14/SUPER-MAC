@@ -134,8 +134,8 @@ Datos recibidos el 21-12-2026 (en el repositorio solo va el perfil, sin el model
 | Gráficos y sistema | Mesa 26.2.8, bootc 1.17.1, Podman 6.2.1; imagen de 8,5 GB | Prueba de arranque, 21-12-2026 |
 | Servicios | zram, systemd-oomd, tuned y RealtimeKit activos | Prueba de arranque, 21-12-2026 |
 | Arranque en la VM de la CI | Entre 50,7 y 77,1 s según `systemd-analyze` (2 CPU, 4 GB y sin GPU, sobre un AMD EPYC 7763), según el ejecutor que toque; el escritorio aparece 4 s después de entrar, con 1,7 GB de RAM en uso | Pruebas de arranque del 21 y el 22-12-2026 |
-| Uriel en la VM de la CI | 25 de 25 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4, sabe dónde está cada cosa y responde sobre lo que hay en la pantalla con el proveedor simulado | Ejecución 51213403517 del workflow «Imagen», 23-12-2026 |
-| El escritorio en la VM de la CI | 91 de 91 comprobaciones, del arranque al apagado, con una cuenta creada en el asistente del primer arranque, que entra con su contraseña: el tema de Día y de Noche, los iconos, la barra de Uriel con su desenfoque, el bloqueo y los discos del sistema escondidos | La misma ejecución |
+| Uriel en la VM de la CI | 25 de 25 comprobaciones: lee Konsole, Dolphin y Preferencias del sistema a través de KWin 6.8.4, sabe dónde está cada cosa y responde sobre lo que hay en la pantalla con el proveedor simulado | Ejecución 51271349955 del workflow «Imagen», 23-12-2026 |
+| El escritorio en la VM de la CI | 111 de 111 comprobaciones, del arranque al apagado, con una cuenta creada en el asistente del primer arranque, que entra con su contraseña: el tema de Día y de Noche, los iconos, el cristal de los paneles, los menús, la terminal y las barras de las aplicaciones, la barra de Uriel, el bloqueo y los discos del sistema escondidos | La misma ejecución |
 | Firma | cosign v3 guarda las firmas como artefactos OCI que hacen referencia a la imagen; containers/image solo lee la etiqueta `.sig` | Código fuente de cosign v3.1.7 y containers/image v5.42.1, 21-12-2026 |
 | Repositorio | Privado | API de GitHub, 21-12-2026 |
 
@@ -160,7 +160,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Enlaces de la documentación | 0 rotos | `python3 tools/check_links.py`: «… links checked, 0 broken» |
 | Licencias | Todos los archivos con licencia y copyright | `reuse lint`: «Congratulations!» |
 | Scripts y workflows | Sin avisos | `shellcheck` y `actionlint` (job «Scripts y workflows» de la CI) |
-| Imagen | Construcción, lint y prueba en la VM en verde, en la rama `asistente-ia`: Uriel, 25 de 25 comprobaciones; el escritorio, 91 de 91 | Workflow «Imagen» de GitHub Actions |
+| Imagen | Construcción, lint y prueba en la VM en verde, en la rama `asistente-ia`: Uriel, 25 de 25 comprobaciones; el escritorio, 111 de 111 (51271349955) | Workflow «Imagen» de GitHub Actions |
 
 ## Próximo paso
 
@@ -183,9 +183,12 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Laboratorio | 4. Dónde guardar un modelo afinado | Un conjunto privado de Kaggle, si llega a hacer falta |
 | Laboratorio | 5. Dependencias de los notebooks | Solo las de evaluación, y te pido permiso cuando toquen (K2) |
 
+**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
+
 | Quién | Qué | Esfuerzo |
 |---|---|---|
-| Claude Code, por Gemini | Terminar el cristal: los menús, las barras de herramientas y las barras laterales de las aplicaciones, y el inicio de sesión | xhigh |
+| Claude Code | Pruebas de rendimiento: ensayar LUCIUS desde el USB y Minecraft en la CI, la skill `/pruebas` y la lista única para ti. Después, la corrida en tu portátil | medium |
+| Claude Code, por Gemini | Terminar el cristal: el campo de la contraseña del inicio de sesión y del bloqueo, que KDE dibuja gris | medium |
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
 | Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |

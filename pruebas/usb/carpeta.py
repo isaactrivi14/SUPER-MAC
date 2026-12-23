@@ -2,10 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Puts together the folder that both systems read: what goes on the partition PRUEBAS of the USB.
 
-    carpeta.py DESTINO --programas CARPETA [--obra CARPETA]
+    carpeta.py DESTINO --programas CARPETA [--juego CARPETA] [--obra CARPETA]
 
-CARPETA is what programas/construir.sh leaves, with the clip. Python for Windows is the package of
-the Python Software Foundation in NuGet, checked with its SHA-256 and without what is not used here.
+The folders are what programas/construir.sh and minecraft/construir.sh leave. Python for Windows is the
+package of the Python Software Foundation in NuGet, checked with its SHA-256 and without what is not used
+here. Minecraft itself does not go: minecraft/preparar.py gets it from its maker, for whoever has bought it.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 OURS = ("EMPEZAR.cmd", "correr.py", "comparar.py", "config.json", "comun", "so", "windows")
@@ -47,6 +49,39 @@ El código fuente de 7-Zip, fio, FFmpeg y x264 es el que publica Ubuntu 24.04, s
 {sources}
 """
 
+# REUSE-IgnoreStart
+GAME_LICENCES = """
+Para Minecraft, en la carpeta «minecraft»:
+
+El juego no está aquí, porque es de Mojang y no se puede repartir. EMPEZAR.cmd lo descarga de sus
+servidores para quien lo tiene comprado.
+mods\\lucius-pruebas.jar y mundo: LUCIUS, GPL-3.0-or-later.
+fabric y mods\\fabric-api.jar: Fabric Loader y Fabric API, Apache-2.0; Mixin, MIT. El texto va dentro de cada archivo.
+java: Eclipse Temurin, GPL-2.0 con la excepción de Classpath. El texto está en java\\windows\\legal y java\\linux\\legal,
+y el código fuente, en https://github.com/adoptium/jdk25u.
+fabric\\org\\ow2\\asm: ASM, BSD-3-Clause:
+
+Copyright (c) 2000-2018 INRIA, France Telecom. Copyright (c) 2004-2011 Eugene Kuleshov. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the
+following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following
+   disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided with the distribution.
+3. Neither the name of the copyright holders nor the names of its contributors may be used to endorse or promote
+   products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+"""
+# REUSE-IgnoreEnd
+
 
 def download_python(work: Path) -> Path:
     package = work / f"python-{PYTHON}.nupkg"
@@ -76,7 +111,7 @@ def windows_text(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8-sig", newline="\r\n")
 
 
-def make(target: Path, programs: Path, work: Path) -> None:
+def make(target: Path, programs: Path, game: Optional[Path], work: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     unused = shutil.ignore_patterns("__pycache__")
     for name in OURS:
@@ -98,16 +133,22 @@ def make(target: Path, programs: Path, work: Path) -> None:
     windows_text(target / "LEEME.txt", README)
     lines = (ROOT / "programas" / "fuentes.txt").read_text(encoding="utf-8").splitlines()
     sources = "\n".join("http://archive.ubuntu.com/ubuntu/pool/universe/" + line.split()[1] for line in lines if line and not line.startswith("#"))
-    windows_text(target / "LICENCIAS.txt", LICENCES.format(sources=sources))
+    licences = LICENCES.format(sources=sources)
+    if game:
+        shutil.copytree(game, target / "minecraft", dirs_exist_ok=True)
+        shutil.copyfile(ROOT / "minecraft" / "preparar.py", target / "minecraft" / "preparar.py")
+        licences += GAME_LICENCES
+    windows_text(target / "LICENCIAS.txt", licences)
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", type=Path, metavar="DESTINO")
     parser.add_argument("--programas", type=Path, required=True, metavar="CARPETA")
+    parser.add_argument("--juego", type=Path, metavar="CARPETA", help="sin ella, la prueba 1 no corre")
     parser.add_argument("--obra", type=Path, default=Path("obra"), help="donde queda lo descargado")
     options = parser.parse_args()
-    make(options.target, options.programas, options.obra)
+    make(options.target, options.programas, options.juego, options.obra)
     size = sum(path.stat().st_size for path in options.target.rglob("*") if path.is_file())
     print(f"{options.target}: {size / 1e6:.0f} MB")
 

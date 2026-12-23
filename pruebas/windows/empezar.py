@@ -26,7 +26,7 @@ from comun.journey import DONE, OURS, REHEARSAL, REPORT, WINDOWS, Journey  # noq
 from comun.store import read_json  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-FREE_GB = 7  # the file of the disk test, the world of the game and the results
+FREE_GB = 8  # the game, the file of the disk test, the world and the results
 FREE_OWN_MB = 600
 YES = ("s", "si", "sí", "y", "yes")
 
@@ -86,8 +86,23 @@ def check(usb: Dict[str, str]) -> List[Tuple[str, bool, str]]:
          "Vacía la partición LUCIUS-NTFS del USB."),
         ("Windows no espera un reinicio", not restart_pending(), "Reinicia Windows para que termine de actualizarse."),
         ("Windows deja abrir los programas de las pruebas", not blocked, f"Windows los bloquea, y eso no lo cambio yo. Lo que dice: {blocked}"),
-        ("El juego está descargado", (ROOT / "minecraft" / "listo.json").exists(), "Abre PREPARAR-MINECRAFT.cmd, con internet."),
     ]
+
+
+def get_game(options: argparse.Namespace) -> None:
+    """Minecraft, from the servers of its maker and only for whoever has it. Without it there are nine tests."""
+    folder = ROOT / "minecraft"
+    if (folder / "listo.json").exists() or not (folder / "preparar.py").exists():
+        return
+    say("\nPara la prueba de Minecraft hace falta el juego, y el USB no puede traerlo: es de Mojang.")
+    say("Lo descargo de sus servidores (unos 620 MB, solo esta vez). Es para quien ya ha comprado Minecraft: Java Edition.")
+    if not options.si and ask("¿Lo tienes comprado y lo descargo? (s/n)") not in YES:
+        say("De acuerdo: la prueba de Minecraft saldrá como «no corre» en los dos sistemas.")
+        return
+    while subprocess.run([sys.executable, str(folder / "preparar.py")], check=False).returncode:
+        if options.si or ask("¿Lo intento otra vez? Con «n» sigo sin Minecraft. (s/n)") not in YES:
+            say("De acuerdo: la prueba de Minecraft saldrá como «no corre» en los dos sistemas.")
+            return
 
 
 def install() -> Dict[str, Any]:
@@ -244,6 +259,7 @@ def start(journey: Journey, options: argparse.Namespace) -> None:
         raise Stop("\n".join([*wrong, "Después, vuelve a abrir EMPEZAR.cmd."]))
     if options.solo_so and journey.last_windows() is None:
         raise Stop("Para repetir solo LUCIUS hace falta una corrida completa antes.")
+    get_game(options)
     if not options.si:
         say("\nGuarda tu trabajo y cierra tus programas: el equipo se reinicia solo. La primera vez, dos veces; en las dos entras tú en Windows.")
         say("Durante unas cuatro horas no podrás usarlo. LUCIUS solo escribe en este USB.")

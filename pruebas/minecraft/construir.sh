@@ -3,7 +3,7 @@
 #
 # Makes what the tests carry for the game: the mod, Fabric, Java for both systems, and the world with
 # its options, that the mod makes by itself in a game that is not kept.
-# Usage: construir.sh DESTINO   with Java 25, Xvfb and a Vulkan driver. WORK_DIR is where it works.
+# Usage: construir.sh DESTINO   with Java 25. WORK_DIR is where it works.
 set -euo pipefail
 
 target="${1:?usage: construir.sh DESTINO}"
@@ -36,7 +36,7 @@ python3 "$here/preparar.py" --carpeta "$work/minecraft"
 
 echo "== El mundo"
 rm -rf "$work/partida"
-python3 "$here/mundo.py" "$work/minecraft" "$work/partida"
+"$here/../tests/con-pantalla.sh" python3 "$here/mundo.py" "$work/minecraft" "$work/partida"
 mkdir -p "$target/mundo"
 cp -r "$work/partida/saves/pruebas" "$target/mundo/"
 rm -f "$target/mundo/pruebas/session.lock"

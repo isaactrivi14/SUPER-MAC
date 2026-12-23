@@ -61,6 +61,7 @@ class Laptop:
         self.said: List[str] = []  # to the person
         self.claude: List[str] = []  # what Claude is opened with, if it is in the laptop
         self.menus = self.restarts = 0
+        self.downloads: List[int] = []  # how each try of downloading the game ends
         write_json(self.root / "usb.json", {"disco": "d", "datos": "p", "ntfs": "n"})
 
     # ------------------------------------------------------------------ Windows
@@ -96,6 +97,11 @@ class Laptop:
             raise Restart
         if Path(words[1]).name == "correr.py":
             self.measure(Path(words[words.index("--carpeta") + 1]))
+        if Path(words[1]).name == "preparar.py":
+            status = self.downloads.pop(0)
+            if status == 0:
+                write_json(self.root / "minecraft" / "listo.json", {})
+            return SimpleNamespace(returncode=status)
         return SimpleNamespace(returncode=0)
 
     def ask(self, question: str) -> str:
@@ -291,6 +297,32 @@ class JourneyTest(unittest.TestCase):
         laptop.open()
         self.assert_both(laptop)
         self.assertEqual(set(laptop.missing()), set())
+
+    # ------------------------------------------------------------------- the game
+    def with_the_game(self, *downloads: int, **options: Any) -> Laptop:
+        laptop = self.laptop(**options)
+        laptop.downloads = list(downloads)
+        (laptop.root / "minecraft").mkdir()
+        (laptop.root / "minecraft" / "preparar.py").touch()
+        return laptop
+
+    def test_the_game_is_downloaded_once_and_only_for_whoever_has_it(self) -> None:
+        laptop = self.with_the_game(1, 0)  # without internet the first time
+        laptop.open()
+        self.assert_both(laptop)
+        self.assertEqual([text for text in laptop.said if "?" in text][:3],
+                         ["¿Lo tienes comprado y lo descargo? (s/n)", "¿Lo intento otra vez? Con «n» sigo sin Minecraft. (s/n)", "¿Empiezo? (s/n)"])
+        laptop.said.clear()
+        laptop.open()
+        self.assertNotIn("descargo", laptop.text)
+
+    def test_without_the_game_the_rest_goes_on(self) -> None:
+        for downloads, answers in (((), "n"), ((1,), "sn")):
+            with self.subTest(answers):
+                laptop = self.with_the_game(*downloads, answers=answers)
+                laptop.open()
+                self.assert_both(laptop)
+                self.assertFalse((laptop.root / "minecraft" / "listo.json").exists())
 
     # ----------------------------------------------------------------- the person
     def test_nothing_changes_without_permission(self) -> None:
