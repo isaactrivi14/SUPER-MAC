@@ -10,7 +10,7 @@
 | D1 | Cierre de Áurea v1 y migración a tokens (`design/aurea/tokens/`) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`, durante la pausa de Antigravity; espera tu aprobación y la auditoría de Antigravity |
 | D2 | Marca y piezas de escritorio de la Fase 1 (E4, E6 y E7) | high | ✅ Hecha el 22-12-2026 por Claude Code en `asistente-ia`. Espera tu aprobación y la auditoría de Antigravity |
 | D3 | Arranque, login, cursores Pluma, iconos, sonidos y 4 Cielos (E8 y E9) | high | En curso, por Claude Code: hechos los iconos, dos Cielos en 4K, [todo lo que se ve desde que se enciende hasta el escritorio](#d3--del-encendido-al-escritorio--22-12-2026) y [el cristal](#d3--cristal-en-casi-todo--23-12-2026). Faltan los cursores, los sonidos y dos Cielos |
-| D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | Pendiente |
+| D4 | Experiencia de Uriel: todos los estados en Día, Noche y Sólido (entrega #2 · A5) | high | ✅ [Prototipo](#d4--uriel-de-cerca--23-12-2026) hecho el 23-12-2026 por Claude Code. Espera tu aprobación y la auditoría de Antigravity |
 | D5 | Prototipos del escritorio de la Fase 2 · Cielo | high | Pendiente |
 | D6 | Revisión visual de las capturas de la VM e iteración (CA5) | medium | Pendiente |
 
@@ -109,6 +109,21 @@ El responsable pidió cristal para la barra de arriba y para casi todo lo que lo
 - **Tercera parte, el mismo día:** el campo de la contraseña del [inicio de sesión y del bloqueo](../capturas/bloqueo.webp), que salía gris claro porque KDE toma el estilo de Día de la cuenta sobre un cielo que siempre es de noche. Los dos llevan ahora el estilo de Noche, sin tocar los programas de KDE. Evidencia: Imagen 51326608667, en verde, con 113 de 113 comprobaciones; el interior de los dos campos tiene un brillo de 102 y 103, de 255, y el límite es 150.
 - **Sin mirar todavía en pantalla:** las listas desplegables, y las ventanas con barras de cristal al 150 %.
 - **Siguiente paso:** D4, el prototipo de la experiencia de Uriel, con nivel **high**.
+
+## D4 · Uriel, de cerca — 23-12-2026
+
+La entrega [#2](https://github.com/isaactrivi14/super-mac/issues/2): cómo se ve y se comporta Uriel cuando contesta, mira, señala, actúa y pide permiso. Es un diseño que se prueba en el navegador, no el programa. La hizo Claude Code en `asistente-ia`, y Antigravity la audita a su vuelta. Todo está explicado en [la guía del prototipo](../../design/uriel/README.md).
+
+- **Qué hay:** once momentos, en Día, en Noche y en Sólido, con movimiento o sin él. Se recorren desde la barra, como lo haría una persona, o saltando de uno a otro.
+- **La idea:** de arriba habla el sistema; de abajo, Uriel. Lo que dibuja Custodio baja siempre del centro de arriba, con una línea de oro. Lo de Uriel sale de su barra, con el aura azul. En las maquetas anteriores, el indicador iba a la derecha de Cénit.
+- **Lo que respeta de [ADR-005](../adr/ADR-005-custodio.md):** el Stop está siempre a mano; tu ratón o tu teclado paran a Uriel al instante; Esc dos veces lo termina, y las preguntas solo aceptan tu ratón y tu teclado. El aviso de cinco segundos también lo dibuja Custodio: si fuera una ventana normal, Uriel podría pulsar sus botones.
+- **Cómo probarlo:** abre `design/uriel/index.html`. Los tests están en `tools/test_aurea_uriel.py`.
+- **Evidencia:** 16 tests en verde. En un navegador, seis recorridos como los haría una persona, con ratón, con teclado y en un móvil con la pantalla táctil, sin errores.
+- **Sin comprobar:** cuánto le cuesta a una tarjeta gráfica modesta el halo y el fondo de las preguntas, y si KWin permite dejar una pieza fuera de las capturas de pantalla. Son de A3.
+- **Decisiones para el responsable:**
+  1. **Tu constelación**, un dibujo que solo Custodio conoce y que enseña en sus preguntas, para que una página web no pueda imitarlas. Recomiendo que sí.
+  2. **La luz, arriba y en el centro**, en lugar de a la derecha de Cénit. Recomiendo el centro: se ve sin buscarla.
+- **Siguiente paso:** lo que queda de D3 (cursores Pluma, sonidos y dos Cielos) y D5, con nivel **high**.
 
 ## Cómo retomar
 

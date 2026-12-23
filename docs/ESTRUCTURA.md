@@ -51,6 +51,7 @@ lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de l
 ├── prompts/                  ✅ Prompt maestro, prompts por fase, especificación del asistente y arranque de Gemini
 ├── design/
 │   ├── marca/                ✅ El Eclipse: símbolo, nombre e icono en 3D
+│   ├── uriel/                ✅ La experiencia de Uriel en un prototipo que se abre en el navegador, con su guía
 │   └── aurea/
 │       ├── tokens/           ✅ Fuente de verdad del diseño (DTCG)
 │       ├── contrast.json     ✅ Pares de contraste que se comprueban
