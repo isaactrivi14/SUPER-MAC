@@ -9,8 +9,8 @@
 | Un SSD USB de 32 GB o más, sin nada que quieras guardar | **Se borra entero.** Un pendrive también vale, pero entonces las pruebas 5 y 6 miden el pendrive, y todo LUCIUS va más despacio |
 | Un puerto USB 3 del portátil, sin adaptador ni ladrón | Los suelen marcar en azul o con «SS» |
 | El cargador, puesto todo el rato | Sin él, los dos sistemas van más lentos |
-| Internet solo al principio, y tu cuenta de GitHub abierta en el navegador del portátil | Unos 4 GB de LUCIUS, que están en tu repositorio privado, y 0,6 GB de Minecraft |
-| 5 GB libres en Windows | Para lo descargado. Después lo puedes borrar |
+| Internet solo al principio, y tu cuenta de GitHub abierta en el navegador del portátil | 4,8 GB de LUCIUS, que están en tu repositorio privado, y 0,6 GB de Minecraft |
+| 6 GB libres en Windows | Para lo descargado. Después lo puedes borrar |
 | Tu contraseña o tu PIN de Windows | Entras tú dos veces |
 | La clave de recuperación de BitLocker, en el celular o en papel | Solo por si Windows la pide. Está en aka.ms/myrecoverykey. No me la mandes |
 | Minecraft: Java Edition, comprado | Si no lo tienes, di que no: las otras nueve pruebas siguen |

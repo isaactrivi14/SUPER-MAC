@@ -110,7 +110,7 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | 6 | Aprobar el diseño: Áurea v1, [ADR-007](adr/ADR-007-estilo-de-aplicaciones.md) y las [cuatro decisiones](diseno/PROGRESO.md#d2--marca-y-tema-del-escritorio--22-12-2026) del tema | En el chat, con las capturas del escritorio real | Todo está aplicado con mis recomendaciones y se puede cambiar. |
 | 7 | Decidir sobre [Enlace](enlace/PLAN.md) (enviar archivos entre LUCIUS, iPhone y Android) y [LUCIUS en la nube](nube/PLAN.md) | En el chat | Los dos planes están listos y no empiezan sin tu visto bueno. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
-| 9 | Hacer la corrida de las pruebas de rendimiento, con [esta lista](../pruebas/PREPARACION.md), y mandarme el resultado | Tu portátil, con un USB de 32 GB o más que se borra entero. De cuatro a seis horas sin usarlo | Es lo único que dice cómo va LUCIUS frente a Windows. Hasta entonces no hay ninguna cifra real. |
+| 9 | Hacer la corrida de las pruebas de rendimiento, con [esta lista](../pruebas/PREPARACION.md), y mandarme el resultado | Tu portátil, con un USB de 32 GB o más que se borra entero. La imagen ya está hecha y espera en un borrador de versión de tu repositorio (4,8 GB). De cuatro a seis horas sin usarlo | Es lo único que dice cómo va LUCIUS frente a Windows. Hasta entonces no hay ninguna cifra real. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 25 minutos (antes del 22-12-2026, entre 40 y 75).
 
@@ -186,7 +186,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Laboratorio | 4. Dónde guardar un modelo afinado | Un conjunto privado de Kaggle, si llega a hacer falta |
 | Laboratorio | 5. Dependencias de los notebooks | Solo las de evaluación, y te pido permiso cuando toquen (K2) |
 
-**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
+**Pruebas de rendimiento contra Windows** (encargo del 23-12-2026, `PROMPT_PRUEBAS_RENDIMIENTO.md`): el diagnóstico está en [pruebas/plan.md](../pruebas/plan.md) y lo que se optimizaría, en el [plan de optimización](rendimiento/PLAN.md). Todo está ensayado en GitHub Actions y la imagen para el USB está hecha (run 51381068869): falta la corrida en el portátil, con [esta lista](../pruebas/PREPARACION.md). LUCIUS todavía no se ha medido en ningún PC, así que no hay ninguna cifra real frente a Windows.
 
 | Quién | Qué | Esfuerzo |
 |---|---|---|
