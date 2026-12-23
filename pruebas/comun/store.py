@@ -84,6 +84,10 @@ class Run:
         print(text, flush=True)
         self._append(self.log, f"{time.strftime('%H:%M:%S')} {text}")
 
+    def note(self, text: str) -> None:
+        """What only helps to find a fault: it goes to a file of its own."""
+        self._append(self.folder / f"{self.system}-errores.log", f"{time.strftime('%H:%M:%S')} {text}")
+
     def last_words(self, count: int = 3) -> str:
         try:
             lines = self.log.read_text(encoding="utf-8", errors="replace").splitlines()

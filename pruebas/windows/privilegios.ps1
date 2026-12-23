@@ -50,25 +50,31 @@ function Suspend-Protection {
 
 # ------------------------------------------------------------------ the next start
 # The store is read with WMI and not with what bcdedit prints, that comes in the language of Windows.
+# Its objects come inside the answer of another one, so PowerShell shows no methods in them: they are
+# called with Invoke-CimMethod.
 $bootManager = '{a5a30fa2-3d06-4e9f-b5f4-a01df9d1fcba}'
 $firmwareApplications = [uint32] 0x101fffff
 $displayOrder, $bootSequence, $deviceOf, $descriptionOf = 0x24000001, 0x24000002, 0x11000001, 0x12000004
 
 function Open-BootStore {
-    $class = [wmiclass] '\\.\root\WMI:BcdStore'
-    $class.PSBase.Scope.Options.EnablePrivileges = $true
-    $class.OpenStore('').Store
+    $answer = Invoke-CimMethod -Namespace root\WMI -ClassName BcdStore -MethodName OpenStore -Arguments @{ File = '' }
+    if (-not $answer.Store) { throw 'no se puede leer la lista de arranques' }
+    $answer.Store
 }
 
+function Open-BootObject($Store, [string] $Id) {
+    (Invoke-CimMethod -InputObject $Store -MethodName OpenObject -Arguments @{ Id = $Id }).Object
+}
+
+# Nothing if the object does not have it, which WMI tells with an error.
 function Get-BootElement($Object, [uint32] $Type, [switch] $Qualified) {
-    try {
-        if ($Qualified) { return $Object.GetElementWithFlags($Type, 1).Element }
-        return $Object.GetElement($Type).Element
-    } catch { return $null }
+    $method, $arguments = 'GetElement', @{ Type = $Type }
+    if ($Qualified) { $method = 'GetElementWithFlags'; $arguments['Flags'] = [uint32] 1 }
+    try { return (Invoke-CimMethod -InputObject $Object -MethodName $method -Arguments $arguments).Element } catch { return $null }
 }
 
 function Get-BootList($Store, [uint32] $Type) {
-    $element = Get-BootElement $Store.OpenObject($bootManager).Object $Type
+    $element = Get-BootElement (Open-BootObject $Store $bootManager) $Type
     if ($element) { @($element.Ids) } else { @() }
 }
 
@@ -76,8 +82,9 @@ function Get-BootList($Store, [uint32] $Type) {
 # firmware does not say it, the only one with the name of the USB, or the only one of any USB.
 function Find-BootEntry($Disk) {
     $store = Open-BootStore
-    $entries = @(foreach ($found in $store.EnumerateObjects($firmwareApplications).Objects) {
-        $object = $store.OpenObject($found.Id).Object
+    $listed = Invoke-CimMethod -InputObject $store -MethodName EnumerateObjects -Arguments @{ Type = $firmwareApplications }
+    $entries = @(foreach ($found in $listed.Objects) {
+        $object = Open-BootObject $store $found.Id
         [pscustomobject] @{
             Id   = $found.Id
             Name = [string] (Get-BootElement $object $descriptionOf).String
@@ -104,10 +111,12 @@ try {
     switch ($Action) {
         'tiempos' {
             $start = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
-            $log = @{ LogName = 'Microsoft-Windows-Diagnostics-Performance/Operational'; Id = 100; StartTime = $start }
-            $found = Get-WinEvent -FilterHashtable $log -MaxEvents 1 -ErrorAction SilentlyContinue
+            $log = 'Microsoft-Windows-Diagnostics-Performance/Operational'
+            # The newest one, if it is of this start. A server has no such log, and says it with an error.
+            $found, $reason = $null, ''
+            try { $found = Get-WinEvent -LogName $log -FilterXPath '*[System[EventID=100]]' -MaxEvents 1 } catch { $reason = "$_" }
             $fields = $null
-            if ($found) {
+            if ($found -and $found.TimeCreated -gt $start) {
                 $fields = [ordered] @{}
                 foreach ($data in ([xml] $found.ToXml()).Event.EventData.Data) { $fields[$data.Name] = $data.'#text' }
                 if ($fields['BootStartTime'] -and $fields['BootEndTime']) {
@@ -115,7 +124,7 @@ try {
                     $fields['reloj_s'] = $whole.TotalSeconds.ToString([cultureinfo]::InvariantCulture)
                 }
             }
-            Write-Answer @{ ok = $true; suceso = $fields }
+            Write-Answer @{ ok = $true; suceso = $fields; motivo = $reason }
         }
         'mirar' {
             $entry = Find-BootEntry (Get-OurDisk)

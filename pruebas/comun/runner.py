@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import traceback
 from typing import Any, Callable, Dict, Iterable, List
 
 from .catalogue import BY_NUMBER, FULL, ORDER, PARTIAL, Test
@@ -63,9 +64,13 @@ def run_test(bench: Bench, test: Test) -> None:
             run.say(f"  no se puede hacer: {error}")
             run.add_missing(test, str(error))
             return
-        except Failed as error:
-            failures.append(str(error))
-            run.say(f"  falló: {error}")
+        except Exception as error:  # noqa: BLE001: whatever goes wrong in one, the others go on
+            reason = str(error)
+            if not isinstance(error, Failed):
+                reason = f"error del corredor: {type(error).__name__}: {error}"
+                run.note(traceback.format_exc())
+            failures.append(reason)
+            run.say(f"  falló: {reason}")
             if len(failures) == 2:
                 break
             continue
