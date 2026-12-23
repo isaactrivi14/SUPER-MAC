@@ -43,6 +43,7 @@ Lo que mostró la prueba de arranque está en el [plan de la Fase 1](fases/FASE-
 | Logotipo e icono: el Eclipse | [design/marca](../design/marca/README.md) | Elegidos por ti el 22-12-2026 |
 | Botones, controles y cinco maquetas, en Día y en Noche | [design/aurea/kit](../design/aurea/kit/index.html) y [maquetas](../design/aurea/maquetas/) | Hechos |
 | El tema del escritorio real | [docs/diseno/TEMA.md](diseno/TEMA.md) | En la imagen, en la rama `asistente-ia` |
+| La experiencia de Uriel: cómo contesta, mira, actúa y pide permiso | [design/uriel](../design/uriel/README.md), un prototipo que se prueba en el navegador | Hecho; espera [dos decisiones tuyas](diseno/PROGRESO.md#d4--uriel-de-cerca--23-12-2026) |
 | Lo que se toma de macOS | [INSPIRACION-MACOS.md](INSPIRACION-MACOS.md) | Hecho |
 | Lienzo editable, con los controles de material y acento | <https://claude.ai/artifact/3uooY4G4doq5WEvibQ5uhe> (privado) | Las primeras maquetas |
 
@@ -153,7 +154,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 | Qué | Resultado del 23-12-2026 | Cómo repetirlo y qué deberías ver |
 |---|---|---|
 | Estructura y contraste de los tokens | 6 combinaciones (Día y Noche; Estándar, Esencial y Luz pura), 191 pares cada una, 0 fallos | `python3 tools/check_contrast.py`: seis líneas con «0 failed» y `Theme parity: ok` |
-| Tests de los tokens, el logotipo, el kit, el tema, los iconos y la pantalla de arranque | 99 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 99 tests» y «OK» |
+| Tests de los tokens, el logotipo, el kit, el tema, los iconos, la pantalla de arranque y el prototipo de Uriel | 115 tests, OK | `python3 -m unittest discover -s tools -v`: «Ran 115 tests» y «OK» |
 | Tests de los scripts de la imagen y de la prueba en la VM | 41 y 7 tests, OK | `python3 -m unittest discover -s tests/image -v` y `… -s tests/vm -v`: «OK» |
 | Tests de las pruebas de rendimiento | 80 tests, OK | `python3 -m unittest discover -s pruebas/tests -v`: «Ran 80 tests» y «OK» |
 | Tests del laboratorio de IA | 21 tests, OK | `python3 -m unittest discover -s ia/tests -v`: «Ran 21 tests» y «OK» |
@@ -168,7 +169,7 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 
 **Antigravity está en pausa hasta hacia el 28-12-2026**, porque se acabó su cuota. Gemini dejó sus dos planes, que ya están fusionados en `asistente-ia` (`docs/diseno/PLAN.md` e `ia/PLAN.md`), la auditoría del pull request #3 y las entregas [#4](https://github.com/isaactrivi14/super-mac/issues/4) y [#5](https://github.com/isaactrivi14/super-mac/issues/5). **El 22-12-2026 pediste que Claude Code haga también sus tareas mientras no está.**
 
-Desde entonces están hechos A2.2, A2.3, K1, D1, D2 y buena parte de D3: el arranque, el inicio de sesión, el asistente del primer arranque y [el cristal](diseno/PROGRESO.md#d3--cristal-en-casi-todo--23-12-2026).
+Desde entonces están hechos A2.2, A2.3, K1, D1, D2, D4 y buena parte de D3: el arranque, el inicio de sesión, el asistente del primer arranque y [el cristal](diseno/PROGRESO.md#d3--cristal-en-casi-todo--23-12-2026).
 
 Estas son las respuestas que aplico a las preguntas de sus planes. Son las recomendaciones de Gemini, salvo en el laboratorio, donde sigo mi auditoría. Puedes cambiar cualquiera:
 
@@ -193,7 +194,7 @@ Estas son las respuestas que aplico a las preguntas de sus planes. Son las recom
 | Claude Code, con tu permiso para `futures-core` | A2.4: la copia viva de la pantalla, que se actualiza sola con cada cambio | xhigh |
 | Claude Code | A2.5 (las capturas) y el cierre de A2 | high |
 | Claude Code, por Gemini | Lo que falta de D3: cursores Pluma, sonidos y dos Cielos | high |
-| Claude Code, por Gemini | D4: la experiencia de Uriel en un prototipo. Después, D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
+| Claude Code, por Gemini | Después, D5 (el escritorio de la Fase 2). K2 a K5 necesitan tu cuenta de Kaggle | high |
 | Claude Code, si los apruebas | E1 de [Enlace](enlace/PLAN.md) y N1 de [LUCIUS en la nube](nube/PLAN.md) | high |
 | Claude Code, con `cosign.pub` | Cerrar M1: publicar y firmar la imagen | high |
 | Tú | Lo de la tabla [Lo que necesito de ti](#lo-que-necesito-de-ti) | — |
