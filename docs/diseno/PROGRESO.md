@@ -187,7 +187,7 @@ El escritorio de la Fase 2 en un prototipo que se usa de verdad, en el navegador
   - KWin trae un muelle con los mismos números que nuestros tokens, pero solo para efectos en C++.
   - KDE ya usa seis de los atajos: hay que cambiarlos.
 - **Órdenes ejecutadas**, en el contenedor de desarrollo: `python3 tools/aurea_escritorio.py --check`, `python3 -m unittest discover -s tools` (154 tests) y las demás comprobaciones de AGENTS.md, todas en verde.
-- **Evidencia:** 25 tests nuevos, con Python 3.9 y 3.13. En un navegador automático, 129 comprobaciones de uso sin ninguna mal: con el ratón, con el teclado y a tamaño de móvil. En un solo archivo no pide nada a internet.
+- **Evidencia:** 25 tests nuevos, con Python 3.9 y 3.13. En un navegador automático, 132 comprobaciones de uso sin ninguna mal: con el ratón, con el teclado y a tamaño de móvil. En un solo archivo no pide nada a internet.
 - **Sin comprobar:** cómo va en un teléfono o un ordenador de verdad, y nada de esto está en Plasma todavía.
 - **Decisiones para el responsable**, sin prisa, porque son de la Fase 2:
   1. **Quién convierte `Super + C` en copiar** con el perfil de Mac. Recomiendo una pieza pequeña dentro de KWin, con excepciones para terminales y juegos.

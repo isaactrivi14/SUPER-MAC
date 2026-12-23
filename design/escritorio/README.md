@@ -202,7 +202,7 @@ Mirado en el código de KWin y Plasma 6.8.4, que es la versión de la imagen. **
 
 ## Qué está comprobado
 
-- **Con un navegador automático** (Chromium), 129 comprobaciones de uso, sin ninguna mal: arrastrar, cambiar de tamaño, colocar, menús con el teclado, Lux, conmutador, avisos, Bienvenida, movimiento reducido y pantalla de móvil.
+- **Con un navegador automático** (Chromium), 132 comprobaciones de uso, sin ninguna mal: arrastrar, cambiar de tamaño, colocar, menús con el teclado, Lux, conmutador, avisos, Bienvenida, movimiento reducido y pantalla de móvil.
 - **En un solo archivo**, abierto a tamaño de móvil, de tableta y de portátil: no pide nada a internet y no se sale de la pantalla.
 - **Los tests del repositorio** vigilan que la página esté al día, que cada momento y cada gesto estén en esta guía, los atajos, los números del movimiento y la luz de los Cielos.
 

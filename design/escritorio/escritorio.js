@@ -927,6 +927,13 @@
     const spare = view.scrollWidth - view.clientWidth;
     if (spare > 0) view.scrollTo({ left: spare * (LOOK[name] ?? 0.5), behavior: still || calm() ? "auto" : "smooth" });
   }
+  // The row of moments is under the screen: after choosing one, the screen comes back into view, and the row too if both fit.
+  const LOW = ["nimbo", "cambiar", "bienvenida"];     // what they show is not at the top
+  function face(name) {
+    const top = view.getBoundingClientRect().top - 8, bottom = $(".moments").getBoundingClientRect().bottom + 12 - innerHeight;
+    const by = bottom <= top ? clamp(0, bottom, top) : LOW.includes(name) ? bottom : top;
+    if (by) scrollBy({ top: by, behavior: still || calm() ? "auto" : "smooth" });
+  }
   const DO = {
     go: (value) => go(value, true), app: (key) => { hide(); open(key); }, ask: (text) => { if (shownPanel === "uriel" && !text) hide(); else ask(text || ""); }, say: (text) => say(text),
     sample: (_, button) => say(`«${(button.getAttribute("aria-label") || button.firstChild?.data || button.textContent).trim()}» no hace nada en el prototipo`),
@@ -948,7 +955,7 @@
     const button = event.target.closest("button");
     if (!button || button.closest(".thumb")) return;
     const { do: action, arg = "", set: name, value, go: moment, light: which, pick, layout, zone } = button.dataset;
-    if (moment) { go(moment); return; }
+    if (moment) { go(moment); face(moment); return; }
     if (name) set(name, value);
     if (pick) {
       for (const other of $$(`[data-pick="${pick}"]`)) other.setAttribute("aria-checked", String(other === button));
