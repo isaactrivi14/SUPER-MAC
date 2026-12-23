@@ -5,7 +5,7 @@
 #   [ensayo windows]    the Windows side, in a Windows of GitHub; its minutes count double
 #   [ensayo lucius]     the disk for the USB, started in a virtual machine
 #   [ensayo minecraft]  the mod, its world and the game, drawn by the processor
-#   [ficha]             what the base of LUCIUS carries that matters for its speed
+#   [ficha]             what the base of LUCIUS carries that matters for its speed, and what could be lighter
 name: Ensayo de las pruebas
 
 on:
@@ -92,11 +92,21 @@ jobs:
       - name: Preparar el ejecutor
         run: .github/scripts/prepare-runner.sh
 
-      # The image takes nine minutes and only changes with these folders.
-      - uses: actions/cache@v4
+      # The image takes nine minutes and only changes with these folders. It is kept as soon as it is
+      # made: a rehearsal that goes wrong does not have to build it again.
+      - uses: actions/cache/restore@v4
+        id: kept
         with:
           path: imagen
           key: lucius-${{ hashFiles('image/**', 'theme/**', 'shell/**', 'services/**', 'tools/**', 'design/**', '.containerignore') }}
+      - name: Construir la imagen
+        if: steps.kept.outputs.cache-hit != 'true'
+        run: pruebas/tests/imagen.sh imagen
+      - uses: actions/cache/save@v4
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          path: imagen
+          key: ${{ steps.kept.outputs.cache-primary-key }}
 
       - uses: actions/download-artifact@v5
         with:
@@ -142,4 +152,4 @@ jobs:
       - name: Ficha
         run: |
           image="$(grep -oP '^FROM \Kghcr\S+$' image/Containerfile)"
-          sudo podman run --rm --volume "$PWD/pruebas/so:/so:ro" "$image" /so/ficha.sh
+          sudo podman run --rm --volume "$PWD/pruebas/so:/so:ro" "$image" sh -c "/so/ficha.sh; /so/aligerar.sh"
