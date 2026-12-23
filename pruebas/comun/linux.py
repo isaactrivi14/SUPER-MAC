@@ -50,12 +50,12 @@ class Linux(Machine):
 
     # ------------------------------------------------------------- performance
     def prepare(self) -> None:
-        self.profile_before = output("powerprofilesctl", "get")
-        output("powerprofilesctl", "set", "performance")
+        self.profile_before = power_profile()
+        set_power_profile("performance")
 
     def restore(self) -> None:
         if self.profile_before:
-            output("powerprofilesctl", "set", self.profile_before)
+            set_power_profile(self.profile_before)
 
     # ------------------------------------------------------------- temperature
     @staticmethod
@@ -126,7 +126,7 @@ class Linux(Machine):
             "memoria_mb": int(meminfo[1]) // 1024 if meminfo else None,
             "maquina_virtual": output("systemd-detect-virt") or "none",
             "gobernador": ", ".join(sorted(governors)),
-            "perfil_de_energia": output("powerprofilesctl", "get"),
+            "perfil_de_energia": power_profile(),
             "cargador": [read(str(path)) for path in Path("/sys/class/power_supply").glob("A*/online")] != ["0"],
             "disco_de_arranque": boot_disk(),
             "sistema_de_archivos": output("findmnt", "--noheadings", "--output", "FSTYPE,OPTIONS", "/var"),
@@ -136,6 +136,20 @@ class Linux(Machine):
                                             sorted(Path("/sys/devices/system/cpu/vulnerabilities").glob("*"))},
             "temperatura_legible": self.temperature() is not None,
         }
+
+
+# The bus, and not `powerprofilesctl`: that command comes with power-profiles-daemon, and here TuneD does its work.
+POWER = ("org.freedesktop.UPower.PowerProfiles", "/org/freedesktop/UPower/PowerProfiles",
+         "org.freedesktop.UPower.PowerProfiles", "ActiveProfile")
+
+
+def power_profile() -> str:
+    """The way of using energy that the person has chosen: power-saver, balanced or performance."""
+    return output("busctl", "--system", "get-property", *POWER).partition(" ")[2].strip('"')
+
+
+def set_power_profile(name: str) -> None:
+    output("busctl", "--system", "set-property", *POWER, "s", name)
 
 
 def loader_seconds() -> Tuple[float, str]:

@@ -23,6 +23,8 @@ show() {
 section "Sistema"
 show /usr/share/lucius/image-info.json
 rpm -q kernel-core systemd plasma-workspace kwin mesa-vulkan-drivers qt6-qtbase btrfs-progs tuned scx-scheds 2>&1
+rpm -qa --queryformat '%{NAME} %{VERSION}, ' 'libva*' 'intel-*' 'mesa*' 'igt*' 2>&1 # what decodes video and draws
+echo
 running && uname -a
 show /proc/cmdline
 grep -hs . /usr/lib/bootc/kargs.d/*.toml
