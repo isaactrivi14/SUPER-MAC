@@ -140,7 +140,7 @@ Leído en el código de KWin 6.8.4, el de la imagen, y comparado con el de la 6.
 - **Cuesta:** KWin lee los píxeles de la tarjeta gráfica mientras deja de dibujar lo demás. Hay que medirlo, y no capturar con cada cambio.
 - **Llegan sin comprimir** por una tubería: 8 MB en una pantalla de 1920 × 1080. Reducirlas y codificarlas para el modelo se hace en el servicio.
 - **Las contraseñas** se tapan antes de codificar, con el sitio de cada campo que A2.3 ya sabe.
-- **Lo primero, al empezar:** comprobar en la VM que un programa cualquiera puede capturar, y cuánto tarda.
+- **Lo primero:** saber qué hace la 6.8.4 de verdad. La prueba de la VM ya se lo pregunta (`who_can_capture`, en `tests/vm/desktop-checks.sh`), y la próxima imagen lo dirá, con lo que tarda. En el contenedor, la 6.7.5 se niega: «The process is not authorized to take a screenshot».
 
 ### Preguntar por la pantalla — 22-12-2026
 
