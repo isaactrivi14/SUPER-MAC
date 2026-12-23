@@ -4,7 +4,7 @@
 # last commit of a push asks for it in its message, and what it measures says nothing about any computer:
 #   [ensayo windows]    the Windows side, in a Windows of GitHub; its minutes count double
 #   [ensayo lucius]     the disk for the USB, started in a virtual machine
-#   [ensayo minecraft]  the mod, its world and the game, drawn by the processor
+#   [ensayo minecraft]  the test of the game, drawn by the processor
 #   [ficha]             what the base of LUCIUS carries that matters for its speed, and what could be lighter
 name: Ensayo de las pruebas
 
@@ -26,11 +26,8 @@ concurrency:
 
 jobs:
   programs:
-    name: Programas para los dos sistemas
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      contains(github.event.head_commit.message, '[ensayo windows]') ||
-      contains(github.event.head_commit.message, '[ensayo lucius]')
+    name: La carpeta del USB
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo ')
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -52,8 +49,25 @@ jobs:
             zlib1g-dev python3-pil fonts-jetbrains-mono > /dev/null
           WORK_DIR="$RUNNER_TEMP/obra" pruebas/programas/construir.sh programas
 
-      - name: La carpeta del USB
-        run: python3 pruebas/usb/carpeta.py usb --programas programas --obra "$RUNNER_TEMP/python"
+      # The mod, Fabric, Java and the world, that the game itself makes in five minutes. Never the game.
+      - uses: actions/cache@v4
+        id: game
+        with:
+          path: juego
+          key: juego-${{ hashFiles('pruebas/minecraft/**') }}
+
+      - uses: actions/setup-java@v5
+        if: steps.game.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Hacer el mod y el mundo
+        if: steps.game.outputs.cache-hit != 'true'
+        run: WORK_DIR="$RUNNER_TEMP/juego" pruebas/minecraft/construir.sh juego
+
+      - name: Juntarlo todo
+        run: python3 pruebas/usb/carpeta.py usb --programas programas --juego juego --obra "$RUNNER_TEMP/python"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -118,25 +132,20 @@ jobs:
 
   minecraft:
     name: Minecraft
+    needs: programs
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ensayo minecraft]')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-java@v5
+      - uses: actions/download-artifact@v5
         with:
-          distribution: temurin
-          java-version: 25
-
-      # What Loom downloads: the game, to compile against it, and its tools.
-      - uses: actions/cache@v4
-        with:
-          path: ~/.gradle/caches
-          key: gradle-${{ hashFiles('pruebas/minecraft/mod/*.gradle', 'pruebas/minecraft/mod/gradle.properties') }}
+          name: carpeta-del-usb
+          path: carpeta
 
       - name: Ensayar
-        run: pruebas/minecraft/ensayo.sh "$RUNNER_TEMP/minecraft"
+        run: pruebas/tests/ensayo-minecraft.sh carpeta
 
   sheet:
     name: Ficha de la base
