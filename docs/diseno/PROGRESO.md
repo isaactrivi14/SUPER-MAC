@@ -106,8 +106,9 @@ El responsable pidió cristal para la barra de arriba y para casi todo lo que lo
 - **Segunda parte, el mismo día:** los menús, las listas desplegables y las ayudas de todas las aplicaciones, y las barras de herramientas y laterales del gestor de archivos y del editor de texto. KDE los dibuja opacos, así que los pide un [estilo propio](../../shell/cristal/README.md) que se pone delante del suyo y le deja todo lo demás.
 - **Un fallo de KDE, esquivado:** en los sistemas de OSTree, el primer tema de cada sesión perdía el desenfoque en las cuatro esquinas del dock. Su próxima versión ya lo corrige; mientras tanto, el tema lo evita.
 - **Evidencia:** Imagen 51271349955, en verde, con 111 de 111 comprobaciones del escritorio. El borde más nítido que se ve a través del cristal, de 255: 3 en el dock, 2 en los menús, las barras y la terminal, y 3 en la barra de título de noche. Antes del arreglo, el dock daba 41. Capturas: [de día](../capturas/escritorio-dia.webp), [de noche](../capturas/escritorio-noche.webp) y [un menú](../capturas/menu-de-cristal.webp).
+- **Tercera parte, el mismo día:** el campo de la contraseña del [inicio de sesión y del bloqueo](../capturas/bloqueo.webp), que salía gris claro porque KDE toma el estilo de Día de la cuenta sobre un cielo que siempre es de noche. Los dos llevan ahora el estilo de Noche, sin tocar los programas de KDE. Evidencia: Imagen 51326608667, en verde, con 113 de 113 comprobaciones; el interior de los dos campos tiene un brillo de 102 y 103, de 255, y el límite es 150.
 - **Sin mirar todavía en pantalla:** las listas desplegables, y las ventanas con barras de cristal al 150 %.
-- **Siguiente paso:** el campo de la contraseña del inicio de sesión y del bloqueo, que KDE dibuja gris. Esfuerzo: **medium**.
+- **Siguiente paso:** D4, el prototipo de la experiencia de Uriel, con nivel **high**.
 
 ## Cómo retomar
 
