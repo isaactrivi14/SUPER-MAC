@@ -32,9 +32,13 @@ done
 if (( ${#disabled[@]} > 0 )); then
     install -d -m 0755 "$presets"
     {
-        echo "# SPDX-License-Identifier: GPL-3.0-or-later"
-        echo "# Installed by LUCIUS (image/build/35-services.sh)."
-        echo "# Re-enable any unit with: sudo systemctl enable --now <unit>"
+        # REUSE-IgnoreStart
+        cat <<'EOC'
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Installed by LUCIUS (image/build/35-services.sh).
+# Re-enable any unit with: sudo systemctl enable --now <unit>
+EOC
+        # REUSE-IgnoreEnd
         for unit in "${disabled[@]}"; do
             echo "disable $unit"
         done
