@@ -65,7 +65,14 @@ void PopupGlass::dress(QWidget *widget, Popup &popup)
         return;
     }
     popup.glass = widget->testAttribute(Qt::WA_TranslucentBackground) && Cristal::blurs();
-    KWindowEffects::enableBlurBehind(window, popup.glass, Cristal::roundedRegion(widget->rect(), popup.radius));
+    const QRect rect = widget->rect();
+    if (!popup.blurApplied || popup.lastWindow != window || popup.lastGlass != popup.glass || popup.lastRect != rect) {
+        KWindowEffects::enableBlurBehind(window, popup.glass, Cristal::roundedRegion(rect, popup.radius));
+        popup.blurApplied = true;
+        popup.lastWindow = window;
+        popup.lastGlass = popup.glass;
+        popup.lastRect = rect;
+    }
     castShadow(widget, popup);
 }
 

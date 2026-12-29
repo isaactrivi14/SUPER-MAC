@@ -9,8 +9,10 @@
 #include <QHash>
 #include <QObject>
 #include <QPointer>
+#include <QRect>
 
 class QWidget;
+class QWindow;
 
 /**
  * The menus, the lists of the combo boxes and the tooltips. Each one is a window of its own, and
@@ -36,6 +38,10 @@ private:
     {
         int radius = 0;
         bool glass = false;
+        bool blurApplied = false;
+        bool lastGlass = false;
+        QRect lastRect;
+        QPointer<QWindow> lastWindow;
         QPointer<KWindowShadow> shadow;
         const Cristal::Material *material = nullptr; // the one that the shadow was drawn for
     };

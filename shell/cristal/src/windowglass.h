@@ -66,6 +66,7 @@ private:
         QRegion blurred;
         const Cristal::Material *material = nullptr; // none until KWin has been asked
         bool blurBehindTerminals = true;
+        bool dirty = true;
     };
 
     void refresh(QMainWindow *window, Window &state);

@@ -52,6 +52,11 @@ void main()
     // Outside there is only shadow: under the glass it would darken what shows through.
     float shade = 0.30 * shadow(p, 10.0, 24.0) + 0.20 * shadow(p, 2.0, 6.0);
     vec4 outer = vec4(0.012, 0.016, 0.035, 1.0) * shade * (1.0 - inside);
+    // Keep fwidth() above this branch; shadow-only pixels skip all wave, lobe and noise math.
+    if (inside <= 0.0) {
+        fragColor = outer * qt_Opacity;
+        return;
+    }
 
     // x from -0.5 to 0.5 across the capsule and y in capsule heights from its lower edge.
     vec2 q = vec2((p.x - pill.x) / pill.z - 0.5, (pill.y + pill.w - p.y) / pill.w);
@@ -60,8 +65,10 @@ void main()
     // Two depths of light: a deep blue pool that fills the lower half and, over it, the waves.
     float wave = 0.60 + 0.20 * sin(7.0 * x + phase) + 0.13 * sin(12.0 * x - 1.37 * phase + 1.9)
         + 0.07 * sin(21.0 * x + 0.73 * phase + 4.1);
-    float pool = exp(-pow(q.y / max(0.95 * reach * (0.55 + 0.45 * wave), 0.02), 2.0) * 1.5);
-    float crest = exp(-pow(q.y / max(reach * wave, 0.02), 1.35) * 2.1);
+    float qy = max(q.y, 0.0);
+    float poolY = qy / max(0.95 * reach * (0.55 + 0.45 * wave), 0.02);
+    float pool = exp(-poolY * poolY * 1.5);
+    float crest = exp(-pow(qy / max(reach * wave, 0.02), 1.35) * 2.1);
 
     vec2 r = vec2(x, q.y);
     float a = lobe(r, 0.30 * sin(0.61 * phase), 0.22, 0.95 * reach);

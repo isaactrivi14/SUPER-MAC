@@ -148,7 +148,8 @@ QRegion WindowGlass::terminalsOf(const QMainWindow *window)
 
 bool WindowGlass::eventFilter(QObject *watched, QEvent *event)
 {
-    if (event->type() == QEvent::ChildAdded) {
+    const QEvent::Type type = event->type();
+    if (type == QEvent::ChildAdded) {
         // The first child of a window is its layout, which comes with it.
         if (auto window = qobject_cast<QMainWindow *>(watched)) {
             adopt(window);
@@ -159,11 +160,22 @@ bool WindowGlass::eventFilter(QObject *watched, QEvent *event)
                 }
             }
         }
-    } else if (event->type() == QEvent::Paint) {
+        if (auto found = m_windows.find(watched); found != m_windows.end()) {
+            found->dirty = true;
+        }
+    } else if (type == QEvent::ChildRemoved || type == QEvent::Resize || type == QEvent::LayoutRequest
+               || type == QEvent::Show || type == QEvent::Hide || type == QEvent::PaletteChange
+               || type == QEvent::StyleChange) {
+        if (auto found = m_windows.find(watched); found != m_windows.end()) {
+            found->dirty = true;
+        }
+    } else if (type == QEvent::Paint) {
         const auto found = m_windows.find(watched);
         if (found != m_windows.end()) {
             auto window = static_cast<QMainWindow *>(watched);
-            refresh(window, *found);
+            if (found->dirty || !found->material) {
+                refresh(window, *found);
+            }
             paint(window, *found);
         }
     }
@@ -204,6 +216,7 @@ void WindowGlass::askAgain(bool blurBehindTerminals)
     if (found != m_windows.end()) {
         found->blurBehindTerminals = blurBehindTerminals;
         found->material = nullptr;
+        found->dirty = true;
         window->update();
     }
 }
@@ -217,7 +230,11 @@ void WindowGlass::refresh(QMainWindow *window, Window &state)
         blurred += area;
     }
     const Cristal::Material *material = &Cristal::materialFor(window->palette());
-    if ((state.areas == areas && state.blurred == blurred && state.material == material) || !window->windowHandle()) {
+    if (!window->windowHandle()) {
+        return;
+    }
+    state.dirty = false;
+    if (state.areas == areas && state.blurred == blurred && state.material == material) {
         return;
     }
     const bool sameParts = state.areas.size() == areas.size() && state.material == material;
