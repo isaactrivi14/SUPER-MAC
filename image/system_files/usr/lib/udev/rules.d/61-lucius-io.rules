@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Use mq-deadline for UAS-attached non-rotational USB SSDs instead of BFQ
-# to cut scheduler CPU overhead on modest CPUs without touching HDDs or NVMe.
-ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ENV{ID_USB_DRIVER}=="uas", ATTR{queue/scheduler}="mq-deadline"
+# Use mq-deadline for non-rotational sd[a-z] SSDs (internal SATA and USB) instead
+# of BFQ to cut scheduler CPU overhead on modest CPUs while keeping
+# IOSchedulingClass=idle support. HDDs stay on BFQ and NVMe stays on none.
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
