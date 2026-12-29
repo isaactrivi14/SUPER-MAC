@@ -9,15 +9,16 @@
 //! and KWin says where each window is, through a script that urield loads in it.
 
 use std::collections::HashMap;
-use std::io::IsTerminal;
-use std::path::PathBuf;
+use std::io::{ErrorKind, IsTerminal};
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use serde_json::json;
-use tokio::sync::watch;
+use tokio::sync::{Notify, watch};
 use tokio::task::AbortHandle;
 use uriel_core::config;
 use uriel_core::metrics::{self, Record};
@@ -52,13 +53,62 @@ struct Request {
     finished_at: Option<Instant>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct FileStamp {
+    modified: Option<SystemTime>,
+    len: u64,
+    inode: u64,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ConfigStamp {
+    system: Option<FileStamp>,
+    user_path: Option<PathBuf>,
+    user: Option<FileStamp>,
+}
+
+/// Returns `Some(None)` when the file does not exist, `Some(Some(_))` when it
+/// exists, and `None` if metadata cannot be read (so callers fall back to load).
+fn file_stamp(path: &Path) -> Option<Option<FileStamp>> {
+    match std::fs::metadata(path) {
+        Ok(meta) => Some(Some(FileStamp {
+            modified: meta.modified().ok(),
+            len: meta.len(),
+            inode: meta.ino(),
+        })),
+        Err(err) if err.kind() == ErrorKind::NotFound => Some(None),
+        Err(_) => None,
+    }
+}
+
+fn config_stamp() -> Option<ConfigStamp> {
+    let system = file_stamp(Path::new(config::SYSTEM_PATH))?;
+    let user_path = config::user_path();
+    let user = match user_path.as_deref() {
+        Some(path) => file_stamp(path)?,
+        None => None,
+    };
+    Some(ConfigStamp {
+        system,
+        user_path,
+        user,
+    })
+}
+
+struct EngineState {
+    engine: Arc<Engine>,
+    stamp: Option<ConfigStamp>,
+}
+
 struct Shared {
-    engine: tokio::sync::Mutex<Arc<Engine>>,
+    engine: tokio::sync::Mutex<EngineState>,
     /// The connection to the accessibility bus, opened on the first reading.
     screen: tokio::sync::Mutex<Option<uriel_screen::Reader>>,
     /// Where the windows are, as KWin tells it.
     desktop: Arc<uriel_screen::Desktop>,
     requests: Mutex<HashMap<u64, Request>>,
+    /// Wakes the request sweeper only when a request is added.
+    sweep_wake: Arc<Notify>,
     next_id: AtomicU64,
     metrics: Option<PathBuf>,
 }
@@ -68,16 +118,22 @@ impl Shared {
         self.requests.lock().unwrap_or_else(|e| e.into_inner())
     }
 
-    /// The engine for the current configuration. The configuration is read
-    /// again on every call, so a change applies to the next question.
+    /// The engine for the current configuration. Metadata is checked on every
+    /// call so unchanged files skip disk reads and TOML parsing, while edits
+    /// apply to the next question.
     async fn engine(&self) -> Result<Arc<Engine>, String> {
-        let config = config::load().map_err(|err| err.to_string())?;
-        let mut engine = self.engine.lock().await;
-        if engine.config() != &config {
-            tracing::info!("configuration changed; setting up the providers again");
-            *engine = Arc::new(Engine::new(config).await);
+        let stamp = config_stamp();
+        let mut state = self.engine.lock().await;
+        if stamp.is_some() && state.stamp == stamp {
+            return Ok(state.engine.clone());
         }
-        Ok(engine.clone())
+        let config = config::load().map_err(|err| err.to_string())?;
+        state.stamp = stamp;
+        if state.engine.config() != &config {
+            tracing::info!("configuration changed; setting up the providers again");
+            state.engine = Arc::new(Engine::new(config).await);
+        }
+        Ok(state.engine.clone())
     }
 
     /// Reads the screen, and turns the accessibility of the session on if needed.
@@ -227,6 +283,7 @@ impl Service {
                 },
             );
         }
+        self.shared.sweep_wake.notify_one();
 
         let shared = self.shared.clone();
         let connection = connection.clone();
@@ -457,7 +514,7 @@ fn init_logging() {
         .init();
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
@@ -475,20 +532,28 @@ async fn main() -> ExitCode {
     }
     init_logging();
 
-    let config = match config::load() {
-        Ok(config) => config,
+    let initial_stamp = config_stamp();
+    let (config, stamp) = match config::load() {
+        Ok(config) => (config, initial_stamp),
         Err(err) => {
             tracing::error!("{err}; using the defaults until it is fixed");
-            config::load_from(None, None).expect("the built-in configuration is valid")
+            (
+                config::load_from(None, None).expect("the built-in configuration is valid"),
+                None,
+            )
         }
     };
     let warm_up = config.local.warmup;
     let engine = Arc::new(Engine::new(config).await);
     let shared = Arc::new(Shared {
-        engine: tokio::sync::Mutex::new(engine.clone()),
+        engine: tokio::sync::Mutex::new(EngineState {
+            engine: engine.clone(),
+            stamp,
+        }),
         screen: tokio::sync::Mutex::new(None),
         desktop: Arc::default(),
         requests: Mutex::new(HashMap::new()),
+        sweep_wake: Arc::new(Notify::new()),
         next_id: AtomicU64::new(1),
         metrics: metrics::default_path(),
     });
@@ -546,9 +611,12 @@ async fn main() -> ExitCode {
 
     let sweeper = shared.clone();
     tokio::spawn(async move {
-        let mut tick = tokio::time::interval(Duration::from_secs(5));
         loop {
-            tick.tick().await;
+            if sweeper.requests().is_empty() {
+                sweeper.sweep_wake.notified().await;
+                continue;
+            }
+            tokio::time::sleep(Duration::from_secs(5)).await;
             sweeper.sweep();
         }
     });

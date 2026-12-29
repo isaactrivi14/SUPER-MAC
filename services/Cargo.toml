@@ -32,4 +32,5 @@ zbus = { version = "6.8", default-features = false, features = ["tokio"] }
 [profile.release]
 lto = "thin"
 codegen-units = 1
+panic = "abort"
 strip = "debuginfo"
