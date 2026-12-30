@@ -4,7 +4,17 @@
 set -eu
 cd "$(dirname "$0")"
 export BLOOD_CPU=generic
-blood --version
+expected="blood 0.0.28"
+version="$(blood --version)"
+printf '%s\n' "$version"
+case "$version" in
+    "$expected" | "$expected "*)
+        ;;
+    *)
+        printf 'error: expected Blood 0.0.28, got: %s\n' "$version" >&2
+        exit 1
+        ;;
+esac
 blood check
 blood test
 blood lint

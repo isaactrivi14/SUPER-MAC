@@ -7,7 +7,10 @@ las mismas pruebas de comportamiento en ambas implementaciones.
 ## Reglas
 
 - **Versión fijada:** Blood `0.0.28`, declarada en `workspace.blood`
-  (`toolchain: "0.0.28"`) y en el job «Blood» de la CI. Nunca `latest`.
+  (`toolchain: "0.0.28"`) y afirmada por `ci.sh`, que falla si la versión
+  instalada difiere. Nunca `latest`. El job «Blood» de CI está pendiente de
+  permiso de workflows: todavía no existe en `checks.yml`, así que hasta que
+  se añada la puerta se ejecuta en local con `blood/ci.sh`.
 - **CPU genérica:** todo binario Blood de LUCIUS se construye con
   `BLOOD_CPU=generic`. El defecto de Blood es x86-64-v3 (AVX2) y el hardware
   modesto de referencia de LUCIUS no tiene AVX2.
@@ -30,6 +33,12 @@ las mismas pruebas de comportamiento en ambas implementaciones.
   Comunicación y Diseño) entran como paquetes propios en sus ramas.
 
 ## Comprobaciones locales
+
+```sh
+blood/ci.sh
+```
+
+O paso a paso:
 
 ```sh
 cd blood
