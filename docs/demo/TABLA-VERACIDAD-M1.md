@@ -3,7 +3,7 @@
 > Borrador interno de Ruiz/Titi para el hito M1 (issue #9). No es anuncio público.
 > Regla: una afirmación solo se dice como hecho si tiene evidencia enlazable y
 > fecha. Si no, se marca «diseño/objetivo» o «no verificado».
-> Última revisión de esta tabla: 29-12-2026 (noche, hora del equipo).
+> Última revisión de esta tabla: 30-12-2026 (actualización de Áurea v1).
 
 ## Hechos con evidencia
 
@@ -19,7 +19,7 @@
 | La causa es `zbus 6.8.0` marcado en cargo-deny y la corrección acordada es `zbus 6.10` | Confirmado por Cris (sistema/integración); issue #11 | Hecho según Cris; falta enlace al log/PR de corrección |
 | La CI construyó la imagen y la arrancó en QEMU/KVM hasta `graphical.target` | `docs/ESTADO.md`: ejecución 50852821229 y artefacto `prueba-de-arranque-lucius` | Hecho a 21-12-2026; revalidar si se cita en demo |
 | Uriel A1 terminado: responde en terminal con modelo local a coste 0; A2 percepción viva en curso | `docs/ESTADO.md`, `docs/asistente/PROGRESO.md` | Hecho a 21-12-2026; estado actual de A2 por confirmar |
-| Áurea v1 «Luz y cristal» es la propuesta actual; hasta aprobarla, los tokens v0 son la fuente de verdad | `docs/ESTADO.md`, issue #18 | Hecho; decisión final de Isaac pendiente |
+| Áurea v1 está aprobada con condiciones y el contrato de paso a tokens ya está en main; v0 sigue siendo la fuente de verdad en tokens hasta completar ese paso, así que los tokens v1 todavía no están aplicados | Issue #18, comentario 8226864639; PR #23 y PR #25 fusionados | Hecho con condiciones: cristal denso 88 % Día / 82 % Noche en paneles con texto, contraste AA en el peor fondo y transición atómica con fundido decorativo de 160 ms ease-in-out |
 | Publicar/firmar la imagen espera la clave de firma de Isaac | `docs/ESTADO.md`, issue #17, ADR-002 | Hecho, bloqueado en Isaac |
 | El repo sigue sin publicar ni renombrar | Confirmado por Cris el 29-12-2026 | Hecho por ahora |
 
@@ -31,7 +31,8 @@
 | Lux como parte usable del escritorio | Evidencia en imagen/VM, no solo en visión/maqueta | Diseño + sistema |
 | Rollback de actualización en vivo | Ensayo grabado de actualización + vuelta atrás en VM o hardware | Sistema / calidad |
 | Uriel viendo la pantalla y actuando en tiempo real con confirmación de Custodio | Evidencia A2/A5 integrada; hoy A1 es terminal y A2 está en curso según ESTADO | Sistema |
-| Escritorio Día tal como se ve en la maqueta Áurea v1 | Aprobación de Áurea v1 (#18) e integración en imagen con captura de VM | Diseño + Isaac |
+| Escritorio Día tal como se ve en la maqueta Áurea v1, con los tokens v1 aplicados | Completar el paso de v0 a tokens v1 e integración en imagen con captura de VM | Diseño + sistema |
+| Áurea completo a 60 fps en Celeron N4500 con Intel UHD | Medición en hardware real; hoy es presupuesto, no resultado demostrado | Diseño + hardware |
 | Prueba en hardware modesto con medidas | Registro del issue #19 | Hardware / calidad |
 | Imagen publicada en ghcr.io, firmada y verificada | Cierre del issue #17 | Isaac + sistema |
 | Repo público llamado `lucius` | Renombre ejecutado, PR #8 fusionado tras CI verde y confirmación de Isaac | Isaac |

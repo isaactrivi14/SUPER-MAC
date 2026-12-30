@@ -45,7 +45,7 @@
 ### 5. Isaac, solo al final
 
 - Aprobar la historia y el guion (#20).
-- Decisión Áurea v1 y tokens fuente de verdad (#18).
+- Confirmar si el paso de tokens v0 a v1 ya se completó antes de decir que los tokens v1 están aplicados (#18, PR #25).
 - Clave de firma para publicar y firmar la imagen (#17).
 - Confirmar cualquier fusión a `main`, renombre o publicación.
 
