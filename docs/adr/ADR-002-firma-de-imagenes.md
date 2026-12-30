@@ -50,7 +50,7 @@ La opción (b) sería la mejor si cumpliera el criterio 1, pero hoy no lo cumple
 4. **Formato.** La firma se guarda en la etiqueta `sha256-<digest>.sig` del registro, que es lo que lee containers/image cuando `registries.d` activa `use-sigstore-attachments`. La CI comprueba que esa etiqueta existe.
 5. **Política dentro de la imagen.** `/etc/containers/policy.json` exige, para `ghcr.io/<cuenta>/lucius`, una firma `sigstoreSigned` con la clave de LUCIUS y la identidad `matchRepository`. `/etc/containers/registries.d/lucius.yaml` activa la lectura de las firmas.
 6. **Comprobación en la CI.** Después de firmar, `cosign verify --key cosign.pub` y una copia de la imagen con `skopeo` que aplica la política de la propia imagen, como hará bootc.
-7. **Sin clave no se publica.** Si faltan los secretos o `cosign.pub`, la CI construye y prueba la imagen, pero no la publica.
+7. **Solo `main` publica, y sin clave no se publica.** La CI solo publica y firma desde un push o una ejecución manual sobre `main`; las ramas y los pull requests construyen y prueban la imagen, pero nunca la publican. Si faltan los secretos o `cosign.pub`, tampoco se publica.
 8. **Rotación.** Para cambiar de clave, se publica una imagen firmada con la clave antigua que ya trae la nueva; las siguientes se firman con la nueva.
 
 ## Consecuencias
