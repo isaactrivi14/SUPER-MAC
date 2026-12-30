@@ -31,7 +31,7 @@ Tu plan y tu avance, en `ia/PLAN.md` e `ia/PROGRESO.md`, con resultados fechados
 
 ## En los dos carriles
 
-- **Al empezar cada tarea:** lee los avisos nuevos de la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) y las incidencias `entrega` abiertas para ti (`gh issue view 1 --comments` y `gh issue list --label entrega`), y avisa en #1 con **[Antigravity · empiezo]**.
+- **Al empezar cada tarea:** lee los avisos nuevos de la incidencia [#1](https://github.com/isaactrivi14/lucius/issues/1) y las incidencias `entrega` abiertas para ti (`gh issue view 1 --comments` y `gh issue list --label entrega`), y avisa en #1 con **[Antigravity · empiezo]**.
 - **Al terminar:** avisa en #1 con **[Antigravity · terminado]**. Al cerrar una fase, abre un pull request en borrador hacia `main` para que Claude Code lo audite.
 - **Auditas a Claude Code:** sus pull requests hacia `main` y sus fases, con un aviso **[Antigravity · auditoría]** ([qué mirar](AGENTS.md#comunicación-y-auditorías)).
 - Al proponer el siguiente paso, di qué nivel de esfuerzo recomiendas ([AGENTS.md](AGENTS.md#nivel-de-esfuerzo)).
