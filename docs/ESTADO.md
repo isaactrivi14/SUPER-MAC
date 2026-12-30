@@ -59,8 +59,8 @@ El 21-12-2026 pediste trabajar con Claude y Gemini a la vez, con el esfuerzo jus
 | Claude Code | Sistema, Uriel e integración: la imagen, la CI, el servicio y la percepción de Uriel, Custodio y las pruebas en la VM | `asistente-ia` y `claude/…` |
 | Gemini en Antigravity | Diseño y experiencia (Áurea, la identidad de la Fase 1, el escritorio de la Fase 2 y la interfaz de Uriel) y el laboratorio de IA en Kaggle ([ADR-006](adr/ADR-006-laboratorio-kaggle.md)) | `gemini/diseno` y `gemini/ia` |
 
-- **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/super-mac/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. La primera es la [#2](https://github.com/isaactrivi14/super-mac/issues/2): los estados que tiene que mostrar la interfaz de Uriel.
-- **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones. El primero es el [#3](https://github.com/isaactrivi14/super-mac/pull/3), que lleva a `main` todo lo hecho hasta hoy.
+- **Comunicación:** la incidencia [#1](https://github.com/isaactrivi14/lucius/issues/1) recoge los avisos de los dos (empiezo, terminado, bloqueado y auditoría), y cada entrega es una incidencia con la etiqueta `entrega`. La primera es la [#2](https://github.com/isaactrivi14/lucius/issues/2): los estados que tiene que mostrar la interfaz de Uriel.
+- **Auditorías:** cada pull request hacia `main` lo revisa el otro agente antes de que tú lo fusiones. El primero es el [#3](https://github.com/isaactrivi14/lucius/pull/3), que lleva a `main` todo lo hecho hasta hoy.
 - **Esfuerzo:** cada agente te dice qué nivel usar en la siguiente tarea, de low a max ([tabla](../AGENTS.md#nivel-de-esfuerzo)).
 - **Para empezar con Gemini:** pega o adjunta el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en una conversación nueva del agente de Antigravity que tiene conectado el repositorio, también desde la app del móvil.
 
@@ -92,14 +92,14 @@ El 21-12-2026 aceptaste las recomendaciones («usa tus recomendaciones»):
 | # | Qué | Dónde | Por qué |
 |---|---|---|---|
 | 1 | Crear la clave de firma, guardar los dos secretos y pasarme `cosign.pub` | Tu PC con Windows y GitHub, con la [guía](guias/clave-de-firma.md) (unos 10 minutos) | Sin clave, la CI no publica la imagen (ADR-002, regla 7). |
-| 2 | Hacer público el repositorio y renombrarlo a `lucius` | GitHub: **Settings → General** (nombre) y **Danger Zone → Change visibility** | Con el repositorio público, Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales. Antes, revisa el primer commit: muestra tu nombre y tu correo. Si quieres, reescribo ese commit antes de publicar, pero solo con tu permiso explícito. |
+| 2 | Hacer público el repositorio | GitHub: **Settings → General → Danger Zone → Change visibility** | Con el repositorio público, Actions y ghcr.io son gratis y cada PC descarga las actualizaciones sin credenciales. Antes, revisa el primer commit: muestra tu nombre y tu correo. Si quieres, reescribo ese commit antes de publicar, pero solo con tu permiso explícito. |
 | 3 | Instalar la app de Renovate (opcional) | <https://github.com/apps/renovate>, solo para este repositorio | Para que proponga los digests nuevos de la base y de las acciones. |
 | 4 | Hacer público el paquete de ghcr.io, después de la primera publicación | GitHub: **Packages → lucius → Package settings → Change visibility** | Un paquete nuevo de un repositorio privado nace privado. |
 | 5 | Darme los datos de tu PC | En el chat: procesador, tarjeta gráfica exacta y su memoria, RAM, discos y si tiene Secure Boot | Para decidir las variantes, preparar el hito M4 y elegir el modelo de Uriel. |
 | 6 | Aprobar Áurea v1 o pedir cambios | En el chat o en el lienzo | Para pasarla a los tokens antes del hito M2. |
 | 7 | Arrancar a Gemini: pegar o adjuntar el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md) en una conversación nueva del agente de Antigravity | La app de Antigravity, también desde el móvil | Para que Gemini haga sus dos planes, audite el pull request #3 y hable con Claude Code por GitHub. |
 | 8 | Kaggle: la cuenta, la verificación por SMS y el token de la API, que nunca va en el chat ni en el repositorio | Kaggle, cuando Gemini te lo pida en su plan | Sin la verificación, Kaggle no da GPU. |
-| 9 | Fusionar el pull request [#3](https://github.com/isaactrivi14/super-mac/pull/3) cuando Gemini lo haya auditado y la CI esté en verde | GitHub: el pull request #3, botón **Create a merge commit** | Para que `main` tenga el proyecto entero. Con «Squash» o «Rebase», `main` y `asistente-ia` dejarían de compartir la historia. |
+| 9 | Fusionar el pull request [#3](https://github.com/isaactrivi14/lucius/pull/3) cuando Gemini lo haya auditado y la CI esté en verde | GitHub: el pull request #3, botón **Create a merge commit** | Para que `main` tenga el proyecto entero. Con «Squash» o «Rebase», `main` y `asistente-ia` dejarían de compartir la historia. |
 
 Mientras el repositorio sea privado, ten en cuenta que el plan gratuito de GitHub da 2000 minutos de Actions al mes y que cada construcción con prueba de arranque tarda unos 45 minutos.
 

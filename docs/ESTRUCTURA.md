@@ -9,7 +9,7 @@ Un solo repositorio (monorepo) contiene todo LUCIUS: la imagen del sistema, el d
 La columna «Desde» indica la fase en la que aparece cada carpeta. Lo marcado con ✅ ya existe.
 
 ```text
-lucius/                       ← hoy se llama SUPER-MAC (ver la pregunta 3 de la Fase 0)
+lucius/
 ├── README.md                 ✅ Qué es LUCIUS y por dónde empezar
 ├── AGENTS.md                 ✅ Reglas comunes de los agentes de IA: carriles, esfuerzo, ramas, comunicación y auditorías
 ├── CLAUDE.md                 ✅ El carril de Claude Code: sistema, Uriel e integración
