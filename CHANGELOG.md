@@ -31,6 +31,7 @@ Aquí se anotan los cambios importantes de LUCIUS, con un formato inspirado en [
 - ADR-002: evidencias del formato de firma, de la firma sin claves y del ensayo completo con una clave desechable.
 - Los cambios de documentación y de diseño ya no lanzan la construcción de la imagen.
 - Las ramas `gemini/…` no construyen la imagen en cada push: solo cuando llegan a un pull request.
+- Solo `main` publica y firma la imagen; las ramas y los pull requests la construyen y la prueban sin publicar. La clave pública de firma (`cosign.pub`) entra en el repositorio.
 - Plan del asistente aprobado, con una sección nueva de tiempo real: copia viva de la pantalla en A2, bucle rápido en A4 y `uriel bench` en A1.
 - Uriel funciona a coste cero: solo modelos locales y gratuitos, sin ninguna opción de pago (prompt maestro, visión y arquitectura). Claude sigue en LUCIUS como Claude Code, con la suscripción.
 

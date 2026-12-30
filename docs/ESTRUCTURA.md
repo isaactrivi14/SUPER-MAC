@@ -21,7 +21,7 @@ lucius/
 ├── LICENSES/                 ✅ Textos de las licencias (GPL-3.0-or-later y CC BY-SA 4.0); las de terceros llegan con cada recurso
 ├── REUSE.toml                ✅ Licencia y autoría de cada archivo, en el formato REUSE
 ├── Justfile                  Recetas: just build, just vm, just iso, just check (Fase 1)
-├── cosign.pub                Clave pública con la que se verifican las imágenes (Fase 1, cuando crees la clave)
+├── cosign.pub                Clave pública con la que se verifican las imágenes
 ├── .github/
 │   ├── workflows/
 │   │   ├── build.yml         ✅ Construye, comprueba, arranca en una VM, firma y publica las imágenes
@@ -81,5 +81,5 @@ lucius/
 - **La imagen se construye desde la raíz.** El contexto de construcción es la raíz del repositorio (`podman build -f image/Containerfile .`), para que la imagen pueda usar los tokens y las herramientas.
 - **Variantes con argumentos, no con copias.** `lucius` y `lucius-nvidia` salen del mismo Containerfile, con argumentos de construcción distintos.
 - **Nada de secretos en el repositorio.** La clave privada de firma vive solo como secreto de GitHub Actions; en el repositorio solo está `cosign.pub`.
-- **Ramas y versiones.** `main` siempre construye. El trabajo se hace en ramas y entra por pull request con la CI en verde; qué rama es de cada agente está en [AGENTS.md](../AGENTS.md#ramas). En `main`, cada imagen se etiqueta con la versión de Fedora, la fecha y el commit (por ejemplo, `45-20270115-abc1234`); cuando su firma se verifica, `45` y `latest` pasan a apuntar a ella. Las imágenes de otras ramas llevan la etiqueta `br-<rama>`. Los canales Estable, Beta y Nightly llegan en la Fase 6.
+- **Ramas y versiones.** `main` siempre construye. El trabajo se hace en ramas y entra por pull request con la CI en verde; qué rama es de cada agente está en [AGENTS.md](../AGENTS.md#ramas). En `main`, cada imagen se etiqueta con la versión de Fedora, la fecha y el commit (por ejemplo, `45-20270115-abc1234`); cuando su firma se verifica, `45` y `latest` pasan a apuntar a ella. Las demás ramas y los pull requests construyen y prueban la imagen, pero no la publican: solo `main` publica y firma. Los canales Estable, Beta y Nightly llegan en la Fase 6.
 - **Idiomas.** Código, identificadores y comentarios en inglés. Documentación y textos de la interfaz en español, preparados para traducción.

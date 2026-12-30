@@ -5,11 +5,12 @@
 # image name, version, tags, and whether this run publishes the image.
 #
 # Tags (docs/ESTRUCTURA.md): main publishes `<fedora>-<date>-<commit>`, the
-# Fedora release and `latest`; any other branch publishes `br-<branch>`.
-# `tag` is pushed and signed first; `extra_tags` are only added once the
-# signature has been verified, so `latest` never points to an unchecked image.
-# An image is published only from a push or a manual run, and only when the
-# signing key is configured (ADR-002, rule 7).
+# Fedora release and `latest`. `tag` is pushed and signed first; `extra_tags`
+# are only added once the signature has been verified, so `latest` never
+# points to an unchecked image.
+# An image is published only from a push or a manual run on main, and only
+# when the signing key is configured (ADR-002, rule 7). Branches and pull
+# requests build and test the image, but never publish it.
 #
 # Inputs (environment): IMAGE_NAME, GITHUB_REPOSITORY_OWNER, GITHUB_SHA,
 # GITHUB_REF, GITHUB_REF_NAME, GITHUB_EVENT_NAME, HAS_SIGNING_KEY (true when both
@@ -41,6 +42,8 @@ fi
 publish=false
 if [[ "$GITHUB_EVENT_NAME" != "push" && "$GITHUB_EVENT_NAME" != "workflow_dispatch" ]]; then
     reason="Este evento (${GITHUB_EVENT_NAME}) no publica imágenes."
+elif [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+    reason="Solo main publica imágenes: esta rama (${GITHUB_REF_NAME}) se construye y se prueba, pero no se publica."
 elif [[ "${HAS_SIGNING_KEY:-false}" != "true" ]]; then
     reason="Faltan los secretos COSIGN_PRIVATE_KEY y COSIGN_PASSWORD: la imagen se construye y se prueba, pero no se publica (docs/guias/clave-de-firma.md)."
 elif [[ ! -s cosign.pub ]]; then
