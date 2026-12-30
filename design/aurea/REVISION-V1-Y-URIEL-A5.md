@@ -1,7 +1,7 @@
 # Revisión: Áurea v1 (#18) y estados de Uriel A5 (#2/#16)
 
-Estado: borrador local de Tina, pendiente de abrirse como PR pequeño.
-No sustituye la decisión escrita de Isaac en #18.
+Estado: fusionado en main con el PR #23; Áurea v1 aprobada con condiciones por Isaac en #18 el 30-12-2026.
+La decisión escrita de Isaac en #18 aprueba Áurea v1 con las condiciones de este documento.
 Fuentes: `design/aurea/README.md`, `design/aurea/v1/README.md`, issues #2, #16 y #18 de isaactrivi14/lucius.
 
 ## 1. Áurea v1 «Luz y cristal»
