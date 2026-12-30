@@ -1,6 +1,6 @@
 # Estado de LUCIUS
 
-> Última actualización: 21-12-2026. Este archivo dice dónde está el proyecto, para poder retomarlo en cualquier conversación.
+> Última actualización: 29-12-2026. Este archivo dice dónde está el proyecto, para poder retomarlo en cualquier conversación.
 
 ## En una frase
 
@@ -151,4 +151,4 @@ Todas se ejecutan desde la raíz del repositorio, en tu PC o en el contenedor de
 - **Con Gemini en Antigravity:** la primera vez, el [prompt de arranque](../prompts/LUCIUS_PROMPT_GEMINI.md); después, «Lee AGENTS.md y GEMINI.md, revisa GitHub y continúa donde lo dejamos».
 - **En un chat:** pega el prompt maestro y este archivo.
 
-El trabajo de las fases 0 y 1 está en la rama `claude/blissful-babbage-skcwgu`, y el código del asistente, en `asistente-ia`, que sale de ella. La rama `main` solo tiene el commit inicial.
+El PR #3 ya se fusionó en `main` el 22-12-2026. El trabajo posterior sigue en `asistente-ia`, `gemini/diseno`, `gemini/ia` y `gemini/perf`, con entregas abiertas en incidencias y sin pull requests abiertos al 29-12-2026. El siguiente paso de integración es convertir cada entrega lista en un pull request pequeño, con CI en verde y auditoría cruzada antes de fusionar.
