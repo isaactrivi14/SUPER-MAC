@@ -1,0 +1,60 @@
+namespace comunicacion_diseno
+
+// Piloto Comunicación y Diseño — misma especificación que la versión Rust.
+// Estados: 0 Listo, 1 Grabando, 2 Transcribiendo, 3 Exportando,
+// 4 EsperandoConfirmacion, 5 Publicado, 6 Cancelado.
+// Eventos: 0 Grabar, 1 Transcribir, 2 Exportar, 3 PedirPublicar,
+// 4 ConfirmarFisico, 5 Cancelar, 6 Detener.
+// Sin publicación automática: publicar exige confirmación física (Custodio).
+pub fn transicion(estado: u64, evento: u64) -> u64 {
+    if estado == 0 {
+        if evento == 0 { return 1 }
+        if evento == 1 { return 2 }
+        if evento == 2 { return 3 }
+        if evento == 3 { return 4 }
+        return estado
+    }
+    if estado == 4 {
+        if evento == 4 { return 5 }
+        if evento == 5 { return 6 }
+        return estado
+    }
+    if evento == 6 { return 0 }
+    estado
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let estado = transicion(0, 3)
+    let opacidad = opacidad_densa(false)
+    let fundido = fundido_decorativo_ms()
+    if opacidad == 0 { return }
+    if fundido == 0 { return }
+    if estado == 4 {
+        std.sys.Stdio.write_out("esperando confirmacion de Custodio\n")?
+    }
+}
+
+test "no publica sin confirmacion" {
+    assert transicion(0, 4) == 0
+    assert transicion(4, 5) == 6
+    assert transicion(4, 4) == 5
+}
+
+test "flujo completo" {
+    assert transicion(0, 0) == 1
+    assert transicion(1, 6) == 0
+    assert transicion(0, 3) == 4
+}
+
+// Tokens Áurea v1: cristal denso y transición.
+pub fn opacidad_densa(noche: bool) -> u64 {
+    if noche { return 82 }
+    88
+}
+pub fn fundido_decorativo_ms() -> u64 { 160 }
+
+test "tokens aurea v1" {
+    assert opacidad_densa(false) == 88
+    assert opacidad_densa(true) == 82
+    assert fundido_decorativo_ms() == 160
+}

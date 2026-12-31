@@ -1,0 +1,5 @@
+Package {
+    name: "comunicacion_diseno"
+    version: "0.1.0"
+    entry: "comunicacion_diseno.main"
+}
