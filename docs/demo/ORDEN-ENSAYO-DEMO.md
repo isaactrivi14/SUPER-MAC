@@ -25,6 +25,7 @@
 - Prototipo enlazable de Centro de Control y Lux, o confirmación de que se
   muestran solo como maqueta de diseño.
 - Tokens Día/Noche con contraste en verde como plan B.
+- Maqueta/prototipo de Comunicación y Diseño etiquetado como tal; no afirmar paridad Blood/Rust hasta ejecutar la comparación canónica con la misma especificación y los fixtures compartidos acordados con Gigi.
 - Bloquea: escena de escritorio Día y escena Centro de Control/Lux.
 
 ### 3. Documentación y demo · Ruiz/Titi (dueño provisional del #20)
@@ -46,7 +47,7 @@
 
 - Aprobar la historia y el guion (#20).
 - Confirmar si el paso de tokens v0 a v1 ya se completó antes de decir que los tokens v1 están aplicados (#18, PR #25).
-- Clave de firma para publicar y firmar la imagen (#17).
+- Confirmar si se retoman la imagen y las llaves de firma aparcadas antes de presentarlas como bloqueo activo (#17).
 - Confirmar cualquier fusión a `main`, renombre o publicación.
 
 ## Ensayo

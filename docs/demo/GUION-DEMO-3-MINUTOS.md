@@ -69,10 +69,11 @@
 - **En pantalla:** esquema bootc: imagen atómica, actualización de una pieza
   y vuelta atrás. En vivo solo si hay ensayo probado.
 - **Se dice:** «Por dentro, LUCIUS se actualiza como una imagen atómica con
-  bootc, pensada para volver atrás si algo falla. Publicar y firmar esa
-  imagen es el cierre de M1 y todavía está en curso».
-- **Evidencia:** ADR-001 y ADR-002; publicación/firma pendientes en el
-  issue #17.
+  bootc, pensada para volver atrás si algo falla. Publicar y firmar la
+  imagen está aparcado por ahora, así que no lo presentamos como el cierre
+  inmediato de M1».
+- **Evidencia:** ADR-001 y ADR-002; imagen y llaves de firma aparcadas por
+  ahora según Cris, issue #17.
 - **Plan B:** diagrama y registro de la construcción de imagen en CI.
 
 ### 2:45–3:00 · Lo que aún no promete y llamada
@@ -87,7 +88,8 @@
 
 ## Lista de lo que la demo no promete todavía
 
-- Imagen publicada en ghcr.io, firmada con cosign y verificada (#17).
+- Imagen publicada en ghcr.io, firmada con cosign y verificada; está aparcada por ahora (#17).
+- Comunicación y Diseño terminada o paridad Blood/Rust demostrada; por ahora es maqueta/prototipo en curso y la comparación canónica de paridad aún no se ha ejecutado.
 - Tokens v1 de Áurea ya aplicados como fuente de verdad; v0 sigue siéndolo hasta completar el paso (#18, PR #25).
 - Prueba registrada en hardware modesto (#19).
 - Centro de Control, Lux y rollback en vivo como funciones usables.
