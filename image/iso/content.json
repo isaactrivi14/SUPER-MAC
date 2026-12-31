@@ -5,11 +5,12 @@
             "EFI/fedora/shimx64.efi",
             "boot/loader/entries/ostree-*.conf"
         ],
-        "iso_note": "UEFI entries expected inside the ISO. verify-iso.py checks them against the ISO file listing and fails closed if any is missing. Secure Boot uses the Fedora shim signed for the Microsoft UEFI CA; on Hyper-V that means the 'Microsoft UEFI Certificate Authority' template, not the Windows template.",
+        "iso_note": "Boot entries expected in the ISO9660 tree. The EFI shim/grub live inside images/efiboot.img (the FAT El Torito boot image), not in the ISO9660 tree, so verify-iso.py checks for efiboot.img and the Anaconda stage2/kernel files instead. Presence of these entries does not prove the ISO boots; a Hyper-V Generation 2 boot test is still pending. verify-iso.py fails closed if any is missing. Secure Boot uses the Fedora shim signed for the Microsoft UEFI CA; on Hyper-V that means the 'Microsoft UEFI Certificate Authority' template, not the Windows template.",
         "iso_uefi": [
-            "EFI/BOOT/BOOTX64.EFI",
-            "EFI/fedora/shimx64.efi",
-            "EFI/fedora/grubx64.efi"
+            "images/efiboot.img",
+            "images/install.img",
+            "images/pxeboot/vmlinuz",
+            "images/pxeboot/initrd.img"
         ]
     },
     "comment": "Declared content of the alpha ISO, embedded verbatim in the ISO manifest by build-iso.sh and mirrored in docs/guias/iso-alfa.md. Anything not listed as included is not in the image, however finished it may look elsewhere in the repository.",
