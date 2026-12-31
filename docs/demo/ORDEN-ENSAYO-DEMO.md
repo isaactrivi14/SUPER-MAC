@@ -19,13 +19,16 @@
 - Bloquea: escena de arranque, escena de Uriel y cualquier afirmación de
   CI en verde.
 
-### 2. Diseño y experiencia · Tina
+### 2. Diseño y experiencia · Tina · resuelto
 
-- Capturas Áurea v1 Día utilizables y cuáles se etiquetan como maqueta.
-- Prototipo enlazable de Centro de Control y Lux, o confirmación de que se
-  muestran solo como maqueta de diseño.
-- Tokens Día/Noche con contraste en verde como plan B.
-- Bloquea: escena de escritorio Día y escena Centro de Control/Lux.
+- Capturas Áurea v1 Día como maqueta 1440×900 con etiqueta visible
+  «Maqueta Áurea v1 · propuesta»; capturas de 916×572 a tamaño nativo con
+  marco o regeneradas con `tools/aurea3d.py`.
+- Centro de Control y Lux solo maqueta, componentes de Fase 2;
+  `preview.html` en vivo como vista previa de tokens v0.
+- Plan B de tokens Día/Noche en verde: 100 pares de contraste, 0 fallos.
+- Ya no bloquea. El bloqueo restante es la evidencia de sistema de Cris y
+  la verificación del ensayo por David.
 
 ### 3. Documentación y demo · Ruiz/Titi (dueño provisional del #20)
 
@@ -45,7 +48,7 @@
 ### 5. Isaac, solo al final
 
 - Aprobar la historia y el guion (#20).
-- Confirmar si el paso de tokens v0 a v1 ya se completó antes de decir que los tokens v1 están aplicados (#18, PR #25).
+- Decisión Áurea v1 y tokens fuente de verdad (#18).
 - Clave de firma para publicar y firmar la imagen (#17).
 - Confirmar cualquier fusión a `main`, renombre o publicación.
 
