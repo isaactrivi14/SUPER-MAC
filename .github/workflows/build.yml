@@ -172,9 +172,10 @@ jobs:
       - name: Generar la ISO alfa instalable
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/cris/iso-alfa'
         run: |
+          set -o pipefail
           df -h / /mnt 2>/dev/null || df -h /
-          sudo image/iso/build-iso.sh "$LOCAL_IMAGE" "$RUNNER_TEMP/iso" \
-            | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -l image/iso/build-iso.sh
+          sudo bash image/iso/build-iso.sh "$LOCAL_IMAGE" "$RUNNER_TEMP/iso" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Verificar la ISO alfa contra su manifiesto
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/cris/iso-alfa'
