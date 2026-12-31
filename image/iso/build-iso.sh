@@ -91,6 +91,10 @@ if [[ ! "$source_digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
 fi
 echo "Source digest: $source_digest ($source_digest_kind)"
 
+# The image is ID=fedora-remix, so the builder looks up a
+# "fedora-remix-45" distribution it does not package. Force the
+# Fedora 45 repos instead; --force-repo disables GPG checking for
+# these build-time HTTPS repos only.
 podman run \
   --rm \
   --privileged \
@@ -103,6 +107,8 @@ podman run \
   --type anaconda-iso \
   --config /config.toml \
   --rootfs btrfs \
+  --force-repo https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
+  --force-repo https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/ \
   "$image"
 
 iso="$(find "$output_dir" -name '*.iso' -print | sort | head -n 1)"
