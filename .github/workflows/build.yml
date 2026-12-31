@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 150
     permissions:
-      contents: read
+      contents: write
       packages: write
     strategy:
       fail-fast: false
@@ -164,6 +164,51 @@ jobs:
           retention-days: 30
 
       # ------------------------------------------------------------------
+      # ------------------------------------------------------------------
+      # ISO alfa: solo a mano (workflow_dispatch) o en la rama cris/iso-alfa,
+      # para no gastar disco ni tiempo en cada push. Exige image/iso/ en la
+      # rama (PR #34); en main sin fusionar el #34 este paso fallaria, y por
+      # eso va condicionado a esa rama o a ejecucion manual tras fusionar.
+      - name: Generar la ISO alfa instalable
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/cris/iso-alfa'
+        run: |
+          df -h / /mnt 2>/dev/null || df -h /
+          sudo image/iso/build-iso.sh "$LOCAL_IMAGE" "$RUNNER_TEMP/iso" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verificar la ISO alfa contra su manifiesto
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/cris/iso-alfa'
+        run: |
+          sudo apt-get update && sudo apt-get install -y xorriso
+          python3 image/iso/verify-iso.py "$RUNNER_TEMP"/iso/bootiso/*.iso
+
+      # Un asset de release debe pesar menos de 2 GiB y la ISO ronda 8,5 GiB:
+      # se parte en trozos de 1900 MiB con su SHA-256 por trozo. Un artefacto
+      # de Actions de ese tamano puede chocar con la cuota de almacenamiento
+      # de la cuenta (500 MB en GitHub Free, compartida con Packages).
+      - name: Partir la ISO y publicar prerelease alfa sin firmar
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/cris/iso-alfa'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/iso/bootiso"
+          iso=$(ls *.iso)
+          split -b 1900M -d -a 2 "$iso" "$iso.part-"
+          sha256sum "$iso".part-* > "$iso.parts.sha256"
+          cat > LEEME-ISO-ALFA.txt <<'EOF'
+          LUCIUS alfa, imagen SIN FIRMAR (firma aparcada, issue #17).
+          Reconstruir: cat <nombre>.iso.part-* > <nombre>.iso
+          Verificar: sha256sum -c <nombre>.iso.sha256
+          Probar solo en Hyper-V Generacion 2, disco virtual, sin tocar Windows.
+          EOF
+          tag="iso-alfa-${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}"
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease \
+            --title "LUCIUS ISO alfa sin firmar ($tag)" \
+            --notes "ISO alfa instalable generada en CI desde $GITHUB_SHA. Sin firmar (issue #17). Partes de 1900 MiB: cat <nombre>.iso.part-* > <nombre>.iso y verificar con <nombre>.iso.sha256. Contenido declarado en el manifiesto: Uriel dentro; Custodio, pilotos y tema Aurea fuera." \
+            "$iso".part-* "$iso.parts.sha256" "$iso.sha256" "$iso.manifest.json" LEEME-ISO-ALFA.txt
+          echo "### ISO alfa publicada: $tag" >> "$GITHUB_STEP_SUMMARY"
+
       # Publishing: only from a push or a manual run, with the signing key
       # (image-meta.sh decides). Everything below runs after the boot test.
 
