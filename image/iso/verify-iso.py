@@ -123,15 +123,21 @@ def iso_listing(iso_path: Path) -> list:
     if xorriso:
         result = subprocess.run(
             [xorriso, "-indev", str(iso_path), "-find", "/", "-type", "f",
-             "-exec", "echo"],
+             "-exec", "echo", "--"],
             capture_output=True, text=True, encoding="utf-8",
         )
         if result.returncode != 0:
             raise RuntimeError(
                 "xorriso failed: %s" % (result.stderr.strip() or result.stdout)
             )
-        return [line.strip() for line in result.stdout.splitlines()
-                if line.strip().startswith("/")]
+        listing = [line.strip() for line in result.stdout.splitlines()
+                   if line.strip().startswith("/")]
+        if not listing:
+            raise RuntimeError(
+                "xorriso listed no files in the ISO: %s"
+                % (result.stderr.strip() or result.stdout.strip())
+            )
+        return listing
     isoinfo = shutil.which("isoinfo")
     if isoinfo:
         result = subprocess.run(
