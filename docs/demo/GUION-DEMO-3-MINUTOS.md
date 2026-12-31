@@ -69,11 +69,12 @@
 - **En pantalla:** esquema bootc: imagen atómica, actualización de una pieza
   y vuelta atrás. En vivo solo si hay ensayo probado.
 - **Se dice:** «Por dentro, LUCIUS se actualiza como una imagen atómica con
-  bootc, pensada para volver atrás si algo falla. Publicar y firmar la
-  imagen está aparcado por ahora, así que no lo presentamos como el cierre
-  inmediato de M1».
-- **Evidencia:** ADR-001 y ADR-002; imagen y llaves de firma aparcadas por
-  ahora según Cris, issue #17.
+  bootc, pensada para volver atrás si algo falla. La ISO alfa del PR #34
+  declara Uriel dentro, pero Custodio, los pilotos, el tema Áurea y el
+  instalador de primera experiencia fuera; todavía no se ha generado ni
+  arrancado en VM y la firma sigue aparcada».
+- **Evidencia:** ADR-001, ADR-002 y PR #34; ISO aún no generada ni
+  arrancada en VM, firma aparcada según el issue #17.
 - **Plan B:** diagrama y registro de la construcción de imagen en CI.
 
 ### 2:45–3:00 · Lo que aún no promete y llamada
@@ -88,7 +89,8 @@
 
 ## Lista de lo que la demo no promete todavía
 
-- Imagen publicada en ghcr.io, firmada con cosign y verificada; está aparcada por ahora (#17).
+- ISO alfa generada, arrancada en VM o publicada, e imagen firmada con cosign y verificada; la firma sigue aparcada (#17, PR #34).
+- Capturas Áurea reales obtenidas de la ISO alfa tal como está declarada en el PR #34; el tema Áurea queda fuera y requiere integración posterior.
 - Comunicación y Diseño terminada o paridad Blood/Rust demostrada; por ahora es maqueta/prototipo en curso y la comparación canónica de paridad aún no se ha ejecutado.
 - Tokens v1 de Áurea ya aplicados como fuente de verdad; v0 sigue siéndolo hasta completar el paso (#18, PR #25).
 - Prueba registrada en hardware modesto (#19).
