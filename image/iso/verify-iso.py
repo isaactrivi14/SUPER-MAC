@@ -130,12 +130,15 @@ def iso_listing(iso_path: Path) -> list:
             raise RuntimeError(
                 "xorriso failed: %s" % (result.stderr.strip() or result.stdout)
             )
-        listing = [line.strip() for line in result.stdout.splitlines()
-                   if line.strip().startswith("/")]
+        listing = []
+        for line in (result.stdout + chr(10) + result.stderr).splitlines():
+            path = line.strip().strip("'").strip('"')
+            if path.startswith("/"):
+                listing.append(path)
         if not listing:
             raise RuntimeError(
                 "xorriso listed no files in the ISO: %s"
-                % (result.stderr.strip() or result.stdout.strip())
+                % (result.stderr.strip() + chr(10) + result.stdout.strip())
             )
         return listing
     isoinfo = shutil.which("isoinfo")
