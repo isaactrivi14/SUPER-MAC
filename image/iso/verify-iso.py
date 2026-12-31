@@ -199,8 +199,16 @@ def main(argv: list) -> int:
         except RuntimeError as error:
             problems.append(str(error))
         else:
-            for entry in missing_boot_entries(listing, expected):
+            missing = missing_boot_entries(listing, expected)
+            for entry in missing:
                 problems.append("ISO boot entry missing: %s" % entry)
+            if missing:
+                print(
+                    "ISO listing (%d files):" % len(listing),
+                    file=sys.stderr,
+                )
+                for path in sorted(listing)[:200]:
+                    print(path, file=sys.stderr)
     if problems:
         for problem in problems:
             print("error: %s" % problem, file=sys.stderr)
