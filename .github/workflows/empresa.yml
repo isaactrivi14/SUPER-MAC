@@ -1,0 +1,60 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Empresa
+on:
+  push:
+    paths: ["apps/empresa/**", ".github/workflows/empresa.yml"]
+  pull_request:
+    paths: ["apps/empresa/**", ".github/workflows/empresa.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: empresa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  python:
+    name: Empresa (Python)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - name: Tests Python de Empresa
+        run: python -m unittest discover -s apps/empresa/python -v
+  blood:
+    name: Empresa (Blood 0.0.28 generico)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      BLOOD_CPU: generic
+      BLOOD_TARBALL_SHA256: 6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
+    steps:
+      - uses: actions/checkout@v5
+      - name: Descargar Blood 0.0.28 fijado y verificar SHA-256
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/blood.tar.gz" "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz"
+          echo "${BLOOD_TARBALL_SHA256}  $RUNNER_TEMP/blood.tar.gz" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/blood-toolchain"
+          tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood-toolchain"
+          echo "$RUNNER_TEMP/blood-toolchain" >> "$GITHUB_PATH"
+      - name: Version exacta, check y tests Blood de Empresa
+        working-directory: apps/empresa/blood
+        run: |
+          blood --version | grep -q "^blood 0.0.28"
+          blood check
+          blood test
+  rust:
+    name: Empresa (Rust)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: {RUST_VERSION: "1.97.0", CARGO_TERM_COLOR: always}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Rust fijado
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup override set "$RUST_VERSION"
+          rustc --version
+      - name: Tests Rust de Empresa
+        run: cargo test --manifest-path apps/empresa/rust/Cargo.toml
