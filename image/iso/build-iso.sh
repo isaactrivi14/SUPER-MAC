@@ -64,7 +64,13 @@ echo "Builder: $builder_image"
 echo "Output:  $output_dir"
 
 # The source image must be in root's container storage for the builder.
-podman pull "$image"
+# A localhost/ image is already local (CI build): pulling it would try a
+# registry at localhost and fail. Require it to exist instead.
+if [[ "$image" == localhost/* ]]; then
+  podman image exists "$image" || { echo "error: local image $image not found in root storage" >&2; exit 1; }
+else
+  podman pull "$image"
+fi
 podman pull "$builder_image"
 
 # Record exactly what will be built from, by digest: the registry digest
