@@ -31,10 +31,13 @@
   aún no refleja Áurea v1, se muestra primero el real y después la maqueta
   etiquetada como maqueta.
 - **Se dice:** «La imagen se construye en CI y arranca en máquina virtual
-  hasta el escritorio. Esta es la propuesta Áurea v1, pendiente de aprobación
-  final; todavía no es el sistema tal cual».
+  hasta el escritorio. Áurea v1 está aprobada con condiciones y el contrato
+  de paso a tokens ya está en main; v0 sigue siendo la fuente de verdad en
+  tokens hasta completar ese paso, así que los tokens v1 todavía no están
+  aplicados».
 - **Evidencia:** prueba de arranque en VM citada en `docs/ESTADO.md`;
-  maqueta en `design/aurea/v1/`.
+  maqueta en `design/aurea/v1/`; aprobación y condiciones en el issue #18,
+  contrato en el PR #25.
 - **Plan B:** clip pregrabado del arranque y captura del escritorio.
 
 ### 0:55–1:25 · Centro de Control y Lux (diseño/objetivo)
@@ -76,8 +79,8 @@
 
 - **En pantalla:** lista corta de «todavía no» y cómo seguir el proyecto.
 - **Se dice:** «Todavía no prometemos imagen firmada y publicada, prueba en
-  hardware modesto ni Áurea v1 aprobada. Estamos cerrando M1 en abierto con
-  el equipo; si te gusta construir sistemas con evidencia, este es el momento
+  hardware modesto ni los tokens v1 de Áurea ya aplicados. Estamos cerrando
+  M1 en abierto con el equipo; si te gusta construir sistemas con evidencia, este es el momento
   de sumarte».
 - **Evidencia:** issues #17, #18 y #19 abiertos.
 - **Plan B:** la misma lista en diapositiva; no improvisar fechas.
@@ -85,7 +88,7 @@
 ## Lista de lo que la demo no promete todavía
 
 - Imagen publicada en ghcr.io, firmada con cosign y verificada (#17).
-- Áurea v1 aprobada y fijada como tokens fuente de verdad (#18).
+- Tokens v1 de Áurea ya aplicados como fuente de verdad; v0 sigue siéndolo hasta completar el paso (#18, PR #25).
 - Prueba registrada en hardware modesto (#19).
 - Centro de Control, Lux y rollback en vivo como funciones usables.
 - Uriel viendo y actuando sobre la pantalla en tiempo real.
