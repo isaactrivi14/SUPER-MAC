@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# LUCIUS alpha ISO: bootc-image-builder configuration (anaconda-iso).
+#
+# SAFETY, read before editing: the default anaconda-iso kickstart is
+# unattended and reformats the first disk it finds. This kickstart is
+# deliberately interactive: it has no clearpart, autopart, zerombr, part,
+# user or reboot commands, so Anaconda stops and a person chooses the
+# disk and creates the account. tests/image/test_iso_config.py fails if
+# a destructive command ever appears here.
+#
+# The image is unsigned (signing is parked, issue #17): this ISO is a
+# test installer, labelled as such in docs/guias/iso-alfa.md.
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Storage",
+  "org.fedoraproject.Anaconda.Modules.Users",
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Security",
+  "org.fedoraproject.Anaconda.Modules.Services",
+  "org.fedoraproject.Anaconda.Modules.Timezone",
+]
+
+[customizations.installer.kickstart]
+contents = """
+# LUCIUS alpha test installer: interactive on purpose, see config.toml.
+graphical
+lang es_CO.UTF-8
+keyboard --vckeymap=latam --xlayouts='latam'
+timezone America/Bogota
+network --bootproto=dhcp --device=link --activate --onboot=on --hostname=lucius
+rootpw --lock
+firewall --enabled
+selinux --enforcing
+"""
