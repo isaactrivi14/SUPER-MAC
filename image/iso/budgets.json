@@ -1,0 +1,16 @@
+{
+    "aurea_fps_note": "1920x1080 on the reference integrated GPU, or a declared and measured degradation, never a silent one (PE-14).",
+    "aurea_fps_target": 60,
+    "comment": "Single source of truth for the alpha ISO budgets. build-iso.sh embeds this file verbatim in the ISO manifest, docs/guias/iso-alfa.md mirrors it, and tests/image/test_iso_config.py fails if the three drift apart. Budgets are targets to measure, not results: a row only closes with evidence on real hardware, never with VM evidence alone.",
+    "cpu_idle_max_percent_one_core": 2,
+    "failed_units_max": 0,
+    "installed_boot_to_desktop_max_seconds": 35,
+    "iso_size_max_bytes": 9126805504,
+    "iso_size_max_gib": 8.5,
+    "medium_to_installer_max_seconds": 60,
+    "medium_to_installer_note": "PE-01 in docs/PRIMERA-EXPERIENCIA.md: power-on to usable welcome, USB 3.0, Celeron N4500 reference hardware, 3 cold boots. The alpha installer is measured against the same ceiling.",
+    "ram_idle_max_mib": 1843,
+    "ram_idle_note": "1.8 GiB of 8 GiB after 2 minutes idle. Not yet demonstrated: the CI VM measured about 2 GB in use (docs/ESTADO.md).",
+    "schema": 1,
+    "vm_to_installer_max_seconds": 45
+}

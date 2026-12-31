@@ -4,10 +4,16 @@
 #
 # SAFETY, read before editing: the default anaconda-iso kickstart is
 # unattended and reformats the first disk it finds. This kickstart is
-# deliberately interactive: it has no clearpart, autopart, zerombr, part,
-# user or reboot commands, so Anaconda stops and a person chooses the
-# disk and creates the account. tests/image/test_iso_config.py fails if
-# a destructive command ever appears here.
+# deliberately interactive: no partitioning, user or reboot commands, so
+# Anaconda stops and a person chooses the disk and creates the account.
+# image/iso/check-kickstart.py is an allowlist gate, run by build-iso.sh
+# before anything is pulled and by tests/image/test_iso_config.py in CI:
+# exactly the lines below are approved, and any %pre/%post script section
+# (arbitrary shell before a person confirms anything), %include or
+# unknown command fails the build. There is deliberately no bootloader
+# drive either: Anaconda installs the bootloader for the disk the person
+# chose. Expected boot entries are declared in content.json and checked
+# against the generated ISO by verify-iso.py.
 #
 # The image is unsigned (signing is parked, issue #17): this ISO is a
 # test installer, labelled as such in docs/guias/iso-alfa.md.
