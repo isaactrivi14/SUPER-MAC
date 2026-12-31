@@ -22,7 +22,7 @@ set -euo pipefail
 image="${1:-ghcr.io/isaactrivi14/lucius:45-20261230-df382a6}"
 output_dir="${2:-output}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-builder_image="${BOOTC_IMAGE_BUILDER:-quay.io/centos-bootc/bootc-image-builder:latest}"
+builder_image="${BOOTC_IMAGE_BUILDER:-quay.io/centos-bootc/bootc-image-builder@sha256:705513cdf429c3c02828b213a40ae37990499dcd95870ba70a64c505b2a43e5d}"
 
 if [[ "$(id -u)" -ne 0 ]]; then
   echo "error: bootc-image-builder needs root; run with sudo" >&2

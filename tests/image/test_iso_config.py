@@ -74,6 +74,10 @@ class IsoConfigTest(unittest.TestCase):
         self.assertIn("config.toml:/config.toml:ro", script)
         self.assertIn("sha256sum", script)
         self.assertIn("Unsigned alpha test installer", script)
+        # Builder pinned by digest: a floating tag would make the alpha
+        # ISO unreproducible and silently change the installer.
+        self.assertIn("bootc-image-builder@sha256:", script)
+        self.assertNotIn("bootc-image-builder:latest", script)
 
 
 if __name__ == "__main__":
