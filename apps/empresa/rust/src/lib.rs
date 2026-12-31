@@ -141,9 +141,9 @@ impl Empresa {
         v.sort_by(|a, b| grupo(a).cmp(&grupo(b)).then(b.saldo().cmp(&a.saldo())));
         v
     }
-    pub fn buscar(&self, texto: &str) -> (Vec<&str>, Vec<&str>, Vec<&str>) {
+    pub fn buscar<'a>(&'a self, texto: &str) -> (Vec<&str>, Vec<&str>, Vec<&str>) {
         let t = texto.to_lowercase();
-        let filtra = |v: &Vec<String>| v.iter().filter(|n| n.to_lowercase().contains(&t)).map(|n| n.as_str()).collect();
+        let filtra = |v: &'a Vec<String>| -> Vec<&'a str> { v.iter().filter(|n| n.to_lowercase().contains(&t)).map(|n| n.as_str()).collect() };
         let mut productos: Vec<&str> = self.productos.keys().filter(|n| n.to_lowercase().contains(&t)).map(|n| n.as_str()).collect();
         productos.sort();
         (filtra(&self.clientes), filtra(&self.proveedores), productos)
