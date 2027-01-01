@@ -84,11 +84,16 @@ impl Empresa {
     pub fn convertir_venta(&mut self, id_cotizacion: usize, cliente: &str, lineas: &[(&str, i64)], vence: &str) -> Result<i64, String> {
         if self.convertidas.contains(&id_cotizacion) { return Err("cotización ya convertida".into()); }
         let total = self.cotizacion_total(lineas)?;
+        // Atomicidad: agregar lineas duplicadas antes de validar/mover.
+        let mut agregado: HashMap<&str, i64> = HashMap::new();
         for (nombre, cantidad) in lineas {
+            *agregado.entry(*nombre).or_insert(0) += *cantidad;
+        }
+        for (nombre, cantidad) in &agregado {
             let p = self.productos.get(*nombre).ok_or("producto no existe")?;
             if p.stock < *cantidad { return Err("stock insuficiente".into()); }
         }
-        for (nombre, cantidad) in lineas { self.mover_inventario(nombre, -*cantidad)?; }
+        for (nombre, cantidad) in &agregado { self.mover_inventario(nombre, -*cantidad)?; }
         self.cuenta(true, cliente, total, vence)?;
         self.convertidas.push(id_cotizacion);
         Ok(total)
@@ -111,6 +116,15 @@ impl Empresa {
         let stock: i64 = partes[2].trim().parse().map_err(|_| "stock inválido")?;
         if partes[0].trim().is_empty() || precio < 0 || stock < 0 { return Err("fila CSV inválida".into()); }
         Ok(Producto { nombre: partes[0].trim().to_string(), precio_centavos: precio, stock })
+    }
+    pub fn importar_productos_csv(texto: &str) -> Result<Vec<Producto>, String> {
+        // CSV canonico en las tres vias: cabecera exacta obligatoria.
+        let mut lineas = texto.lines().filter(|l| !l.trim().is_empty());
+        match lineas.next() {
+            Some(cabecera) if cabecera.trim() == "nombre,precio_centavos,stock" => {}
+            _ => return Err("CSV debe tener cabecera nombre,precio_centavos,stock".into()),
+        }
+        lineas.map(Self::importar_fila_csv).collect()
     }
     pub fn stock_bajo(&self, umbral: i64) -> Vec<&str> {
         let mut v: Vec<&str> = self.productos.values().filter(|p| p.stock <= umbral).map(|p| p.nombre.as_str()).collect();
@@ -243,5 +257,30 @@ mod tests {
         assert_eq!(c, vec!["Tienda Sol"]);
         assert_eq!(p, vec!["Soluciones SA"]);
         assert_eq!(pr, vec!["Parasol"]);
+    }
+
+    #[test]
+    fn fixture_compartido_y_atomicidad() {
+        let fixture = include_str!("../../fixtures/casos.txt");
+        let valor = |clave: &str| -> &str {
+            fixture.lines().find_map(|l| l.strip_prefix(&format!("{clave}="))).unwrap()
+        };
+        let precio: i64 = valor("precio_centavos").parse().unwrap();
+        let mut e = Empresa::new();
+        e.cliente("Tienda Sol");
+        e.proveedor("Soluciones SA");
+        e.producto("Mesa", precio, 3).unwrap();
+        e.producto("Parasol", 5_000, 2).unwrap();
+        assert_eq!(e.cotizacion_total(&[("Mesa", 2)]).unwrap(), valor("total_centavos").parse::<i64>().unwrap());
+        let (c, p, pr) = e.buscar(valor("busqueda_texto"));
+        assert_eq!(c.len() + p.len() + pr.len(), valor("busqueda_esperados").parse::<usize>().unwrap());
+        let csv = format!("{}\n{}", valor("csv_cabecera"), valor("csv_fila"));
+        assert_eq!(Empresa::importar_productos_csv(&csv).unwrap().len(), 1);
+        assert!(Empresa::importar_productos_csv(valor("csv_fila")).is_err());
+        // Atomicidad: stock 3, lineas duplicadas 2+2, sin mutacion parcial.
+        assert!(e.convertir_venta(7, "Tienda Sol", &[("Mesa", 2), ("Mesa", 2)], "2027-01-15").is_err());
+        assert_eq!(e.productos["Mesa"].stock, 3);
+        assert!(e.por_cobrar.is_empty());
+        assert!(!e.convertidas.contains(&7));
     }
 }

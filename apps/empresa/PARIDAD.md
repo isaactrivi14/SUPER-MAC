@@ -1,6 +1,6 @@
 # Paridad Empresa y Finanzas — Python / Blood / Rust
 
-Actualizado: 2026-12-30. Misma especificación, dinero en centavos enteros,
+Actualizado: 2027-01-01. Misma especificación, dinero en centavos enteros,
 sin facturación electrónica ni DIAN.
 
 | Operación | Python (referencia) | Blood 0.0.28 | Rust |
@@ -12,13 +12,13 @@ sin facturación electrónica ni DIAN.
 | Flujo por periodo | real | real | real |
 | Cartera cobrar/pagar, abonos, vencidas | real | real | real |
 | Cartera abierta ordenada | real | real | real |
-| Importación CSV validada | real, todo-o-nada | fila validada | fila validada |
+| Importación CSV validada | real, cabecera obligatoria, todo-o-nada | cabecera obligatoria | cabecera obligatoria |
 | Exportación CSV | real | producto | producto |
-| Cotización a venta una sola vez | real | regla probada | real |
+| Cotización a venta una sola vez, atómica con duplicadas | real | regla probada | real |
 | Búsqueda por nombre | real | real | real |
 | Resumen tablero / stock bajo | real | real | real |
 | CLI | real | resumen cableado | sin CLI |
-| Persistencia | SQLite local, respaldo | ida y vuelta CSV abierta; `bsqlite` pendiente por entorno | sin persistencia |
+| Persistencia | SQLite local, respaldo | serialización CSV en memoria con cabecera; `bsqlite` pendiente, sin archivo ni reinicio | sin persistencia |
 | Pruebas | 18 OK el 2026-12-30 | 12 pasadas, lint 0 | 9 escritas, sin verificar |
 
 Estados: «real» = código con prueba ejecutada en esa vía el 2026-12-30,

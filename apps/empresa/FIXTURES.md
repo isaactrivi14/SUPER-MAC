@@ -15,18 +15,18 @@ y la misma salida esperada. Dinero en centavos enteros.
 | Flujo diciembre | ingreso 2026-12-05 500000, gasto 2026-12-20 100000, ingreso 2027-01-05 900000 | neto 400000 en diciembre |
 | Conversión | stock 3, precio 150000, cantidad 2, no convertida | total 300000 |
 | Conversión repetida | ya convertida | error |
-| Búsqueda | Tienda Sol, Mesa, Parasol; texto «sol» | 2 resultados |
-| CSV producto | `Mesa,150000,3` | nombre Mesa, precio 150000, stock 3 |
+| Búsqueda | Tienda Sol, Soluciones SA, Parasol; texto «sol» | 3 resultados, uno por tabla |
+| CSV producto | cabecera `nombre,precio_centavos,stock` + `Mesa,150000,3` | nombre Mesa, precio 150000, stock 3; sin cabecera, error en las tres vías |
 | CSV inválido | `Mesa,abc,3` | error |
 
-Estado el 2026-12-30, tras verificación cruzada caso por caso:
-Blood cubre los 13 casos exactos en pruebas ejecutadas (12 pasadas en total con las ideas de la junta, lint 0).
-Python cubre los casos comunes en `test_fixtures.py` ejecutado (18 pruebas OK
-en total), con dos diferencias de alcance honestas: su CSV exige cabecera
-y su búsqueda agrupa por clientes, proveedores y productos (3 resultados
-para «sol», no 2 de una lista única).
-Rust tiene los casos escritos en sus 9 pruebas espejo, sin ejecutar hasta CI;
-su búsqueda también agrupa por tabla y su CSV es por fila sin cabecera.
+Estado 2027-01-01: fixture compartido ejecutable en
+`fixtures/casos.txt` (clave=valor), leído por las tres vías:
+Python lo parsea en `test_fixtures.py`, Rust lo incrusta con
+`include_str!` y Blood lo lee con `std.sys.Fs.read_text` en su prueba.
+Divergencias corregidas: búsqueda canónica de 3 resultados (uno por
+tabla) y CSV canónico con cabecera obligatoria en las tres vías.
+Atomicidad: conversión con líneas duplicadas (stock 3, líneas 2+2)
+falla sin mutación parcial en Python, Rust y Blood, con regresión.
 
 ## Ideas de la junta, fixtures comunes (2026-12-30)
 - Lista de cobro: vencida con abonos antes que vencida sin abonos antes que por vencer.

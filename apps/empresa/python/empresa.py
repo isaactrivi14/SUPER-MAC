@@ -46,7 +46,14 @@ class Empresa:
         row = self.db.execute("SELECT cliente_id,total_centavos,convertida FROM cotizaciones WHERE id=?", (cotizacion_id,)).fetchone()
         if not row: raise ValueError(f"cotización {cotizacion_id} no existe")
         if row[2]: raise ValueError("cotización ya convertida")
-        lineas = self.db.execute("SELECT producto_id,cantidad FROM cotizacion_lineas WHERE cotizacion_id=?", (cotizacion_id,)).fetchall()
+        filas = self.db.execute("SELECT producto_id,cantidad FROM cotizacion_lineas WHERE cotizacion_id=?", (cotizacion_id,)).fetchall()
+        # Atomicidad: agregar lineas duplicadas del mismo producto antes
+        # de validar; validar linea a linea dejaba mutacion parcial
+        # (stock 3 con lineas 2+2 pasaba cada una y fallaba la segunda).
+        agregado = {}
+        for producto_id, cantidad in filas:
+            agregado[producto_id] = agregado.get(producto_id, 0) + cantidad
+        lineas = sorted(agregado.items())
         for producto_id, cantidad in lineas:
             stock = self.db.execute("SELECT stock FROM productos WHERE id=?", (producto_id,)).fetchone()[0]
             if stock < cantidad: raise ValueError("stock insuficiente para convertir")

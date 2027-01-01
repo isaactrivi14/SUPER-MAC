@@ -4,6 +4,7 @@ namespace empresa_blood
 // Dinero en centavos enteros. Sin facturación electrónica ni DIAN.
 // Fuera de ruta de confianza, cripto, TLS y firma.
 
+@derive(Copy)
 pub struct Invalido {}
 
 pub struct Producto {
@@ -71,11 +72,7 @@ pub fn buscar(nombres: Vec<str>, texto: str) -> Vec<str> {
 }
 
 pub fn convertir_venta(ya_convertida: bool, stock: i64, precio_centavos: i64, cantidad: i64) -> i64 fails { Invalido } {
-    if ya_convertida || cantidad <= 0 || stock < cantidad {
-        fail Invalido {}
-    } else {
-        cotizacion_total(precio_centavos, cantidad)?
-    }
+    convertir_venta_lineas(ya_convertida, stock, precio_centavos, [cantidad])?
 }
 
 pub fn resumen_cobrar(cuentas: Vec<Cuenta>) -> i64 {
@@ -180,7 +177,7 @@ pub fn lista_cobro(cuentas: Vec<Cuenta>, hoy: str) -> Vec<Cuenta> {
 }
 
 pub fn exportar_productos_csv(productos: Vec<Producto>) -> str {
-    let salida = ""
+    let salida = "nombre,precio_centavos,stock"
     for p in productos {
         if !salida.is_empty() { salida.push("\n") }
         salida.push(exportar_producto_csv(p))
@@ -189,13 +186,41 @@ pub fn exportar_productos_csv(productos: Vec<Producto>) -> str {
 }
 
 pub fn importar_productos_csv(texto: str) -> Vec<Producto> fails { Invalido } {
+    // CSV canonico en las tres vias: cabecera exacta obligatoria.
     let productos: Vec<Producto> = []
+    let cabecera_vista: bool = false
     for linea in texto.lines() {
         if !linea.trim().is_empty() {
-            productos.push(importar_fila_csv(linea)?)
+            if !cabecera_vista {
+                if linea.trim() != "nombre,precio_centavos,stock" {
+                    fail Invalido {}
+                }
+                cabecera_vista = true
+            } else {
+                productos.push(importar_fila_csv(linea)?)
+            }
         }
     }
+    if !cabecera_vista {
+        fail Invalido {}
+    }
     productos
+}
+
+pub fn convertir_venta_lineas(ya_convertida: bool, stock: i64, precio_centavos: i64, cantidades: Vec<i64>) -> i64 fails { Invalido } {
+    // Atomicidad: sumar lineas duplicadas antes de validar contra stock.
+    let total_cantidad: i64 = 0
+    for cantidad in cantidades {
+        if cantidad <= 0 {
+            fail Invalido {}
+        }
+        total_cantidad += cantidad
+    }
+    if ya_convertida || stock < total_cantidad {
+        fail Invalido {}
+    } else {
+        cotizacion_total(precio_centavos, total_cantidad)?
+    }
 }
 
 pub fn resumen_demo() -> str {
@@ -353,4 +378,21 @@ test "explicacion_descuadre" {
     assert coincide_descuadre(5000, -5000)
     assert !coincide_descuadre(3000, -5000)
     assert !coincide_descuadre(0, 0)
+}
+
+test "fixture_compartido_y_atomicidad" {
+    provide { std.sys.Host } {
+        let texto = std.sys.Fs.read_text("../fixtures/casos.txt") ?? ""
+        assert texto.contains("precio_centavos=150000")
+        assert texto.contains("busqueda_esperados=3")
+        assert texto.contains("csv_cabecera=nombre,precio_centavos,stock")
+    }
+    let nombres: Vec<str> = ["Tienda Sol", "Soluciones SA", "Parasol"]
+    assert buscar(nombres, "sol").len() == 3
+    assert (convertir_venta_lineas(false, 3, 150000, [2, 2]) ?? -1) == -1
+    assert (convertir_venta_lineas(false, 3, 150000, [2, 1]) ?? -1) == 450000
+    let con_cabecera = importar_productos_csv("nombre,precio_centavos,stock\nMesa,150000,3") ?? []
+    assert con_cabecera.len() == 1
+    let sin_cabecera = importar_productos_csv("Mesa,150000,3") ?? []
+    assert sin_cabecera.len() == 0
 }
