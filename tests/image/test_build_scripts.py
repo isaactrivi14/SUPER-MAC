@@ -66,17 +66,10 @@ class BuildScriptsTest(unittest.TestCase):
         (self.root / "usr" / "lib" / "os-release").write_text(
             'NAME="Fedora Linux"\nVERSION_ID=45\nID=fedora\n', encoding="utf-8")
         shutil.copy2(CONTAINERFILE, self.ctx / "image" / "Containerfile")
-        # Áurea (50-aurea.sh): generator, contrast gate and v0 tokens.
-        for relative in (
-            "tools/aurea_kde.py", "tools/check_contrast.py",
-            "design/aurea/contrast.json",
-            "design/aurea/tokens/core.tokens.json",
-            "design/aurea/tokens/dia.tokens.json",
-            "design/aurea/tokens/noche.tokens.json",
-            "design/aurea/tokens/esencial.tokens.json",
-        ):
-            (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(ROOT / relative, self.ctx / relative)
+        # Áurea (50-aurea.sh) consumes the KDE package of the canon in
+        # design/aurea/kde/; the whole tree goes into the context.
+        shutil.copytree(ROOT / "design" / "aurea" / "kde",
+                        self.ctx / "design" / "aurea" / "kde")
         for relative in URIEL_DATA:
             (self.ctx / relative).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / relative, self.ctx / relative)
@@ -230,56 +223,83 @@ class BuildScriptsTest(unittest.TestCase):
         cli = (ROOT / "services/uriel-cli/src/main.rs").read_text(encoding="utf-8")
         self.assertIn(f'interface = "{URIEL_BUS_NAME}"', cli)
 
-    # ---------------------------------------------------------------- Áurea
+    # ------------------------------------------------------------------ Áurea
 
-    def test_aurea_theme_is_installed_from_v0_tokens(self) -> None:
+    def test_aurea_kde_package_is_installed_from_the_canon(self) -> None:
         result = self.run_script("50-aurea.sh")
-        self.assertIn("Áurea theme installed", result.stdout)
+        self.assertIn("Áurea KDE package installed", result.stdout)
         for relative in (
-            "usr/share/color-schemes/LuciusAureaDia.colors",
-            "usr/share/color-schemes/LuciusAureaNoche.colors",
-            "usr/share/color-schemes/LuciusAureaDiaEsencial.colors",
-            "usr/share/color-schemes/LuciusAureaNocheEsencial.colors",
-            "usr/share/plasma/desktoptheme/lucius-aurea/metadata.json",
-            "usr/share/plasma/desktoptheme/lucius-aurea/colors",
-            "usr/share/plasma/desktoptheme/lucius-aurea/widgets/panel-background.svg",
-            "usr/share/sddm/themes/lucius-aurea/metadata.desktop",
-            "usr/share/sddm/themes/lucius-aurea/Main.qml",
-            "etc/sddm.conf.d/10-lucius-aurea.conf",
+            "usr/share/color-schemes/AureaDia.colors",
+            "usr/share/color-schemes/AureaNoche.colors",
+            "usr/share/color-schemes/AureaEsencial.colors",
+            "usr/share/plasma/desktoptheme/aurea-dia/metadata.json",
+            "usr/share/plasma/desktoptheme/aurea-noche/metadata.json",
+            "usr/share/plasma/desktoptheme/aurea-esencial/metadata.json",
+            "usr/share/plasma/look-and-feel/org.lucius.aurea.dia/metadata.json",
+            "usr/share/sddm/themes/aurea-dia/metadata.desktop",
+            "usr/share/sddm/themes/aurea-noche/metadata.desktop",
+            "usr/share/sddm/themes/aurea-esencial/metadata.desktop",
             "etc/skel/.config/kdeglobals",
             "etc/skel/.config/plasmarc",
+            "etc/sddm.conf.d/10-lucius-aurea.conf",
         ):
             self.assertTrue((self.root / relative).is_file(), relative)
-        # First slice: the SDDM greeter is present but not the default.
+        # One route only: the retired v0 theme must not come back.
+        self.assertFalse(
+            (self.root / "usr/share/plasma/desktoptheme/lucius-aurea").exists())
+        self.assertFalse(
+            (self.root / "usr/share/color-schemes/LuciusAureaDia.colors").exists())
+        # /etc/skel mirrors the complete Día defaults of the package.
+        skel = self.root / "etc/skel/.config"
+        kdeglobals = (skel / "kdeglobals").read_text(encoding="utf-8")
+        self.assertIn("ColorScheme=AureaDia", kdeglobals)
+        self.assertIn("widgetStyle=Breeze", kdeglobals)
+        self.assertIn("AnimationDurationFactor=1", kdeglobals)
+        self.assertIn("LookAndFeelPackage=org.lucius.aurea.dia", kdeglobals)
+        self.assertIn("name=aurea-dia",
+                      (skel / "plasmarc").read_text(encoding="utf-8"))
+        kwinrc = (skel / "kwinrc").read_text(encoding="utf-8")
+        self.assertIn("blurEnabled=true", kwinrc)
+        self.assertIn("library=org.kde.breeze", kwinrc)
+        self.assertIn("theme=Breeze", kwinrc)
+        self.assertIn("cursorTheme=breeze_cursors",
+                      (skel / "kcminputrc").read_text(encoding="utf-8"))
+        self.assertIn("Theme=org.lucius.aurea.dia",
+                      (skel / "ksplashrc").read_text(encoding="utf-8"))
+        appletsrc = (skel / "plasma-org.kde.plasma.desktop-appletsrc"
+                     ).read_text(encoding="utf-8")
+        self.assertIn("Image=aurea-cielo-dia", appletsrc)
+        # SDDM installed but not activated until VM verification.
         conf = (self.root / "etc/sddm.conf.d/10-lucius-aurea.conf").read_text(
             encoding="utf-8")
-        self.assertNotIn("\nCurrent=lucius-aurea", conf)
+        self.assertIn("# Current=aurea-noche", conf)
+        self.assertNotIn("\nCurrent=", conf)
 
-    def test_aurea_build_stops_if_contrast_fails(self) -> None:
-        pairs = self.ctx / "design/aurea/contrast.json"
-        spec = json.loads(pairs.read_text(encoding="utf-8"))
-        # Make every pair impossible: the gate must cut before installing.
-        def raise_minimum(node: object) -> None:
-            if isinstance(node, dict):
-                if "min" in node:
-                    node["min"] = 99
-                for value in node.values():
-                    raise_minimum(value)
-            elif isinstance(node, list):
-                for value in node:
-                    raise_minimum(value)
-        raise_minimum(spec)
-        pairs.write_text(json.dumps(spec), encoding="utf-8")
+    def test_aurea_build_stops_if_the_package_is_missing(self) -> None:
+        (self.ctx / "design/aurea/kde/install.sh").unlink()
+        result = self.run_script("50-aurea.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Áurea KDE package is required", result.stderr)
+        self.assertFalse((self.root / "usr/share/color-schemes").exists())
+
+    def test_aurea_build_stops_if_the_package_is_incomplete(self) -> None:
+        # Preflight covers every variant before install.sh copies, so a
+        # missing piece cannot leave a partial installation behind.
+        (self.ctx / "design/aurea/kde/wallpapers/aurea-cielo-noche"
+         "/contents/images/1920x1080.svg").unlink()
+        result = self.run_script("50-aurea.sh", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Áurea KDE package is required", result.stderr)
+        self.assertFalse((self.root / "usr/share/color-schemes").exists())
+        self.assertFalse((self.root / "etc/skel/.config/kdeglobals").exists())
+
+    def test_aurea_build_stops_if_the_contrast_gate_fails(self) -> None:
+        gate = self.ctx / "design/aurea/kde/puerta_contraste.py"
+        gate.write_text("import sys\nsys.exit(1)\n", encoding="utf-8")
         result = self.run_script("50-aurea.sh", check=False)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.root / "usr/share/color-schemes").exists())
-
-    def test_aurea_build_stops_if_tokens_are_missing(self) -> None:
-        (self.ctx / "design/aurea/tokens/noche.tokens.json").unlink()
-        result = self.run_script("50-aurea.sh", check=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("is missing", result.stderr)
-        self.assertFalse((self.root / "usr/share/color-schemes").exists())
+        self.assertFalse((self.root / "etc/skel/.config/kdeglobals").exists())
 
     # ------------------------------------------------------------- base image
 
