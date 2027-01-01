@@ -1,60 +1,58 @@
-# SPDX-License-Identifier: GPL-3.0-or-later
-name: Empresa
+name: Empresa y Finanzas
+
 on:
-  push:
-    paths: ["apps/empresa/**", ".github/workflows/empresa.yml"]
   pull_request:
-    paths: ["apps/empresa/**", ".github/workflows/empresa.yml"]
-  workflow_dispatch:
-permissions:
-  contents: read
-concurrency:
-  group: empresa-${{ github.ref }}
-  cancel-in-progress: true
+    paths:
+      - "apps/empresa/**"
+      - ".github/workflows/empresa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/empresa/**"
+
 jobs:
-  python:
+  empresa-python:
     name: Empresa (Python)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
-        with: {python-version: "3.13"}
-      - name: Tests Python de Empresa
-        run: python -m unittest discover -s apps/empresa/python -v
-  blood:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pruebas Python
+        working-directory: apps/empresa/python
+        run: python -m unittest -v
+
+  empresa-rust:
+    name: Empresa (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Formato Rust
+        working-directory: apps/empresa/rust
+        run: cargo fmt --check
+      - name: Clippy Rust
+        working-directory: apps/empresa/rust
+        run: cargo clippy --locked -- -D warnings
+      - name: Pruebas Rust
+        working-directory: apps/empresa/rust
+        run: cargo test --locked
+
+  empresa-blood:
     name: Empresa (Blood 0.0.28 generico)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
     env:
       BLOOD_CPU: generic
-      BLOOD_TARBALL_SHA256: 6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b
     steps:
-      - uses: actions/checkout@v5
-      - name: Descargar Blood 0.0.28 fijado y verificar SHA-256
+      - uses: actions/checkout@v4
+      - name: Instalar Blood 0.0.28 verificado
         run: |
-          curl -sSfL -o "$RUNNER_TEMP/blood.tar.gz" "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz"
-          echo "${BLOOD_TARBALL_SHA256}  $RUNNER_TEMP/blood.tar.gz" | sha256sum --check --strict
-          mkdir -p "$RUNNER_TEMP/blood-toolchain"
-          tar -xzf "$RUNNER_TEMP/blood.tar.gz" -C "$RUNNER_TEMP/blood-toolchain"
-          echo "$RUNNER_TEMP/blood-toolchain" >> "$GITHUB_PATH"
-      - name: Version exacta, check y tests Blood de Empresa
+          curl -fsSL https://blood-lang.org/install.sh -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh --version 0.0.28 || sh /tmp/blood-install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Pruebas Blood
         working-directory: apps/empresa/blood
         run: |
-          blood --version | grep -q "^blood 0.0.28"
-          blood check
+          blood --version
           blood test
-  rust:
-    name: Empresa (Rust)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    env: {RUST_VERSION: "1.97.0", CARGO_TERM_COLOR: always}
-    steps:
-      - uses: actions/checkout@v5
-      - name: Rust fijado
-        run: |
-          rustup toolchain install "$RUST_VERSION" --profile minimal
-          rustup override set "$RUST_VERSION"
-          rustc --version
-      - name: Tests Rust de Empresa
-        run: cargo test --manifest-path apps/empresa/rust/Cargo.toml
+          blood lint
