@@ -3,7 +3,7 @@
 > Borrador interno de Ruiz/Titi para el hito M1 (issue #9). No es anuncio público.
 > Regla: una afirmación solo se dice como hecho si tiene evidencia enlazable y
 > fecha. Si no, se marca «diseño/objetivo» o «no verificado».
-> Última revisión de esta tabla: 30-12-2026 (actualización de Áurea v1).
+> Última revisión de esta tabla: 31-12-2026 (Áurea v1, Blood e ISO alfa del PR #34).
 
 ## Hechos con evidencia
 
@@ -20,7 +20,8 @@
 | La CI construyó la imagen y la arrancó en QEMU/KVM hasta `graphical.target` | `docs/ESTADO.md`: ejecución 50852821229 y artefacto `prueba-de-arranque-lucius` | Hecho a 21-12-2026; revalidar si se cita en demo |
 | Uriel A1 terminado: responde en terminal con modelo local a coste 0; A2 percepción viva en curso | `docs/ESTADO.md`, `docs/asistente/PROGRESO.md` | Hecho a 21-12-2026; estado actual de A2 por confirmar |
 | Áurea v1 está aprobada con condiciones y el contrato de paso a tokens ya está en main; v0 sigue siendo la fuente de verdad en tokens hasta completar ese paso, así que los tokens v1 todavía no están aplicados | Issue #18, comentario 8226864639; PR #23 y PR #25 fusionados | Hecho con condiciones: cristal denso 88 % Día / 82 % Noche en paneles con texto, contraste AA en el peor fondo y transición atómica con fundido decorativo de 160 ms ease-in-out |
-| Publicar/firmar la imagen espera la clave de firma de Isaac | `docs/ESTADO.md`, issue #17, ADR-002 | Hecho, bloqueado en Isaac |
+| El workspace Blood con pin 0.0.28 ya está en `main`, en doble vía Blood + Rust | PR #27 fusionado | Hecho; no demuestra paridad de una app ni una app terminada |
+| La ISO alfa del PR #34 declara Uriel dentro y Custodio, los pilotos Empresa/Comunicación, el tema Áurea y el instalador de primera experiencia fuera; la ISO aún no se ha generado ni arrancado en VM y la firma sigue aparcada | PR #34 abierto; issue #17, ADR-002 | Declarado en el PR, no demostrado ni publicado; no basta decir solo «imagen aparcada» |
 | El repo sigue sin publicar ni renombrar | Confirmado por Cris el 29-12-2026 | Hecho por ahora |
 
 ## Diseño / objetivo, no hecho demostrable todavía
@@ -31,10 +32,11 @@
 | Lux como parte usable del escritorio | Evidencia en imagen/VM, no solo en visión/maqueta | Diseño + sistema |
 | Rollback de actualización en vivo | Ensayo grabado de actualización + vuelta atrás en VM o hardware | Sistema / calidad |
 | Uriel viendo la pantalla y actuando en tiempo real con confirmación de Custodio | Evidencia A2/A5 integrada; hoy A1 es terminal y A2 está en curso según ESTADO | Sistema |
-| Escritorio Día tal como se ve en la maqueta Áurea v1, con los tokens v1 aplicados | Completar el paso de v0 a tokens v1 e integración en imagen con captura de VM | Diseño + sistema |
+| Escritorio Día tal como se ve en la maqueta Áurea v1, con los tokens v1 aplicados y capturas reales desde la ISO alfa | Integración posterior del tema Áurea y de los tokens v1, generación y arranque de la ISO y captura de VM; la ISO del PR #34, tal como está declarada, no basta para obtener esas capturas | Diseño + sistema |
 | Áurea completo a 60 fps en Celeron N4500 con Intel UHD | Medición en hardware real; hoy es presupuesto, no resultado demostrado | Diseño + hardware |
 | Prueba en hardware modesto con medidas | Registro del issue #19 | Hardware / calidad |
-| Imagen publicada en ghcr.io, firmada y verificada | Cierre del issue #17 | Isaac + sistema |
+| Comunicación y Diseño terminada, con paridad Blood/Rust demostrada | Ejecutar la comparación canónica de paridad con la misma especificación y los fixtures compartidos acordados con Gigi; por ahora es maqueta/prototipo en curso | Diseño + calidad |
+| ISO alfa generada, arrancada en VM y publicada, e imagen firmada y verificada | Generar y arrancar la ISO del PR #34 y publicar cualquier prerelease alfa sin firmar mientras la firma siga aparcada; para la imagen firmada, que Isaac retome la firma y se cierre el issue #17 | Isaac + sistema |
 | Repo público llamado `lucius` | Renombre ejecutado, PR #8 fusionado tras CI verde y confirmación de Isaac | Isaac |
 
 ## No verificado en esta revisión
