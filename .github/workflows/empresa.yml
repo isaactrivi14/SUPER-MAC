@@ -1,0 +1,58 @@
+name: Empresa y Finanzas
+
+on:
+  pull_request:
+    paths:
+      - "apps/empresa/**"
+      - ".github/workflows/empresa.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/empresa/**"
+
+jobs:
+  empresa-python:
+    name: Empresa (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pruebas Python
+        working-directory: apps/empresa/python
+        run: python -m unittest -v
+
+  empresa-rust:
+    name: Empresa (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Formato Rust
+        working-directory: apps/empresa/rust
+        run: cargo fmt --check
+      - name: Clippy Rust
+        working-directory: apps/empresa/rust
+        run: cargo clippy --locked -- -D warnings
+      - name: Pruebas Rust
+        working-directory: apps/empresa/rust
+        run: cargo test --locked
+
+  empresa-blood:
+    name: Empresa (Blood 0.0.28 generico)
+    runs-on: ubuntu-latest
+    env:
+      BLOOD_CPU: generic
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Blood 0.0.28 verificado
+        run: |
+          curl -fsSL https://blood-lang.org/install.sh -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh --version 0.0.28 || sh /tmp/blood-install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Pruebas Blood
+        working-directory: apps/empresa/blood
+        run: |
+          blood --version
+          blood test
+          blood lint

@@ -1,0 +1,21 @@
+# Fixture compartido Empresa: misma entrada y salida en Python, Rust y Blood.
+# Formato clave=valor, dinero en centavos enteros.
+precio_centavos=150000
+cantidad=2
+total_centavos=300000
+stock=3
+delta=-2
+stock_final=1
+ingreso_centavos=500000
+gasto_centavos=100000
+balance_centavos=400000
+cuenta_total_centavos=300000
+abonado_centavos=100000
+saldo_centavos=200000
+flujo_neto_centavos=400000
+busqueda_texto=sol
+busqueda_esperados=3
+csv_cabecera=nombre,precio_centavos,stock
+csv_fila=Mesa,150000,3
+atomico_stock=3
+atomico_linea=2

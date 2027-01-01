@@ -1,0 +1,398 @@
+namespace empresa_blood
+
+// Empresa y Finanzas en Blood 0.0.28, misma especificación que Python y Rust.
+// Dinero en centavos enteros. Sin facturación electrónica ni DIAN.
+// Fuera de ruta de confianza, cripto, TLS y firma.
+
+@derive(Copy)
+pub struct Invalido {}
+
+pub struct Producto {
+    pub nombre: str
+    pub precio_centavos: i64
+    pub stock: i64
+}
+
+pub struct Cuenta {
+    pub tercero: str
+    pub total_centavos: i64
+    pub abonado_centavos: i64
+    pub vence: str
+}
+
+pub fn cotizacion_total(precio_centavos: i64, cantidad: i64) -> i64 fails { Invalido } {
+    if precio_centavos < 0 || cantidad <= 0 {
+        fail Invalido {}
+    } else {
+        precio_centavos * cantidad
+    }
+}
+
+pub fn mover_stock(stock: i64, delta: i64) -> i64 fails { Invalido } {
+    if stock + delta < 0 {
+        fail Invalido {}
+    } else {
+        stock + delta
+    }
+}
+
+pub fn caja(balance_centavos: i64, ingreso: bool, centavos: i64) -> i64 fails { Invalido } {
+    if centavos <= 0 {
+        fail Invalido {}
+    } else if ingreso {
+        balance_centavos + centavos
+    } else {
+        balance_centavos - centavos
+    }
+}
+
+pub fn saldo(c: Cuenta) -> i64 {
+    c.total_centavos - c.abonado_centavos
+}
+
+pub fn abonar(c: Cuenta, centavos: i64) -> i64 fails { Invalido } {
+    if centavos <= 0 || centavos > saldo(c) {
+        fail Invalido {}
+    } else {
+        saldo(c) - centavos
+    }
+}
+
+pub fn vencida(c: Cuenta, hoy: str) -> bool {
+    saldo(c) > 0 && c.vence < hoy
+}
+
+pub fn flujo_neto(ingresos_centavos: i64, gastos_centavos: i64) -> i64 {
+    ingresos_centavos - gastos_centavos
+}
+
+pub fn buscar(nombres: Vec<str>, texto: str) -> Vec<str> {
+    let t = std.text.ascii_lower_str(texto)
+    nombres.filter { n => std.text.ascii_lower_str(n).contains(t) }
+}
+
+pub fn convertir_venta(ya_convertida: bool, stock: i64, precio_centavos: i64, cantidad: i64) -> i64 fails { Invalido } {
+    convertir_venta_lineas(ya_convertida, stock, precio_centavos, [cantidad])?
+}
+
+pub fn resumen_cobrar(cuentas: Vec<Cuenta>) -> i64 {
+    let total: i64 = 0
+    for c in cuentas { total += saldo(c) }
+    total
+}
+
+pub fn resumen_vencidas(cuentas: Vec<Cuenta>, hoy: str) -> u64 {
+    let n: u64 = 0
+    for c in cuentas { if vencida(c, hoy) { n += 1 } }
+    n
+}
+
+pub fn importar_fila_csv(fila: str) -> Producto fails { Invalido } {
+    let partes = fila.split(",")
+    if partes.len() != 3 {
+        fail Invalido {}
+    } else {
+        let precio = std.num.parse_i64(partes[1].trim()) ?? -1
+        let stock = std.num.parse_i64(partes[2].trim()) ?? -1
+        if partes[0].trim().is_empty() || precio < 0 || stock < 0 {
+            fail Invalido {}
+        } else {
+            Producto { nombre: partes[0].trim(), precio_centavos: precio, stock }
+        }
+    }
+}
+
+pub struct Movimiento {
+    pub fecha: str
+    pub ingreso: bool
+    pub centavos: i64
+}
+
+pub fn flujo_periodo(movimientos: Vec<Movimiento>, desde: str, hasta: str) -> i64 fails { Invalido } {
+    if desde > hasta {
+        fail Invalido {}
+    } else {
+        let neto: i64 = 0
+        for m in movimientos {
+            if m.fecha >= desde && m.fecha <= hasta {
+                if m.ingreso { neto += m.centavos } else { neto -= m.centavos }
+            }
+        }
+        neto
+    }
+}
+
+pub fn exportar_producto_csv(p: Producto) -> str {
+    "${p.nombre},${p.precio_centavos},${p.stock}"
+}
+
+pub fn stock_bajo(productos: Vec<Producto>, umbral: i64) -> Vec<str> {
+    let nombres: Vec<str> = []
+    for p in productos { if p.stock <= umbral { nombres.push(p.nombre.clone()) } }
+    nombres
+}
+
+pub fn cartera_abierta(cuentas: Vec<Cuenta>) -> Vec<Cuenta> {
+    let abiertas = cuentas.filter { c => saldo(c) > 0 }
+    abiertas.sort_by { a, b => a.vence.cmp(b.vence) }
+    abiertas
+}
+
+pub fn grupo_cobro(c: Cuenta, hoy: str) -> u64 {
+    if vencida(c, hoy) && c.abonado_centavos > 0 {
+        0
+    } else if vencida(c, hoy) {
+        1
+    } else {
+        2
+    }
+}
+
+pub fn sugerido_reposicion(stock: u64, ventas_diarias: u64, dias: u64) -> u64 {
+    let meta = ventas_diarias * dias
+    if meta > stock { meta - stock } else { 0 }
+}
+
+pub fn valor_dormido(precio_centavos: u64, stock: u64, ventas_diarias: u64) -> u64 {
+    if stock > 0 && ventas_diarias == 0 { precio_centavos * stock } else { 0 }
+}
+
+pub fn descuadre_caja(esperado_centavos: i64, contado_centavos: i64) -> i64 {
+    contado_centavos - esperado_centavos
+}
+
+pub fn coincide_descuadre(monto_centavos: u64, descuadre_centavos: i64) -> bool {
+    let d = if descuadre_centavos < 0 { -descuadre_centavos } else { descuadre_centavos }
+    monto_centavos.to_i64() == d && d != 0
+}
+
+pub fn lista_cobro(cuentas: Vec<Cuenta>, hoy: str) -> Vec<Cuenta> {
+    let abiertas = cuentas.filter { c => saldo(c) > 0 }
+    abiertas.sort_by { a, b =>
+        let ga = grupo_cobro(a, hoy)
+        let gb = grupo_cobro(b, hoy)
+        if ga != gb { ga.cmp(gb) } else { saldo(b).cmp(saldo(a)) }
+    }
+    abiertas
+}
+
+pub fn exportar_productos_csv(productos: Vec<Producto>) -> str {
+    let salida = "nombre,precio_centavos,stock"
+    for p in productos {
+        if !salida.is_empty() { salida.push("\n") }
+        salida.push(exportar_producto_csv(p))
+    }
+    salida
+}
+
+pub fn importar_productos_csv(texto: str) -> Vec<Producto> fails { Invalido } {
+    // CSV canonico en las tres vias: cabecera exacta obligatoria.
+    let productos: Vec<Producto> = []
+    let cabecera_vista: bool = false
+    for linea in texto.lines() {
+        if !linea.trim().is_empty() {
+            if !cabecera_vista {
+                if linea.trim() != "nombre,precio_centavos,stock" {
+                    fail Invalido {}
+                }
+                cabecera_vista = true
+            } else {
+                productos.push(importar_fila_csv(linea)?)
+            }
+        }
+    }
+    if !cabecera_vista {
+        fail Invalido {}
+    }
+    productos
+}
+
+pub fn convertir_venta_lineas(ya_convertida: bool, stock: i64, precio_centavos: i64, cantidades: Vec<i64>) -> i64 fails { Invalido } {
+    // Atomicidad: sumar lineas duplicadas antes de validar contra stock.
+    let total_cantidad: i64 = 0
+    for cantidad in cantidades {
+        if cantidad <= 0 {
+            fail Invalido {}
+        }
+        total_cantidad += cantidad
+    }
+    if ya_convertida || stock < total_cantidad {
+        fail Invalido {}
+    } else {
+        cotizacion_total(precio_centavos, total_cantidad)?
+    }
+}
+
+pub fn resumen_demo() -> str {
+    let mesa = importar_fila_csv("Mesa,150000,3") ?? Producto { nombre: "?", precio_centavos: 0, stock: 0 }
+    let total = convertir_venta(false, mesa.stock, mesa.precio_centavos, 2) ?? 0
+    let cuenta = Cuenta { tercero: "Tienda Sol", total_centavos: total, abonado_centavos: 100000, vence: "2026-12-01" }
+    let balance = caja(0, true, 500000) ?? 0
+    let nombres: Vec<str> = [mesa.nombre.clone()]
+    let encontrados = buscar(nombres, "mesa").len()
+    let bajo = stock_bajo([mesa], 2).len()
+    let saldo_cuenta = saldo(cuenta)
+    let tras_abono = abonar(cuenta, 50000) ?? -1
+    let cuentas: Vec<Cuenta> = [cuenta]
+    let abiertas = cartera_abierta(cuentas).len()
+    let cuentas2: Vec<Cuenta> = [Cuenta { tercero: "Tienda Sol", total_centavos: total, abonado_centavos: 100000, vence: "2026-12-01" }]
+    let por_cobrar = resumen_cobrar(cuentas2)
+    let cuentas3: Vec<Cuenta> = [Cuenta { tercero: "Tienda Sol", total_centavos: total, abonado_centavos: 100000, vence: "2026-12-01" }]
+    let vencidas = resumen_vencidas(cuentas3, "2026-12-30")
+    let movs: Vec<Movimiento> = [Movimiento { fecha: "2026-12-05", ingreso: true, centavos: 500000 }]
+    let flujo = flujo_periodo(movs, "2026-12-01", "2026-12-31") ?? -1
+    let neto = flujo_neto(500000, 100000)
+    let stock_tras = mover_stock(3, -2) ?? -1
+    let csv = exportar_producto_csv(Producto { nombre: "Mesa", precio_centavos: 150000, stock: 3 })
+    let vuelta = importar_productos_csv(exportar_productos_csv([Producto { nombre: "Mesa", precio_centavos: 150000, stock: 3 }])) ?? []
+    let persistidos = vuelta.len()
+    let cuentas4: Vec<Cuenta> = [Cuenta { tercero: "Tienda Sol", total_centavos: total, abonado_centavos: 100000, vence: "2026-12-01" }]
+    let cobro = lista_cobro(cuentas4, "2026-12-30").len()
+    let sugerido = sugerido_reposicion(2, 3, 7)
+    let dormido = valor_dormido(150000, 4, 0)
+    let descuadre = descuadre_caja(500000, 495000)
+    let explica: u64 = if coincide_descuadre(5000, descuadre) { 1 } else { 0 }
+    "empresa_blood 0.0.28 total=${total} saldo=${saldo_cuenta} tras_abono=${tras_abono} balance=${balance} encontrados=${encontrados} stock_bajo=${bajo} abiertas=${abiertas} por_cobrar=${por_cobrar} vencidas=${vencidas} flujo=${flujo} neto=${neto} stock=${stock_tras} csv=${csv} persistidos=${persistidos} cobro=${cobro} sugerido=${sugerido} dormido=${dormido} descuadre=${descuadre} explica=${explica}\n"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(resumen_demo())?
+}
+
+test "cotizacion_e_inventario" {
+    assert (cotizacion_total(150000, 2) ?? 0) == 300000
+    assert (cotizacion_total(150000, 0) ?? -1) == -1
+    assert (mover_stock(3, -2) ?? -1) == 1
+    assert (mover_stock(3, -4) ?? -1) == -1
+}
+
+test "caja_y_cartera" {
+    assert (caja(0, true, 500000) ?? -1) == 500000
+    assert (caja(500000, false, 100000) ?? -1) == 400000
+    let c = Cuenta { tercero: "Tienda Sol", total_centavos: 300000, abonado_centavos: 100000, vence: "2026-12-01" }
+    assert saldo(c) == 200000
+    assert (abonar(c, 50000) ?? -1) == 150000
+    assert (abonar(c, 200001) ?? -1) == -1
+    assert vencida(c, "2026-12-30")
+}
+
+test "flujo" {
+    assert flujo_neto(500000, 100000) == 400000
+}
+
+test "busqueda_conversion_resumen" {
+    let nombres: Vec<str> = ["Tienda Sol", "Mesa", "Parasol"]
+    assert buscar(nombres, "sol").len() == 2
+    assert (convertir_venta(false, 3, 150000, 2) ?? -1) == 300000
+    assert (convertir_venta(true, 3, 150000, 1) ?? -1) == -1
+    assert (convertir_venta(false, 1, 150000, 2) ?? -1) == -1
+    let cuentas: Vec<Cuenta> = [
+        Cuenta { tercero: "A", total_centavos: 300000, abonado_centavos: 100000, vence: "2026-12-01" },
+        Cuenta { tercero: "B", total_centavos: 50000, abonado_centavos: 50000, vence: "2026-12-01" },
+    ]
+    assert resumen_cobrar(cuentas) == 200000
+    let cuentas2: Vec<Cuenta> = [
+        Cuenta { tercero: "A", total_centavos: 300000, abonado_centavos: 100000, vence: "2026-12-01" },
+        Cuenta { tercero: "B", total_centavos: 50000, abonado_centavos: 50000, vence: "2026-12-01" },
+    ]
+    assert resumen_vencidas(cuentas2, "2026-12-30") == 1
+}
+
+test "importar_csv" {
+    let p = importar_fila_csv("Mesa,150000,3") ?? Producto { nombre: "", precio_centavos: -1, stock: -1 }
+    assert p.nombre == "Mesa" && p.precio_centavos == 150000 && p.stock == 3
+    let mala = importar_fila_csv("Mesa,abc,3") ?? Producto { nombre: "", precio_centavos: -1, stock: -1 }
+    assert mala.precio_centavos == -1
+    let corta = importar_fila_csv("Mesa,150000") ?? Producto { nombre: "", precio_centavos: -1, stock: -1 }
+    assert corta.precio_centavos == -1
+}
+
+test "flujo_periodo_y_exportar" {
+    let movs: Vec<Movimiento> = [
+        Movimiento { fecha: "2026-12-05", ingreso: true, centavos: 500000 },
+        Movimiento { fecha: "2026-12-20", ingreso: false, centavos: 100000 },
+        Movimiento { fecha: "2027-01-05", ingreso: true, centavos: 900000 },
+    ]
+    assert (flujo_periodo(movs, "2026-12-01", "2026-12-31") ?? -1) == 400000
+    let vacio: Vec<Movimiento> = []
+    assert (flujo_periodo(vacio, "2026-12-31", "2026-12-01") ?? -1) == -1
+    assert exportar_producto_csv(Producto { nombre: "Mesa", precio_centavos: 150000, stock: 3 }) == "Mesa,150000,3"
+}
+
+test "stock_bajo_y_cartera_abierta" {
+    let productos: Vec<Producto> = [
+        Producto { nombre: "Mesa", precio_centavos: 150000, stock: 1 },
+        Producto { nombre: "Silla", precio_centavos: 50000, stock: 9 },
+    ]
+    assert stock_bajo(productos, 2).len() == 1
+    let cuentas: Vec<Cuenta> = [
+        Cuenta { tercero: "B", total_centavos: 50000, abonado_centavos: 0, vence: "2027-01-15" },
+        Cuenta { tercero: "A", total_centavos: 300000, abonado_centavos: 100000, vence: "2026-12-01" },
+        Cuenta { tercero: "C", total_centavos: 10000, abonado_centavos: 10000, vence: "2026-11-01" },
+    ]
+    let abiertas = cartera_abierta(cuentas)
+    assert abiertas.len() == 2
+    assert abiertas[0].tercero == "A"
+}
+
+test "demo_resumen" {
+    assert resumen_demo().contains("total=300000")
+    assert resumen_demo().contains("saldo=200000")
+}
+
+test "ida_y_vuelta_csv" {
+    let productos: Vec<Producto> = [
+        Producto { nombre: "Mesa", precio_centavos: 150000, stock: 3 },
+        Producto { nombre: "Silla", precio_centavos: 50000, stock: 9 },
+    ]
+    let texto = exportar_productos_csv(productos)
+    let vuelta = importar_productos_csv(texto) ?? []
+    assert vuelta.len() == 2
+    assert vuelta[0].nombre == "Mesa" && vuelta[1].stock == 9
+    let mala = importar_productos_csv("Mesa,150000,3\nSilla,abc,9") ?? []
+    assert mala.len() == 0
+}
+
+test "lista_cobro_priorizada" {
+    let cuentas: Vec<Cuenta> = [
+        Cuenta { tercero: "Sin abonos", total_centavos: 500000, abonado_centavos: 0, vence: "2026-12-01" },
+        Cuenta { tercero: "Abona", total_centavos: 300000, abonado_centavos: 100000, vence: "2026-12-01" },
+        Cuenta { tercero: "Por vencer", total_centavos: 900000, abonado_centavos: 0, vence: "2027-01-15" },
+    ]
+    let lista = lista_cobro(cuentas, "2026-12-30")
+    assert lista.len() == 3
+    assert lista[0].tercero == "Abona"
+    assert lista[1].tercero == "Sin abonos"
+    assert lista[2].tercero == "Por vencer"
+}
+
+test "reposicion_dormida_y_cierre" {
+    assert sugerido_reposicion(2, 3, 7) == 19
+    assert sugerido_reposicion(50, 3, 7) == 0
+    assert valor_dormido(150000, 4, 0) == 600000
+    assert valor_dormido(150000, 4, 2) == 0
+    assert descuadre_caja(500000, 495000) == -5000
+}
+
+test "explicacion_descuadre" {
+    assert coincide_descuadre(5000, -5000)
+    assert !coincide_descuadre(3000, -5000)
+    assert !coincide_descuadre(0, 0)
+}
+
+test "fixture_compartido_y_atomicidad" {
+    provide { std.sys.Host } {
+        let texto = std.sys.Fs.read_text("../fixtures/casos.txt") ?? ""
+        assert texto.contains("precio_centavos=150000")
+        assert texto.contains("busqueda_esperados=3")
+        assert texto.contains("csv_cabecera=nombre,precio_centavos,stock")
+    }
+    let nombres: Vec<str> = ["Tienda Sol", "Soluciones SA", "Parasol"]
+    assert buscar(nombres, "sol").len() == 3
+    assert (convertir_venta_lineas(false, 3, 150000, [2, 2]) ?? -1) == -1
+    assert (convertir_venta_lineas(false, 3, 150000, [2, 1]) ?? -1) == 450000
+    let con_cabecera = importar_productos_csv("nombre,precio_centavos,stock\nMesa,150000,3") ?? []
+    assert con_cabecera.len() == 1
+    let sin_cabecera = importar_productos_csv("Mesa,150000,3") ?? []
+    assert sin_cabecera.len() == 0
+}
