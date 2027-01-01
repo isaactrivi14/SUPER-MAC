@@ -1,9 +1,15 @@
 {
   "KPlugin": {
     "Id": "org.lucius.aurea.dia",
-    "Name": "\u00c1urea D\u00eda",
-    "Description": "\u00c1urea v1 para KDE Plasma",
-    "License": "GPL-3.0-or-later"
+    "Name": "Áurea Día",
+    "Description": "Look-and-Feel Áurea Día para KDE Plasma: esquema, tema, Cielo aurea-cielo-dia y splash propios",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
   },
   "KPackageStructure": "Plasma/LookAndFeel",
   "X-Plasma-APIVersion": "2"

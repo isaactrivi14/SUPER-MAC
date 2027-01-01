@@ -1,9 +1,15 @@
 {
   "KPlugin": {
     "Id": "aurea-esencial",
-    "Name": "\u00c1urea Esencial",
-    "Description": "\u00c1urea v1 cristal denso",
-    "License": "GPL-3.0-or-later"
+    "Name": "Áurea Esencial",
+    "Description": "Tema Plasma Áurea Esencial: cristal 100 % sobre #F2F2ED, borde dense #1A1A1A",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
   },
   "X-Plasma-API": "5.0"
 }

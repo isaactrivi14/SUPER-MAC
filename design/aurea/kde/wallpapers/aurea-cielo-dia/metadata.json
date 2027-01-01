@@ -1,7 +1,14 @@
 {
   "KPlugin": {
     "Id": "aurea-cielo-dia",
-    "Name": "Cielo dia",
-    "License": "GPL-3.0-or-later"
+    "Name": "Cielo Áurea Día",
+    "Description": "Cielo Áurea Día SVG 1920x1080, degradado #DCE7F5 a #F7F8FC",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
   }
 }

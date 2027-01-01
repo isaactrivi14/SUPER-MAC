@@ -1,7 +1,14 @@
 {
   "KPlugin": {
     "Id": "aurea-cielo-esencial",
-    "Name": "Cielo esencial",
-    "License": "GPL-3.0-or-later"
+    "Name": "Cielo Áurea Esencial",
+    "Description": "Cielo Áurea Esencial SVG 1920x1080, degradado #EDEDE6 a #F7F7F2",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
   }
 }

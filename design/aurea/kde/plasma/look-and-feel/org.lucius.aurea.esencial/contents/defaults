@@ -1,9 +1,14 @@
+[Wallpaper]
+Image=aurea-cielo-esencial
 [kdeglobals][General]
 ColorScheme=AureaEsencial
 [kdeglobals][KDE]
 widgetStyle=Breeze
+AnimationDurationFactor=0
 [plasmarc][Theme]
 name=aurea-esencial
+[kwinrc][Plugins]
+blurEnabled=false
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.breeze
 theme=Breeze
