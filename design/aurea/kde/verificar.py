@@ -7,7 +7,6 @@ metadatos Id=directorio, deriva de generación e instalación sandbox.
 Con --mutaciones copia el árbol, rompe 4 cosas una a una y exige que
 el verificador falle en cada copia (prueba de que no es tautológico).
 """
-import configparser
 import json
 import os
 import pathlib
@@ -48,11 +47,43 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
+class Ini(dict):
+    """Sections by name, with the two ConfigParser queries used here."""
+
+    def has_section(self, name):
+        return name in self
+
+    def sections(self):
+        return list(self)
+
+
 def parse_ini(path):
-    cp = configparser.ConfigParser(interpolation=None)
-    cp.optionxform = str
-    cp.read(path, encoding="utf-8")
-    return cp
+    # Manual parsing: look-and-feel defaults use KDE group headers such
+    # as [kdeglobals][General], which ConfigParser on Python 3.9 (a
+    # version this repository still tests) reads as a duplicate
+    # [kdeglobals] section. Keeping the whole header as the section
+    # name works on every supported Python and stays fail-closed on
+    # duplicate sections or keys.
+    ini = Ini()
+    section = None
+    for raw in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith(("#", ";")):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            name = line[1:-1]
+            if name in ini:
+                raise ValueError(f"sección duplicada [{name}] en {path}")
+            section = ini[name] = {}
+        elif "=" in line and section is not None:
+            key, value = line.split("=", 1)
+            key = key.strip()
+            if key in section:
+                raise ValueError(f"clave duplicada {key} en {path}")
+            section[key] = value.strip()
+        else:
+            raise ValueError(f"línea INI no reconocida en {path}: {raw}")
+    return ini
 
 
 COLOR_SECTIONS = ["Window", "View", "Button", "Tooltip", "Complementary",
