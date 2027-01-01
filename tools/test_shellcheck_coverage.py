@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Shell scripts not covered by the ShellCheck globs in checks.yml yet.
 # blood/ci.sh joins that list when the Blood CI job lands (it needs workflow
-# permission); until then it is checked here.
-EXTRA_SCRIPTS = ["blood/ci.sh"]
+# permission); until then it is checked here. image/iso/build-iso.sh is
+# outside the image/build/*.sh glob for the same reason.
+EXTRA_SCRIPTS = ["blood/ci.sh", "image/iso/build-iso.sh"]
 
 
 class ShellcheckCoverageTest(unittest.TestCase):

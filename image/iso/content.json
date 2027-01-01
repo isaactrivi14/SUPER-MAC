@@ -1,0 +1,60 @@
+{
+    "boot_entries": {
+        "installed_note": "After installing and removing the ISO, the firmware entry must chain to the Fedora shim and the OSTree deployment entry must boot the installed system; a second deployment entry appears after the first upgrade and is the rollback path (bootc rollback). The kickstart deliberately sets no bootloader drive: Anaconda installs the bootloader for the disk the person chose.",
+        "installed_system": [
+            "EFI/fedora/shimx64.efi",
+            "boot/loader/entries/ostree-*.conf"
+        ],
+        "iso_note": "Boot entries expected in the ISO9660 tree. The EFI shim/grub live inside images/efiboot.img (the FAT El Torito boot image), not in the ISO9660 tree, so verify-iso.py checks for efiboot.img and the Anaconda stage2/kernel files instead. Presence of these entries does not prove the ISO boots; a Hyper-V Generation 2 boot test is still pending. verify-iso.py fails closed if any is missing. Secure Boot uses the Fedora shim signed for the Microsoft UEFI CA; on Hyper-V that means the 'Microsoft UEFI Certificate Authority' template, not the Windows template.",
+        "iso_uefi": [
+            "images/efiboot.img",
+            "images/install.img",
+            "images/pxeboot/vmlinuz",
+            "images/pxeboot/initrd.img"
+        ]
+    },
+    "comment": "Declared content of the alpha ISO, embedded verbatim in the ISO manifest by build-iso.sh and mirrored in docs/guias/iso-alfa.md. Anything not listed as included is not in the image, however finished it may look elsewhere in the repository.",
+    "hyperv": {
+        "generation": 2,
+        "note": "Test route without USB: the ISO is attached as a virtual DVD and installs only onto the virtual disk. It never touches the host Windows disk, its BCD or BitLocker; native VHDX boot is a later, separate step that needs a verified backup first.",
+        "ram_gib": 4,
+        "secure_boot_template": "Microsoft UEFI Certificate Authority",
+        "vcpus": 2,
+        "vhdx_gib": 40
+    },
+    "included": [
+        {
+            "evidence": "image/Containerfile, base pinned by digest",
+            "name": "Fedora Atomic Kinoite 45 with KDE Plasma"
+        },
+        {
+            "evidence": "image/build/40-uriel.sh; 12/12 checks in the CI VM (tests/vm/uriel-checks.sh)",
+            "name": "Uriel (urield service and uriel command)"
+        }
+    ],
+    "not_included": [
+        {
+            "name": "Custodio",
+            "reason": "Trust-route design only (docs/adr/ADR-005-custodio.md); no Custodio service exists in main. Installer confirmation is the person choosing the disk in Anaconda, not Custodio."
+        },
+        {
+            "name": "Empresa y Finanzas pilot",
+            "reason": "Not merged into main; not part of the image."
+        },
+        {
+            "name": "Comunicación y Diseño pilot",
+            "reason": "Not merged into main; not part of the image."
+        },
+        {
+            "name": "Áurea desktop theme",
+            "reason": "Design tokens and specification live in design/aurea/; the image still ships the stock Plasma look."
+        },
+        {
+            "name": "First-experience installer (three questions)",
+            "reason": "Specification only (docs/PRIMERA-EXPERIENCIA.md); this ISO uses the stock Anaconda installer, interactively."
+        }
+    ],
+    "schema": 1,
+    "signed": false,
+    "signing_issue": 17
+}
