@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Áurea Día (SDDM)
+Description=Login Áurea Día, cristal 88 %
+Author=LUCIUS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.1.0
+MainScript=Main.qml
+ConfigFile=theme.conf

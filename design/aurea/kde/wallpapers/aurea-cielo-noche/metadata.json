@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "aurea-cielo-noche",
+    "Name": "Cielo Áurea Noche",
+    "Description": "Cielo Áurea Noche SVG 1920x1080, degradado #141126 a #1E1B2E",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
+  }
+}

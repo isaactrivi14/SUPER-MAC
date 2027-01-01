@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "aurea-dia",
+    "Name": "Áurea Día",
+    "Description": "Tema Plasma Áurea Día: cristal 88 % sobre #FFFFFF, borde dense #8A889F",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
+  },
+  "X-Plasma-API": "5.0"
+}

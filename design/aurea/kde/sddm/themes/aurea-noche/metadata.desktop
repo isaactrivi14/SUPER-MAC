@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Áurea Noche (SDDM)
+Description=Login Áurea Noche, cristal 82 %
+Author=LUCIUS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=1.1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
