@@ -85,7 +85,7 @@ from pathlib import Path
 
 defaults = Path(os.environ["LUCIUS_AUREA_DEFAULTS"]).read_text(encoding="utf-8")
 config = Path(os.environ["LUCIUS_SKEL_CONFIG"])
-files: dict[str, list[str]] = {}
+files = {}
 target = None
 for raw in defaults.splitlines():
     line = raw.strip()
