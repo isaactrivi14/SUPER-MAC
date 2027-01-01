@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Áurea
+Description=Login Áurea Día/Noche/Esencial
+Author=LUCIUS
+License=GPL-3.0-or-later
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf

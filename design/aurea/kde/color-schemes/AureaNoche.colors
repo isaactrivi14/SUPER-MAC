@@ -1,0 +1,26 @@
+[General]
+Name=Áurea Noche
+ColorScheme=AureaNoche
+[Colors:Window]
+BackgroundNormal=30,27,46
+ForegroundNormal=244,242,251
+ForegroundInactive=185,181,204
+DecorationFocus=140,180,255
+DecorationHover=140,180,255
+[Colors:View]
+BackgroundNormal=30,27,46
+ForegroundNormal=244,242,251
+ForegroundInactive=185,181,204
+DecorationFocus=140,180,255
+[Colors:Button]
+BackgroundNormal=30,27,46
+ForegroundNormal=244,242,251
+DecorationFocus=140,180,255
+[Colors:Selection]
+BackgroundNormal=140,180,255
+ForegroundNormal=244,242,251
+[WM]
+activeBackground=30,27,46
+activeForeground=244,242,251
+inactiveBackground=30,27,46
+inactiveForeground=185,181,204

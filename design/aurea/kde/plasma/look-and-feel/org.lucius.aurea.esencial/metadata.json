@@ -1,0 +1,10 @@
+{
+  "KPlugin": {
+    "Id": "org.lucius.aurea.esencial",
+    "Name": "\u00c1urea Esencial",
+    "Description": "\u00c1urea v1 para KDE Plasma",
+    "License": "GPL-3.0-or-later"
+  },
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "X-Plasma-APIVersion": "2"
+}

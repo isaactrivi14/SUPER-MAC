@@ -1,0 +1,13 @@
+[kdeglobals][General]
+ColorScheme=AureaDia
+[kdeglobals][KDE]
+widgetStyle=Breeze
+[plasmarc][Theme]
+name=aurea-dia
+[kwinrc][org.kde.kdecoration2]
+library=org.kde.breeze
+theme=Breeze
+[kcminputrc][Mouse]
+cursorTheme=breeze_cursors
+[ksplashrc][KSplash]
+Theme=org.lucius.aurea.dia

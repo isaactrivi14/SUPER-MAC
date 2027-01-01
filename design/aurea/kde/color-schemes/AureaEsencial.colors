@@ -1,0 +1,26 @@
+[General]
+Name=Áurea Esencial
+ColorScheme=AureaEsencial
+[Colors:Window]
+BackgroundNormal=255,255,255
+ForegroundNormal=21,24,36
+ForegroundInactive=84,89,104
+DecorationFocus=36,89,214
+DecorationHover=36,89,214
+[Colors:View]
+BackgroundNormal=255,255,255
+ForegroundNormal=21,24,36
+ForegroundInactive=84,89,104
+DecorationFocus=36,89,214
+[Colors:Button]
+BackgroundNormal=255,255,255
+ForegroundNormal=21,24,36
+DecorationFocus=36,89,214
+[Colors:Selection]
+BackgroundNormal=36,89,214
+ForegroundNormal=21,24,36
+[WM]
+activeBackground=255,255,255
+activeForeground=21,24,36
+inactiveBackground=255,255,255
+inactiveForeground=84,89,104

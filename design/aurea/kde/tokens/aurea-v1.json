@@ -1,0 +1,38 @@
+{
+  "glass": {
+    "dia": {
+      "base": "#FFFFFF",
+      "opacity": 0.88
+    },
+    "noche": {
+      "base": "#1B1826",
+      "opacity": 0.82
+    },
+    "esencial": {
+      "opacity": 1.0
+    }
+  },
+  "borderDense": {
+    "dia": "#8A889F",
+    "noche": "#6E7699"
+  },
+  "accents": {
+    "dia": {
+      "celeste": "#2459D6",
+      "rosa": "#B8284A",
+      "violeta": "#6B3FC9",
+      "grafito": "#4A5060"
+    },
+    "noche": {
+      "celeste": "#8CB4FF",
+      "rosa": "#FF95A5",
+      "violeta": "#BBA7FF",
+      "grafito": "#ACB4C6"
+    }
+  },
+  "motion": {
+    "decorativeFadeMs": 160,
+    "easing": "ease-in-out",
+    "atomicTextSwap": true
+  }
+}

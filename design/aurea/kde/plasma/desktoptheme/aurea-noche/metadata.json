@@ -1,0 +1,9 @@
+{
+  "KPlugin": {
+    "Id": "aurea-noche",
+    "Name": "\u00c1urea Noche",
+    "Description": "\u00c1urea v1 cristal denso",
+    "License": "GPL-3.0-or-later"
+  },
+  "X-Plasma-API": "5.0"
+}
