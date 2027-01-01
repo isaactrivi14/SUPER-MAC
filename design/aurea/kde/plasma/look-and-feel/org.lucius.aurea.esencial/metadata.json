@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "org.lucius.aurea.esencial",
+    "Name": "Áurea Esencial",
+    "Description": "Look-and-Feel Áurea Esencial para KDE Plasma: esquema, tema, Cielo aurea-cielo-esencial y splash propios",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
+  },
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "X-Plasma-APIVersion": "2"
+}
