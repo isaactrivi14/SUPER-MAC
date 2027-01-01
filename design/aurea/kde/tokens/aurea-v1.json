@@ -1,0 +1,154 @@
+{
+  "canon": "aurea-v1",
+  "packageRevision": 2,
+  "motion": {
+    "decorativeFadeMs": 160,
+    "easing": "ease-in-out",
+    "atomicTextSwap": true
+  },
+  "themes": {
+    "dia": {
+      "label": "Áurea Día",
+      "schemeId": "AureaDia",
+      "desktopThemeId": "aurea-dia",
+      "lookAndFeelId": "org.lucius.aurea.dia",
+      "wallpaperId": "aurea-cielo-dia",
+      "wallpaperLabel": "Cielo Áurea Día",
+      "sddmId": "aurea-dia",
+      "glass": {
+        "base": "#FFFFFF",
+        "opacity": 0.88
+      },
+      "surface": "#FFFFFF",
+      "surfaceAlternate": "#E8EAF2",
+      "complementary": "#E8EAF2",
+      "text": "#151824",
+      "textInactive": "#545968",
+      "borderDense": "#8A889F",
+      "cielo": [
+        "#DCE7F5",
+        "#F7F8FC"
+      ],
+      "accents": {
+        "celeste": "#2459D6",
+        "rosa": "#B8284A",
+        "violeta": "#6B3FC9",
+        "grafito": "#4A5060",
+        "positivo": "#146C2E",
+        "neutro": "#7D5200"
+      },
+      "selection": {
+        "background": "#2459D6",
+        "foreground": "#FFFFFF"
+      },
+      "panel": {
+        "height": 56,
+        "floating": true,
+        "widgets": [
+          "org.kde.plasma.kickoff",
+          "org.kde.plasma.icontasks",
+          "org.kde.plasma.systemtray",
+          "org.kde.plasma.digitalclock",
+          "org.kde.plasma.showdesktop"
+        ]
+      },
+      "blur": true,
+      "animationDurationFactor": 1
+    },
+    "noche": {
+      "label": "Áurea Noche",
+      "schemeId": "AureaNoche",
+      "desktopThemeId": "aurea-noche",
+      "lookAndFeelId": "org.lucius.aurea.noche",
+      "wallpaperId": "aurea-cielo-noche",
+      "wallpaperLabel": "Cielo Áurea Noche",
+      "sddmId": "aurea-noche",
+      "glass": {
+        "base": "#1B1826",
+        "opacity": 0.82
+      },
+      "surface": "#1E1B2E",
+      "surfaceAlternate": "#2A2540",
+      "complementary": "#241F38",
+      "text": "#F4F2FB",
+      "textInactive": "#B9B5CC",
+      "borderDense": "#6E7699",
+      "cielo": [
+        "#141126",
+        "#1E1B2E"
+      ],
+      "accents": {
+        "celeste": "#8CB4FF",
+        "rosa": "#FF95A5",
+        "violeta": "#BBA7FF",
+        "grafito": "#ACB4C6",
+        "positivo": "#7BD88F",
+        "neutro": "#FFC46B"
+      },
+      "selection": {
+        "background": "#8CB4FF",
+        "foreground": "#151824"
+      },
+      "panel": {
+        "height": 56,
+        "floating": true,
+        "widgets": [
+          "org.kde.plasma.kickoff",
+          "org.kde.plasma.icontasks",
+          "org.kde.plasma.systemtray",
+          "org.kde.plasma.digitalclock",
+          "org.kde.plasma.showdesktop"
+        ]
+      },
+      "blur": true,
+      "animationDurationFactor": 1
+    },
+    "esencial": {
+      "label": "Áurea Esencial",
+      "schemeId": "AureaEsencial",
+      "desktopThemeId": "aurea-esencial",
+      "lookAndFeelId": "org.lucius.aurea.esencial",
+      "wallpaperId": "aurea-cielo-esencial",
+      "wallpaperLabel": "Cielo Áurea Esencial",
+      "sddmId": "aurea-esencial",
+      "glass": {
+        "base": "#F2F2ED",
+        "opacity": 1.0
+      },
+      "surface": "#F2F2ED",
+      "surfaceAlternate": "#E4E4DC",
+      "complementary": "#E4E4DC",
+      "text": "#000000",
+      "textInactive": "#333333",
+      "borderDense": "#1A1A1A",
+      "cielo": [
+        "#EDEDE6",
+        "#F7F7F2"
+      ],
+      "accents": {
+        "celeste": "#003FA3",
+        "rosa": "#7A0030",
+        "violeta": "#3D1A8A",
+        "grafito": "#262626",
+        "positivo": "#005C1F",
+        "neutro": "#6B4500"
+      },
+      "selection": {
+        "background": "#003FA3",
+        "foreground": "#FFFFFF"
+      },
+      "panel": {
+        "height": 64,
+        "floating": false,
+        "widgets": [
+          "org.kde.plasma.kickoff",
+          "org.kde.plasma.icontasks",
+          "org.kde.plasma.systemtray",
+          "org.kde.plasma.digitalclock"
+        ]
+      },
+      "blur": false,
+      "animationDurationFactor": 0
+    }
+  }
+}

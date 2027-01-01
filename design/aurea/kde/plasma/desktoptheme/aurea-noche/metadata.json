@@ -1,0 +1,15 @@
+{
+  "KPlugin": {
+    "Id": "aurea-noche",
+    "Name": "Áurea Noche",
+    "Description": "Tema Plasma Áurea Noche: cristal 82 % sobre #1B1826, borde dense #6E7699",
+    "Version": "1.1.0",
+    "License": "GPL-3.0-or-later",
+    "Authors": [
+      {
+        "Name": "LUCIUS"
+      }
+    ]
+  },
+  "X-Plasma-API": "5.0"
+}

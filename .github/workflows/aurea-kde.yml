@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Áurea KDE
+
+on:
+  pull_request:
+    paths:
+      - "design/aurea/kde/**"
+      - ".github/workflows/aurea-kde.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  aurea-kde:
+    name: Áurea KDE (verificador y contraste)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Verificador Áurea KDE (12 comprobaciones)
+        run: python design/aurea/kde/verificar.py
+      - name: Puerta de contraste en el peor fondo
+        run: python design/aurea/kde/puerta_contraste.py
